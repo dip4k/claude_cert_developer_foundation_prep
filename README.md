@@ -157,5 +157,5 @@ This repository is pre-configured for **Antigravity (Gemini)** and **Claude Code
 - **Validation script:** `python scripts/validate_repo.py`
 
 ## 6. Notes
-- This prep hub is extracted from the broader **AI Engineer Unified Master Roadmap V2** repository so you can clone, study, and track progress for `CCDV-F` independently. Some domain guide headers and `Coverage-Matrix.md` still mention core module IDs (`M00`–`M14`) as optional background study references from that roadmap.
+- This prep hub is extracted from the [AI Engineer Unified Master Roadmap V2](https://github.com/dip4k/AI-Engineer-Unified-Master-Roadmap-V2) repository so you can clone, study, and track progress for `CCDV-F` independently. Some domain guide headers and `Coverage-Matrix.md` still mention core module IDs (`M00`–`M14`) as optional background study references from that roadmap.
 - Official exam content, weights, and policies belong to Anthropic; verify any post-December 2026 updates in Anthropic Partner Academy before booking your exam.
