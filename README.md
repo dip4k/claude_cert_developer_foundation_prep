@@ -126,6 +126,12 @@ claude_cert_developer_foundation_prep/
 ├── Error-Notebook.md
 ├── cert_diagnostics.py
 ├── official-guides/          # Archived CCDV-F v1.0 & v1.1 PDF exam guides
+├── TEMPLATES/                # Authoring formats (question, scenario, guide, mock)
+├── scripts/                  # Stdlib repo validator (validate_repo.py)
+├── .agents/skills/           # Antigravity / Gemini skills
+├── .claude/                  # Claude Code skills & specialized subagents
+├── AGENTS.md / GEMINI.md / CLAUDE.md
+├── SESSION-HANDOFF.md / WORKLOG.md
 ├── Domain-Study-Guides/      # D1–D8 study guides (100% blueprint weight)
 ├── Scenario-Bank/            # 24 scenarios + 11 cross-domain deep dives
 ├── Artifact-Diagnostics/     # 12 log, trace, config & code debugging cases
@@ -141,6 +147,15 @@ claude_cert_developer_foundation_prep/
 
 ---
 
-## 5. Notes
+## 5. Agentic Development Setup
+
+This repository is pre-configured for **Antigravity (Gemini)** and **Claude Code**:
+- **Shared rules & context:** [AGENTS.md](./AGENTS.md), [GEMINI.md](./GEMINI.md), [CLAUDE.md](./CLAUDE.md), [SESSION-HANDOFF.md](./SESSION-HANDOFF.md), and [WORKLOG.md](./WORKLOG.md)
+- **Format templates:** [TEMPLATES/](./TEMPLATES/) (question, scenario, study guide, mock exam)
+- **Authoring skill:** [.agents/skills/ccdvf-authoring/SKILL.md](./.agents/skills/ccdvf-authoring/SKILL.md) and [.claude/skills/ccdvf-authoring/SKILL.md](./.claude/skills/ccdvf-authoring/SKILL.md)
+- **Claude Code subagents:** `.claude/agents/` (`exam-content-author`, `technical-reviewer`, `pedagogy-reviewer`, `blueprint-auditor`)
+- **Validation script:** `python scripts/validate_repo.py`
+
+## 6. Notes
 - This prep hub is extracted from the broader **AI Engineer Unified Master Roadmap V2** repository so you can clone, study, and track progress for `CCDV-F` independently. Some domain guide headers and `Coverage-Matrix.md` still mention core module IDs (`M00`–`M14`) as optional background study references from that roadmap.
 - Official exam content, weights, and policies belong to Anthropic; verify any post-December 2026 updates in Anthropic Partner Academy before booking your exam.
