@@ -61,7 +61,7 @@ When Claude passes a customer's name into `order_id`, the fix belongs **in the t
 3. **Missing-argument instruction:** e.g., `"Never guess or pass a customer name; ask the user if missing."`
 
 ```python
-lookup_order_tool = {
+ORDER_LOOKUP_TOOL = {
     "name": "get_order_status",
     "description": "Look up an order by its exact order ID. Never pass a customer name.",
     "strict": True,  # Enables grammar-constrained decoding for tool arguments
@@ -120,9 +120,7 @@ To guarantee schema-valid arguments, set `strict: true` (which requires `additio
 | **🖥️ Client-Side Tools** | Custom `tool_use` functions and connected MCP tools | Runs in your own app runtime or MCP server—you handle validation, network calls, and returning `tool_result`. |
 
 > **🛡️ Enforce Approval Boundaries in Code, Not Prompts**
-> Asking Claude to *"please confirm before issuing a refund"* is non-deterministic and can be bypassed by prompt injection or model drift. Keep read-only lookups (`get_order_status`) automatic, and gate mutating actions (`refund_order`, `delete_record`) at your tool-execution handler:
-> - **Pause for explicit human approval** before running irreversible side effects.
-> - **Or block via a deterministic `PreToolUse` hook** returning exit code `2` or `on_failure="block"` in the Claude Agent SDK.
+> Keep read-only lookups (`get_order_status`) automatic, and gate mutating actions (`refund_order`, `delete_record`) in deterministic application code or `PreToolUse` hooks rather than prompt instructions. See [Domain 1](./D1-Agents-and-Workflows.md) and [Domain 7](./D7-Security-and-Safety.md) for `PreToolUse` hook enforcement.
 
 Resist handing one agent dozens of overlapping tools. For example, `140` tools across five `MCP` servers can add `~48,000` input tokens per request and confuse selection between near-duplicates like two `search_listings` tools.
 - **🎯 Target size:** Keep each specialist focused on **4–5 tools**.
@@ -144,7 +142,7 @@ In coding-agent workflows, explore in order: **`Glob`** (file paths) → **`Grep
 2. **Stage 2:** Expand the anchor to include more surrounding lines.
 3. **Stage 3:** `Read` and `Write` the full file if anchoring still fails.
 
-For MCP configuration in Claude Code, commit team-shared servers in the repository's **`.mcp.json`** file. Use `${ENV_VAR}` secret expansion there so API keys are never hardcoded in Git. Keep personal or experimental local servers in **`~/.claude.json`**.
+For Claude Code MCP scoping rules (team-shared `.mcp.json` with `${ENV_VAR}` expansion versus personal `~/.claude.json`), see [Domain 3: Claude Code](./D3-Claude-Code.md).
 
 ---
 
@@ -171,7 +169,7 @@ Remote HTTP endpoints must be secured with **OAuth 2.1**:
 3. **Token binding & issuer check:** Uses `RFC 8707` Resource Indicators (binding tokens to the MCP server audience) and `RFC 9207` Authorization Server Issuer Identification.
 4. **Origin protection:** Always enforce strict **`Origin` header validation** on the server to block `DNS` rebinding and `CSRF` attacks.
 
-> ⚠️ **`ToolAnnotations` Trust Rule:** MCP `ToolAnnotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`—mapped to snake_case `read_only_hint`, `destructive_hint`, etc. in Python) are **purely advisory UI/agent hints**. Clients must treat annotations from third-party servers as **untrusted** and never rely on `readOnlyHint=True` as a security boundary instead of deterministic `PreToolUse` hooks or sandbox enforcement.
+> ⚠️ **`ToolAnnotations` Trust Rule:** MCP `ToolAnnotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`—mapped to snake_case `read_only_hint`, `destructive_hint`, etc. in Python) are **purely advisory UI/agent hints**. Clients must treat annotations from third-party servers as **untrusted** and never rely on `readOnlyHint=True` as a security boundary instead of deterministic `PreToolUse` hooks ([Domain 1](./D1-Agents-and-Workflows.md), [Domain 7](./D7-Security-and-Safety.md)) or sandbox enforcement.
 
 ```python
 # INVALID: legacy FastMCP import (renamed in mcp>=2.0.0) and returning isError=True on 0 search hits
@@ -252,31 +250,11 @@ Now that you have seen how tool schemas, `MCPServer` primitives, and capability 
 
 ### 5.1 Hello World: Custom Tool Schema with `strict: true` and `is_error` Handling
 
-In the Messages API, set `strict: true` and `additionalProperties: false` to guarantee schema-valid arguments, and use snake_case `is_error` in `tool_result` blocks (marking 0 search hits as `is_error: false`).
+Reusing `ORDER_LOOKUP_TOOL` from [Section 4.1](#41-tool-design-and-response-shaping), `build_tool_result` formats Messages API `tool_result` blocks with snake_case `is_error` (marking `0` matching rows as `is_error: False`):
 
 ```python
 import json
 from typing import Any
-
-ORDER_LOOKUP_TOOL: dict[str, Any] = {
-    "name": "get_order_status",
-    "description": (
-        "Look up a customer order by its exact order ID. "
-        "Never pass a customer name; ask the user if the order ID is missing."
-    ),
-    "strict": True,  # Enforces schema compliance at token-generation time
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "order_id": {
-                "type": "string",
-                "description": "Alphanumeric order ID matching ORD-<digits>, e.g., 'ORD-10492'.",
-            }
-        },
-        "required": ["order_id"],
-        "additionalProperties": False,  # Required by strict=True to block hallucinated keys
-    },
-}
 
 
 def build_tool_result(tool_use_id: str, order_id: str, db_rows: list[dict[str, str]]) -> dict[str, Any]:
@@ -323,131 +301,72 @@ In a multi-turn Messages API loop, Claude pauses with `stop_reason: "tool_use"`,
 }
 ```
 
-✅ **Why this works & edge cases:**
-- `strict: true` + `additionalProperties: false` prevents Claude from inventing extra keys.
-- Returning `is_error: False` with `{"count": 0, "orders": []}` prevents retry loops when an order simply does not exist.
-
 ### 5.2 Production Pattern: `MCPServer` (`mcp>=2.3.0`) with Shaped Responses and `isError` Semantics
 
-When exposing the capability to multiple clients (Claude Code, Slack bot, internal dashboard), wrap it in `MCPServer` (`mcp>=2.3.0`) using camelCase `isError` in MCP tool results (`CallToolResult`) alongside Resources for read-only schemas.
+When exposing the capability to multiple clients (Claude Code, Slack bot, internal dashboard), wrap it in `MCPServer` (`mcp>=2.3.0`) alongside Resources for read-only schemas and Prompts for user templates:
 
 ```python
+import json
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent
-import json
 
-# MCPServer replaces legacy FastMCP in mcp>=2.3.0
 mcp = MCPServer("orders-service")
-
 
 @mcp.resource("orders://schema")
 def get_orders_schema() -> str:
     """Expose read-only order schema as an MCP Resource."""
-    return json.dumps({"order_id": "ORD-<digits>", "statuses": ["processing", "shipped", "delivered"]})
-
+    return json.dumps({"order_id": "ORD-<digits>", "statuses": ["processing", "shipped"]})
 
 @mcp.prompt()
 def investigate_order(order_id: str) -> str:
     """User-invoked prompt template for investigating a delayed order."""
     return f"Check status and Service Level Agreement (SLA) breaches for {order_id} using orders://schema."
 
-
 @mcp.tool()
 def search_orders(customer_id: str) -> CallToolResult:
     """Search orders by customer_id (e.g., 'CUST-884'). Returns minimal shaped fields."""
     if not customer_id.startswith("CUST-"):
-        return CallToolResult(
-            isError=True,  # MCP uses camelCase isError
-            content=[TextContent(type="text", text=json.dumps({
-                "category": "validation",
-                "isRetryable": False,  # Signals that retrying without new user input will fail
-                "action": "Provide customer_id matching CUST-<digits>.",
-            }))],
-        )
-
-    # Simulated DB lookup returning 0 hits cleanly
+        return CallToolResult(isError=True, content=[TextContent(type="text", text="Expected CUST-<digits>.")])
     matched: list[dict[str, str]] = []
-    return CallToolResult(
-        isError=False,  # Valid empty set is NOT an error
-        content=[TextContent(type="text", text=json.dumps({"count": len(matched), "orders": matched}))],
-    )
-
+    return CallToolResult(isError=False, content=[TextContent(type="text", text=json.dumps({"count": 0, "orders": matched}))])
 
 if __name__ == "__main__":
-    # Use transport="stdio" for local IDE/CLI processes, or "streamable-http" for shared remote services
-    mcp.run(transport="streamable-http")
+    mcp.run(transport="streamable-http")  # Or "stdio" for local CLI/IDE processes
 ```
 
-✅ **Why this works & edge cases:**
-- Uses `from mcp.server import MCPServer` (not legacy `FastMCP`).
-- Exposes all three MCP primitives: read-only metadata (`@mcp.resource`), user-invoked templates (`@mcp.prompt`), and executable actions (`@mcp.tool`).
-- When deploying this server remotely over Streamable HTTP (`streamable_http_client`), enforce **OAuth 2.1 (`RFC 9728` / `RFC 8707` / `RFC 9207`)** and strict **`Origin` header validation**.
+✅ **Remote deployment note:** When serving over Streamable HTTP (`streamable_http_client`), enforce **OAuth 2.1 (`RFC 9728` / `RFC 8707` / `RFC 9207`)** and strict **`Origin` header validation**.
 
 ### 5.3 Python MCP Client Integration (Streamable HTTP + Bearer Auth)
 
-To connect a Python client to a remote `MCPServer` over Streamable HTTP, start by configuring an `httpx.AsyncClient`. Include your OAuth 2.1 Bearer token and `MCP-Protocol-Version` header, then pass it into `streamable_http_client`. Drive the session with the high-level `Client(transport)` context manager:
+To connect a Python client to a remote `MCPServer` over Streamable HTTP, configure an `httpx.AsyncClient` with your OAuth 2.1 Bearer token and `MCP-Protocol-Version` header, pass it into `streamable_http_client`, and drive the session with `Client(transport)`:
 
 ```python
 import httpx
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-
 async def call_remote_orders_mcp(server_url: str, bearer_token: str) -> dict:
     """Initialize a remote MCP session, discover tools, and invoke search_orders."""
-    async with httpx.AsyncClient(
-        headers={
-            # Remote Streamable HTTP endpoints require OAuth 2.1 Bearer auth and protocol version header
-            "Authorization": f"Bearer {bearer_token}",
-            "MCP-Protocol-Version": "2026-07-28",
-        },
-        timeout=30.0,
-    ) as http_client:
-        # streamable_http_client replaces legacy streamablehttp_client in mcp>=2.3.0
+    headers = {"Authorization": f"Bearer {bearer_token}", "MCP-Protocol-Version": "2026-07-28"}
+    async with httpx.AsyncClient(headers=headers, timeout=30.0) as http_client:
         transport = streamable_http_client(server_url, http_client=http_client)
         async with Client(transport) as client:
-            tools_response = await client.list_tools()
+            tools = await client.list_tools()
             result = await client.call_tool("search_orders", {"customer_id": "CUST-884"})
             return {
-                "available_tools": [tool.name for tool in tools_response.tools],
-                "is_error": result.isError,  # MCP CallToolResult uses camelCase isError
-                "content": [block.text for block in result.content if hasattr(block, "text")],
+                "available_tools": [t.name for t in tools.tools],
+                "is_error": result.isError,
+                "content": [b.text for b in result.content if hasattr(b, "text")],
             }
 ```
 
-#### Sample MCP `CallToolResult` Payloads & Parsing Checklist
-
-When `client.call_tool(...)` returns from `MCPServer`, inspect `result.isError` (camelCase in MCP) and parse `result.content` safely:
-
-```json
-// Valid empty search result (isError: false prevents retry loops)
-{
-  "isError": false,
-  "content": [{"type": "text", "text": "{\"count\": 0, \"orders\": []}"}]
-}
-
-// Validation failure (isError: true with structured recovery guidance)
-{
-  "isError": true,
-  "content": [
-    {
-      "type": "text",
-      "text": "{\"category\": \"validation\", \"isRetryable\": false, \"action\": \"Provide customer_id matching CUST-<digits>.\"}"
-    }
-  ]
-}
-```
-
-**What to check when parsing tool & MCP responses:**
-- **Casing boundary:** Check `result.isError` on MCP `CallToolResult`, and emit `is_error` (snake_case) when forwarding into a Messages API `tool_result` block.
-- **Empty set vs. failure:** Verify `isError` is `False` when `count == 0` so the model does not loop retrying an empty search.
-- **`tool_use_id` & `stop_reason`:** In multi-turn loops, match every `ToolUseBlock.id` to a `tool_result` before any `text` block, and continue looping until `stop_reason == "end_turn"`.
+When parsing `CallToolResult`, inspect `result.isError` (camelCase in MCP) and forward snake_case `is_error` into Messages API `tool_result` blocks (matching every `ToolUseBlock.id` until `stop_reason == "end_turn"`). For the full `isError: true` structured recovery payload format, see [Section 4.1](#41-tool-design-and-response-shaping).
 
 *(Note: If you use the low-level `mcp` session API instead of `Client(transport)`, unpack the transport context manager and pass `(read_stream, write_stream)` into `ClientSession(read_stream, write_stream)`.)*
 
 ### 5.4 TypeScript Parity (`@modelcontextprotocol/sdk`)
 
-In polyglot TypeScript services, `@modelcontextprotocol/sdk` mirrors the same `isError` and `StreamableHTTPClientTransport` contract:
+<details><summary>TypeScript parity snippet (<code>@modelcontextprotocol/sdk</code>)</summary>
 
 ```typescript
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -464,7 +383,9 @@ const result = await client.callTool({ name: "search_orders", arguments: { custo
 // result.isError === false on valid empty search sets
 ```
 
-### 5.5 Scaling Large Catalogs (`tool_search`) & Team Config (`.mcp.json`)
+</details>
+
+### 5.5 Scaling Large Catalogs (`tool_search` and `defer_loading`)
 
 When your application exposes more than 20–30 tools, enable server-side `tool_search` (`tool_search_tool_bm25_20251119`) and mark specialist tools with `defer_loading: True` while keeping at least one core tool non-deferred:
 
@@ -487,21 +408,7 @@ tools = [
 ]
 ```
 
-For team-shared local `stdio` MCP servers in Claude Code, commit a `.mcp.json` file at the repository root using `${ENV_VAR}` secret expansion:
-
-```json
-{
-  "mcpServers": {
-    "orders": {
-      "command": "uv",
-      "args": ["run", "orders_mcp.py"],
-      "env": {
-        "ORDERS_API_KEY": "${ORDERS_API_KEY}"
-      }
-    }
-  }
-}
-```
+For committing team-shared `stdio` MCP servers in Claude Code (`.mcp.json` with `${ENV_VAR}` secret expansion) versus personal servers (`~/.claude.json`), see [Domain 3: Claude Code](./D3-Claude-Code.md).
 
 ### 5.6 Hands-On Labs: Strict Schemas, MCPServer, and Tool-Search Exercises
 
@@ -561,10 +468,9 @@ Once you can spot those failure modes in logs and payloads, review the side-by-s
 
 | Concept A | Concept B | Difference | How to identify in a scenario | Memory aid |
 |---|---|---|---|---|
-| **`isError` (MCP)** | **`is_error` (Messages API)** | MCP `CallToolResult` uses camelCase `isError`; Messages API `tool_result` uses snake_case `is_error` | Scenario shows raw MCP JSON vs. Anthropic `messages.create` `tool_result` | MCP responses use camelCase `isError`, whereas Messages API `tool_result` blocks use snake_case `is_error`. |
-| **`.mcp.json`** | **`~/.claude.json`** | `.mcp.json` is project/team-shared in Git (with `${ENV_VAR}`); `~/.claude.json` is personal local config | Scenario asks where to commit shared team MCP config vs. personal API servers | Commit `.mcp.json` in the team repository with `${ENV_VAR}` placeholders, and keep personal servers in `~/.claude.json`. |
-| **Skill (`SKILL.md`)** | **MCP Server (`MCPServer`)** | A Skill packages portable procedural instructions without external I/O, whereas an MCP server exposes live tools and resources over `stdio` or HTTP. | Scenario asks how to package a 6-step checklist vs. a shared Jira API | Use a Skill for a portable playbook without external I/O, and build an MCP server for live shared services. |
 | **Valid Empty Set** | **Structured Recovery Error** | A query returning zero matching rows succeeds with `isError: false` and `count: 0`, whereas invalid input or a transient outage fails with `isError: true` and an error category. | Scenario shows Claude retrying a search 5 times when no records exist | Returning zero matching records is still a successful query, so always set `isError: false`. |
+
+For additional Domain 8 look-alike pairs (`isError` vs. `is_error`, `MCPServer` vs. `FastMCP`, Capability Mechanism Selection, and `ToolAnnotations` vs. `PreToolUse`), see [Exam Distractors & Look-Alikes](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-8-tools--mcp-10). For `.mcp.json` vs. `~/.claude.json` scoping, see [Domain 3: Claude Code](./D3-Claude-Code.md).
 
 To lock these distinctions into memory, test yourself on the active recall drills and teach-back prompts below before checking the answer key.
 

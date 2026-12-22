@@ -47,7 +47,7 @@ flowchart TD
 
 > **🏆 Two Golden Rules at the End of the Funnel**
 > 1. **Verify the integration layer before rewriting prompts:** Adding `"NEVER HALLUCINATE"` to fix a broken Retrieval-Augmented Generation (`RAG`) filter only masks the real bug.
-> 2. **Prefer structure over prompting:** For malformed parameters or format drift, tighten the tool schema or enforce `output_config.format` instead of adding more prose instructions.
+> 2. **Prefer structure over prompting:** For malformed parameters or format drift, tighten the tool schema or enforce structured outputs (see [Domain 2](./D2-Applications-and-Integration.md) and [Domain 6](./D6-Prompt-and-Context-Engineering.md)) instead of adding more prose instructions.
 
 ---
 
@@ -127,63 +127,36 @@ def pass_pow_k(p: float, k: int) -> float:
 #### Stratified Audits & Simpson's Paradox
 Never disable human review solely because one overall accuracy average exceeds `95%`–`98%`. Under **Simpson's Paradox**, a `98%` global average can hide a `40%` failure rate on a rare cohort (such as handwritten or foreign-currency documents). Maintain a continuous **5–10% stratified audit** sampled across document types, vendors, and edge-case cohorts.
 
-#### Core Evaluation Harness Parameters & Verdict Contract
-When building a fresh-instance LLM-as-judge or golden-set regression harness, standardize these inputs and outputs:
+#### Core Evaluation Harness Verdict Contract
+When building a fresh-instance LLM-as-judge harness, standardize the judge verdict schema and calibration threshold:
 
 | Field / Metric | What It Means | Accepted Values / Target |
 |---|---|---|
-| `pass@k` | Probability that at least 1 of `k` independent runs succeeds. | `float` in `[0.0, 1.0]`; used for exploratory coding where a human picks the winner. |
-| `pass^k` | Probability that all `k` independent runs succeed. | `float` in `[0.0, 1.0]`; required for automated production workflows. |
 | `verdict` (Judge) | Per-dimension rubric outcome (graded separately for groundedness vs. tone). | `"PASS"`, `"FAIL"`, or `"Unknown"` (use `"Unknown"` when context is missing). |
 | `cohens_kappa` (κ) | Chance-corrected agreement between LLM judge and human labels. | `float` in `[-1.0, 1.0]`; target **`κ >= 0.7`** before trusting automated judge scores. |
 
 ```python
-# Fresh-instance judge payload: isolate dimensions and allow "Unknown" when context is missing
+# Fresh-instance judge schema: isolate dimensions and allow "Unknown" when context is missing
 judge_schema = {
     "type": "object",
     "properties": {
-        # Score groundedness and tone separately so fluent prose cannot mask factual errors
         "groundedness": {"type": "string", "enum": ["PASS", "FAIL", "Unknown"]},
-        "tone": {"type": "string", "enum": ["PASS", "FAIL", "Unknown"]},  # "Unknown" avoids forced guesses
+        "tone": {"type": "string", "enum": ["PASS", "FAIL", "Unknown"]},
     },
     "required": ["groundedness", "tone"],
-    "additionalProperties": False,  # Required by constrained decoding to prevent extra keys
+    "additionalProperties": False,
 }
-```
-
-```python
-# INVALID: same-chat self-review biases the judge, and pass@k hides multi-run production failures
-generator_messages = [
-    {"role": "user", "content": "Draft a refund policy response."},
-    {"role": "assistant", "content": candidate_reply},
-    # Bug: grading inside the same conversation leaks prior reasoning and triggers self-confirmation bias
-    {"role": "user", "content": "Grade your own previous answer for groundedness."},
-]
-trial_success_rate = 0.80
-# Bug: pass@5 (99.97%) only measures whether >= 1 of 5 runs works, not every live customer turn
-misleading_prod_gate = pass_at_k(trial_success_rate, k=5)
-
-# VALID: fresh-instance judge with isolated context, and pass^k for automated production reliability
-judge_messages = [
-    {
-        "role": "user",
-        "content": (
-            f"Evaluate candidate reply against source policy.\n"
-            f"<policy>{policy_excerpt}</policy>\n"
-            f"<candidate>{candidate_reply}</candidate>"
-        ),
-    }
-]
+# INVALID: appending "Grade your own answer" to generator_messages triggers self-review bias.
+# VALID: evaluate in a fresh messages list with a pinned judge snapshot.
 judge_response = client.messages.create(
     model="claude-haiku-5-5",
     max_tokens=256,
-    messages=judge_messages,  # Clean context: zero generator scratchpad or self-review bias
+    messages=[{"role": "user", "content": f"Grade reply against policy.\n<policy>{policy_excerpt}</policy>\n<candidate>{candidate_reply}</candidate>"}],
 )
-# Automated production workflows require all k=5 runs to succeed (0.80^5 = 32.77% exposes instability)
-production_reliability = pass_pow_k(trial_success_rate, k=5)
+production_reliability = pass_pow_k(0.80, k=5)  # 0.3277 exposes instability vs. pass@5 (0.9997)
 ```
 
-**Why valid is better:** Running the judge in a fresh `messages` list eliminates same-chat self-confirmation bias from the generator's own reasoning history. Gating automated workflows on `pass^k` (`p^k`) instead of `pass@k` also exposes an `80%` per-run model that would fail two-thirds of five-step production sequences.
+Running the judge in a fresh `messages` list eliminates same-chat self-confirmation bias, and gating automated workflows on `pass^k` (`p^k`) exposes instability that `pass@k` hides.
 
 #### Classification, Retrieval & Guardrail Metrics: Precision, Recall, and F1
 
@@ -235,26 +208,21 @@ When an evaluation fails, inspect the full request/response trace and **isolate 
 | **Refusal** | Untrusted user input was concatenated raw without delimiter framing, triggering safety filters. | Overly broad negative constraints in the `system` prompt caused false-positive refusals. |
 | **Under-Acting (Skipped Tool)** | Tool JSON schema or description was vague, or the harness omitted a tool from follow-up `tools` lists (making Claude say `"Next I would run..."` instead of calling it). | Model answered from parametric memory instead of invoking the provided lookup tool. |
 | **Context Loss** | Application truncated message history prematurely or dropped `tool_result` turns. | Model lost focus amid noisy, unpruned tool outputs (needs subagent isolation or compaction). |
-| **Format Drift** | App used brittle regex/free-text parsing (e.g., parsing `"1,250.00"` as `1.0` at the comma) instead of `output_config={"format": ...}` or `.parse()`. | Prompt lacked clear schema examples or `max_tokens` truncated the closing brace (`stop_reason == "max_tokens"`). |
+| **Format Drift** | App used brittle regex/free-text parsing (e.g., parsing `"1,250.00"` as `1.0` at the comma) instead of structured outputs ([Domain 2](./D2-Applications-and-Integration.md)). | Prompt lacked clear schema examples or `max_tokens` truncated the closing brace (`stop_reason == "max_tokens"`). |
 | **Inconsistent Output** | Non-deterministic `temperature > 0` or unpinned moving model alias across runs. | Underspecified label boundaries on overlapping cases (e.g., `"Why can't I pay by gift card?"` fitting both complaint and question)—define clear tie-breaking rules and examples. |
 
 ```python
-# INVALID: patching the system prompt ("CRITICAL: NEVER HALLUCINATE") before checking trace fields
 # VALID: isolate integration-layer defects BEFORE rewriting prompts
 def diagnose_trace(trace: dict) -> str:
     """Classify a failed trace as an integration-layer or model-output defect."""
-    # Empty retrieval means the retriever/ACL failed; prompt edits cannot supply missing docs
     if not trace.get("retrieved_chunks"):
         return "integration_defect: empty retrieval (check ACL filter or top_k)"
-    # Truncation at max_tokens causes malformed JSON; raise max_tokens instead of editing instructions
     if trace.get("stop_reason") == "max_tokens":
         return "integration_defect: output truncated (raise max_tokens)"
     return "model_defect: inspect prompt clarity, schema, or grounding rules"
 ```
 
-**Why valid is better:** Adding louder prompt rules cannot fix an empty `retrieved_chunks` list or a truncated `max_tokens` response. Inspecting the integration layer first fixes the actual root cause and avoids wasting cycles on prompt churn.
-
-> **Exam Perspective:** Whenever an exam trace shows `retrieved_chunks: []`, a dropped `tool_result`, or `stop_reason == "max_tokens"`, **never pick an answer that rewrites the system prompt first**—always fix the integration-layer defect before evaluating model output.
+> **Exam Perspective:** Whenever an exam trace shows `retrieved_chunks: []`, a dropped `tool_result`, or `stop_reason == "max_tokens"`, **never pick an answer that rewrites the system prompt first**—fix the integration-layer defect before evaluating model output. Once integration defects are ruled out, follow the eval-driven prompt revision workflow in [Domain 6](./D6-Prompt-and-Context-Engineering.md).
 
 ---
 
@@ -273,8 +241,6 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class EvalCase:
-    """Immutable test case for Tier 1 deterministic evaluation assertions."""
-
     case_id: str
     expected_keys: tuple[str, ...]
     valid_doc_ids: frozenset[str]
@@ -283,22 +249,16 @@ class EvalCase:
 
 def grade_deterministic(case: EvalCase) -> tuple[bool, str]:
     """Verify JSON validity, required keys, and grounded citation IDs."""
-    # Tier 1 fails fast in milliseconds at zero token cost before invoking any LLM judge
     try:
         parsed = json.loads(case.raw_output)
     except json.JSONDecodeError as exc:
         return False, f"{case.case_id}: invalid JSON ({exc})"
-
-    missing_keys = [key for key in case.expected_keys if key not in parsed]
-    if missing_keys:
-        return False, f"{case.case_id}: missing keys {missing_keys}"
-
-    # Verify citation-ID validity (set membership); claim-to-source faithfulness still needs Tier 3
-    cited_ids = set(parsed.get("citations", []))
-    invented_ids = cited_ids - case.valid_doc_ids
-    if invented_ids:
-        return False, f"{case.case_id}: fabricated citation IDs {sorted(invented_ids)}"
-
+    missing = [k for k in case.expected_keys if k not in parsed]
+    if missing:
+        return False, f"{case.case_id}: missing keys {missing}"
+    invented = set(parsed.get("citations", [])) - case.valid_doc_ids
+    if invented:
+        return False, f"{case.case_id}: fabricated citations {sorted(invented)}"
     return True, f"{case.case_id}: PASS"
 ```
 
@@ -312,53 +272,26 @@ Before trusting an LLM judge in `CI/CD`, calibrate it against a human-labeled go
 from collections import Counter
 
 
-def cohens_kappa(human_labels: list[str], judge_labels: list[str]) -> float:
-    """Compute Cohen's kappa agreement between human and LLM-judge binary/categorical labels."""
-    if len(human_labels) != len(judge_labels) or not human_labels:
+def cohens_kappa(human: list[str], judge: list[str]) -> float:
+    """Compute Cohen's kappa agreement between human and LLM-judge labels."""
+    if len(human) != len(judge) or not human:
         raise ValueError("Label lists must be non-empty and equal length.")
-
-    total_items = len(human_labels)
-    observed_agreement = (
-        sum(
-            human_label == judge_label
-            for human_label, judge_label in zip(human_labels, judge_labels)
-        )
-        / total_items
-    )
-
-    human_counts = Counter(human_labels)
-    judge_counts = Counter(judge_labels)
-    categories = set(human_counts) | set(judge_counts)
-    # Subtract chance agreement so imbalanced datasets (e.g., 90% PASS) do not inflate scores
-    expected_agreement = sum(
-        (human_counts[category] / total_items) * (judge_counts[category] / total_items)
-        for category in categories
-    )
-
-    # Guard against division by zero when both raters assign the exact same single category
-    if expected_agreement == 1.0:
-        return 1.0
-    return (observed_agreement - expected_agreement) / (1.0 - expected_agreement)
+    n = len(human)
+    p_o = sum(h == j for h, j in zip(human, judge)) / n
+    h_counts, j_counts = Counter(human), Counter(judge)
+    p_e = sum((h_counts[c] / n) * (j_counts[c] / n) for c in set(h_counts) | set(j_counts))
+    return 1.0 if p_e == 1.0 else (p_o - p_e) / (1.0 - p_e)
 
 
 def debiased_pairwise_winner(forward_pick: str, swapped_pick: str) -> str:
-    """Combine (A, B) and (B, A) judge passes to neutralize position bias.
-
-    `forward_pick` is 'A' or 'B' in original order.
-    `swapped_pick` is 'A' or 'B' mapped back to original candidates after swapping presentation.
-    """
-    # Require agreement across both presentation orders; otherwise declare a tie
-    if forward_pick == swapped_pick:
-        return forward_pick
-    return "TIE"
+    """Return winner only if (A, B) and (B, A) passes agree; otherwise 'TIE'."""
+    return forward_pick if forward_pick == swapped_pick else "TIE"
 
 
 if __name__ == "__main__":
-    # 10-item golden set: human vs. pinned judge ("PASS" / "FAIL")
     human = ["PASS", "PASS", "FAIL", "PASS", "FAIL", "PASS", "FAIL", "PASS", "FAIL", "PASS"]
     judge = ["PASS", "PASS", "FAIL", "PASS", "FAIL", "PASS", "PASS", "PASS", "FAIL", "PASS"]
-    kappa = cohens_kappa(human, judge)
-    print(f"Cohen's kappa = {kappa:.3f} (target >= 0.70)")
+    print(f"Cohen's kappa = {cohens_kappa(human, judge):.3f} (target >= 0.70)")
     print("Swapped pair result (A vs B):", debiased_pairwise_winner("A", "B"))
 ```
 
@@ -367,28 +300,7 @@ if __name__ == "__main__":
 - If a judge flips its preference from `"A"` to `"B"` when the presentation order is swapped, `debiased_pairwise_winner` returns `"TIE"` instead of letting position bias corrupt your benchmark.
 - ⚠️ **Edge case:** Pin the exact judge model snapshot in `CI` so a silent alias update cannot shift κ over time.
 
-#### Sample Calibrated Judge Response & What to Check When Parsing
-
-When your Tier 3 judge runs via `output_config.format` (with an `"UNKNOWN"` escape hatch for under-specified transcripts), inspect the full `Message` response before recording a verdict:
-
-```json
-{
-  "id": "msg_01J4...",
-  "model": "claude-haiku-5-5",
-  "stop_reason": "end_turn",
-  "content": [
-    {
-      "type": "text",
-      "text": "{\"verdict\": \"FAIL\", \"dimension\": \"groundedness\", \"reason\": \"Claimed refund approved, but retrieved_chunks is empty.\"}"
-    }
-  ]
-}
-```
-
-**What to check when parsing judge responses:**
-- **Verify `stop_reason == "end_turn"`:** If `stop_reason == "max_tokens"`, the judge JSON is truncated—raise `max_tokens` rather than counting it as `"FAIL"`.
-- **Filter by `block.type == "text"`:** Never index `content[0].text` blindly when thinking is enabled on the judge model.
-- **Handle `"UNKNOWN"` explicitly:** Route `"UNKNOWN"` verdicts to human review or flag missing trace context instead of coercing them into `"PASS"` or `"FAIL"`.
+**Judge response parsing rule:** Always verify `stop_reason == "end_turn"` and filter `content` for `block.type == "text"` before parsing (see [Domain 2](./D2-Applications-and-Integration.md) and [Domain 6](./D6-Prompt-and-Context-Engineering.md)). For evaluations specifically, never score truncated judge JSON (`stop_reason == "max_tokens"`) as `"FAIL"`—raise `max_tokens` and re-run—and route `"Unknown"` verdicts to human review instead of coercing them into `"PASS"` or `"FAIL"`.
 
 ### Example 3: Precision, Recall, and F1 for Guardrail & Classifier Evals
 
@@ -399,79 +311,51 @@ def classification_metrics(y_true: list[bool], y_pred: list[bool]) -> dict[str, 
     """Compute precision, recall, and F1 for binary classifier or guardrail evals."""
     if len(y_true) != len(y_pred) or not y_true:
         raise ValueError("Label lists must be non-empty and equal length.")
-
-    true_positives = sum(truth and pred for truth, pred in zip(y_true, y_pred))
-    false_positives = sum((not truth) and pred for truth, pred in zip(y_true, y_pred))
-    false_negatives = sum(truth and (not pred) for truth, pred in zip(y_true, y_pred))
-
-    # Zero-division guards return 0.0 when no positive predictions or ground-truth positives exist
-    precision = (
-        true_positives / (true_positives + false_positives)
-        if (true_positives + false_positives)
-        else 0.0
-    )
-    recall = (
-        true_positives / (true_positives + false_negatives)
-        if (true_positives + false_negatives)
-        else 0.0
-    )
+    tp = sum(t and p for t, p in zip(y_true, y_pred))
+    fp = sum((not t) and p for t, p in zip(y_true, y_pred))
+    fn = sum(t and (not p) for t, p in zip(y_true, y_pred))
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
     f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
-    return {
-        "precision": round(precision, 3),
-        "recall": round(recall, 3),
-        "f1": round(f1, 3),
-    }
+    return {"precision": round(precision, 3), "recall": round(recall, 3), "f1": round(f1, 3)}
 
 
 if __name__ == "__main__":
-    # Guardrail eval: True = policy violation that must be blocked
     gold = [True, True, True, False, False, False, False, True]
     pred = [True, True, False, False, True, False, False, True]
-    print(classification_metrics(gold, pred))
-    # {'precision': 0.75, 'recall': 0.75, 'f1': 0.75}
+    print(classification_metrics(gold, pred))  # {'precision': 0.75, 'recall': 0.75, 'f1': 0.75}
 ```
 
 ### Example 4: TypeScript Parity Snippet (`@anthropic-ai/sdk`)
 
 If your evaluation harness runs in a Node/TypeScript service, keep the exact same two-stage pattern—deterministic schema/citation checks first, then a pinned fresh-instance judge:
 
+<details>
+<summary>TypeScript parity snippet (<code>@anthropic-ai/sdk</code>)</summary>
+
 ```typescript
 import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic();
 
-/**
- * Run Tier 1 citation checks before invoking a pinned Tier 3 LLM judge.
- */
-async function evalResponse(
-  rawJson: string,
-  validDocIds: Set<string>,
-  question: string
-): Promise<{ ok: boolean; reason: string }> {
-  // Tier 1: Deterministic structural & citation check (fail fast at zero token cost)
+async function evalResponse(rawJson: string, validDocIds: Set<string>, question: string) {
   const parsed = JSON.parse(rawJson) as { answer: string; citations: string[] };
-  const fabricated = parsed.citations.filter((docId) => !validDocIds.has(docId));
+  const fabricated = parsed.citations.filter((id) => !validDocIds.has(id));
   if (fabricated.length > 0) {
     return { ok: false, reason: `Fabricated citations: ${fabricated.join(", ")}` };
   }
-
-  // Tier 3: Pinned fresh-instance LLM judge (avoid moving aliases to prevent judge drift)
-  const judgeResponse = await client.messages.create({
-    model: "claude-haiku-5-5", // Pin exact model ID in production CI
+  const judge = await client.messages.create({
+    model: "claude-haiku-5-5",
     max_tokens: 150,
-    messages: [
-      {
-        role: "user",
-        content: `Grade accuracy for Q: ${question}\nA: ${parsed.answer}\nReturn PASS or FAIL.`,
-      },
-    ],
+    messages: [{ role: "user", content: `Grade Q: ${question}\nA: ${parsed.answer}\nReturn PASS or FAIL.` }],
   });
-  // Filter by block.type === "text" rather than indexing content[0]
-  const textBlock = judgeResponse.content.find((block) => block.type === "text");
-  const verdictText = textBlock?.type === "text" ? textBlock.text : "FAIL";
-  return { ok: verdictText.includes("PASS"), reason: verdictText };
+  const textBlock = judge.content.find((b) => b.type === "text");
+  const verdict = textBlock?.type === "text" ? textBlock.text : "FAIL";
+  return { ok: verdict.includes("PASS"), reason: verdict };
 }
 ```
+
+</details>
 
 ### Example 5: Worked Trace Inspection (Isolating Integration vs. Model Failures)
 
@@ -526,7 +410,7 @@ With the concrete Python patterns and trace-inspection steps in place, use the d
 1. **Flip 1 — Coding Exploration to Production Support:**
    Suppose an internal developer tool uses `pass@5`, where an engineer picks from 5 generated patches. If you turn it into an automated self-healing bot with no human selector, **flip the release metric from `pass@k` to `pass^k`**. That gates every automated run for consistency.
 2. **Flip 2 — Format Drift Under `stop_reason == "max_tokens"`:**
-   *If* a trace shows `Format Drift` with `stop_reason == "max_tokens"` instead of `"end_turn"`, **do not rewrite the JSON prompt**. Instead, increase `max_tokens`, and enforce structured output via `output_config={"format": ...}` or `.parse()`.
+   *If* a trace shows `Format Drift` with `stop_reason == "max_tokens"` instead of `"end_turn"`, **do not rewrite the JSON prompt**. Instead, increase `max_tokens` and enforce structured output (see [Domain 2](./D2-Applications-and-Integration.md) and [Domain 6](./D6-Prompt-and-Context-Engineering.md)).
 3. **Flip 3 — Pairwise Judge Position Bias:**
    Suppose human calibration shows your pairwise LLM judge picks Option A `78%` of the time regardless of quality. Do not trust single-order scoring. **Swap A/B order across two passes** and require agreement, or score independently against a rubric.
 4. **Flip 4 — Hallucination With `retrieved_chunks == []`:**
@@ -544,7 +428,7 @@ When an evaluation gate fails or live production metrics degrade, map the observ
 | `CI` eval gate passes even though citations point to non-existent document IDs | Eval suite only checks non-empty `"citations"` or uses a permissive LLM judge | Tier 1 test assertions vs. `valid_doc_ids` | Missing **deterministic Tier 1 citation-ID check** | Add `unittest` assertion verifying `cited_ids <= retrieved_doc_ids` | Delegating deterministic ID checks to an LLM judge |
 | Customer-facing refund bot fails 40% of live runs despite `pass@5 = 99%` | Team gated release on `pass@5` (`p=0.60` gives `1 - 0.4^5 = 99%`) | Per-run pass rate (`p`) vs. `pass^5` ($p^5 = 7.8\%$) | Wrong consistency metric for single-shot live users | Gate customer-facing automation on **`pass^k`** and raise per-run reliability | Reporting `pass@5` for a workflow without human selection |
 | LLM judge scores shift suddenly without any prompt or code change | Judge used an unpinned moving model alias (`claude-sonnet-latest`) | Judge config model string & historical κ trend | **Judge drift** from unpinned model update | **Pin the judge model snapshot** and re-run human κ calibration | Assuming LLM judge behavior is static across unpinned aliases |
-| Output JSON is truncated before closing `}` | `max_tokens` too low for response length | `stop_reason == "max_tokens"` in API trace | **Truncation (`max_tokens`)**, not prompt ambiguity | Increase `max_tokens` and use `output_config={"format": ...}` / `.parse()` | Rewriting JSON instructions when `stop_reason == "max_tokens"` |
+| Output JSON is truncated before closing `}` | `max_tokens` too low for response length | `stop_reason == "max_tokens"` in API trace | **Truncation (`max_tokens`)**, not prompt ambiguity | Increase `max_tokens` and enforce structured output ([Domain 2](./D2-Applications-and-Integration.md)) | Rewriting JSON instructions when `stop_reason == "max_tokens"` |
 | Pass rate looks `100%` in dev, then collapses in production | **Evaluating with too few examples** (e.g., 5–10 cherry-picked prompts) | Sample size `n` and confidence interval width | Insufficient statistical power and missing edge/adversarial cases | Expand golden set (`n >= 50`–`100+` stratified across happy path, edge, adversarial) | Shipping a prompt edit after testing only 5 happy-path examples |
 | **Using only average scores** hides severe failures on critical cases | Reporting a single global mean across heterogeneous tasks | Per-slice pass rates (happy path, edge cases, adversarial/canary, high-risk workflows) | Aggregate average masks localized slice regression | Report **slice-level metrics** and enforce minimum pass-rate gates per critical slice | Shipping a prompt or model upgrade solely because the overall average rose |
 | Eval score rises while customer escalations increase | **Optimizing for a metric that does not represent business quality (Goodhart's Law)** | Correlation between proxy metric (length, Recall-Oriented Understudy for Gisting Evaluation (`ROUGE`), uncalibrated judge) and human Customer Satisfaction (`CSAT`)/resolution | Metric gaming / proxy-objective mismatch | Tie release gates to business-aligned rubrics, `Precision`/`Recall`, and human spot-checks | Tuning prompts to maximize a proxy score without validating real user outcomes |
@@ -553,11 +437,10 @@ When an evaluation gate fails or live production metrics degrade, map the observ
 
 ## 8. What Candidates Commonly Confuse
 
-Many Domain 4 exam questions pair two closely related concepts as distractors; review these five pairs side by side so you can separate them immediately.
+These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pass^k`, `Precision` vs. `Recall`, `Outcome` vs. `Transcript`, Simpson's Paradox, and same-chat vs. fresh-instance judge, see [Exam Distractors & Lookalikes](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-4-eval-testing--debugging-10)):
 
 | Concept A | Concept B | Difference | How to identify in a scenario | Memory aid |
 |---|---|---|---|---|
-| **`pass@k`** | **`pass^k`** | `pass@k` = at least 1 of `k` succeeds; `pass^k` = all `k` attempts succeed. | Human picks 1 of `k` drafts (`pass@k`) vs. automated customer workflow (`pass^k`). | `pass@k` measures whether at least one attempt succeeds, whereas `pass^k` requires every single attempt to succeed. |
 | **Regression Eval** | **Capability Eval** | Regression evals guard known-good baseline (`~100%` gate); Capability evals measure headroom on harder tasks (`60%–80%`). | Look for *"must not break existing behavior on PR"* vs. *"benchmark stretch goals"*. | Regression evals protect your `~100%` baseline floor, while capability evals measure headroom on harder tasks. |
 | **Integration-Layer Bug** | **Model-Output Bug** | Integration bug = wrong/empty context, dropped `tool_result`, or low `max_tokens`; Model bug = hallucinated despite valid context. | Inspect `retrieved_chunks`, `stop_reason`, and `messages` before blaming the model. | Always inspect the trace payload and retrieved context before editing the prompt. |
 | **Tier 1 Deterministic Check** | **Tier 3 LLM-as-Judge** | Tier 1 verifies exact rules (JSON, keys, citation IDs) in `unittest`; Tier 3 grades open-ended semantics. | Can Python assert it with `100%` precision? If yes, use Tier 1. | Run fast deterministic checks first, and reserve LLM-as-judge grading for open-ended quality. |

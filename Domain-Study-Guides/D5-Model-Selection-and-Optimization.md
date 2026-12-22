@@ -21,7 +21,7 @@ Domain 5 accounts for **12%** of scored items on the Claude Certified Developer 
 ## 2. Prerequisites & Exam Focus
 
 Before studying Domain 5, make sure you are comfortable with Messages API token accounting (`usage` counters, input/output multipliers) and Python `anthropic>=2.14.0`. On `CCDV-F`, this domain tests **quantitative reasoning** across:
-- **🧠 Adaptive thinking:** `thinking={"type": "adaptive"}` with `output_config.effort`, rejecting legacy `budget_tokens` and `temperature`/`top_p`/`top_k` on `4.7+`/`5.x`.
+- **🧠 Adaptive thinking:** `thinking={"type": "adaptive"}` with `output_config.effort` on `4.7+`/`5.x` (see [Section 4.1](#41-generation-mechanics-and-model-options)).
 - **📈 Price cliffs:** The `Haiku 5.5` `> 100K` **`5x`** price cliff.
 - **⚡ Prompt caching:** Exact `Tools -> System -> Messages` cache floors (`512` / `1,024` / `2,048` / `4,096`) and cache-aware `ITPM`.
 - **🔁 Safe upgrades:** Regression-gated model cutovers.
@@ -89,7 +89,7 @@ Older Claude models (`4.5`, `4.6`) accepted a manual `thinking={"type": "enabled
 Instead, enable **`thinking={"type": "adaptive"}`** and steer reasoning depth with **`output_config={"effort": "low" | "medium" | "high" | "xhigh" | "max"}`**:
 - **Mechanism:** Claude dynamically decides whether and how much to think based on prompt complexity, capped by your `effort` setting (`opus-5-5` and `haiku-5-5` default to `"medium"`).
 - **Trade-offs:** `"low"` minimizes TTFT and output token spend for classification or routing; `"high"`, `"xhigh"`, or `"max"` improves multi-step code synthesis and edge-case debugging at the cost of higher latency and thinking-token billing.
-- **Tool-choice constraint (`HTTP 400`):** When thinking is enabled, only `tool_choice="auto"` or `tool_choice="none"` is valid—forcing a tool with `tool_choice="any"` or `{"type": "tool", ...}` returns **HTTP `400`**.
+- **Tool-choice constraint (`HTTP 400`):** When thinking is enabled, only `tool_choice="auto"` or `tool_choice="none"` is valid—forcing a tool with `tool_choice="any"` or `{"type": "tool", ...}` returns **HTTP `400`** (see [Domain 8: Tools and MCP](./D8-Tools-and-MCP.md) for `tool_choice` modes).
 
 | Option | What It Means | Accepted Values / `4.7+` & `5.x` Rule |
 |---|---|---|
@@ -171,7 +171,7 @@ Anthropic manages every released model snapshot through **four lifecycle stages*
 
 - **Pin exact dated model IDs in production:** Never deploy floating aliases in production services; dated IDs prevent silent behavior shifts in tool calling, formatting, or refusal boundaries.
 - **Track retirement dates and cloud-provider schedules:** For example, on Anthropic's first-party API, **`claude-sonnet-4-5-20250929` retired on `2026-11-30`**, and **`claude-opus-4-5-20251101` is deprecated and retires on `2027-01-22`**. Note that **Amazon Bedrock and Google Cloud Vertex AI** maintain independent lifecycle and retirement schedules for hosted Claude models, so always verify dates against your active deployment platform.
-- **Regression-gated model cutover:** Before switching a production service to a newer model (such as `opus-4-5` to `opus-5-5` or `sonnet-5-5`), run your golden evaluation suite first. Verify accuracy, structured output adherence, and latency Service Level Agreements (`SLAs`). Also check parameter compatibility by replacing `budget_tokens` with `adaptive` thinking and removing any `temperature`, `top_p`, or `top_k`.
+- **Regression-gated model cutover:** Before switching a production service to a newer model (such as `opus-4-5` to `opus-5-5` or `sonnet-5-5`), run your golden evaluation suite first (see [Domain 4: Eval, Testing, and Debugging](./D4-Eval-Testing-and-Debugging.md) for eval methodology and regression gates). Verify accuracy, structured output adherence, and latency Service Level Agreements (`SLAs`), and replace `budget_tokens` with `adaptive` thinking while removing any `temperature`, `top_p`, or `top_k`.
 - **Tuning `effort` against `p95` latency:** When tuning reasoning depth, **step `output_config.effort` upward (`low` -> `medium` -> `high`) on your golden eval set**. Stop at the lowest setting that meets your accuracy bar and keeps 95th-percentile (`p95`) latency within your SLA. Do not default to `"max"` or a higher-cost tier.
 
 *References: [Models Overview](https://platform.claude.com/docs/en/models/overview) · [Model Deprecations](https://platform.claude.com/docs/en/about-claude/models/model-deprecations) · [Pricing & Tier Cliffs](https://platform.claude.com/docs/en/models-and-pricing/pricing)*
@@ -222,30 +222,15 @@ Cumulative tokens from the start of the request up to a breakpoint must meet the
 
 ```python
 # INVALID: placing cache_control on the dynamic user message yields a 0% cache hit rate
-broken_cache_response = client.messages.create(
-    model="claude-sonnet-5-5",
-    max_tokens=512,
-    tools=static_tools,
-    system=[{"type": "text", "text": static_policy}],
-    messages=[
-        {
-            "role": "user",
-            # Every unique query changes the prefix before this breakpoint, forcing 100% cache writes
-            "content": [{"type": "text", "text": dynamic_user_query, "cache_control": {"type": "ephemeral"}}],
-        }
-    ],
-)
+# client.messages.create(..., messages=[{"role": "user", "content": [{"type": "text", "text": query, "cache_control": {"type": "ephemeral"}}]}])
 
 # VALID: layer Tools -> System -> Messages breakpoints before dynamic user input
 layered_cache_response = client.messages.create(
     model="claude-sonnet-5-5",
     max_tokens=512,
-    # Breakpoint 1 marks the static tool schema prefix (hashed first in Tools -> System -> Messages order)
-    tools=[*static_tools[:-1], {**static_tools[-1], "cache_control": {"type": "ephemeral"}}],
-    # Breakpoint 2 isolates periodic policy text so tool schemas stay cached even when policy updates
-    system=[{"type": "text", "text": static_policy, "cache_control": {"type": "ephemeral"}}],
-    # Leave per-request user queries uncached so the static prefix hits at 0.05x input cost
-    messages=[{"role": "user", "content": dynamic_user_query}],
+    tools=[*static_tools[:-1], {**static_tools[-1], "cache_control": {"type": "ephemeral"}}],  # Breakpoint 1
+    system=[{"type": "text", "text": static_policy, "cache_control": {"type": "ephemeral"}}],  # Breakpoint 2
+    messages=[{"role": "user", "content": dynamic_user_query}],  # Uncached per-request tail
 )
 ```
 
@@ -367,50 +352,17 @@ result = validate_cache_breakpoints(blocks, "claude-sonnet-5-5")
 assert result.valid and result.effective_cached_tokens == 1700
 ```
 
-In a live Messages API call, you apply `cache_control={"type": "ephemeral"}` to the static system block and the periodic policy block, while leaving the trailing `user_question` uncached:
+After dispatching a layered-cache request (using the `Tools -> System -> Messages` pattern from [Section 4.3](#43-cost-diagnosis-and-layered-prompt-caching)), verify cache activation and hit rate from `response.usage`:
 
 ```python
-import anthropic
-
-
-def query_with_layered_cache(policy_text: str, user_question: str) -> dict[str, int | str]:
-    """Send a layered-cache request and return text plus cache usage telemetry."""
-    client = anthropic.Anthropic()
-    response = client.messages.create(
-        model="claude-sonnet-5-5",
-        max_tokens=512,
-        output_config={"effort": "medium"},  # Keep constant across turns to avoid busting cache
-        system=[
-            {
-                "type": "text",
-                "text": "You are a policy analyst. Answer strictly from the policy document.",
-                "cache_control": {"type": "ephemeral"},  # Breakpoint 1: static system instructions
-            }
-        ],
-        messages=[
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": f"<policy>{policy_text}</policy>",
-                        "cache_control": {"type": "ephemeral"},  # Breakpoint 2: periodic policy doc
-                    },
-                    {
-                        "type": "text",
-                        "text": f"<question>{user_question}</question>",  # Uncached per-request query
-                    },
-                ],
-            }
-        ],
-    )
-    answer = next(block.text for block in response.content if block.type == "text")
-    return {
-        "answer": answer,
-        # Default to 0 because usage cache fields may be None when caching does not activate
-        "cache_creation_input_tokens": response.usage.cache_creation_input_tokens or 0,
-        "cache_read_input_tokens": response.usage.cache_read_input_tokens or 0,
-    }
+def summarize_cache_usage(usage: dict[str, int | None]) -> dict[str, float | int]:
+    """Compute total input tokens and cache hit rate from response.usage."""
+    uncached = usage.get("input_tokens") or 0
+    written = usage.get("cache_creation_input_tokens") or 0
+    read = usage.get("cache_read_input_tokens") or 0
+    total_input = uncached + written + read
+    hit_rate = (read / total_input) if total_input else 0.0
+    return {"total_input": total_input, "cache_write": written, "cache_read": read, "hit_rate": round(hit_rate, 3)}
 ```
 
 #### Sample Cache Write vs. Cache Read `usage` Responses
@@ -449,39 +401,30 @@ Compare `response.usage` across Turn 1 (cold cache write) and Turn 2 (warm cache
 
 ### 5.3 Batch Processing (`0.5x`) Stacked with Prompt Caching & TypeScript Parity
 
-When a workload can tolerate a 24-hour asynchronous turnaround (for example, nightly document classification or bulk evaluation), submit requests via `client.messages.batches.create(...)` to get a **`50%` (`0.5x`) discount** on all input, cache, and output tokens. Including `cache_control={"type": "ephemeral"}` on the shared `system` prefix stacks prompt caching (`0.05x`–`0.1x` reads) with the `0.5x` batch discount, while `custom_id` supports per-tenant or per-feature cost attribution:
+When a workload can tolerate asynchronous turnaround (for example, nightly document classification or bulk evaluation), submit requests via `client.messages.batches.create(...)` for a **`50%` (`0.5x`) discount** on all input, cache, and output tokens (see [Domain 2: Applications and Integration](./D2-Applications-and-Integration.md) for general Batch API operational limits such as `100K` requests / `256 MB`, 24-hour SLA, 29-day retention, and no `ZDR`). Including `cache_control={"type": "ephemeral"}` on the shared `system` prefix stacks prompt caching (`0.05x`–`0.1x` reads) with the `0.5x` batch discount, while `custom_id` supports per-tenant cost attribution:
 
 ```python
 import anthropic
 
 
 def submit_cached_batch(policy_text: str, tickets: list[dict[str, str]]) -> str:
-    """Submit a Message Batch that stacks 0.5x batch pricing with prompt caching."""
+    """Submit a Message Batch stacking 0.5x batch pricing with prompt caching."""
     client = anthropic.Anthropic()
     requests = [
         {
-            # Encode tenant_id in custom_id so JSONL batch results support per-tenant cost attribution
-            "custom_id": f"{item['tenant_id']}::{item['ticket_id']}",
+            "custom_id": f"{item['tenant_id']}::{item['ticket_id']}",  # Attribution key in JSONL output
             "params": {
                 "model": "claude-sonnet-5-5",
                 "max_tokens": 256,
                 "thinking": {"type": "adaptive"},
-                "output_config": {"effort": "low"},  # Keep thinking spend bounded across bulk items
-                "system": [
-                    {
-                        "type": "text",
-                        "text": f"Classify the ticket against this policy:\n{policy_text}",
-                        # Stacks 0.05x cache reads on top of the 0.5x Batch API discount
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
+                "output_config": {"effort": "low"},
+                "system": [{"type": "text", "text": f"Classify against policy:\n{policy_text}", "cache_control": {"type": "ephemeral"}}],
                 "messages": [{"role": "user", "content": item["text"]}],
             },
         }
         for item in tickets
     ]
-    batch = client.messages.batches.create(requests=requests)
-    return batch.id
+    return client.messages.batches.create(requests=requests).id
 ```
 
 When polling `client.messages.batches.retrieve(batch_id)` until `processing_status == "ended"`, each line in the downloaded JSONL results file has a `custom_id` and a `result` envelope:
@@ -502,7 +445,8 @@ When polling `client.messages.batches.retrieve(batch_id)` until `processing_stat
 
 Check `result.type == "succeeded"` (handling `"errored"`, `"canceled"`, or `"expired"` separately) and verify `message.stop_reason == "end_turn"` before attributing `message.usage` to `custom_id`.
 
-For polyglot TypeScript services using `@anthropic-ai/sdk`, the exact same batch and adaptive-thinking structure applies:
+<details>
+<summary>TypeScript parity snippet (<code>@anthropic-ai/sdk</code>)</summary>
 
 ```typescript
 import Anthropic from "@anthropic-ai/sdk";
@@ -526,6 +470,8 @@ const batch = await client.messages.batches.create({
   ],
 });
 ```
+
+</details>
 
 ---
 
@@ -559,8 +505,7 @@ Once your implementation moves into testing and production, most Domain 5 debugg
 
 | Symptom | Likely causes | Evidence to inspect | Correct diagnosis | Recommended fix | Exam trap |
 |---|---|---|---|---|---|
-| **HTTP `400` on `messages.create()` after upgrading to `5.5`** | Request still passes `thinking={"type": "enabled", "budget_tokens": ...}` | Request payload & `400` error message | `4.7+` and `5.x` reject manual `budget_tokens` | Switch to `thinking={"type": "adaptive"}` + `output_config={"effort": ...}` | Assuming `budget_tokens` is still valid on `5.x` |
-| **HTTP `400 invalid_request_error` with `temperature`, `top_p`, or `top_k`** | Passing sampling parameters to a thinking request or a `4.7+`/`5.x` model | Request payload & `400 invalid_request_error` message | `temperature`, `top_p`, and `top_k` are incompatible with thinking modes and `4.7+`/`5.x` models | Remove `temperature`/`top_p`/`top_k`; steer reasoning with `output_config.effort` and structure with `output_config.format` / prompt constraints | Trying to set `temperature=0` on `claude-sonnet-5-5` or alongside `thinking` |
+| **HTTP `400` after upgrading to `4.7+`/`5.x` or enabling thinking** | Legacy `thinking.budget_tokens` or sampling params (`temperature`, `top_p`, `top_k`) | Request payload & `400` error message | Both are rejected on `4.7+`/`5.x` and thinking modes ([Section 4.1](#41-generation-mechanics-and-model-options)) | Use `thinking={"type": "adaptive"}` + `output_config.effort`; drop sampling params and use `output_config.format` | Carrying `4.5`/`4.6` config forward unchanged |
 | **`cache_read_input_tokens` stays `0` despite `cache_control`** | Prefix under model's minimum floor (`512`/`1,024`/`2,048`/`4,096`), or breakpoint placed after per-request user text | `usage.cache_creation_input_tokens`, `usage.cache_read_input_tokens`, token count before breakpoint | Prefix either fails minimum floor or changes bytes every call | Reorder `Tools -> System -> Messages`, move breakpoint before user text, meet floor | Putting `cache_control` at the end of `messages` |
 | **Sudden `5x` bill jump on `claude-haiku-5-5`** | Prompt length crossed `100K` input tokens | `usage.input_tokens` per request | Haiku `5.5` hits a `5x` pricing cliff above `100K` tokens | Prune/retrieve context under `100K` or switch to `claude-sonnet-5-5` | Thinking Haiku is always cheaper than Sonnet at any length |
 | **Cache invalidates mid-conversation** | Toggling `output_config.effort`, `citations`, or `tool_choice` between turns | Request diffs across turns + `cache_creation_input_tokens` spikes | Parameter change altered prefix framing | Keep `effort`, `citations`, and `tool_choice` constant across cached turns | Blaming the 5-minute TTL when parameters changed |
@@ -573,15 +518,12 @@ Once your implementation moves into testing and production, most Domain 5 debugg
 
 ## 8. What Candidates Commonly Confuse
 
-Even after mastering individual API flags, exam scenarios often pair two similar-sounding controls or caching mechanisms as distractors. Use the comparisons below to separate look-alike concepts quickly under exam time pressure.
+Even after mastering individual API flags, exam scenarios often pair two similar-sounding controls or caching mechanisms as distractors. Below are the two Domain 5-specific caching distinctions; see [Exam Distractors & Look-Alikes (Domain 5)](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-5-model-selection--optimization-12) for the full comparison table (including `budget_tokens` vs. `effort`, `temperature` vs. `effort`/`format`, and Batch vs. Caching).
 
 | Concept A | Concept B | Difference | How to identify in a scenario | Memory aid |
 |---|---|---|---|---|
-| **`thinking.budget_tokens`** | **`output_config.effort`** | `budget_tokens` is a hard token cap (`4.5`/`4.6` only; returns HTTP `400` on `4.7+`/`5.x`); `effort` steers adaptive thinking (`low` through `max`) | Scenario mentions `claude-sonnet-5-5` or `4.7+` returning `400` on thinking config | Modern `5.x` models require adaptive thinking with `effort`, whereas `budget_tokens` triggers HTTP `400`. |
-| **`temperature` / `top_p` / `top_k`** | **`output_config.effort` & `output_config.format`** | Sampling knobs only work on non-thinking `4.5`/`4.6` requests and return `400 invalid_request_error` on thinking modes and `4.7+`/`5.x`; `effort` + `format`/prompt constraints steer modern models | Scenario migrates a `temperature=0` extraction call to `claude-sonnet-5-5` or enables thinking and hits `400` | Drop `temperature`/`top_p`/`top_k` on `4.7+`/`5.x` and thinking requests; use `effort` and `format` instead. |
 | **Static Breakpoint** | **Rolling Breakpoint** | Static caches `Tools + System` once; rolling advances onto the latest stable turn in multi-turn chat | Scenario describes a 20-turn session whose input cost grows quadratically | Use static breakpoints for single-turn prompts, and add a rolling breakpoint for multi-turn conversations. |
 | **`512` Cache Floor** | **`4,096` Cache Floor** | `512` applies to `5.2`/`5.5` models; `4,096` applies to `opus-4-5`, `opus-4-6`, and `haiku-4-5` (`1,024` for `sonnet-4-6`/`4-8`/`5`; `2,048` for `opus-4-7`) | Scenario gives an exact model ID and a `1,500`-token static prompt with `0` cache hits | Remember the four cache floors: `512` for `5.5`, `1,024` for Sonnet `4.6`/`5`, `2,048` for Opus `4.7`, and `4,096` for `4.5`. |
-| **Batch API (`0.5x`)** | **Prompt Caching (`0.05x`–`0.1x`)** | Batch is async (up to 24h) for `50%` off; caching is sync/async prefix reuse for `90%–95%` off—and they stack | Scenario asks whether to use Batch or Caching for a 2-second SLA endpoint | The Batch API requires 24-hour latency tolerance, while prompt caching works in real time and stacks with Batch. |
 
 ---
 
@@ -594,14 +536,14 @@ To lock in these distinctions before moving to hands-on labs, test yourself on t
 1. **Active Recall:** What are the exact four minimum cacheable token floors across Claude model families, and which models get a `0.05x` cache read multiplier instead of `0.1x`?
 2. **Scenario Drill:** A team sends `135,000` input tokens per call to `claude-haiku-5-5` for document triage and wonders why their bill jumped dramatically compared to `80,000`-token calls. What happened, and what are the two fixes?
 3. **Diagnostic Drill:** Your `claude-opus-4-7` service has a `1,600`-token static system prompt with `cache_control={"type": "ephemeral"}`, yet `cache_creation_input_tokens` and `cache_read_input_tokens` are both `0`. Why?
-4. **Teach-Back Prompt:** Explain in 3–4 plain sentences why `temperature=0` (on non-thinking `4.5`/`4.6` models) does not guarantee bitwise-identical outputs, why `temperature`/`top_p`/`top_k` fail on `4.7+`/`5.x` models, and how an engineer should make downstream parsing reliable.
+4. **Teach-Back Prompt:** Explain in 2–3 plain sentences why `temperature=0` (on non-thinking `4.5`/`4.6` models) does not guarantee bitwise-identical outputs, and how an engineer should enforce reliable structured output on `4.7+`/`5.x`.
 
 ### Active Recall Answer Key
 
 1. **Minimum floors:** `512` (`claude-fable-5-2`, `opus-5-5`, `sonnet-5-5`, `haiku-5-5`), `1,024` (`sonnet-4-6`, `sonnet-4-8`, `sonnet-5`), `2,048` (`opus-4-7`), `4,096` (`opus-4-5`, `opus-4-6`, `haiku-4-5`). **Read multiplier:** `0.05x` on `sonnet-5-5` and `opus-5-5`; `0.1x` on `haiku-5-5` and `4.x` models.
 2. **Haiku 5.5 `>100K` cliff:** Crossing `100K` input tokens triggers a `5x` pricing cliff on `claude-haiku-5-5`. Fix by either trimming/retrieving context below `100K` tokens or evaluating `claude-sonnet-5-5`.
 3. **Below floor:** `claude-opus-4-7` requires a **`2,048`-token** minimum prefix floor. A `1,600`-token prefix silently skips caching.
-4. **Non-determinism & `4.7+`/`5.x` sampling rule:** On non-thinking `4.5`/`4.6` models, parallel GPU floating-point reductions are non-associative, and dynamic batching or MoE routing can flip near-tie token probabilities even at `temperature=0`. On `4.7+`/`5.x` models and any thinking-enabled request, `temperature`, `top_p`, and `top_k` are rejected with `400 invalid_request_error`. In all cases, enforce structural reliability with `output_config={"format": ...}`, `output_config.effort`, and code-level schema validation.
+4. **Non-determinism & structured reliability:** Even at `temperature=0` on non-thinking `4.5`/`4.6` models, parallel GPU floating-point reductions are non-associative and dynamic batching or MoE routing can flip near-tie token probabilities. On `4.7+`/`5.x` models (where sampling knobs are rejected per [Section 4.1](#41-generation-mechanics-and-model-options)), enforce structural reliability with `output_config={"format": ...}`, `output_config.effort`, and code-level schema validation.
 
 ---
 

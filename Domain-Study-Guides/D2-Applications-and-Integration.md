@@ -78,8 +78,7 @@ Every Messages API call follows a standard client-server HTTPS boundary (`POST /
 Because `POST /v1/messages` is completely stateless, Anthropic's servers do not remember what you or Claude said two seconds ago. Your application must store the conversation locally and resend the entire `messages` history on every turn, keeping `user` and `assistant` roles strictly alternating.
 
 - **Stateless `messages` array:** Every request carries a top-level `system` prompt (optional), `messages` (strictly alternating `user` -> `assistant` -> `user`), and execution parameters (`max_tokens`, `thinking`, `output_config`, `cache_control`).
-- **Assistant prefill removal (`4.6+`):** Sending a trailing `assistant` message to "prefill" the start of Claude's reply returns **HTTP `400`** on Claude `4.6+` and `5.x`. Use `output_config={"format": ...}` or explicit `system` instructions instead.
-- **Adaptive thinking (`4.7+` / `5.x`):** Claude `4.7+` and `5.x` reject legacy `thinking={"type": "enabled", "budget_tokens": ...}` with **HTTP `400`**. Use `thinking={"type": "adaptive"}` paired with `output_config={"effort": "low" | "medium" | "high" | "xhigh" | "max"}`.
+- **API compatibility (`HTTP 400`):** Claude `4.6+` rejects trailing `assistant` prefill with `HTTP 400`, and Claude `4.7+`/`5.x` reject legacy `thinking={"type": "enabled", "budget_tokens": ...}` with `HTTP 400`—use `thinking={"type": "adaptive"}` paired with `output_config={"effort": ...}` instead. *(See [D5: Reasoning Effort & Adaptive Thinking](./D5-Model-Selection-and-Optimization.md) for effort tiers and migration rules.)*
 - **Tool-use handshake:** When Claude returns `stop_reason == "tool_use"`, its `assistant` message contains one or more `tool_use` blocks, each with a unique `id`. Your code must execute those tools and send a **new `user` turn** whose `tool_result` blocks reference **every single `tool_use_id`** before any new `text` block. Dropping an ID or breaking `user`/`assistant` alternation triggers an immediate HTTP `400`. To restrict Claude to **at most one** tool call per turn when your loop cannot handle concurrent calls, set `tool_choice={"type": "auto", "disable_parallel_tool_use": True}`.
 - **Content-block indexing trap:** Never assume `response.content[0]` is a `TextBlock`. With `thinking` enabled or during `tool_use`, `content[0]` may be a `ThinkingBlock` or `ToolUseBlock`—always filter by `block.type`.
 
@@ -146,7 +145,7 @@ elif response.stop_reason == "refusal":
 Prompting alone cannot guarantee valid JSON under complex nesting, so Structured Outputs use **constrained decoding**—the sampler masks out any token that would violate your compiled JSON Schema grammar. Setting `additionalProperties: false` on every object schema prevents the model from inventing unrequested keys, ensuring deterministic downstream parsing:
 
 - On `client.messages.create()`, pass `output_config={"format": {"type": "json_schema", "schema": ...}}` (with `strict: true` / `additionalProperties: false`).
-- On `client.messages.parse()` or `client.messages.stream()`, pass `output_format=YourPydanticModel` and read `response.parsed_output`.
+- On `client.messages.parse()` or `client.messages.stream()`, pass `output_format=YourPydanticModel` and read `response.parsed_output`. *(See [D6: Structured Outputs & Schema Design](./D6-Prompt-and-Context-Engineering.md) for deep schema rules, optional fields, and defensive parsing.)*
 - 🚨 **Verified Anthropic constraint:** `output_config={"format": ...}` is **incompatible with Citations**—combining both in the same request returns HTTP `400`. ([Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs))
 
 ```python
@@ -189,9 +188,7 @@ image_block = {
 ```
 
 #### Prompt Caching in the Messages API
-Your application may repeatedly send identical long system instructions, tool schemas, or shared policy documents. **Prompt caching** lets Anthropic's servers reuse the Key-Value (`KV`) cache from prior requests instead of recomputing it. This cuts input token cost by up to `90%`–`95%` and reduces Time to First Token (`TTFT`). You can enable caching in two ways:
-- **Automatic Caching:** Pass top-level `cache_control={"type": "ephemeral"}` on `client.messages.create(...)` so the API automatically places and advances a cache breakpoint on the latest cacheable block.
-- **Explicit Breakpoints:** Attach `"cache_control": {"type": "ephemeral"}` (or `{"type": "ephemeral", "ttl": "1h"}`) to specific blocks in the fixed prefix order **`Tools -> System -> Messages`** (up to `4` breakpoints). Static prefixes must meet the model's minimum token floor (for example, `512` tokens on Claude `5.5` models) or caching will not activate. *(See [D5: Cost Diagnosis and Layered Prompt Caching](./D5-Model-Selection-and-Optimization.md#43-cost-diagnosis-and-layered-prompt-caching) for full multiplier tables and break-even math.)*
+Your application may repeatedly send identical long system instructions, tool schemas, or shared policy documents. **Prompt caching** lets Anthropic's servers reuse the Key-Value (`KV`) cache from prior requests via either automatic top-level `cache_control={"type": "ephemeral"}` or explicit breakpoints in the fixed prefix order **`Tools -> System -> Messages`** (up to `4` breakpoints). Always inspect `response.usage` (`input_tokens + cache_creation_input_tokens + cache_read_input_tokens`) for accurate token accounting, and see [D5: Cost Diagnosis and Layered Prompt Caching](./D5-Model-Selection-and-Optimization.md#43-cost-diagnosis-and-layered-prompt-caching) for minimum token floors, `TTL` options, and write/read multipliers.
 
 #### Realtime Messages API vs. Message Batches API
 
@@ -273,26 +270,15 @@ Once your backend boundary is cleanly separated from client surfaces, you need t
 Treat prompts, tool schemas, `CLAUDE.md`, `settings.json`, and plugin manifests with the same rigor as application code across your Software Development Life Cycle (`SDLC`):
 
 1. **Isolate `dev` / `staging` / `prod` Environments & Pin Model Snapshots:** Maintain separate workspaces, API keys, and spend caps per environment so runaway `dev` tests cannot exhaust `prod` rate limits or budgets. Pin exact model snapshot IDs in `staging` and `prod` (for example, tracking retirements such as **`claude-sonnet-4-5-20250929` retired on `2026-11-30`**) rather than relying on unpinned floating aliases in schema-sensitive pipelines.
-2. **Version Prompts, Schemas, `CLAUDE.md`, and `settings.json` in Git:** Store `CLAUDE.md` (persistent project instructions) and `.claude/settings.json` (team-shared permissions and hooks) in Git. Keep prompt templates and tool JSON schemas alongside the Python code that calls them. This decouples definitions from business logic, so you can refactor or A/B test without rewriting orchestration code. Keep personal overrides in `.claude/settings.local.json` (excluded from Git via `.gitignore`) rather than modifying shared `.claude/settings.json` so one developer's local experiment never leaks to teammates or `CI`.
-3. **Manage Plugin Dependencies & `.mcp.json` Explicitly:** Teams often share skills, hooks, slash commands, and `MCP` servers as a versioned **Claude Code Plugin** (`.claude-plugin/plugin.json`). Pin explicit plugin versions and declare required `MCP` servers in `.mcp.json` using `${ENV_VAR}` placeholders. That way, each developer machine or `CI` runner injects its own API tokens at runtime instead of committing secrets to Git. Listing a marketplace and enabling a plugin in `.claude/settings.json` only *declares* it. On a fresh `CI` runner, you must also register the marketplace and run `claude plugin install` at project scope (or bake it into the runner image). Do this before `claude -p` invokes its skills. Updating a plugin version or `settings.json` rule affects every downstream developer and headless `CI` runner that consumes it, so test plugin updates on a branch before rolling them out org-wide.
-4. **Gate Merges in Continuous Integration / Continuous Deployment (`CI/CD`):** Run deterministic `unittest` schema and tool checks on every Pull Request (`PR`). Add deprecated-parameter linters to catch legacy `thinking={"type": "enabled", "budget_tokens": ...}` or trailing `assistant` prefill before `5.x` upgrades. Run headless `claude -p "..." --permission-mode dontAsk` checks too. The `-p` flag runs non-interactively in `CI`, and `dontAsk` auto-denies unapproved tools so jobs never hang. Finally, run golden regression evaluations, then promote changes through `dev`, `staging`, and canary `prod` rollouts.
+2. **Version Workspace Configs & Prompts in Git:** Store `CLAUDE.md`, `.claude/settings.json`, `.mcp.json` (with `${ENV_VAR}` placeholders), and `.claude-plugin/plugin.json` alongside your prompt templates and tool JSON schemas in Git, keeping personal overrides in `.claude/settings.local.json`. For full `CLAUDE.md` hierarchy, permission precedence, and plugin installation mechanics in `CI`, see [D3: Claude Code](./D3-Claude-Code.md).
+3. **Gate Merges in Continuous Integration / Continuous Deployment (`CI/CD`):** Run deterministic `unittest` schema and tool checks on every Pull Request (`PR`). Add deprecated-parameter linters to catch legacy `thinking={"type": "enabled", "budget_tokens": ...}` or trailing `assistant` prefill before `5.x` upgrades. Run headless `claude -p "..." --permission-mode dontAsk` checks too (`-p` runs non-interactively and `dontAsk` auto-denies unapproved tools so jobs never hang), then run golden regression evaluations before promoting through `dev`, `staging`, and canary `prod`.
 
 | Configuration Change | Effect on Local Dev | Effect on Headless `CI` | Effect on Staging / Prod Microservice |
 |---|---|---|---|
 | **Edit `CLAUDE.md` or `.claude/rules/`** | Loaded automatically by Claude Code on next session. | Loaded automatically by `claude -p` in `CI`. | **No effect** unless your backend explicitly reads those files from disk. |
-| **Edit `.claude/settings.json` (e.g., `allow`/`deny` or hooks)** | Changes permissions and hooks for all teammates after `git pull`. | Enforced in `CI` (note: `auto` and `bypassPermissions` are ignored in repo `settings.json`). | **No effect** on raw Messages API services; `claude-agent-sdk` requires `setting_sources=["project"]`. |
+| **Edit `.claude/settings.json` (e.g., `allow`/`deny` or hooks)** | Changes permissions and hooks for all teammates after `git pull`. | Enforced in `CI` (`auto` and `bypassPermissions` are ignored in repo `settings.json`). | **No effect** on raw Messages API services; `claude-agent-sdk` requires `setting_sources=["project"]`. |
 | **Update `.claude-plugin/plugin.json` or `.mcp.json`** | Updates shared skills, hooks, and `MCP` servers for all plugin consumers. | Breaks `CI` immediately if a required `${ENV_VAR}` or `MCP` dependency is missing. | **No effect** unless the production runtime connects to the same `MCP` server. |
 | **Bump pinned `model` ID (e.g., `4.5` -> `5.5`)** | Immediate behavior shift if developer config uses the same pin. | Triggers golden-eval and deprecation gates on the `PR`. | Can trigger **`HTTP 400`** if legacy `budget_tokens` or assistant prefill remain in requests. |
-
-```json
-// .claude-plugin/plugin.json: pin team plugin version and declare dependencies cleanly
-{
-  "name": "payments-sdlc-kit",
-  "version": "1.4.0",
-  "description": "Shared compliance hooks, PR review skill, and Jira MCP config",
-  "mcpServers": "./.mcp.json"
-}
-```
 
 > **Exam Perspective:** When a question asks how a configuration change affects each environment, trace **which runtime actually reads that artifact**. `CLAUDE.md`, `.claude/settings.json`, and plugins govern Claude Code, and they govern `claude-agent-sdk` only when `setting_sources` is configured. Raw Messages API microservices are governed solely by your backend code, environment variables, and pinned `model` IDs.
 
@@ -317,64 +303,33 @@ The official Python SDK (`anthropic>=2.14.0`) defaults to **`max_retries=2`** an
 **Streaming Event & Terminal-Event Defects:** When debugging degraded streaming code, verify three invariants first. (1) Accumulate all `content_block_delta` chunks until **`message_stop`**. Do not exit on `content_block_stop`, which only closes one block such as `thinking` at `index=0`. (2) For streamed tool arguments (`input_json_delta`), accumulate `partial_json` fragments **by block `index`**. Parse JSON only after that block's **`content_block_stop`** arrives. Never call `json.loads` on every delta chunk, because an early fragment can accidentally parse as incomplete valid JSON. (3) Read `stop_reason` from **`message_delta`**. Treat any mid-stream `event: error` (`overloaded_error`, `529`) as a failed request even after an initial `HTTP 200`. Discard partial buffers instead of saving truncated output.
 
 ```python
-from anthropic import RateLimitError
+# INVALID: stops on content_block_stop (truncates multi-block output) and retries spend caps
+if event.type == "content_block_stop":
+    break
+if isinstance(err, RateLimitError):
+    return "retry_with_backoff"
 
-
-# INVALID: exits SSE stream on content_block_stop and retries enforced_spend_limit_reached
-def broken_stream_and_retry(stream_events, rate_limit_error: RateLimitError):
-    """Demonstrate premature SSE termination and futile spend-limit retries."""
-    accumulated_text = []
-    for stream_event in stream_events:
-        if stream_event.type == "content_block_delta" and stream_event.delta.type == "text_delta":
-            accumulated_text.append(stream_event.delta.text)
-        elif stream_event.type == "content_block_stop":
-            # Bug: content_block_stop only ends one block (e.g., ThinkingBlock at index 0)
-            break
-    if isinstance(rate_limit_error, RateLimitError):
-        return "retry_with_backoff"  # Bug: retries even when spend cap is exhausted
-
-
-# VALID: consumes SSE until message_stop, reads message_delta.delta.stop_reason, and halts on spend limit
-def resilient_stream_and_retry(stream_events, rate_limit_error: RateLimitError | None = None):
-    """Consume full SSE stream to message_stop and halt immediately on enforced spend limits."""
-    accumulated_text = []
-    final_stop_reason = None
-    for stream_event in stream_events:
-        if stream_event.type == "content_block_delta" and stream_event.delta.type == "text_delta":
-            accumulated_text.append(stream_event.delta.text)
-        elif stream_event.type == "message_delta":
-            # Terminal stop_reason arrives on message_delta, not content_block_stop
-            final_stop_reason = stream_event.delta.stop_reason
-        elif stream_event.type == "message_stop":
-            break
-    if rate_limit_error is not None:
-        error_payload = str(rate_limit_error)
-        if "enforced_spend_limit_reached" in error_payload:
-            # Spend cap is a hard policy stop; retrying wastes calls until billing/limit is raised
-            raise rate_limit_error
-        return "retry_with_backoff"
-    return "".join(accumulated_text), final_stop_reason
+# VALID: wait for message_stop, read message_delta.delta.stop_reason, and halt on spend cap
+if event.type == "message_delta":
+    stop_reason = event.delta.stop_reason
+elif event.type == "message_stop":
+    break
+if "enforced_spend_limit_reached" in str(err):
+    raise err
 ```
 
-**Why valid is better:** Waiting for `message_stop` and reading `message_delta.delta.stop_reason` prevents truncating multi-block responses right after an initial `ThinkingBlock`, while checking for `enforced_spend_limit_reached` avoids futile retry storms against a hard workspace billing cap.
+**Why valid is better:** Waiting for `message_stop` prevents truncating multi-block responses after an initial `ThinkingBlock`, while halting on `enforced_spend_limit_reached` avoids futile retry storms. *(See [Example 2](#example-2-production-sse-stream-handler--error-classifying-retry-wrapper) for the full production retry wrapper.)*
 
 #### Files API (`file_id` Semantics), Multi-Format Ingestion & Cloud-Provider Parity
 When an application asks multiple follow-up questions about the same large PDF, image, or plain-text file, re-sending base64 bytes on every turn wastes upload bandwidth and slows down requests. On the **first-party Anthropic API**, you can upload the file once via the **Files API (`files-api-2025-04-14`, up to `500 MB`)** and reference its `file_id` across subsequent turns.
 
 > **🔐 What `file_id` Is (and Is Not)**
-> `file_id` is an **opaque, workspace-scoped server reference**—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it. It works only inside Anthropic Messages API `document` or `image` content blocks in the same workspace.
-
-**Four common multi-format ingestion bugs:**
-1. **Missing beta header:** Omitting `files-api-2025-04-14` (sent automatically when you use `client.beta.files.*`).
-2. **Wrong block type:** Sending an image Multipurpose Internet Mail Extensions (`MIME`) type like `image/png` inside `"type": "document"` instead of `"type": "image"`.
-3. **Oversized images:** Passing unresized `> 8000px` images that fail validation.
-4. **Cloud-parity mismatch:** Sending `file_id` to Amazon Bedrock, Google Vertex AI, or Microsoft Foundry, which accept only inline or cloud payloads.
+> `file_id` is an **opaque, workspace-scoped server reference** (`files-api-2025-04-14`, up to `500 MB`)—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it, and it works only inside first-party Anthropic Messages API `document`, `image`, or `container_upload` blocks in the same workspace.
 
 ```python
 uploaded = client.beta.files.upload(file=("contract.pdf", pdf_bytes, "application/pdf"))
 doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.id}}
-# Clean up the workspace-scoped file once processing completes
-client.beta.files.delete(uploaded.id)
+client.beta.files.delete(uploaded.id)  # Clean up workspace-scoped file after processing
 ```
 
 | Multi-Format Ingestion Case | Correct Content Block & API Pattern | Common Defect That Triggers `400` or Bad Output | Recovery / Fix |
@@ -421,8 +376,6 @@ from anthropic import Anthropic
 
 
 class InvoiceSummary(BaseModel):
-    """Target Pydantic schema for constrained-decoding extraction."""
-
     vendor: str
     total_usd: float
     requires_review: bool
@@ -434,69 +387,34 @@ def extract_invoice(raw_text: str) -> InvoiceSummary:
     response = client.messages.parse(
         model="claude-haiku-5-5",
         max_tokens=512,
-        # Claude 4.7+/5.x require adaptive thinking + effort (legacy budget_tokens returns HTTP 400)
         thinking={"type": "adaptive"},
-        output_config={"effort": "low"},
+        output_config={"effort": "low"},  # Never send budget_tokens on 4.7+/5.x
         output_format=InvoiceSummary,
-        messages=[
-            {
-                "role": "user",
-                "content": f"Extract invoice fields from:\n<document>{raw_text}</document>",
-            }
-        ],
+        messages=[{"role": "user", "content": f"Extract invoice:\n<document>{raw_text}</document>"}],
     )
-    # Always verify stop_reason before trusting parsed_output; max_tokens truncates JSON
     if response.stop_reason == "max_tokens":
         raise RuntimeError("Response truncated before schema completed; raise max_tokens.")
     return response.parsed_output
-
-
-if __name__ == "__main__":
-    sample = "Vendor: Acme Cloud Inc. Amount Due: $1,250.00. Status: Pending PO."
-    print(extract_invoice(sample))
 ```
 
 #### Sample Non-Streaming Response Message (`ParsedMessage`)
 
-When `client.messages.parse()` (or `client.messages.create()`) returns HTTP `200`, the response object contains the full block list, `stop_reason`, and `usage` telemetry:
+When `client.messages.parse()` (or `client.messages.create()`) returns HTTP `200`, notice that `content[0]` is a `thinking` block rather than `text`, and `usage` separates uncached and cached input tokens:
 
 ```json
 {
   "id": "msg_01K4...",
-  "type": "message",
-  "role": "assistant",
-  "model": "claude-haiku-5-5",
   "stop_reason": "end_turn",
   "content": [
-    {
-      "type": "thinking",
-      "thinking": "Vendor is Acme Cloud Inc., total is 1250.00, status is Pending PO.",
-      "signature": "EqoBCkgI..."
-    },
-    {
-      "type": "text",
-      "text": "{\"vendor\":\"Acme Cloud Inc.\",\"total_usd\":1250.0,\"requires_review\":true}"
-    }
+    {"type": "thinking", "thinking": "Vendor is Acme Cloud Inc., total is 1250.00."},
+    {"type": "text", "text": "{\"vendor\":\"Acme Cloud Inc.\",\"total_usd\":1250.0,\"requires_review\":true}"}
   ],
-  "parsed_output": {
-    "vendor": "Acme Cloud Inc.",
-    "total_usd": 1250.0,
-    "requires_review": true
-  },
-  "usage": {
-    "input_tokens": 185,
-    "cache_creation_input_tokens": 0,
-    "cache_read_input_tokens": 0,
-    "output_tokens": 74
-  }
+  "parsed_output": {"vendor": "Acme Cloud Inc.", "total_usd": 1250.0, "requires_review": true},
+  "usage": {"input_tokens": 185, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 74}
 }
 ```
 
-Notice that `content[0]` is a `thinking` block, not `text`—this is why indexing `response.content[0].text` fails whenever adaptive thinking is enabled. Always verify `response.stop_reason == "end_turn"` before trusting `response.parsed_output`.
-
-✅ **Why this works:** `.parse(output_format=InvoiceSummary)` merges `output_format` into `output_config["format"]` alongside `effort` under the hood. It enforces the JSON schema via constrained decoding and populates `.parsed_output` directly.
-
-⚠️ **Edge case:** Do not enable Citations alongside structured outputs (`output_config={"format": ...}` or `output_format=`). Doing so causes the API to return HTTP `400`.
+✅ **Why this works:** `.parse(output_format=InvoiceSummary)` merges `output_format` into `output_config["format"]` alongside `effort` under the hood, enforces the schema via constrained decoding, and populates `.parsed_output` directly. Always verify `response.stop_reason == "end_turn"` before trusting `response.parsed_output`.
 
 ### Example 2: Production `SSE` Stream Handler + Error-Classifying Retry Wrapper
 
@@ -514,50 +432,29 @@ from anthropic import Anthropic, APIStatusError, APITimeoutError, RateLimitError
 
 
 def call_with_resilience(
-    client: Anthropic,
-    messages: list[dict[str, Any]],
-    max_attempts: int = 4,
+    client: Anthropic, messages: list[dict[str, Any]], max_attempts: int = 4
 ) -> tuple[str, str | None]:
     """Stream a Messages API call with domain-accurate retry classification."""
     for attempt in range(1, max_attempts + 1):
         text_chunks: list[str] = []
         stop_reason: str | None = None
         saw_message_stop = False
-
         try:
-            with client.messages.stream(
-                model="claude-haiku-5-5",
-                max_tokens=1024,
-                messages=messages,
-            ) as stream:
+            with client.messages.stream(model="claude-haiku-5-5", max_tokens=1024, messages=messages) as stream:
                 for event in stream:
-                    if event.type == "content_block_delta":
-                        if event.delta.type == "text_delta":
-                            text_chunks.append(event.delta.text)
-                        elif event.delta.type == "input_json_delta":
-                            # Accumulate partial_json fragments for streaming tool_use inputs; parse only on content_block_stop.
-                            pass
-                        elif event.delta.type == "thinking_delta":
-                            # Streamed adaptive-thinking reasoning tokens (inspectable, separate from final text).
-                            pass
+                    if event.type == "content_block_delta" and event.delta.type == "text_delta":
+                        text_chunks.append(event.delta.text)
                     elif event.type == "message_delta":
-                        # stop_reason is delivered on message_delta, not message_start
                         stop_reason = getattr(event.delta, "stop_reason", None)
                     elif event.type == "message_stop":
-                        # Only message_stop confirms the full multi-block response finished
                         saw_message_stop = True
                     elif event.type == "error":
-                        # Discard partial buffers on mid-stream error (e.g., 529 overloaded_error)
                         raise RuntimeError(f"Mid-stream SSE error: {event.error}")
-
             if not saw_message_stop:
                 raise RuntimeError("Stream ended before message_stop terminal event.")
             return "".join(text_chunks), stop_reason
-
         except RateLimitError as exc:
-            body_text = str(exc).lower()
-            if "enforced_spend_limit_reached" in body_text:
-                # Hard billing cap: retrying will always fail; alert ops/billing immediately.
+            if "enforced_spend_limit_reached" in str(exc).lower():
                 raise RuntimeError("Workspace spend limit reached; halting retries.") from exc
             if attempt == max_attempts:
                 raise
@@ -565,14 +462,9 @@ def call_with_resilience(
             if attempt == max_attempts:
                 raise
         except APIStatusError as exc:
-            # Retry only transient 529 overloaded / 5xx server errors; fail fast on 400/401/403.
             if exc.status_code not in (500, 502, 503, 529) or attempt == max_attempts:
                 raise
-
-        # Exponential backoff with random jitter prevents synchronized retry storms
-        delay = min(16.0, (2 ** (attempt - 1)) + random.uniform(0.0, 0.5))
-        time.sleep(delay)
-
+        time.sleep(min(16.0, (2 ** (attempt - 1)) + random.uniform(0.0, 0.5)))
     raise RuntimeError("Unreachable retry loop exit.")
 ```
 
@@ -614,24 +506,7 @@ data: {"type":"message_stop"}    <-- Terminal event: full response is complete
 1. **Terminal boundary:** Never break on `content_block_stop`; require `message_stop` (and discard partial buffers if `event: error` arrives).
 2. **`stop_reason` branching:** Read `stop_reason` from `message_delta` (streaming) or `response.stop_reason` (non-streaming). Only `"end_turn"` means Claude finished normally; `"tool_use"` requires executing tools and sending a `user` turn with `tool_result` blocks, `"pause_turn"` requires replaying the assistant turn unchanged, and `"max_tokens"` signals truncation.
 3. **Multi-turn alternation & IDs:** Keep `messages` strictly alternating (`user -> assistant -> user`), preserve `ThinkingBlock` objects verbatim, and answer **every** `tool_use_id` in the immediate next `user` turn before any `text` block.
-4. **Full token accounting & `429` body inspection:** Sum `usage.input_tokens + cache_creation_input_tokens + cache_read_input_tokens`. On HTTP `429`, inspect `error.type`—retry `"rate_limit_error"` with jittered backoff, but **halt immediately** on `"enforced_spend_limit_reached"`:
-   ```json
-   // Retryable 429 vs. non-retryable 429 (halt & alert billing):
-   {
-     "type": "error",
-     "error": {
-       "type": "rate_limit_error",
-       "message": "Rate limit exceeded."
-     }
-   }
-   {
-     "type": "error",
-     "error": {
-       "type": "enforced_spend_limit_reached",
-       "message": "Spend limit reached."
-     }
-   }
-   ```
+4. **Full token accounting & `429` body inspection:** Sum `usage.input_tokens + cache_creation_input_tokens + cache_read_input_tokens`. On HTTP `429`, inspect `error.type`—retry `"rate_limit_error"` with jittered backoff, but **halt immediately** on `"enforced_spend_limit_reached"`.
 
 *(For a pure-stdlib unit-testable `SSE` parser used by the repo's verification suite, see [`cert_diagnostics.py`](../cert_diagnostics.py) `parse_sse_stream`.)*
 
@@ -640,7 +515,6 @@ data: {"type":"message_stop"}    <-- Terminal event: full response is complete
 In asynchronous services (such as `FastAPI` or `asyncio` workers), use `AsyncAnthropic` and `async with client.messages.stream(...)` so network I/O never blocks the event loop. After `message_stop`, inspect `final_msg.usage` to account for **both** uncached and cached input tokens (`input_tokens`, `cache_creation_input_tokens`, and `cache_read_input_tokens`) alongside `output_tokens`.
 
 ```python
-import asyncio
 from anthropic import AsyncAnthropic
 
 
@@ -648,7 +522,6 @@ async def stream_and_account_usage(prompt: str) -> dict[str, int | str | None]:
     """Stream text asynchronously and sum uncached plus cached input tokens."""
     client = AsyncAnthropic()
     chunks: list[str] = []
-
     async with client.messages.stream(
         model="claude-haiku-5-5",
         max_tokens=512,
@@ -656,34 +529,25 @@ async def stream_and_account_usage(prompt: str) -> dict[str, int | str | None]:
     ) as stream:
         async for text in stream.text_stream:
             chunks.append(text)
-        # get_final_message() waits for message_stop so stop_reason and usage are complete
-        final_message = await stream.get_final_message()
+        final_message = await stream.get_final_message()  # Waits for message_stop
 
     usage = final_message.usage
-    # usage.input_tokens excludes cached prefix tokens; add cache write/read counts for true total
     cache_write = getattr(usage, "cache_creation_input_tokens", 0) or 0
     cache_read = getattr(usage, "cache_read_input_tokens", 0) or 0
-    total_input = usage.input_tokens + cache_write + cache_read
-
     return {
         "text": "".join(chunks),
         "stop_reason": final_message.stop_reason,
-        "total_input_tokens": total_input,
+        "total_input_tokens": usage.input_tokens + cache_write + cache_read,
         "output_tokens": usage.output_tokens,
-        "cache_creation_input_tokens": cache_write,
-        "cache_read_input_tokens": cache_read,
     }
-
-
-if __name__ == "__main__":
-    print(asyncio.run(stream_and_account_usage("Summarize HTTP 429 retry rules in one sentence.")))
 ```
 
 ✅ **Why this works:** `stream.text_stream` yields text deltas asynchronously. Calling `await stream.get_final_message()` ensures the terminal `message_stop` event arrived and returns the complete `usage` object.
 
 🔗 **Cross-reference:** See [Domain 5 (`D5-Model-Selection-and-Optimization.md`)](./D5-Model-Selection-and-Optimization.md) for layered prompt caching economics. That guide covers `Tools -> System -> Messages` order, `1.25x`/`2x` write vs. `0.1x`/`0.05x` read multipliers, and minimum token floors.
 
-### TypeScript (`@anthropic-ai/sdk`) Parity Snippet *(Secondary Reference)*
+<details>
+<summary>TypeScript (<code>@anthropic-ai/sdk</code>) Streaming Parity (Secondary Reference)</summary>
 
 While Python `3.12+` is the primary language for this curriculum, polyglot teams using TypeScript (`@anthropic-ai/sdk`) follow the exact same `SSE` lifecycle:
 
@@ -704,6 +568,8 @@ stream.on("text", (textDelta) => process.stdout.write(textDelta));
 const finalMessage = await stream.finalMessage();
 console.log("\nstop_reason:", finalMessage.stop_reason, "usage:", finalMessage.usage);
 ```
+
+</details>
 
 Having seen how these patterns look in working code, let us distill them into fast decision rules for selecting the right API mode under changing production constraints.
 
@@ -755,9 +621,8 @@ To make sure you do not fall for look-alike exam distractors on those failure mo
 |---|---|---|---|---|
 | **`content_block_stop`** | **`message_stop`** | `content_block_stop` ends one block (`thinking`, `text`, or `tool_use`); `message_stop` is the terminal event for the entire response. | Stream truncates after thinking or first block. | `content_block_stop` finishes one piece, whereas `message_stop` means the entire response is done. |
 | **Transient `429` (`RPM`/`ITPM`/`OTPM`)** | **`429` `enforced_spend_limit_reached`** | Transient `429` clears after backoff; `enforced_spend_limit_reached` is a hard billing stop that never clears on retry. | Check whether the `429` error body cites spend limit vs. rate limit. | Retry rate-limit errors with jittered backoff, but halt and alert immediately on a spend limit. |
-| **Message Batches API** | **Realtime Messages API (`ZDR`)** | Batches give `50%` off and `24h` turnaround with `29d` retention (no `ZDR`); Realtime supports `ZDR` and streaming. | Look for **`ZDR` / Health Insurance Portability and Accountability Act (`HIPAA`) / zero retention** vs. **overnight bulk cost savings**. | Batches save `50%` with 29-day retention, which means they are never eligible for `ZDR`. |
-| **First-Party Files API (`500 MB`)** | **Bedrock / Vertex / Foundry** | Files API (`files-api-2025-04-14`) works on first-party API; Bedrock/Vertex use `~32 MB` inline caps and Foundry returns `400`. | Any multi-cloud or Bedrock/Vertex/Foundry constraint. | The Files API is available on the first-party Anthropic API only. |
-| **`output_config={"format": ...}`** | **`output_format=` (`.parse()`)** | Both enforce structured JSON schemas; `output_config.format` is the raw `.create()` dict, while `output_format=` is the Python SDK kwarg on `.parse()`/`.stream()`. | Check whether the code calls `.create()` or `.parse()`/`.stream()`. | Pass `output_config` when calling `.create()`, and pass `output_format` when calling `.parse()`. |
+
+For additional Domain 2 look-alikes (`Batches vs. ZDR`, `First-Party Files API vs. Bedrock/Vertex/Foundry`, and `output_config={"format": ...}` vs. `output_format=`), see [Exam Distractors & Look-Alikes — Domain 2](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-2-applications--integration-20).
 
 Now test your recall on these mechanics and edge cases before checking the answer key.
 
