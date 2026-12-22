@@ -21,10 +21,10 @@ With the Domain 8 blueprint weights and named skills mapped out, the next step i
 ## 2. Prerequisites & Exam Focus
 
 Before studying Domain 8, be comfortable with Messages API `tool_use` / `tool_result` turns, JSON Schema (`additionalProperties: false`), and `stdio` vs. HTTP services. On `CCDV-F`, expect **exact SDK and protocol details**:
-- **🔌 SDK & transport:** `MCPServer` (`mcp>=2.3.0`, renamed from `FastMCP`) and `streamable_http_client`.
-- **✅ Error casing:** `isError` (MCP) vs. `is_error` (Messages API), where `0` hits means `false`.
-- **📐 Schema & scale:** `strict: true` with `additionalProperties: false`, plus `tool_search` with `defer_loading`.
-- **🔐 Security & design:** OAuth 2.1 (`RFC 8707/9207/9728`, `CIMD`), `Origin` checks, untrusted `ToolAnnotations`, and choosing among Built-in Tools, Custom Tools, Skills, and MCP Servers.
+- **🔌 SDK & transport:** Use `MCPServer` (introduced in `mcp>=2.3.0` to replace `FastMCP`) and `streamable_http_client` for remote connections. Using the current `2.3.0` symbols ensures your server and client code match the `2026-07-28` MCP specification and avoid `ImportError` failures.
+- **✅ Error casing:** Distinguish camelCase `isError` in MCP `CallToolResult` payloads from snake_case `is_error` in Messages API `tool_result` blocks. In both formats, a clean search that returns `0` matching records must report `false` so Claude does not treat an empty result as a failed call and retry endlessly.
+- **📐 Schema & scale:** Enable `strict: true` alongside `additionalProperties: false` to enforce grammar-constrained decoding for tool arguments. When a catalog grows beyond 20–30 tools, pair `tool_search` with `defer_loading: true` so rarely used schemas stay out of the active prompt prefix until needed.
+- **🔐 Security & design:** Protect remote HTTP MCP servers with OAuth 2.1 (`RFC 8707`, `RFC 9207`, `RFC 9728`, and Client ID Metadata Documents (`CIMD`)) plus strict `Origin` header validation, while treating third-party `ToolAnnotations` as untrusted UI hints. You will also need to choose cleanly among Built-In Tools, Custom App Tools, Skills, and MCP Servers based on sharing, process isolation, and external I/O needs.
 
 ---
 
@@ -56,9 +56,9 @@ This transport split sets the stage for the three core technical areas tested on
 
 #### Schema and Description Craft
 When Claude passes a customer's name into `order_id`, the fix belongs **in the tool schema and description**, not in a duplicate `lookup_by_name` tool or a vague system-prompt rule. Include three elements in every parameter description:
-1. **Exact format:** e.g., `"Alphanumeric order ID matching ORD-<digits>"`.
-2. **Concrete example:** e.g., `"such as 'ORD-10492'"`.
-3. **Missing-argument instruction:** e.g., `"Never guess or pass a customer name; ask the user if missing."`
+1. **Exact format:** State the expected pattern explicitly, such as `"Alphanumeric order ID matching ORD-<digits>"`, so the model knows what valid input looks like.
+2. **Concrete example:** Provide a realistic sample value, such as `"such as 'ORD-10492'"`, to anchor formatting and delimiter conventions.
+3. **Missing-argument instruction:** Tell the model what to do when data is absent, such as `"Never guess or pass a customer name; ask the user if missing."`, so it prompts the user instead of fabricating an argument.
 
 ```python
 ORDER_LOOKUP_TOOL = {
@@ -103,11 +103,11 @@ return {"matches": [], "count": 0, "isError": False}
 During a multi-turn conversation, Claude pauses with `stop_reason == "tool_use"` whenever it needs a tool. Your application executes each requested `tool_use` block and appends the assistant turn. Next, append a user turn with matching `tool_result` blocks (`tool_use_id`, `content`, and snake_case `is_error`). Repeat this loop until `stop_reason == "end_turn"`. See [Domain 1](./D1-Agents-and-Workflows.md) for the full raw Messages API loop.
 
 Control tool selection with `tool_choice`:
-- **`"auto"`:** Let Claude decide whether to call a tool.
-- **`"any"`:** Force at least one tool call.
-- **`{"type": "tool", "name": "..."}`:** Force a specific named tool.
-- **`"none"`:** Disable tool calls.
-- **`disable_parallel_tool_use: true`:** Restrict Claude to strictly one call per turn.
+- **`"auto"`:** Let Claude decide whether to call a tool or respond directly with text.
+- **`"any"`:** Force Claude to invoke at least one tool on this turn rather than replying with plain text.
+- **`{"type": "tool", "name": "..."}`:** Force Claude to call the specific named tool you specify.
+- **`"none"`:** Disable all tool calls for this turn so Claude can only output text.
+- **`disable_parallel_tool_use: true`:** Restrict Claude to strictly one tool call per turn when sequential execution or rate limits require it.
 
 > **⚠️ Thinking Compatibility Trap**
 > Combining `"any"` or a forced tool with extended or adaptive thinking triggers **HTTP `400`** (use `"auto"` or `"none"`). Changing `tool_choice` mid-session also invalidates cached message blocks.
@@ -116,24 +116,24 @@ To guarantee schema-valid arguments, set `strict: true` (which requires `additio
 
 | Execution Location | Examples | Where It Runs & What You Own |
 |---|---|---|
-| **☁️ Server-Side Tools** | Anthropic's hosted `web_search` and `tool_search` (`tool_search_tool_regex_20251119` / `_bm25_20251119`) | Runs on Anthropic's managed infrastructure within the same API turn—no local handler needed. |
-| **🖥️ Client-Side Tools** | Custom `tool_use` functions and connected MCP tools | Runs in your own app runtime or MCP server—you handle validation, network calls, and returning `tool_result`. |
+| **☁️ Server-Side Tools** | Anthropic hosts built-in capabilities such as `web_search` and `tool_search` (`tool_search_tool_regex_20251119` or `_bm25_20251119`). | These tools run on Anthropic's managed infrastructure within the same API turn, so no local handler is needed. |
+| **🖥️ Client-Side Tools** | You implement custom `tool_use` functions in your application or connect external MCP server tools. | These tools run in your own application runtime or MCP server, where you handle validation, network calls, and returning `tool_result`. |
 
 > **🛡️ Enforce Approval Boundaries in Code, Not Prompts**
 > Keep read-only lookups (`get_order_status`) automatic, and gate mutating actions (`refund_order`, `delete_record`) in deterministic application code or `PreToolUse` hooks rather than prompt instructions. See [Domain 1](./D1-Agents-and-Workflows.md) and [Domain 7](./D7-Security-and-Safety.md) for `PreToolUse` hook enforcement.
 
 Resist handing one agent dozens of overlapping tools. For example, `140` tools across five `MCP` servers can add `~48,000` input tokens per request and confuse selection between near-duplicates like two `search_listings` tools.
-- **🎯 Target size:** Keep each specialist focused on **4–5 tools**.
+- **🎯 Target size:** Keep each specialist focused on **4–5 tools** so the model selects the right action reliably without wasting prefix tokens.
 - **🗂️ Large catalogs (`> 20–30` tools):** Merge overlapping tools, prefix names with their service, and enable `tool_search` (`tool_search_tool_bm25_20251119` or `_regex_20251119`) with `defer_loading: true` on rarely used tools.
 
 When a client-side tool raises an input validation error (such as receiving `"next Tuesday"` instead of an ISO date), never return a bare `"failed"` string or a full Python stack traceback. Return a `tool_result` with **`is_error: true`** and an **actionable message stating the expected format** (for example, `"Invalid date; expected YYYY-MM-DD"`) so Claude can self-correct and retry cleanly.
 
-| Tool / MCP Property | What It Means | Accepted Values / Rule |
-|---|---|---|
-| `strict` | Enables grammar-constrained tool argument decoding. | `True` or `False` (requires `"additionalProperties": False` on every object in `input_schema`). |
-| `defer_loading` | Keeps rare tool schemas out of the active prefix until discovered by `tool_search`. | `True` or `False` (leave at least one core tool non-deferred). |
-| `isError` / `is_error` | Signals whether a tool execution failed (`True`) or succeeded (`False`). | MCP uses camelCase `isError`; Messages API uses snake_case `is_error` (`0` search hits = `False`). |
-| `mcp.run(transport=...)` | Starts the `MCPServer` over local or remote transport. | `"stdio"` (local subprocess) or `"streamable-http"` (remote HTTP + OAuth 2.1 + `Origin` check). |
+Key tool and MCP configuration properties follow strict rules:
+
+- **`strict`:** Enables grammar-constrained tool argument decoding. It accepts `True` or `False` and requires `"additionalProperties": False` on every object in `input_schema`.
+- **`defer_loading`:** Keeps rare tool schemas out of the active prompt prefix until `tool_search` discovers them. It accepts `True` or `False`, and you must leave at least one core tool non-deferred.
+- **`isError` / `is_error`:** Signals whether a tool execution failed (`True`) or succeeded (`False`). MCP uses camelCase `isError`, whereas the Messages API uses snake_case `is_error`, and zero search hits must return `False`.
+- **`mcp.run(transport=...)`:** Starts the `MCPServer` over local or remote transport. Use `"stdio"` for a local subprocess, or use `"streamable-http"` for a remote HTTP service secured with OAuth 2.1 and `Origin` header validation.
 
 #### Built-In Exploration, 3-Stage Edit Fallback, and Config Files
 
@@ -153,9 +153,9 @@ In the official MCP Python SDK (`mcp>=2.0.0` / `2.3.0`, aligning with MCP spec `
 #### Three MCP Primitives (and Who Controls Each)
 
 Every MCP server exposes capabilities through three distinct primitives, each owned by a different participant in the loop. Knowing who triggers each primitive—the model, the host application, or the human user—is a frequent exam check:
-- **Tools (Model-Controlled):** Executable functions that Claude decides to invoke during reasoning (such as `get_order_status` or `create_ticket`).
-- **Resources (Application-Controlled):** Read-only data endpoints exposed by the server (such as `orders://schema` or log files) that your client application fetches and attaches to context.
-- **Prompts (User-Controlled):** Reusable prompt templates saved on the server that a human user explicitly selects (for example, via a slash command).
+- **Tools (Model-Controlled):** Tools are executable functions (such as `get_order_status` or `create_ticket`) that Claude chooses to invoke during reasoning.
+- **Resources (Application-Controlled):** Resources are read-only data endpoints (such as `orders://schema` or log files) that your client application fetches and attaches to context.
+- **Prompts (User-Controlled):** Prompts are reusable prompt templates saved on the server that a human user explicitly selects, such as through a slash command.
 
 #### Transports, Local Testing, and Remote Security
 
@@ -165,9 +165,9 @@ For shared enterprise services, deploy over **Streamable HTTP** (`streamable_htt
 
 Remote HTTP endpoints must be secured with **OAuth 2.1**:
 1. **Challenge:** Unauthenticated calls return `HTTP 401` with a `WWW-Authenticate` header pointing to `RFC 9728` Protected Resource Metadata (`/.well-known/oauth-protected-resource`).
-2. **Discovery & client ID:** Pairs with `RFC 8414` Authorization Server Metadata and **Client ID Metadata Documents (`CIMD`)**, which replaced Dynamic Client Registration in `2026-07-28`.
-3. **Token binding & issuer check:** Uses `RFC 8707` Resource Indicators (binding tokens to the MCP server audience) and `RFC 9207` Authorization Server Issuer Identification.
-4. **Origin protection:** Always enforce strict **`Origin` header validation** on the server to block `DNS` rebinding and `CSRF` attacks.
+2. **Discovery & client ID:** The client pairs that metadata with `RFC 8414` Authorization Server Metadata and **Client ID Metadata Documents (`CIMD`)**, which replaced Dynamic Client Registration in `2026-07-28`.
+3. **Token binding & issuer check:** The authorization flow uses `RFC 8707` Resource Indicators to bind tokens to the specific MCP server audience and `RFC 9207` Authorization Server Issuer Identification to verify the issuer.
+4. **Origin protection:** Always enforce strict **`Origin` header validation** on the server to block Domain Name System (`DNS`) rebinding and Cross-Site Request Forgery (`CSRF`) attacks.
 
 > ⚠️ **`ToolAnnotations` Trust Rule:** MCP `ToolAnnotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`—mapped to snake_case `read_only_hint`, `destructive_hint`, etc. in Python) are **purely advisory UI/agent hints**. Clients must treat annotations from third-party servers as **untrusted** and never rely on `readOnlyHint=True` as a security boundary instead of deterministic `PreToolUse` hooks ([Domain 1](./D1-Agents-and-Workflows.md), [Domain 7](./D7-Security-and-Safety.md)) or sandbox enforcement.
 
@@ -235,10 +235,10 @@ flowchart TD
 
 | Mechanism | Where It Lives | Who Maintains It | How Claude Discovers / Invokes It |
 |---|---|---|---|
-| **Built-In Tool** | Anthropic-hosted runtime | Anthropic | Enabled in API/SDK options; invoked via standard `tool_use` |
-| **Custom App Tool** | Inside your application process | Your app team | Passed in request `tools` list; executed client-side by your handler |
-| **Skill (`SKILL.md`)** | Local/repo markdown skill folder | App/workflow author | Loaded as procedural instructions when task matches skill description |
-| **MCP Server (`MCPServer`)** | Standalone local (`stdio`) or remote (`Streamable HTTP`) server | Platform / service team | Discovered via MCP handshake (`tools/list`, `resources/list`) and called over MCP |
+| **Built-In Tool** | It runs inside Anthropic's hosted runtime. | Anthropic builds and maintains the tool. | You enable it in API or SDK options, and Claude invokes it via standard `tool_use`. |
+| **Custom App Tool** | It runs directly inside your application process. | Your application team owns and updates the implementation. | You pass it in the request `tools` list, and your handler executes it client-side. |
+| **Skill (`SKILL.md`)** | It lives in a local or repository Markdown skill folder. | The application or workflow author writes and updates the instructions. | Claude loads it as procedural instructions when the task matches the skill description. |
+| **MCP Server (`MCPServer`)** | It runs as a standalone local (`stdio`) or remote (Streamable HTTP) server. | A platform or service team maintains the server independently. | Claude discovers it via the MCP handshake (`tools/list`, `resources/list`) and calls it over MCP. |
 
 > **Exam Perspective:** Choose a **Skill (`SKILL.md`)** for portable procedural instructions without external I/O. Choose a **Custom App Tool** for single-app logic. Build an **`MCPServer`** whenever live external data or actions must be shared across multiple clients, such as Claude Code, a Slack bot, and backend agents.
 
@@ -414,13 +414,21 @@ For committing team-shared `stdio` MCP servers in Claude Code (`.mcp.json` with 
 
 Practice all Domain 8 mechanisms offline (zero API spend) with `unittest` verification in the Domain 8 notebook:
 
-| Lab | Notebook Section | Prerequisites | Expected Outcome |
-|---|---|---|---|
-| **Lab 1: Capability Selection** | [D8-Tools-and-MCP-Practice.ipynb §1](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) | Python 3.12+, `cert_diagnostics.py` | Classify 4 scenarios cleanly across Skill, Built-In Tool, Custom App Tool, and `MCPServer`. |
-| **Lab 2: `MCPServer` v2 & `isError`** | [D8-Tools-and-MCP-Practice.ipynb §2–§4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) | `mcp>=2.3.0`, `unittest` | Register `@mcp.tool`, `@mcp.resource`, `@mcp.prompt`, fix `isError` on `0` hits vs. timeouts, and select `stdio` vs. `streamable_http`. |
-| **Lab 3: `tool_use` / `tool_result` + `strict: true`** | [D8-Tools-and-MCP-Practice.ipynb §4.2](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) | Python 3.12+, `unittest` | Validate `strict: true` (`additionalProperties: false`), `is_error` snake_case round-trip, and `tool_choice="any"` + thinking `400` guard. |
-| **Lab 4: Streamable HTTP Client & OAuth 2.1** | [D8-Tools-and-MCP-Practice.ipynb §4.3](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) | Python 3.12+, `unittest` | Simulate `streamable_http_client` + `Client` flow and enforce `Origin` allowlist + `RFC 8707` audience validation. |
-| **Lab 5: `tool_search` (`defer_loading`)** | [D8-Tools-and-MCP-Practice.ipynb §4.4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) | Python 3.12+, `unittest` | Assemble a `tool_search_tool_bm25_20251119` catalog preserving `>= 1` non-deferred tool while deferring 30+ specialist tools. |
+- **Lab 1: Capability Selection** ([D8-Tools-and-MCP-Practice.ipynb §1](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
+  - *Prerequisites:* You need Python 3.12+ and `cert_diagnostics.py` to run this lab.
+  - *Expected outcome:* You will classify four scenarios cleanly across Skill, Built-In Tool, Custom App Tool, and `MCPServer`.
+- **Lab 2: `MCPServer` v2 & `isError`** ([D8-Tools-and-MCP-Practice.ipynb §2–§4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
+  - *Prerequisites:* You need `mcp>=2.3.0` and Python's built-in `unittest` module.
+  - *Expected outcome:* You will register `@mcp.tool`, `@mcp.resource`, and `@mcp.prompt`, fix `isError` on zero hits versus timeouts, and select `stdio` versus `streamable_http`.
+- **Lab 3: `tool_use` / `tool_result` + `strict: true`** ([D8-Tools-and-MCP-Practice.ipynb §4.2](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
+  - *Prerequisites:* You need Python 3.12+ and `unittest`.
+  - *Expected outcome:* You will validate `strict: true` (`additionalProperties: false`), the `is_error` snake_case round-trip, and the `tool_choice="any"` with thinking `400` guard.
+- **Lab 4: Streamable HTTP Client & OAuth 2.1** ([D8-Tools-and-MCP-Practice.ipynb §4.3](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
+  - *Prerequisites:* You need Python 3.12+ and `unittest`.
+  - *Expected outcome:* You will simulate the `streamable_http_client` and `Client` flow while enforcing an `Origin` allowlist and `RFC 8707` audience validation.
+- **Lab 5: `tool_search` (`defer_loading`)** ([D8-Tools-and-MCP-Practice.ipynb §4.4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
+  - *Prerequisites:* You need Python 3.12+ and `unittest`.
+  - *Expected outcome:* You will assemble a `tool_search_tool_bm25_20251119` catalog that preserves at least one non-deferred tool while deferring 30 or more specialist tools.
 
 Now that you have implemented both custom tools and `MCPServer` integrations in code, the next step is sharpening your ability to choose the right mechanism when project constraints change.
 
@@ -432,10 +440,10 @@ Now that you have implemented both custom tools and `MCPServer` integrations in 
 
 | Requirement | Best Choice | Why |
 |---|---|---|
-| Portable 6-step code-review checklist (no external I/O) | **Skill (`SKILL.md`)** | Zero process/network overhead; pure procedural guidance |
-| Single-app client-side helper | **Custom App Tool** | Lives in-process; no separate server deployment needed |
-| Local developer CLI / IDE tool | **`MCPServer` (`stdio`)** | Isolated local subprocess; configured in `.mcp.json` or `~/.claude.json` |
-| Shared company-wide Jira / Customer Relationship Management (`CRM`) service | **`MCPServer` (Streamable HTTP)** | Multi-user remote service secured with OAuth 2.1 + `Origin` check |
+| You need a portable 6-step code-review checklist with no external I/O. | Choose a **Skill (`SKILL.md`)**. | A Skill adds zero process or network overhead because it provides pure procedural guidance. |
+| You need a client-side helper used by only one application. | Choose a **Custom App Tool**. | A custom tool lives in-process, so no separate server deployment is needed. |
+| You need a local developer CLI or IDE tool on one workstation. | Choose an **`MCPServer` (`stdio`)**. | A local `stdio` server runs as an isolated subprocess configured in `.mcp.json` or `~/.claude.json`. |
+| You need a shared company-wide Jira or Customer Relationship Management (`CRM`) service. | Choose an **`MCPServer` (Streamable HTTP)**. | A Streamable HTTP server provides a multi-user remote service secured with OAuth 2.1 and an `Origin` header check. |
 
 ### 6.2 Constraint-Flip Scenarios: How Multi-App Reuse, Scale, or Determinism Flips the Mechanism
 
@@ -452,13 +460,36 @@ Even with the right mechanism selected, small schema or transport mistakes can c
 
 ## 7. Failure Modes & Troubleshooting
 
-| Symptom | Likely causes | Evidence to inspect | Correct diagnosis | Recommended fix | Exam trap |
-|---|---|---|---|---|---|
-| **`ImportError` on `FastMCP` or `streamablehttp_client`** | Using legacy `mcp` `1.x` names on `mcp>=2.0.0`/`2.3.0` | `pip show mcp` & import traceback | `FastMCP` was renamed to `MCPServer`, and `streamablehttp_client` was renamed to `streamable_http_client`. | Update imports to `from mcp.server import MCPServer` and `streamable_http_client` | Downgrading to `mcp 1.x` instead of using `2.3.0` names |
-| **HTTP `400` when using `tool_choice="any"`** | Extended/adaptive thinking enabled alongside `tool_choice="any"` or forced tool | Request payload (`thinking` + `tool_choice`) | Thinking only supports `tool_choice="auto"` or `"none"` | Set `tool_choice="auto"` (or disable thinking if forced tool is required) | Assuming `tool_choice="any"` works with thinking |
-| **Claude loops infinitely retrying a search tool** | Tool returns `isError: true` / `is_error: true` when 0 records match | `tool_result` payload for empty search | Model treats `isError: true` as a failed call and retries | Return `isError: false` (`is_error: false`) with `count: 0` | Treating 0 search hits as an error |
-| **Claude passes customer name into `order_id`** | Missing format, example, or missing-argument instruction in schema | Tool `input_schema` & `description` | Ambiguous parameter description | Add exact format (`ORD-<digits>`), example (`'ORD-10492'`), and `"ask user if missing"` | Adding a duplicate `get_order_by_name` tool (causes bloat) |
-| **Remote MCP server vulnerable to CSRF / DNS rebinding** | Missing `Origin` header check on Streamable HTTP endpoint | HTTP middleware & server logs | Browser requests accepted without `Origin` validation | Enforce strict `Origin` header validation + OAuth 2.1 (`RFC 8707`/`9207`) | Relying on `localhost` binding alone without `Origin` checks |
+- **`ImportError` on `FastMCP` or `streamablehttp_client`**
+  - *Likely cause:* The code uses legacy `mcp` `1.x` names against `mcp>=2.0.0` or `2.3.0`.
+  - *Evidence to inspect:* Check `pip show mcp` and the import traceback.
+  - *Correct diagnosis:* `FastMCP` was renamed to `MCPServer`, and `streamablehttp_client` was renamed to `streamable_http_client`.
+  - *Recommended fix:* Update your imports to `from mcp.server import MCPServer` and `streamable_http_client`.
+  - *Exam trap:* Avoid downgrading to `mcp 1.x` instead of adopting the `2.3.0` symbol names.
+- **HTTP `400` when using `tool_choice="any"`**
+  - *Likely cause:* Extended or adaptive thinking is enabled alongside `tool_choice="any"` or a forced tool.
+  - *Evidence to inspect:* Inspect the request payload for both `thinking` and `tool_choice`.
+  - *Correct diagnosis:* Thinking modes only support `tool_choice="auto"` or `"none"`.
+  - *Recommended fix:* Set `tool_choice="auto"`, or disable thinking if a forced tool call is required.
+  - *Exam trap:* Do not assume `tool_choice="any"` works together with extended or adaptive thinking.
+- **Claude loops infinitely retrying a search tool**
+  - *Likely cause:* The tool returns `isError: true` or `is_error: true` when zero records match.
+  - *Evidence to inspect:* Inspect the `tool_result` payload returned for an empty search.
+  - *Correct diagnosis:* The model treats `isError: true` as a failed call and keeps retrying.
+  - *Recommended fix:* Return `isError: false` (`is_error: false` in the Messages API) with `count: 0`.
+  - *Exam trap:* Never treat zero matching search hits as an error condition.
+- **Claude passes a customer name into `order_id`**
+  - *Likely cause:* The schema lacks an exact format, concrete example, or missing-argument instruction.
+  - *Evidence to inspect:* Inspect the tool `input_schema` and parameter `description`.
+  - *Correct diagnosis:* The parameter description is ambiguous about the expected identifier format.
+  - *Recommended fix:* Add the exact format (`ORD-<digits>`), a concrete example (`'ORD-10492'`), and an instruction to ask the user if the value is missing.
+  - *Exam trap:* Do not add a duplicate `get_order_by_name` tool, because doing so causes tool-set bloat.
+- **Remote MCP server vulnerable to CSRF / DNS rebinding**
+  - *Likely cause:* The Streamable HTTP endpoint does not validate the incoming `Origin` header.
+  - *Evidence to inspect:* Inspect the HTTP middleware and server request logs.
+  - *Correct diagnosis:* Browser requests are accepted without `Origin` header validation.
+  - *Recommended fix:* Enforce strict `Origin` header validation alongside OAuth 2.1 (`RFC 8707` and `RFC 9207`).
+  - *Exam trap:* Do not rely on `localhost` binding alone without enforcing `Origin` header checks.
 
 Once you can spot those failure modes in logs and payloads, review the side-by-side pairs below that exam questions frequently use as distractors.
 
@@ -468,7 +499,7 @@ Once you can spot those failure modes in logs and payloads, review the side-by-s
 
 | Concept A | Concept B | Difference | How to identify in a scenario | Memory aid |
 |---|---|---|---|---|
-| **Valid Empty Set** | **Structured Recovery Error** | A query returning zero matching rows succeeds with `isError: false` and `count: 0`, whereas invalid input or a transient outage fails with `isError: true` and an error category. | Scenario shows Claude retrying a search 5 times when no records exist | Returning zero matching records is still a successful query, so always set `isError: false`. |
+| **Valid Empty Set** | **Structured Recovery Error** | A query returning zero matching rows succeeds with `isError: false` and `count: 0`, whereas invalid input or a transient outage fails with `isError: true` and an error category. | The scenario shows Claude retrying a search five times when no matching records exist. | Returning zero matching records is still a successful query, so always set `isError: false`. |
 
 For additional Domain 8 look-alike pairs (`isError` vs. `is_error`, `MCPServer` vs. `FastMCP`, Capability Mechanism Selection, and `ToolAnnotations` vs. `PreToolUse`), see [Exam Distractors & Look-Alikes](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-8-tools--mcp-10). For `.mcp.json` vs. `~/.claude.json` scoping, see [Domain 3: Claude Code](./D3-Claude-Code.md).
 
@@ -498,9 +529,9 @@ Use your performance on those recall prompts to check off the mastery criteria b
 
 ## 10. Mastery Checklist & Remediation
 
-- [ ] I write tool schemas with `strict: true` + `additionalProperties: false`, include format/example/missing-arg rules, shape minimal responses, and distinguish `isError: false` (0 hits) from structured recovery errors *(if missed, review [Section 4.1](#41-tool-design-and-response-shaping))*.
-- [ ] I know `tool_choice` modes (and the `"any"` + thinking `400` trap), limit specialists to 4–5 tools (or `tool_search`), and use `.mcp.json` vs. `~/.claude.json` correctly *(if missed, review [Section 4.1](#41-tool-design-and-response-shaping))*.
-- [ ] I build `MCPServer` (`mcp>=2.3.0`) with Tools/Resources/Prompts, pick `stdio` vs. `streamable_http_client`, and secure remote MCP with OAuth 2.1 (`RFC 8707`/`9207`) + `Origin` checks *(if missed, review [Section 4.2](#42-mcp-server-development-and-integration-mcp230))*.
+- [ ] I write tool schemas with `strict: true` and `additionalProperties: false`, include format, example, and missing-argument rules, shape minimal responses, and distinguish `isError: false` (`0` hits) from structured recovery errors *(if missed, review [Section 4.1](#41-tool-design-and-response-shaping))*.
+- [ ] I know `tool_choice` modes (and the `"any"` with thinking `400` trap), limit specialists to 4–5 tools (or `tool_search`), and use `.mcp.json` vs. `~/.claude.json` correctly *(if missed, review [Section 4.1](#41-tool-design-and-response-shaping))*.
+- [ ] I build `MCPServer` (`mcp>=2.3.0`) with Tools, Resources, and Prompts, pick `stdio` vs. `streamable_http_client`, and secure remote MCP with OAuth 2.1 (`RFC 8707` and `RFC 9207`) and `Origin` header checks *(if missed, review [Section 4.2](#42-mcp-server-development-and-integration-mcp230))*.
 - [ ] I choose cleanly among Built-In Tools, Custom App Tools, Skills (`SKILL.md`), and MCP Servers *(if missed, review [Section 4.3](#43-capability-mechanism-selection-choosing-between-tools-mcp-skills-hooks-and-subagents))*.
 
 ---
@@ -509,11 +540,11 @@ Use your performance on those recall prompts to check off the mastery criteria b
 
 *Verified `2026-12-01` against `CCDV-F` `v1.1` and `RESEARCH/SOURCE-LEDGER.md`.*
 
-- **Official requirement (`CCDV-F` `v1.1`):** Exam Blueprint (`Exam-Blueprint.md`) — 10% weight, 3 named skills (`Tool Design and Response Shaping`, `MCP Server Development and Integration`, `Capability Mechanism Selection`) & Anthropic Academy ([https://academy.claude.com](https://academy.claude.com)).
+- **Official requirement (`CCDV-F` `v1.1`):** The [Exam Blueprint](../Exam-Blueprint.md) defines the 10% domain weight and three named skills (`Tool Design and Response Shaping`, `MCP Server Development and Integration`, and `Capability Mechanism Selection`), alongside [Anthropic Academy](https://academy.claude.com).
 - **Officially documented behavior:**
-  - Model Context Protocol Specification (`2026-07-28`, OAuth 2.1 + `RFC 8707`/`9207`, `Origin` validation): [https://modelcontextprotocol.io/specification/2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
-  - Official MCP Python SDK (`mcp` `2.3.0`, `MCPServer`, `streamable_http_client`, `Client`): [https://pypi.org/project/mcp/](https://pypi.org/project/mcp/)
-  - OWASP MCP Top 10 Security Baseline: [https://owasp.org/www-project-mcp-top-10/](https://owasp.org/www-project-mcp-top-10/)
-  - Structured outputs & `strict: true` schemas: [https://platform.claude.com/docs/en/build-with-claude/structured-outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-  - Building Effective Agents & `tool_search`: [https://www.anthropic.com/engineering/building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents)
-- **Engineering best practice:** 4–5 focused tools per specialist, minimal shaped tool payloads, and 3-stage `Edit` Fallback Protocol.
+  - The [Model Context Protocol Specification (`2026-07-28`)](https://modelcontextprotocol.io/specification/2026-07-28) defines OAuth 2.1 with `RFC 8707`, `RFC 9207`, and `Origin` header validation.
+  - The [Official MCP Python SDK (`mcp` `2.3.0`)](https://pypi.org/project/mcp/) documents `MCPServer`, `streamable_http_client`, and `Client`.
+  - The [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) outlines the security baseline for MCP servers and clients.
+  - The [Structured Outputs Documentation](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) explains `strict: true` schema enforcement.
+  - The [Building Effective Agents Guide](https://www.anthropic.com/engineering/building-effective-agents) covers agent tool design and `tool_search`.
+- **Engineering best practice:** Limit each specialist to 4–5 focused tools, return minimal shaped tool payloads, and follow the 3-stage `Edit` Fallback Protocol.
