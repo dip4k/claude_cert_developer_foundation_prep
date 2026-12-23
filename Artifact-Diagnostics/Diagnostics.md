@@ -1,28 +1,32 @@
 # 🔬 `CCDV-F` Artifact Diagnostics (16 Cases)
 
-Analyze each broken log, trace, config, or Python snippet below. Identify the root cause, apply the exact fix, verify why tempting alternatives fail, and practice the **Twister / Follow-Up** constraint flip.
+Each case below presents a broken log, trace, configuration, or Python snippet from a production Claude system. Practice **Constraint-First debugging**: read the artifact, pinpoint the exact root cause, understand why the tempting band-aids fail, and test your understanding against the **Twister / Follow-Up** scenario.
 
 ---
 
 ### `AD01` — Agent Skips Mandatory Compliance Check (`D1.2`, `D8.1`)
 - 📦 **Artifact (System Prompt + Trace):**
-  `system="You MUST call log_compliance_audit before calling issue_refund."`
-  `Trace: [tool_use: issue_refund(amount=450)] -> executed` (no `log_compliance_audit` call).
-- 🔍 **Root Cause:** Enforcement relied solely on a system-prompt instruction rather than a deterministic hook.
-- ✅ **Fix:** Add a `PreToolUse` hook (`on_failure="block"`) on `issue_refund` that verifies `log_compliance_audit` ran in the current state before allowing execution.
-- ❌ **Rejected Alternatives:** Adding uppercase `"NEVER"` to the system prompt (still probabilistic); raising `effort="max"` (increases latency without deterministic enforcement).
-- 🔄 **Twister / Follow-Up:** If the compliance rule must also apply across 10 developer repos using Claude Code, bundle the hook inside a versioned **Claude Code Plugin** rather than relying on per-developer `CLAUDE.md` edits.
+  ```text
+  system="You MUST call log_compliance_audit before calling issue_refund."
+  Trace: [tool_use: issue_refund(amount=450)] -> executed (no log_compliance_audit call)
+  ```
+- 🔍 **Root Cause:** Compliance enforcement relied solely on a natural-language instruction in the system prompt rather than a deterministic code gate. Because model outputs are probabilistic, even strong prompt wording can be skipped under long or complex contexts.
+- ✅ **Fix:** Register a `PreToolUse` hook (`on_failure="block"`) on `issue_refund` that checks application state to confirm `log_compliance_audit` has already run before permitting the refund call to execute.
+- ❌ **Rejected Alternatives:** Adding uppercase `"NEVER"` to the system prompt still leaves enforcement to model discretion. Raising `output_config.effort` to `"max"` increases latency and token cost without guaranteeing deterministic execution.
+- 🔄 **Twister / Follow-Up:** If this compliance rule must apply across ten developer repositories using Claude Code, bundle the hook inside a versioned **Claude Code Plugin** rather than asking developers to copy `CLAUDE.md` rules by hand.
 
 ---
 
 ### `AD02` — Agent Loops Forever on Missing Parameter (`D1.3`, `D6.1`)
 - 📦 **Artifact (Trace):**
-  `Turn 1: get_order(order_id="John Doe") -> {"error": "not found"}`
-  `Turn 2..15: get_order(order_id="John Doe") -> {"error": "not found"}`
-- 🔍 **Root Cause:** Vague tool error (`"not found"`) + missing `max_turns` cap + unclear `order_id` schema description.
-- ✅ **Fix:** Set `max_turns` on the agent loop, update the `order_id` schema with format/example (`"ORD-12345"`), and return a structured error: `{"error": "invalid_order_id_format", "expected": "ORD-<digits>", "action": "Ask user for order ID"}`.
-- ❌ **Rejected Alternatives:** Adding `get_order_by_name` (risks returning wrong customer's order on common names).
-- 🔄 **Twister / Follow-Up:** If the agent *also* accumulates 90K tokens of raw order JSON across valid lookups before looping, add **response shaping** (return only needed fields) and tool-output pruning (`clear_tool_uses_20250919`).
+  ```text
+  Turn 1:      get_order(order_id="John Doe") -> {"error": "not found"}
+  Turns 2..15: get_order(order_id="John Doe") -> {"error": "not found"}
+  ```
+- 🔍 **Root Cause:** Three issues combine here: the `order_id` schema description does not specify the expected format, the tool returns an unactionable `"not found"` error that gives the model no recovery hint, and the agent loop lacks a `max_turns` safety cap.
+- ✅ **Fix:** Enforce a `max_turns` bound on the agent loop, clarify the `order_id` schema with an explicit format and example (such as `"ORD-12345"`), and return a structured error that tells the model how to recover: `{"error": "invalid_order_id_format", "expected": "ORD-<digits>", "action": "Ask user for order ID"}`.
+- ❌ **Rejected Alternatives:** Adding a `get_order_by_name` lookup tool risks exposing or modifying the wrong customer's order when multiple users share the same name.
+- 🔄 **Twister / Follow-Up:** If the agent also accumulates 90,000 tokens of raw order JSON across valid lookups before looping, apply **response shaping** on the tool server so only required fields are returned, and enable tool-output pruning (`clear_tool_uses_20250919`).
 
 ---
 
@@ -36,10 +40,10 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
       elif event.type == "content_block_stop":
           break
   ```
-- 🔍 **Root Cause:** Breaking on `content_block_stop` exits after the first block (e.g., thinking or first text block) and ignores `message_delta.delta.stop_reason`.
-- ✅ **Fix:** Continue until `event.type == "message_stop"`, capture `stop_reason` from `message_delta`, and flag `"max_tokens"` truncation to the caller.
-- ❌ **Rejected Alternatives:** Switching to non-streaming (breaks interactive UX without fixing `stop_reason` inspection).
-- 🔄 **Twister / Follow-Up:** If the stream instead emits `event.type == "error"` (`overloaded_error`) before `message_stop`, treat the response as incomplete and retry with exponential backoff + jitter.
+- 🔍 **Root Cause:** Exiting the loop on `content_block_stop` stops reading after the very first content block closes (which is often a `thinking` block at index `0` or an introductory text block), leaving later blocks unread and ignoring `message_delta.delta.stop_reason`.
+- ✅ **Fix:** Keep consuming events until `event.type == "message_stop"`, read the final `stop_reason` from `message_delta`, and alert the caller whenever `stop_reason == "max_tokens"` indicates output truncation.
+- ❌ **Rejected Alternatives:** Switching to non-streaming requests sacrifices interactive responsiveness and still fails to handle `stop_reason` checks properly.
+- 🔄 **Twister / Follow-Up:** If the stream emits an `event: error` (`overloaded_error`) after an initial `HTTP 200` and before `message_stop`, discard the partial buffer, treat the request as failed, and retry with exponential backoff and jitter.
 
 ---
 
@@ -49,10 +53,10 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
   from mcp.server.fastmcp import FastMCP
   from mcp.client.streamable_http import streamablehttp_client
   ```
-- 🔍 **Root Cause:** Uses deprecated `mcp 1.x` symbol names removed/renamed in `mcp>=2.0.0`.
-- ✅ **Fix:** Update imports to `from mcp.server import MCPServer` and `streamable_http_client`.
-- ❌ **Rejected Alternatives:** Pinning `mcp<2.0.0` permanently (misses `2026-07-28` stateless core and OAuth 2.1 security fixes).
-- 🔄 **Twister / Follow-Up:** If an external client connects over Streamable HTTP without `Origin` validation or OAuth 2.1 audience checks (RFC 8707/9207), enforce both at the server boundary to prevent confused-deputy and DNS-rebinding attacks.
+- 🔍 **Root Cause:** The application imports legacy `mcp 1.x` symbols (`FastMCP` and `streamablehttp_client`) that were renamed in `mcp >= 2.0.0`.
+- ✅ **Fix:** Update the server import to `from mcp.server import MCPServer` and the client transport import to `streamable_http_client`.
+- ❌ **Rejected Alternatives:** Pinning `mcp < 2.0.0` permanently leaves the application without the `2026-07-28` stateless core improvements and OAuth 2.1 security fixes.
+- 🔄 **Twister / Follow-Up:** If external clients connect over remote Streamable HTTP without `Origin` header validation or OAuth 2.1 audience checks (`RFC 8707` and `RFC 9207`), enforce both at the server boundary to block confused-deputy and DNS-rebinding attacks.
 
 ---
 
@@ -65,60 +69,70 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
       ]}
   ]
   ```
-- 🔍 **Root Cause:** The only `cache_control` breakpoint is placed on per-request `user_question`, making every prefix unique, and the static system prompt has no breakpoint.
-- ✅ **Fix:** Place `cache_control` after the static `system` prompt (meeting the model's `512`/`1,024`/`2,048`/`4,096` token floor) and after any periodic shared context, leaving `user_question` uncached at the end.
-- ❌ **Rejected Alternatives:** Increasing cache TTL to 1 hour (still 0% hits if prefixes never match).
-- 🔄 **Twister / Follow-Up:** If moving the breakpoint after a `1,500`-token static `system` prompt still yields `0` cache reads on `claude-opus-4-7`, you are below its **`2,048`-token** minimum cache floor (`512` on `5.x`).
+- 🔍 **Root Cause:** The only `cache_control` breakpoint sits on the per-request `user_question`, which changes on every call and therefore never produces a prefix match. Meanwhile, the static system prompt and tool definitions have no cache breakpoint at all.
+- ✅ **Fix:** Place cache breakpoints in the fixed **`Tools -> System -> Messages`** order—right after the static `system` prompt (ensuring it meets the model's `512`, `1,024`, `2,048`, or `4,096` minimum token floor) and after any shared prefix—leaving the dynamic `user_question` uncached at the end.
+- ❌ **Rejected Alternatives:** Extending the cache Time To Live (`TTL`) from 5 minutes to 1 hour still yields zero cache hits when the cached prefix changes on every request.
+- 🔄 **Twister / Follow-Up:** If moving the breakpoint after a 1,500-token static `system` prompt still yields zero cache reads on `claude-opus-4-7`, the prefix is below that model's **2,048-token** minimum cache floor (whereas `5.x` models require only `512` tokens).
 
 ---
 
 ### `AD06` — Claude Code CI Job Hangs Waiting for Approval (`D3.1`, `D3.2`, `D8.3`)
 - 📦 **Artifact (GitHub Actions Step):**
-  `claude "Run unit tests and summarize failures"`
-- 🔍 **Root Cause:** Running `claude` interactively in CI without `-p` (`--print`) causes the process to wait for interactive terminal input/permission prompts.
-- ✅ **Fix:** Use headless mode with scoped permissions: `claude -p "Run unit tests and summarize failures" --output-format json`.
-- ❌ **Rejected Alternatives:** Embedding `ANTHROPIC_API_KEY` in a frontend script or running `bypassPermissions` on an untrusted PR without container isolation.
-- 🔄 **Twister / Follow-Up:** If a developer's local `.claude/settings.local.json` tries to allow `Bash(curl *)` while CI/laptops are governed by an Enterprise Managed Policy denying `Bash(curl *)`, the Managed Policy wins regardless of local settings.
+  ```bash
+  claude "Run unit tests and summarize failures"
+  ```
+- 🔍 **Root Cause:** Launching `claude` without the `-p` (`--print`) headless flag starts an interactive session that blocks waiting for terminal input and tool-approval prompts on a non-interactive CI runner.
+- ✅ **Fix:** Run Claude Code in headless mode with explicit allowlists and non-interactive denial: `claude -p "Run unit tests and summarize failures" --bare --permission-mode dontAsk --allowedTools "Bash(python -m unittest *)" --output-format json`.
+- ❌ **Rejected Alternatives:** Using `bypassPermissions` on a shared runner that holds deployment secrets exposes those credentials if an untrusted pull request triggers arbitrary shell commands.
+- 🔄 **Twister / Follow-Up:** If a developer's local `.claude/settings.local.json` allows `Bash(curl *)` while an Enterprise Managed Policy denies `Bash(curl *)`, the Managed Policy wins in every environment because `deny` rules and higher-precedence policies always override local settings.
 
 ---
 
 ### `AD07` — CI Eval Gate Passes Broken Citations (`D4.1`, `D4.2`)
 - 📦 **Artifact (Eval Output):**
-  `LLM-Judge Coherence: 4.8/5.0 (PASS)` — yet 35% of answers cite `[Doc-99]` which was not in the retrieved context.
-- 🔍 **Root Cause:** Evaluation relied only on a subjective LLM judge without deterministic citation verification against supplied document IDs.
-- ✅ **Fix:** Add a deterministic Python check verifying every cited ID exists in the supplied `<document>` list, and calibrate the LLM judge against human-labeled faithfulness data.
-- ❌ **Rejected Alternatives:** Increasing `max_tokens` (does not fix fabricated citations).
-- 🔄 **Twister / Follow-Up:** If an agent passes 1 of 3 tries (`pass@3 = 0.90`) but fails consistency across all 3 (`pass^3 = 0.50`), stabilize tool schemas and workflow steps before shipping to production.
+  ```text
+  LLM-Judge Coherence: 4.8/5.0 (PASS) — yet 35% of answers cite [Doc-99], which was not in retrieved context.
+  ```
+- 🔍 **Root Cause:** The evaluation pipeline relied exclusively on a subjective LLM judge scoring fluency and coherence without running a deterministic check to verify that cited document IDs actually existed in the retrieved context.
+- ✅ **Fix:** Add a fast Tier 1 Python `unittest` assertion verifying that every cited ID is a subset of the supplied `<document>` IDs, and calibrate the LLM judge against human-labeled faithfulness data (`Cohen's κ >= 0.70`) on a held-out golden set.
+- ❌ **Rejected Alternatives:** Increasing `max_tokens` gives the model more room to generate text without fixing fabricated citations or uncalibrated grading.
+- 🔄 **Twister / Follow-Up:** If an agent succeeds on at least one of three attempts (`pass@3 = 0.90`) but fails consistency across all three (`pass^3 = 0.50`), stabilize the tool schemas and workflow boundaries before deploying to live single-attempt users.
 
 ---
 
 ### `AD08` — HTTP `400` After Upgrading to `claude-sonnet-5-5` (`D5.1`, `D5.2`)
 - 📦 **Artifact (Python + Error):**
-  `anthropic.BadRequestError: Error code: 400 - {'message': 'budget_tokens is not supported on this model'}`
-- 🔍 **Root Cause:** Code passed legacy `thinking={"type": "enabled", "budget_tokens": 4096}` and/or assistant prefill to a `5.x` model.
-- ✅ **Fix:** Switch to `thinking={"type": "adaptive"}` with `output_config={"effort": "high"}` and remove any assistant prefill.
-- ❌ **Rejected Alternatives:** Retrying `400` errors with exponential backoff (client payload errors never succeed on retry).
-- 🔄 **Twister / Follow-Up:** If the same service was previously pinned to `claude-sonnet-4-5-20250929` (retired `2026-11-30`), pin `claude-sonnet-5-5` in staging and pass your golden regression suite before cutover.
+  ```text
+  anthropic.BadRequestError: Error code: 400 - {'message': 'budget_tokens is not supported on this model'}
+  ```
+- 🔍 **Root Cause:** The application still sends legacy `thinking={"type": "enabled", "budget_tokens": 4096}` (or a trailing assistant prefill turn), both of which are rejected with `HTTP 400` on Claude `5.x` models.
+- ✅ **Fix:** Migrate to `thinking={"type": "adaptive"}` paired with `output_config={"effort": "high"}`, and remove any trailing assistant prefill or sampling parameters (`temperature`, `top_p`, `top_k`).
+- ❌ **Rejected Alternatives:** Retrying `HTTP 400` errors with exponential backoff wastes quota and latency because malformed client payloads never succeed on retry.
+- 🔄 **Twister / Follow-Up:** If the service was previously pinned to a retired model such as `claude-sonnet-4-5-20250929` (retired `2026-11-30`), pin `claude-sonnet-5-5` in staging and pass your golden regression suite per segment before promoting to production.
 
 ---
 
 ### `AD09` — `400` Error Combining Structured Output and Citations (`D6.2`–`D6.4`)
 - 📦 **Artifact (API Call):**
-  `client.messages.create(..., output_config={"format": schema}, citations={"enabled": True})`
-- 🔍 **Root Cause:** `output_config.format` is incompatible with the Citations API in a single request.
-- ✅ **Fix:** Either run a two-step pipeline (extract grounded citations first, then format into strict JSON) or use defensive parsing on cited output.
-- ❌ **Rejected Alternatives:** Switching to assistant prefill (returns `400` on Claude `4.6+`).
-- 🔄 **Twister / Follow-Up:** If you migrate the same pipeline to **Microsoft Foundry**, also ensure you are not calling the Anthropic Files API or Agent Skills, as Foundry rejects both with `400`.
+  ```python
+  client.messages.create(..., output_config={"format": schema}, citations={"enabled": True})
+  ```
+- 🔍 **Root Cause:** Strict JSON schema enforcement (`output_config.format`) and the native Citations API (`citations={"enabled": True}`) cannot be enabled together in a single Messages API request.
+- ✅ **Fix:** Split the workflow into a two-step pipeline: generate the grounded response with `citations={"enabled": True}` in Step 1 (explicitly allowing `"not found"` abstention), then extract strict JSON with `output_config.format` in Step 2 (or use defensive parsing on cited text).
+- ❌ **Rejected Alternatives:** Switching to assistant prefill (`"{"`) returns `HTTP 400` on Claude `4.6+` and `5.x` models.
+- 🔄 **Twister / Follow-Up:** If you deploy this pipeline on **Microsoft Foundry**, also remove any calls to the Anthropic Files API or Agent Skills, because Foundry rejects those first-party features with `HTTP 400`.
 
 ---
 
 ### `AD10` — Over-Privileged Admin Key in Client Bundle (`D7.1`–`D7.3`)
 - 📦 **Artifact (Frontend `.env`):**
-  `VITE_ANTHROPIC_API_KEY=sk-ant-admin01-...`
-- 🔍 **Root Cause:** Exposes an **admin** API key in client-side browser code (`VITE_*` variables are bundled into public JS).
-- ✅ **Fix:** Revoke and rotate the key immediately, move all Anthropic SDK calls behind a server-side API proxy, and issue workspace-scoped keys per environment (`dev`/`staging`/`prod`).
-- ❌ **Rejected Alternatives:** Base64-encoding the key in the frontend bundle (trivial to decode).
-- 🔄 **Twister / Follow-Up:** Even behind a server-side proxy, if one workspace-scoped key is shared across 6 unrelated microservices, split into per-service keys so a single service compromise or spend spike is isolated.
+  ```env
+  VITE_ANTHROPIC_API_KEY=sk-ant-admin01-...
+  ```
+- 🔍 **Root Cause:** A client-side build variable (`VITE_*`) embeds an Anthropic Admin key directly into public browser JavaScript, exposing organization-wide billing and management access to any user who inspects the bundle.
+- ✅ **Fix:** Revoke and rotate the leaked key immediately, route all Claude API requests through an authenticated server-side proxy, and issue separate workspace-scoped keys per environment (`dev`, `staging`, `prod`) with expiration set at creation time.
+- ❌ **Rejected Alternatives:** Base64-encoding or obfuscating the key inside the frontend bundle only hides it superficially and can be decoded in seconds from network requests.
+- 🔄 **Twister / Follow-Up:** Even behind a server-side proxy, if six unrelated microservices share one workspace-scoped key, split them into per-service keys so a single service compromise or spend spike can be isolated and revoked cleanly.
 
 ---
 
@@ -128,19 +142,16 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
   # Uploads raw 9200x4800 scanned blueprint PNG
   anthropic.BadRequestError: Error code: 400 - {'message': 'image dimensions exceed 8000px limit'}
   ```
-- 🔍 **Root Cause:** Claude tokenizes images in **`28 x 28` pixel patches** (~1 token per patch):
-  - **Auto-downscale:** Long edges above **`1568px`** (`<=4.6`) are downscaled server-side.
-  - **Hard HTTP `400` limit:** Rejects images above **`8000px`** on either edge (or **`> 2000px`** in multi-image requests).
-- ✅ **Fix:** Pre-resize images client-side (preserving aspect ratio) so the long edge is `<= 1568px` before base64 encoding, eliminating `400` rejections and wasted upload bandwidth.
-- ❌ **Rejected Alternatives:** Retrying the `400` error with backoff (deterministic dimension failure); base64-compressing JPEG quality without resizing pixel dimensions (still `> 8000px`, still fails `400`).
-- 🔄 **Twister / Follow-Up:** If a single request bundles 25 multi-page screenshot images at `2400px` each, resize them below `2000px` (or `<= 1568px`) to avoid multi-image `> 2000px` dimension rejection.
+- 🔍 **Root Cause:** Claude tokenizes images in `28 x 28` pixel patches (~1 token per patch), automatically downscales long edges above `1568px` (on `<= 4.6`), and rejects any image exceeding `8000px` on either edge (or `> 2000px` in multi-image requests) with `HTTP 400`.
+- ✅ **Fix:** Resize images client-side while preserving aspect ratio so the long edge is `<= 1568px` before base64 encoding, preventing `HTTP 400` rejections and reducing upload bandwidth. For dense small handwriting on large site plans, crop to the region of interest and place the image before the question text.
+- ❌ **Rejected Alternatives:** Retrying the `HTTP 400` error fails every time, and re-encoding as a lossless PNG without reducing pixel dimensions still exceeds the `8000px` limit.
+- 🔄 **Twister / Follow-Up:** If a single request bundles 25 multi-page screenshot images at `2400px` each, downscale them below `2000px` (ideally `<= 1568px`) so the multi-image request does not trigger dimension rejection.
 
 ---
 
 ### `AD12` — `compact-2026-01-12` + `clear_tool_uses_20250919` Incompatibility (`D6.1`)
 - 📦 **Artifact (Request Payload + Error):**
   ```python
-  # Long-running coding agent payload
   context_management={
       "edits": [
           {"type": "clear_tool_uses_20250919"},
@@ -149,10 +160,10 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
   }
   # -> anthropic.BadRequestError: 400 (incompatible context management features)
   ```
-- 🔍 **Root Cause:** Threshold-based compaction (`compact-2026-01-12`) cannot be combined with context editing (`context-management-2025-06-27` / `clear_tool_uses_20250919`) in the same API request.
-- ✅ **Fix:** Use **one** strategy per request—either `clear_tool_uses_20250919` for lightweight tool-output pruning, or `compact-2026-01-12` / on-demand `compact-2026-09-04` for full conversation compaction—and start a fresh session when switching tasks.
-- ❌ **Rejected Alternatives:** Leaving both enabled and catching `400` to retry (never succeeds); removing all context management (causes 120K-token tool-output bloat and instruction drift).
-- 🔄 **Twister / Follow-Up:** If the agent's tool outputs are bloated because each `get_logs` call returns 50 KB of raw metadata, apply **response shaping** at the tool boundary first so context fills much more slowly.
+- 🔍 **Root Cause:** Threshold-based compaction (`compact-2026-01-12`) cannot be combined with tool-output pruning (`clear_tool_uses_20250919`) in the same API request.
+- ✅ **Fix:** Use one strategy per request—or pair `clear_tool_uses_20250919` with on-demand compaction (`compact-2026-09-04`)—and start a fresh session (`/clear`) whenever switching to an unrelated task.
+- ❌ **Rejected Alternatives:** Catching and retrying the `HTTP 400` error never succeeds, while removing all context management allows tool outputs to bloat the context window and cause instruction drift.
+- 🔄 **Twister / Follow-Up:** If tool outputs bloat the prompt because a lookup tool returns 50 KB of raw JSON per call, apply **response shaping** on the tool server first so only essential fields enter context.
 
 ---
 
@@ -167,10 +178,10 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
   # Incident: policy service raised TimeoutError -> check_policy crashed -> 2 transfers executed!
   # Also: ./CLAUDE.md and ./.claude/settings.json deny rules were completely ignored.
   ```
-- 🔍 **Root Cause:** Passing an explicit `setting_sources=["user"]` list replaces the defaults and drops `"project"`, so `./CLAUDE.md` and `./.claude/settings.json` are never loaded. In addition, hook callbacks **fail open** by default when they raise an unhandled exception.
-- ✅ **Fix:** Include `"project"` in `setting_sources` (`["user", "project"]`), catch timeouts/exceptions inside `check_policy` to return `permissionDecision: "deny"`, and set `on_failure="block"` on `HookMatcher`.
-- ❌ **Rejected Alternatives:** Pasting `CLAUDE.md` into `system` (still leaves `.claude/settings.json` hooks unloaded); increasing the HTTP timeout to 60s (still fails open when the service stays down).
-- 🔄 **Twister / Follow-Up:** If an agent is told *"Never edit `/migrations`"* only in its turn-1 prompt and breaks that rule after a `compact_boundary` event, move the standing rule into `./CLAUDE.md` (reloaded after compaction) and back it with a `PreToolUse` hook.
+- 🔍 **Root Cause:** Passing an explicit `setting_sources=["user"]` list replaces the SDK defaults and omits `"project"`, so repository `./CLAUDE.md` and `./.claude/settings.json` rules never load. In addition, hook callbacks fail open by default when they raise an unhandled exception.
+- ✅ **Fix:** Include `"project"` in `setting_sources` (`["user", "project"]`), catch timeouts and exceptions inside `check_policy` to return `permissionDecision: "deny"`, and set `on_failure="block"` on `HookMatcher`.
+- ❌ **Rejected Alternatives:** Pasting `./CLAUDE.md` into `system` still leaves `.claude/settings.json` hooks unloaded, and raising the HTTP timeout to 60 seconds still fails open whenever the policy service stays unreachable.
+- 🔄 **Twister / Follow-Up:** If an agent is told *"Never edit `/migrations`"* only in its turn-1 prompt and violates that rule immediately after a `compact_boundary` event, move the standing rule into `./CLAUDE.md` (which reloads after compaction) and enforce the hard ban with a `PreToolUse` hook.
 
 ---
 
@@ -184,10 +195,10 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
   # Claude Code prompt: "@.env.production summarize keys" -> PreToolUse(Read) hook log: 0 entries!
   # SDK agent with permission_mode="bypassPermissions" + can_use_tool() -> still pushed to main!
   ```
-- 🔍 **Root Cause:** Three distinct precedence/boundary rules: (1) an exported `ANTHROPIC_MODEL` env var overrides `settings.json` model pins; (2) `@filename` injects file contents directly without a tool call, so tool hooks never see it; (3) SDK permission checks run `PreToolUse` -> `deny/ask` -> `permission_mode` -> `allow` -> `can_use_tool`, so `bypassPermissions` approves calls *before* `can_use_tool` runs.
-- ✅ **Fix:** Unset `ANTHROPIC_MODEL`, keep secrets out of reachable workspace files (and enforce ignore/permission rules), and move mandatory invariants like blocking `git push main` from `can_use_tool` into a `PreToolUse` hook (`on_failure="block"`).
-- ❌ **Rejected Alternatives:** Adding `"Never push to main"` to `CLAUDE.md` (advisory only); widening regexes inside `can_use_tool` (still bypassed under `bypassPermissions`).
-- 🔄 **Twister / Follow-Up:** On a fresh CI runner where `.claude/settings.json` enables a marketplace plugin and `claude -p "/org:release"` fails with *"skill not found"*, run `claude plugin install` in the CI setup step.
+- 🔍 **Root Cause:** Three precedence and boundary rules are at play: first, an exported `ANTHROPIC_MODEL` environment variable overrides `settings.json` model pins; second, `@filename` mentions inject file contents directly into context without making a tool call, so tool hooks never see them; third, SDK permission evaluation runs `PreToolUse` hooks -> `deny`/`ask` rules -> `permission_mode` -> `allow` rules -> `can_use_tool`, so `bypassPermissions` approves calls before `can_use_tool` is consulted.
+- ✅ **Fix:** Unset `ANTHROPIC_MODEL` so project settings apply, keep raw secrets out of reachable workspace files (and enforce ignore/permission rules), and move mandatory invariants such as blocking `git push` to `main` from `can_use_tool` into a `PreToolUse` hook (`on_failure="block"`).
+- ❌ **Rejected Alternatives:** Adding `"Never push to main"` to `CLAUDE.md` is advisory rather than deterministic, and widening regexes inside `can_use_tool` has no effect when `bypassPermissions` approves the call earlier in the pipeline.
+- 🔄 **Twister / Follow-Up:** On a fresh CI runner where `.claude/settings.json` enables a marketplace plugin and `claude -p "/org:release"` fails with *"skill not found"*, register the marketplace and run `claude plugin install` in the CI setup step.
 
 ---
 
@@ -203,10 +214,10 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
     "usage": {"input_tokens": 1150, "output_tokens": 1998}
   }
   ```
-- 🔍 **Root Cause:** `max_tokens=2000` caps **thinking tokens and visible text together**, so high `effort` consumed almost the entire budget in thinking before text finished. Meanwhile, omitted thinking display returns `thinking: ""` while **still billing all thinking tokens at output rates**.
-- ✅ **Fix:** Raise `max_tokens` (or lower `output_config.effort` on simple tasks) so visible text is never truncated, and set `thinking={"type": "adaptive", "display": "summarized"}` when debugging to inspect reasoning summaries.
-- ❌ **Rejected Alternatives:** Treating `stop_reason == "max_tokens"` as a safety refusal (refusals return `stop_reason == "refusal"`); caching the 1,150-token input prompt to fix an output-dominated bill (`92%` of cost is output tokens).
-- 🔄 **Twister / Follow-Up:** If a `24,000`-token cached system prompt shows `0%` cache reads when tool calls take `6–9` minutes between turns, switch the cache TTL from `5m` to `1h` (`ttl: "1h"`).
+- 🔍 **Root Cause:** `max_tokens=2000` caps thinking tokens and visible text combined, so high `effort` consumed nearly the entire budget in reasoning before the answer finished. Furthermore, when thinking display is omitted, the response shows `thinking: ""` while still billing all internal thinking tokens at output-token rates.
+- ✅ **Fix:** Raise `max_tokens` (or lower `output_config.effort` on straightforward tasks) so visible text is never cut off, and set `thinking={"type": "adaptive", "display": "summarized"}` during debugging to inspect reasoning summaries.
+- ❌ **Rejected Alternatives:** Treating `stop_reason == "max_tokens"` as a safety refusal misdiagnoses the stop reason (refusals return `stop_reason == "refusal"`), and caching the 1,150-token input prompt ignores the output tokens that drive roughly 92% of the bill.
+- 🔄 **Twister / Follow-Up:** If a 24,000-token cached system prompt shows zero cache reads when tool calls take 6 to 9 minutes between turns, switch the cache breakpoints from the default 5-minute TTL to the 1-hour TTL (`ttl: "1h"`).
 
 ---
 
@@ -219,7 +230,7 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
 
   # Bug 2: sending .csv and .docx file_ids in "type": "document" -> HTTP 400 invalid file type
   ```
-- 🔍 **Root Cause:** `input_json_delta` streams raw JSON string fragments that can accidentally parse mid-stream (e.g., an incomplete list); full arguments are only guaranteed at `content_block_stop`. For Files API blocks, `document` accepts PDF and plain text only.
-- ✅ **Fix:** Buffer `partial_json` strings keyed by block `index` and call `json.loads()` only on that block's `content_block_stop`. Convert `.docx` to text/PDF for `document` blocks, and pass `.csv` files for arithmetic in a `container_upload` block with code execution.
-- ❌ **Rejected Alternatives:** Wrapping `json.loads()` in `try/except` and dispatching on first success (still dispatches truncated lists); retrying `HTTP 400 invalid file type` with backoff (deterministic validation error).
-- 🔄 **Twister / Follow-Up:** If a customer browser submits `{ "file_id": "file_..." }` to `/ask`, never trust client-supplied `file_id` values—map authenticated user/session document UUIDs to `file_id` server-side.
+- 🔍 **Root Cause:** `input_json_delta` emits partial JSON string fragments that can accidentally parse mid-stream (for example, an incomplete array of discounts); complete arguments are guaranteed only when `content_block_stop` arrives. For the Files API, `document` blocks support PDF and plain text only.
+- ✅ **Fix:** Buffer `partial_json` fragments keyed by block `index` and call `json.loads()` only once that block's `content_block_stop` event arrives. Convert `.docx` files to plain text or PDF for `document` blocks, and pass `.csv` files for calculation inside a `container_upload` block with code execution enabled.
+- ❌ **Rejected Alternatives:** Wrapping `json.loads()` in `try/except` and dispatching on the first successful parse still dispatches truncated arguments, and retrying `HTTP 400 invalid file type` with backoff fails on a deterministic validation error.
+- 🔄 **Twister / Follow-Up:** If a customer browser submits `{ "file_id": "file_..." }` to `/ask`, never accept raw `file_id` values from the client—map authenticated user or session document UUIDs to `file_id` server-side to prevent cross-tenant IDOR access.
