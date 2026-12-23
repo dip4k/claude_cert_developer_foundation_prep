@@ -634,7 +634,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       )
       .join("");
 
-    renderMermaidDiagrams();
+    if (window.mermaid) {
+      renderMermaidDiagrams();
+    } else {
+      window.addEventListener("load", renderMermaidDiagrams, { once: true });
+    }
 
     // Pager (Previous / Back to top / Next)
     const orderedPaths = WIKI.sections.flatMap((s) => s.items.map((it) => it.path));
@@ -776,7 +780,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     els.themeToggleBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
-    renderMermaidDiagrams();
+    if (window.mermaid) {
+      renderMermaidDiagrams();
+    } else {
+      window.addEventListener("load", renderMermaidDiagrams, { once: true });
+    }
   }
 
   function initTheme() {

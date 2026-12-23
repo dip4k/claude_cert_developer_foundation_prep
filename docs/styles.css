@@ -557,8 +557,16 @@ strong, b {
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow-x: auto;
-  display: flex;
-  justify-content: center;
+  text-align: center;
+}
+
+.mermaid {
+  width: 100%;
+}
+
+.mermaid svg {
+  max-width: 100%;
+  height: auto;
 }
 
 /* NOTEBOOK CELLS */
