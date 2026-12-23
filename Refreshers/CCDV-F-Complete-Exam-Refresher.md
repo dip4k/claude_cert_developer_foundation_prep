@@ -27,7 +27,7 @@ This section summarizes official `CCDV-F v1.1` exam policies, domain weightings,
 | **D4:** Eval, Testing & Debugging | 10% | ~7 | 10 min | `pass@k` vs. `pass^k`, integration-layer isolation, LLM-as-judge calibration |
 | **D8:** Tools & MCP | 10% | ~7 | 10 min | `MCPServer` vs. `SKILL.md` vs. Custom Tool, `isError`, `tool_search` |
 | **D3:** Claude Code | 8% | ~5 | 9 min | 5 surfaces, config precedence, `dontAsk` vs. `bypassPermissions`, CLI flags |
-| **D7:** Security & Safety | 8% | ~5 | 9 min | Quarantine subagent, deterministic hooks, SSRF and path checks, API key hygiene |
+| **D7:** Security & Safety | 8% | ~5 | 9 min | Quarantine subagent, deterministic hooks, Server-Side Request Forgery (`SSRF`) and path checks, API key hygiene |
 
 ```mermaid
 ---
@@ -385,7 +385,7 @@ Every exam question maps to one of 24 named skills across 8 domains. Use these d
 - **D1.3 Pattern Diagnosis:** Loops or amnesia at turn 16 mean raw tool logs polluted the main context—isolate searches in subagents and return structured recovery errors. Terminate custom loops on `stop_reason != "tool_use"` (not magic strings), preserve `ThinkingBlock.signature` and `pause_turn` verbatim, store standing rules in `CLAUDE.md` (which reloads after `compact_boundary`), and resume a subagent by its `agent ID` for follow-up questions on long documents it already read.
 
 ### Domain 2: Applications & Integration (`20%` — `D2.1`, `D2.2`, `D2.3`, `D2.4`)
-- **D2.1 Messages & Batch API:** Use Message Batches (50% off, 24h SLA, 100k req / 256 MB, 29d retention, no ZDR) only for latency-tolerant bulk jobs; re-submit only failed `custom_id` items.
+- **D2.1 Messages & Batch API:** Use Message Batches (50% off, 24h Service Level Agreement (`SLA`), 100k requests / 256 MB, 29-day retention, no Zero Data Retention (`ZDR`)) only for latency-tolerant bulk jobs, and re-submit only failed `custom_id` items.
 - **D2.2 Application Boundary & Surfaces:** The Raw Messages API is stateless (`0` built-in tools; your backend owns history, Personally Identifiable Information (`PII`) scrubbing, and schemas), whereas `claude.ai` Projects and Claude Code load surface context automatically. Never accept raw `file_id` values from a browser—map authenticated user or session IDs to `file_id` server-side to prevent cross-tenant Insecure Direct Object Reference (`IDOR`) access.
 - **D2.3 Config & SDLC Integration:** Pin dated model snapshots, version prompts alongside code, declare plugin dependencies explicitly, and gate promotion (`dev -> staging -> prod`) on golden-set regression evals. Watch for shell overrides: an exported `ANTHROPIC_MODEL` environment variable beats `settings.json`.
 - **D2.4 Integration Resilience:** Blank streams come from breaking on `content_block_stop` instead of `message_stop`. Retry `429 rate_limit_error` with jitter; never retry `enforced_spend_limit_reached`. Drop Files API and Agent Skills on Microsoft Foundry (`400`).
@@ -407,11 +407,11 @@ Every exam question maps to one of 24 named skills across 8 domains. Use these d
 - **D6.1 Context Management:** Pair `clear_tool_uses_20250919` with `compact-2026-09-04` (never `compact-2026-01-12`). Isolate heavy sub-tasks in subagents or start fresh (`/clear`) on topic shifts.
 - **D6.2 Prompt Revision:** Close regression gaps using clear system-vs-user placement, realistic edge-case few-shot examples, output constraints, and input sanitization, verified against golden sets.
 - **D6.3 Structured Output:** Enforce strict JSON via `output_config.format` with nullable fields and `"other"`/`"unclear"` enums; wrap free-text fallbacks in fence-stripping + Pydantic validation.
-- **D6.4 Grounding & Citations:** Wrap sources in `<document id="...">`, require `"not found"` abstention, and show conflicts side-by-side. Use Full-Context + Caching for static corpora `<= 80K–100K` without ACLs; use Hybrid RAG + Pre-Filter ACLs for large/live/ACL corpora. Use a 2-step pipeline for Citations + JSON schema.
+- **D6.4 Grounding & Citations:** Wrap sources in `<document id="...">`, require `"not found"` abstention, and show conflicts side-by-side. Use Full-Context with Caching for static corpora `<= 80K–100K` without Access Control Lists (`ACLs`); use Hybrid RAG with Pre-Filter `ACLs` for large, live, or permissioned corpora. Use a 2-step pipeline for Citations plus JSON schema.
 
 ### Domain 7: Security & Safety (`8%` — `D7.1`, `D7.2`, `D7.3`)
 - **D7.1 Prompt Injection Defense:** Return untrusted external content in `tool_result` (never in `system`), escape it with `html.escape()` inside XML boundaries, and parse it in a tool-less quarantine subagent (`tools=[]`) while removing unnecessary write tools.
-- **D7.2 Deterministic Guardrails:** Remember that SDK permission checks run `PreToolUse -> deny/ask -> permission_mode -> allow -> can_use_tool`, so mandatory invariants under `bypassPermissions` belong in a `PreToolUse` hook (`on_failure="block"`), never `can_use_tool`. Enforce domain allowlists inside `fetch_url`, backend RBAC, SSRF IP/metadata blocks, `../` path validation, `srt` sandboxing, and out-of-band HITL approval.
+- **D7.2 Deterministic Guardrails:** Remember that SDK permission checks run `PreToolUse -> deny/ask -> permission_mode -> allow -> can_use_tool`, so mandatory invariants under `bypassPermissions` belong in a fail-closed `PreToolUse` hook (`on_failure="block"`), never `can_use_tool`. Enforce domain allowlists inside `fetch_url`, backend Role-Based Access Control (`RBAC`), `SSRF` IP/metadata blocks, `../` path validation, `srt` sandboxing, and out-of-band Human-in-the-Loop (`HITL`) approval.
 - **D7.3 Credential Handling:**
   - **Server proxy:** Route API calls through an authenticated backend (never embed keys in web/mobile bundles; `App Attest` is optional on iOS/macOS).
   - **Key separation:** Isolate workspace-scoped keys per environment, and reserve Admin keys for org management.
