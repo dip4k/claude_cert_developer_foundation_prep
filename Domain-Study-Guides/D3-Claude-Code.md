@@ -37,12 +37,29 @@ Claude Code is Anthropic's agentic coding harness operating across **five surfac
 | **Web (`claude.ai/code`)** | Runs in a cloud-hosted sandboxed container cloned from your connected `Git` repository. | Reads committed repository `CLAUDE.md`, `.claude/`, and remote HTTP `MCP` servers; it **does not read `~/.claude/`**, `localhost` `stdio` tools, or gitignored `CLAUDE.local.md` and `settings.local.json`. | Supports asynchronous background tasks on remote branches (independent of your laptop), web UI PR previews, and pulling sessions locally via `claude --resume`. |
 | **Mobile (iOS / Android)** | Runs as a companion app connected to your cloud-hosted web sessions. | Shares cloud session state and committed repository context, with no local workstation filesystem or local `stdio` `MCP` access. | Provides push and in-app approval cards to review diffs, monitor progress, or kick off remote background tasks on the go before continuing on `CLI` or `IDE`. |
 
-Because multiple developers, local preferences, and corporate security teams share the same repository, configuration conflicts are inevitable. Claude Code separates **advisory memory** (`CLAUDE.md` and `.claude/rules/*.md`, which are loaded into the model's context window) from **machine-enforced configuration** (`settings.json`, which the harness enforces deterministically in code).
+Because multiple developers, local preferences, and corporate security teams share the same repository, configuration conflicts are inevitable. Claude Code separates **advisory memory** (`CLAUDE.md` and `.claude/rules/*.md`, which **concatenate** additively into context) from **machine-enforced configuration** (`settings.json`, which resolves by **strict override** in code).
 
-| Config Type | Resolution Rule | Precedence & Key Detail |
+#### A. Advisory Memory (`CLAUDE.md` & `.claude/rules/*.md`) — Concatenates Additively
+All matching memory files are loaded and **concatenated** into the context window from broadest to narrowest scope (never overwriting parent instructions):
+
+| Scope | File Path | Merge Behavior & Cloud Parity |
 |---|---|---|
-| **⚙️ Enforced Settings (`settings.json`)** | Applies a strict **5-layer** programmatic override (**4 persistent scopes plus CLI flags**). | Enterprise Managed Policy sits at the top, and User Global Config sits at the bottom, while single-session `CLI` flags sit between Managed Policy and Local Project Overrides. **Deny always wins:** a `deny` in a higher tier can never be weakened by an `allow` in a lower tier. |
-| **📚 Advisory Memory (`CLAUDE.md`)** | Uses **directory-walk concatenation** rather than a hard override. | Loads from broadest scope to narrowest scope, with subdirectory `CLAUDE.md` files loaded on demand and soft recency weighting. |
+| **Enterprise / Managed** | System managed `CLAUDE.md` | Always loaded at the organization level; cannot be removed by repositories. |
+| **Project (Shared)** | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Committed to Git; concatenated for all teammates and `claude.ai/code` cloud sessions. |
+| **Project (Local)** | `./CLAUDE.local.md` | Gitignored personal repo notes; concatenated on your local machine only. |
+| **User (Global)** | `~/.claude/CLAUDE.md` | Personal preferences across all local repos (not read by `claude.ai/code` cloud sessions). |
+| **Path-Scoped Rules** | `./.claude/rules/*.md` (`paths:` glob) | Concatenates automatically **only** when Claude reads or edits matching files (such as `**/*.test.ts`). |
+
+#### B. Enforced Settings (`settings.json`) — Strict 5-Layer Override
+Unlike `CLAUDE.md`, `settings.json` applies a **strict override** (`1` beats `2` beats `3`...), and permission rules evaluate **`deny` first, then `ask`, then `allow`**:
+
+| Precedence | Source | Scope & Key Rules |
+|---|---|---|
+| **1 (Highest)** | **Enterprise Managed Policy** (`managed-settings.json`) | System-managed IT/Security policy; cannot be overridden by CLI flags, repos, or users. |
+| **2** | **CLI Flags & Env Vars** | Single-session `--permission-mode`, `--allowedTools`, `--model`, and exported `ANTHROPIC_MODEL` (beats `settings.json` model pins). |
+| **3** | **Local Project Overrides** (`.claude/settings.local.json`) | Gitignored per-developer repo overrides (`auto` and `bypassPermissions` are ignored here). |
+| **4** | **Shared Project Settings** (`.claude/settings.json`) | Committed team `allow`/`deny` rules, hooks, and plugins (`auto` and `bypassPermissions` are ignored here). |
+| **5 (Lowest)** | **User Global Settings** (`~/.claude/settings.json`) | Personal defaults across local repos (not read by `claude.ai/code` cloud sessions). |
 
 ```mermaid
 ---
@@ -121,6 +138,15 @@ Jumping straight into edits on an unfamiliar codebase risks breaking callers you
 #### All Six Permission Modes
 
 Set the active permission mode with `--permission-mode <mode>`, persist a default via `permissions.defaultMode` in `settings.json`, or cycle interactively with `Shift+Tab`.
+
+| Mode | File Edits | Shell / Tools | Best Exam Use Case |
+|---|---|---|---|
+| **`default`** | Prompts user | Prompts user | Interactive local work on sensitive repositories. |
+| **`acceptEdits`** | Auto-approved | Prompts user | Fast interactive refactoring while reviewing shell commands. |
+| **`plan`** | Blocked (read-only) | Blocked (read-only) | Exploring an unfamiliar legacy codebase before editing. |
+| **`auto`** | Classifier-evaluated | Classifier-evaluated | Autonomous local runs (ignored in repo `settings.json`). |
+| **`dontAsk`** | `allow` list only | `allow` list only | **Unattended CI** (pass `--allowedTools` on untrusted folders). |
+| **`bypassPermissions`** | Auto-approved | Auto-approved | **Isolated containers only** (`PreToolUse` hooks still block). |
 
 > **🔒 Security Boundary — No Repo Self-Escalation**
 > **`permissions.defaultMode: "auto"` and `"bypassPermissions"` are ignored in project or local `.claude/settings.json` / `.claude/settings.local.json`.** Configure them only at the user or managed-policy level so a cloned repository cannot silently escalate its own permissions.

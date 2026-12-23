@@ -99,6 +99,12 @@ When evaluating multi-step agents, keep these five terms distinct so you know wh
 
 For the full taxonomy and grading patterns, see [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
 
+#### High-Yield `v1.1` Exam Eval Rules (What Gets Tested Most)
+- **Calibrate judges on a held-out set:** Never grant gating authority based on agreement against the tuning examples (`57 / 60 = 95%`); measure Cohen's `κ` on a fresh **held-out** human-labeled set first.
+- **Report per-class / per-slice metrics on imbalanced sets:** Never ship on an aggregate accuracy score (`96%`) when a rare high-cost class (such as `2%` fraud) has poor recall—use deterministic exact-match per class with a minimum recall gate.
+- **Assert properties across trials, not exact strings:** Generation is sampled, so never assert character-for-character equality against one stored string; assert required properties/fields and measure pass rates across `k` trials (`pass^k` for automated pipelines, `pass@k` when humans pick the winner).
+- **Lock past incidents into regression suites:** When revising a prompt, evaluate both old and new versions across multiple trials on the same golden set and add past production incidents as mandatory must-pass regression cases.
+
 #### Consistency Metrics: `pass@k` vs. `pass^k`
 Suppose a single trial succeeds with probability `p = 0.80` across `k = 5` independent runs:
 
@@ -196,36 +202,28 @@ To avoid blind spots, stratify your golden dataset across three **test case cove
 
 ### 4.2 Failure-Mode Diagnosis: Isolating Integration Defects from Model Errors
 
-When an evaluation fails, inspect the full request/response trace and **isolate the layer before touching the prompt**:
+When an evaluation fails, inspect the full request/response trace and **isolate the layer before touching the prompt**. The `CCDV-F v1.1` blueprint explicitly tests six named failure modes:
 
-- **Hallucination:**
-  - *Integration-layer cause:* Retrieval returned empty or wrong chunks because of `top_k=0`, a stale index, or a broken Access Control List (`ACL`) filter.
-  - *Model-output cause:* Context was present, but the model extrapolated beyond supplied facts instead of saying `"not found."`
-- **Refusal:**
-  - *Integration-layer cause:* Untrusted user input was concatenated raw without delimiter framing, which triggered safety filters.
-  - *Model-output cause:* Overly broad negative constraints in the `system` prompt caused false-positive refusals.
-- **Under-Acting (Skipped Tool):**
-  - *Integration-layer cause:* The tool JSON schema or description was vague, or the harness omitted a tool from follow-up `tools` lists (making Claude say `"Next I would run..."` instead of calling it).
-  - *Model-output cause:* The model answered from parametric memory instead of invoking the provided lookup tool.
-- **Context Loss:**
-  - *Integration-layer cause:* The application truncated message history prematurely or dropped `tool_result` turns.
-  - *Model-output cause:* The model lost focus amid noisy, unpruned tool outputs and needs subagent isolation or compaction.
-- **Format Drift:**
-  - *Integration-layer cause:* The application used brittle regex or free-text parsing (for example, parsing `"1,250.00"` as `1.0` at the comma) instead of structured outputs ([Domain 2](./D2-Applications-and-Integration.md)).
-  - *Model-output cause:* The prompt lacked clear schema examples, or `max_tokens` truncated the closing brace (`stop_reason == "max_tokens"`).
-- **Inconsistent Output:**
-  - *Integration-layer cause:* Non-deterministic `temperature > 0` or an unpinned moving model alias caused variance across runs.
-  - *Model-output cause:* Label boundaries were underspecified on overlapping cases (for example, `"Why can't I pay by gift card?"` fitting both complaint and question), so you must define clear tie-breaking rules and examples.
+| Failure Mode | Integration-Layer Cause | Model-Output Cause | Root-Cause Fix (Avoid Prompt Band-Aids) |
+|---|---|---|---|
+| **Hallucination** | `retrieved_chunks == []` (`top_k=0`, timeout, or broken `ACL` filter). | Context was present, but model extrapolated past supplied facts. | Detect empty retrieval and return `"not found"` instead of adding `"NEVER HALLUCINATE"`. |
+| **Refusal** | Untrusted input concatenated raw into `system`, triggering safety filters. | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` / XML; route `stop_reason == "refusal"` to fallback or human. |
+| **Under-Acting** | Harness dropped a tool from turn-2 `tools` (so Claude says *"Next I would..."*). | Vague tool description or model answered from parametric memory. | Send the full `tools` list on every turn; sharpen tool descriptions with format examples. |
+| **Context Loss** | App truncated history prematurely, dropped `tool_result`s, or compacted turn-1 rules. | Noisy unpruned tool logs drowned out early user constraints. | Put standing rules in `CLAUDE.md` + `PreToolUse` hooks; isolate bulky reads in subagents. |
+| **Format Drift** | App parser broke on valid output (e.g., parsing `"1,450.00"` at the comma to `1.0`). | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema. | Fix the integration parser, raise `max_tokens`, and enforce `output_config.format`. |
+| **Inconsistent Output** | Unpinned moving model alias or empty thinking display hiding reasoning. | Label boundaries were underspecified on overlapping inputs (e.g. complaint vs. question). | Clarify label definitions + add diverse examples; pin model IDs (do not majority-vote ambiguity). |
 
 ```python
 # VALID: isolate integration-layer defects BEFORE rewriting prompts
 def diagnose_trace(trace: dict) -> str:
     """Classify a failed trace as an integration-layer or model-output defect."""
     if not trace.get("retrieved_chunks"):
-        return "integration_defect: empty retrieval (check ACL filter or top_k)"
+        return "integration_defect: empty retrieval (check timeout, ACL filter, or top_k)"
+    if trace.get("missing_tools_on_followup"):
+        return "integration_defect: harness dropped tools on follow-up turn"
     if trace.get("stop_reason") == "max_tokens":
         return "integration_defect: output truncated (raise max_tokens)"
-    return "model_defect: inspect prompt clarity, schema, or grounding rules"
+    return "model_defect: inspect prompt clarity, label boundaries, or grounding rules"
 ```
 
 > **Exam Perspective:** Whenever an exam trace shows `retrieved_chunks: []`, a dropped `tool_result`, or `stop_reason == "max_tokens"`, **never pick an answer that rewrites the system prompt first**—fix the integration-layer defect before evaluating model output. Once integration defects are ruled out, follow the eval-driven prompt revision workflow in [Domain 6](./D6-Prompt-and-Context-Engineering.md).
