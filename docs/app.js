@@ -605,9 +605,13 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         btn.type = "button";
         btn.className = `wiki-nav-link${item.path === state.currentWikiPath ? " active" : ""}`;
         const doneMark = completed[item.path] ? '<span class="nav-done-mark" title="Completed">✓</span>' : "";
-        btn.innerHTML = `<span class="tree-label">${doneMark}${escapeHtml(item.title)}</span>${
-          item.kind === "notebook" ? '<span class="nb-pill">.ipynb</span>' : ""
-        }`;
+        const pill =
+          item.kind === "notebook"
+            ? '<span class="nb-pill">.ipynb</span>'
+            : item.kind === "python"
+            ? '<span class="nb-pill py-pill">.py</span>'
+            : "";
+        btn.innerHTML = `<span class="tree-label">${doneMark}${escapeHtml(item.title)}</span>${pill}`;
         btn.addEventListener("click", () => {
           openWikiPage(item.path);
           els.wikiSidebar.classList.remove("open");
@@ -705,6 +709,36 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
           if (statusEl) statusEl.textContent = "Runtime reset. Click ▶ Run to re-initialize.";
         };
       }
+    } else if (page.kind === "python") {
+      const lineCount = page.content.split("\n").length;
+      const gutterHtml =
+        lineCount >= 3
+          ? `<div class="code-gutter" aria-hidden="true">${Array.from({ length: lineCount }, (_, n) => n + 1).join("<br />")}</div>`
+          : "";
+      els.wikiBody.innerHTML = `
+        <h1>${escapeHtml(page.title)}</h1>
+        <div class="nb-toolbar">
+          <div>
+            <span class="badge badge-accent">Python 3.12+ Module</span>
+            <span id="nbRuntimeStatus" class="muted" style="font-size:0.84rem;margin-left:0.45rem;">
+              ${pyodideInstance ? "Python Ready" : "Click ▶ Run to execute this module in browser (Pyodide)"}
+            </span>
+          </div>
+        </div>
+        <div class="nb-cell nb-code-cell" data-raw-source="${escapeHtml(page.content)}">
+          <div class="nb-cell-label">
+            <span>${escapeHtml(page.path)}</span>
+            <div class="nb-cell-actions">
+              <button class="nb-run-btn" type="button">▶ Run</button>
+              <button class="copy-code-btn nb-edit-btn" type="button">✎ Edit</button>
+              <button class="copy-code-btn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="code-body-grid">${gutterHtml}<pre><code class="language-python">${highlightCode(page.content)}</code></pre></div>
+          <textarea class="nb-editor hidden" spellcheck="false">${escapeHtml(page.content)}</textarea>
+          <div class="nb-output hidden"></div>
+        </div>
+      `;
     } else {
       els.wikiBody.innerHTML = renderMarkdown(page.content, path, toc);
     }

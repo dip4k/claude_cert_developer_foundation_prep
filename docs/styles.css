@@ -410,6 +410,11 @@ strong, b {
   flex-shrink: 0;
 }
 
+.py-pill {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+
 .wiki-main {
   padding: 1.25rem 1.5rem 3rem;
   min-width: 0;

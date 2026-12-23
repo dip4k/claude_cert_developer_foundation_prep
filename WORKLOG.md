@@ -3,7 +3,9 @@
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
 ## 2026-12-23 — Full Study Wiki & Interactive Browser Exam Simulator
-- Added `scripts/build_wiki_data.py` to bundle all 42 repository Markdown guides, scenarios, deep dives, cheat sheets, refreshers, and Jupyter notebooks (`D1`–`D8`) into `docs/wiki-data.js` without modifying source `.md`/`.ipynb` files.
+- Expanded `Agent-Patterns/README.md` with per-pattern walkthroughs (all 10 patterns), comparison matrix, 50/50 exam tie-breakers, and corrected `unittest` command.
+- Added viewable and Pyodide-runnable `.py` source pages (`workflow_patterns.py`, `autonomous_and_guarded_agents.py`, `cert_diagnostics.py`, `Capstone/assistant.py`) to `scripts/build_wiki_data.py` and `docs/`.
+- Added `scripts/build_wiki_data.py` to bundle all 46 repository Markdown guides, scenarios, deep dives, cheat sheets, refreshers, Jupyter notebooks (`D1`–`D8`), and Python lab modules into `docs/wiki-data.js`.
 - Added `scripts/build_exam_data.py` to parse all 9 Markdown exam/question files (`382` items) into `docs/exams-data.js` and `docs/exams-data.json`.
 - Built static Study Wiki + Exam Simulator SPA in `docs/` (`index.html`, `styles.css`, `app.js`, `README.md`) with full-text search, Table of Contents, notebook cell rendering, Mermaid support, internal `.md` link routing, Timed Exam Mode, Study/Practice Mode, Custom Domain Drills (`D1`–`D8`), `100–1,000` scaled scoring (`720` pass threshold), and `localStorage` persistence.
 - Added `.github/workflows/pages.yml` for automatic GitHub Pages builds and `tests/test_build_exam_data.py` + `tests/test_build_wiki_data.py` (`unittest`).

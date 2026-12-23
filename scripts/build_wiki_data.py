@@ -83,10 +83,14 @@ SECTIONS: list[tuple[str, str, list[str]]] = [
     ),
     (
         "labs",
-        "Agent Patterns & Capstone",
+        "Agent Patterns, Diagnostics & Capstone",
         [
             "Agent-Patterns/README.md",
+            "Agent-Patterns/workflow_patterns.py",
+            "Agent-Patterns/autonomous_and_guarded_agents.py",
+            "cert_diagnostics.py",
             "Capstone/README.md",
+            "Capstone/assistant.py",
         ],
     ),
 ]
@@ -161,6 +165,16 @@ def build_wiki_data() -> dict[str, Any]:
                     "kind": "notebook",
                     "title": parsed["title"],
                     "cells": parsed["cells"],
+                }
+            elif path.suffix == ".py":
+                py_text = path.read_text(encoding="utf-8")
+                page_obj = {
+                    "path": rel,
+                    "sectionId": sec_id,
+                    "sectionTitle": sec_title,
+                    "kind": "python",
+                    "title": path.name,
+                    "content": py_text,
                 }
             else:
                 md_text = path.read_text(encoding="utf-8")
