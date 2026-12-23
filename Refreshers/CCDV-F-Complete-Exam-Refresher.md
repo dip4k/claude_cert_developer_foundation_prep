@@ -481,7 +481,7 @@ Cross out any option containing the fake flags, legacy SDK imports, or `HTTP 400
 | Topic | Fake, Deprecated, or Crash Trap (Cross Out) | Real & Safe in `CCDV-F v1.1` |
 |---|---|---|
 | **Claude Code CI Flags** | `--batch`, `CLAUDE_HEADLESS=true`, bare `claude`, `stream-json` without `--verbose` | `claude -p --bare --permission-mode dontAsk --output-format json --json-schema '{...}'` |
-| **Session & Worktree CLI** | `claude --new-branch`, `claude --copy-session` | `claude -c`, `claude -r [id\|name\|path]`, `--from-pr <num>`, `--fork-session`, `claude -w <name>` |
+| **Session & Worktree CLI** | `claude --new-branch`, `claude --copy-session` | `claude -c`, `claude -r <session>` (ID, name, or `.jsonl` path), `--from-pr <num>`, `--fork-session`, `claude -w <name>` |
 | **Permission Modes** | `--permission-mode readonly`, `--no-prompt` | `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` |
 | **MCP Python SDK** | `FastMCP`, `streamablehttp_client` | `from mcp.server import MCPServer`, `streamable_http_client` |
 | **Thinking & Sampling** | `budget_tokens`, `temperature`/`top_p`/`top_k` (on `5.x`) | `thinking={"type": "adaptive"}` + `output_config={"effort": ...}` |

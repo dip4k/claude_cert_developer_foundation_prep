@@ -688,8 +688,16 @@ strong, b {
 
 .wiki-body th, .wiki-body td {
   border: 1px solid var(--border);
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   text-align: left;
+  vertical-align: top;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.wiki-body th:first-child,
+.wiki-body td:first-child {
+  min-width: 140px;
 }
 
 .wiki-body th {
