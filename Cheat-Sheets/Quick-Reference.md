@@ -96,12 +96,44 @@
 
 ## 💻 8. Claude Code (`D3` — `8%`)
 
-- 🌐 **Five Surfaces & Config Precedence:** Claude Code runs across the **Command-Line Interface (`CLI`)**, **desktop app**, **Integrated Development Environment (`IDE`)**, **web (`claude.ai/code`)**, and **mobile**. Cloud sessions start from a fresh repository clone and **do not read local `~/.claude/`**. Permission settings resolve by strict override—from Enterprise Managed Policy down to CLI flags, `.claude/settings.local.json`, `.claude/settings.json`, and `~/.claude/settings.json`—and **`deny` rules always override `ask` and `allow` rules**, whereas `CLAUDE.md` files concatenate across levels. An exported **`ANTHROPIC_MODEL`** environment variable overrides `settings.json` model pins, and **`@filename`** mentions inject file text directly without calling a tool, so `PreToolUse` / `PostToolUse` hooks never see them.
-- 🛡️ **Permission Modes & Shared CI:** Use **`plan`** for read-only exploration, and **`dontAsk`** with explicit allow rules for unattended CI (on untrusted CI folders, pass allow rules via `--allowedTools` or user/managed settings rather than repo `settings.json`). Reserve **`bypassPermissions`** strictly for isolated containers. On shared CI checkouts, capture `session_id` from `--output-format json` and pass **`--resume <session_id>`** instead of `--continue`.
-- 🧩 **Extension Mechanisms:**
-  - **Path-Scoped Rules (`.claude/rules/*.md`):** Use `paths:` YAML globs (such as `paths: ["**/*.test.ts"]`) so one file auto-loads across all matching monorepo packages only when relevant.
-  - **Skills (`SKILL.md`):** Use `context: fork` to run noisy procedures in an isolated subagent, and set **`disable-model-invocation: true`** on side-effecting workflows (such as production releases) so engineers trigger them manually via slash command.
-  - **Plugins & MCP Config:** Bundle skills, subagents, hooks, and `.mcp.json` (using `${ENV_VAR}` placeholders so secrets are never committed to Git) into a versioned **Plugin** (`.claude-plugin/plugin.json`) distributed via a marketplace. Remember to run `claude plugin install` in fresh CI runners, and keep personal MCP servers in `~/.claude.json`.
+Claude Code runs across **5 surfaces** (`CLI`, `desktop`, `IDE`, `web`, and `mobile`). Cloud sessions (`claude.ai/code`) start from a fresh repository clone and **do not read local `~/.claude/`**.
+
+### A. `CLAUDE.md` Memory (Concatenates — Additive Across Levels)
+All `CLAUDE.md` files load and **concatenate** into context (more specific/local instructions appear alongside shared ones, rather than erasing parent files):
+
+| Level | File Path | Scope & Behavior |
+|---|---|---|
+| **Enterprise / Managed** | System managed `CLAUDE.md` | Organization-wide standing guidance; cannot be removed by repos. |
+| **Project (Shared)** | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Committed to Git; shared with all teammates and `claude.ai/code` cloud sessions. |
+| **Project (Local)** | `./CLAUDE.local.md` | Gitignored personal repo notes; local machine only. |
+| **User (Global)** | `~/.claude/CLAUDE.md` | Personal preferences across all local repos (not read in cloud sessions). |
+| **Path-Scoped Rules** | `./.claude/rules/*.md` (`paths:` glob) | Concatenates automatically **only** when Claude reads or edits matching paths (such as `**/*.test.ts`). |
+
+### B. `settings.json` Configuration (Strict Override — Highest Precedence Wins)
+Unlike `CLAUDE.md`, `settings.json` resolves conflicts by **strict override** (`1` beats `2` beats `3`...), and permission rules evaluate **`deny` first, then `ask`, then `allow`**:
+
+| Precedence | Source | Scope & Key Rules |
+|---|---|---|
+| **1 (Highest)** | **Enterprise Managed Policy** (`managed-settings.json`) | IT/Security lock; cannot be overridden by CLI flags, repos, or users. |
+| **2** | **CLI Flags & Env Vars** | `--model`, `--allowedTools`, `--permission-mode`, and exported `ANTHROPIC_MODEL` (beats `settings.json` model pins). |
+| **3** | **Local Project Settings** (`.claude/settings.local.json`) | Gitignored per-developer repo overrides (`auto`/`bypassPermissions` ignored here). |
+| **4** | **Shared Project Settings** (`.claude/settings.json`) | Committed to Git (`allow`/`deny` rules, hooks, plugins); `auto`/`bypassPermissions` ignored here. |
+| **5 (Lowest)** | **User Global Settings** (`~/.claude/settings.json`) | Personal defaults across local repos (not read in cloud sessions). |
+
+> **⚠️ Two Critical CLI Traps:** (1) An exported `ANTHROPIC_MODEL` environment variable overrides `settings.json` model pins. (2) `@filename` mentions inject file text directly without calling a tool, so `PreToolUse` / `PostToolUse` hooks never see them.
+
+### C. All 6 Permission Modes (`--permission-mode` / `permissions.defaultMode`)
+
+| Mode | Behavior | When to Pick on Exam |
+|---|---|---|
+| **`default`** | Prompts before file edits and shell commands. | Interactive local work on sensitive repos. |
+| **`acceptEdits`** | Auto-approves workspace file edits; still prompts for shell commands. | Fast interactive refactoring with shell review. |
+| **`plan`** | Read-only exploration and planning; blocks writes and state changes. | Unfamiliar legacy codebase exploration before editing. |
+| **`auto`** | Background classifier approves low-risk actions and blocks/prompts risky ones. | Balanced autonomous local runs (ignored in repo `settings.json`). |
+| **`dontAsk`** | Auto-denies any tool not in explicit `allow` rules; never prompts. | **Unattended CI** (on untrusted CI folders, pass allow rules via `--allowedTools` or user/managed settings). |
+| **`bypassPermissions`** | Skips all prompts (`--dangerously-skip-permissions`). | **Isolated ephemeral containers only**; `PreToolUse` hooks still run and block, while `can_use_tool` is bypassed. |
+
+- 🧩 **Sessions & Extensions:** On shared CI checkouts, capture `session_id` from `--output-format json` and pass **`--resume <session_id>`** (not `--continue`). Set **`disable-model-invocation: true`** on side-effecting `SKILL.md` workflows (like prod deploys), and bundle skills, subagents, hooks, and `.mcp.json` (`${ENV_VAR}` placeholders) into a **Plugin** (`.claude-plugin/plugin.json`), running `claude plugin install` on fresh CI runners. Keep personal MCP servers in `~/.claude.json`.
 
 > 🎯 **Look-Alike Pairs, HTTP Error Matrix & Red-Flag Distractors:** See [Exam-Distractors-and-Lookalikes.md](./Exam-Distractors-and-Lookalikes.md) for side-by-side distractor elimination tables.
 

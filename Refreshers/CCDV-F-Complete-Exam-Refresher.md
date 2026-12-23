@@ -320,10 +320,26 @@ claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --p
 ```
 
 > **🧠 Memory Hook — Scopes, Cloud & CI**
-> - **Settings override:** `settings.json` uses strict override (Managed Policy → CLI Flags → Local → Project → User), and **`deny` always wins**.
-> - **Memory concat:** `CLAUDE.md` files concatenate across levels rather than overriding.
 > - **Cloud & CI sessions:** `claude.ai/code` clones fresh and ignores `~/.claude/`. Shared CI should pass `--resume <session_id>` (not `--continue`).
-> - **Plugins:** `.claude-plugin/plugin.json` bundles Skills, Hooks, Commands, and `.mcp.json`—run `claude plugin install` in fresh CI runners.
+> - **Plugins & Traps:** `.claude-plugin/plugin.json` bundles Skills, Hooks, Commands, and `.mcp.json`—run `claude plugin install` in fresh CI runners. Exported `ANTHROPIC_MODEL` beats `settings.json`, and `@filename` makes no tool call (hooks never see it).
+
+#### `CLAUDE.md` Memory (Concatenates) vs. `settings.json` (Overrides)
+
+| Artifact | Merge Rule | Precedence / Scope Order |
+|---|---|---|
+| **`CLAUDE.md` & `.claude/rules/*.md`** | **Concatenates** (additive across levels) | Managed `CLAUDE.md` + `./CLAUDE.md` (or `.claude/CLAUDE.md`) + `./CLAUDE.local.md` + `~/.claude/CLAUDE.md` + `.claude/rules/*.md` (`paths:` globs load on match). |
+| **`settings.json` & CLI/Env** | **Strict Override** (`deny > ask > allow`) | 1. Managed Policy (`managed-settings.json`) → 2. CLI Flags & `ANTHROPIC_MODEL` → 3. `.claude/settings.local.json` → 4. `.claude/settings.json` → 5. `~/.claude/settings.json`. |
+
+#### All 6 Claude Code Permission Modes
+
+| Mode | Behavior | Exam Use Case |
+|---|---|---|
+| **`default`** | Prompts before edits and shell commands. | Interactive local work on sensitive repos. |
+| **`acceptEdits`** | Auto-approves file edits; prompts for shell commands. | Interactive refactoring with shell review. |
+| **`plan`** | Read-only exploration; blocks edits and writes. | Unfamiliar legacy codebase investigation. |
+| **`auto`** | Background classifier approves low-risk actions. | Autonomous local runs (ignored in repo `settings.json`). |
+| **`dontAsk`** | Denies anything not in `allow` rules; never prompts. | Unattended CI (pass allow rules via `--allowedTools` on untrusted folders). |
+| **`bypassPermissions`** | Skips all prompts (`--dangerously-skip-permissions`). | Isolated containers only (`PreToolUse` still blocks; `can_use_tool` bypassed). |
 
 ### I. Prompt Caching Breakpoints & Model Tier Economics (`D5.2`, `D5.3`)
 **Basic concept:** Prompt caching matches an exact byte-for-byte prefix from the start of the request up to each `cache_control` breakpoint (maximum 4 breakpoints). Items must be ordered from least-frequently changing to most-frequently changing so early prefixes stay hot across requests.
