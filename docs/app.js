@@ -1477,19 +1477,28 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.backToTopBtn.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
+    function updateActiveTocSection() {
+      if (state.workspace !== "wiki") return;
+      const headings = els.wikiBody.querySelectorAll("h2[id], h3[id]");
+      if (!headings.length) return;
+      let activeId = headings[0].id;
+      headings.forEach((h) => {
+        if (h.getBoundingClientRect().top <= 120) activeId = h.id;
+      });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        activeId = headings[headings.length - 1].id;
+      }
+      els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((a) => {
+        const isActive = a.dataset.tocId === activeId;
+        a.classList.toggle("toc-active", isActive);
+        if (isActive) a.scrollIntoView({ block: "nearest" });
+      });
+    }
     window.addEventListener("scroll", () => {
       els.backToTopBtn.classList.toggle("hidden", window.scrollY < 320);
-      if (state.workspace === "wiki") {
-        const headings = els.wikiBody.querySelectorAll("h2[id], h3[id]");
-        let activeId = null;
-        headings.forEach((h) => {
-          if (h.getBoundingClientRect().top <= 110) activeId = h.id;
-        });
-        els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((a) => {
-          a.classList.toggle("toc-active", a.dataset.tocId === activeId);
-        });
-      }
+      updateActiveTocSection();
     });
+    updateActiveTocSection();
     if (els.wikiCompleteBtn) {
       els.wikiCompleteBtn.addEventListener("click", () => {
         if (!state.currentWikiPath) return;
@@ -1618,7 +1627,12 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       if (!a) return;
       e.preventDefault();
       const target = document.getElementById(a.dataset.tocId);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((link) => {
+          link.classList.toggle("toc-active", link === a);
+        });
+      }
     });
 
     els.themeToggleBtn.addEventListener("click", toggleTheme);
