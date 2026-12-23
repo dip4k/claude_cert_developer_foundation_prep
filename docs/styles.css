@@ -608,14 +608,14 @@ strong, b {
 
 .nb-output::before {
   content: "OUTPUT";
-  display: inline-block;
+  display: block;
+  width: fit-content;
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  padding: 0.08rem 0.4rem;
+  padding: 0.1rem 0.45rem;
   border-radius: 4px;
-  margin-bottom: 0.45rem;
-  margin-right: 100%;
+  margin-bottom: 0.5rem;
   background: var(--surface-2);
   color: var(--muted);
 }
@@ -627,10 +627,11 @@ strong, b {
 
 .nb-output.nb-err {
   background: var(--nb-out-err-bg);
-  color: var(--danger);
+  color: var(--text);
 }
 
 .nb-output.nb-err::before {
+  content: "OUTPUT · ERROR";
   background: var(--danger-soft);
   color: var(--danger);
 }
