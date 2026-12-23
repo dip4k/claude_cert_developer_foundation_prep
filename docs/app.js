@@ -27,7 +27,6 @@
     navSimBtn: document.getElementById("navSimBtn"),
     sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
     backToTopBtn: document.getElementById("backToTopBtn"),
-    hljsThemeLink: document.getElementById("hljsThemeLink"),
     wikiShell: document.getElementById("wikiShell"),
     wikiSidebar: document.getElementById("wikiSidebar"),
     wikiSearchInput: document.getElementById("wikiSearchInput"),
@@ -158,7 +157,7 @@
           i += 1;
         }
         i += 1;
-        const codeStr = codeLines.join("\n");
+        const codeStr = codeLines.join("\n").replace(/^\n+|\n+$/g, "");
         if (lang === "mermaid") {
           html.push(`<div class="mermaid-wrap"><div class="mermaid">${escapeHtml(codeStr)}</div></div>`);
         } else {
@@ -170,7 +169,7 @@
                 <span>${escapeHtml(langLabel)}</span>
                 <button class="copy-code-btn" type="button">Copy</button>
               </div>
-              <pre><code${langCls}>${escapeHtml(codeStr)}</code></pre>
+              <pre><code${langCls}>${highlightCode(codeStr)}</code></pre>
             </div>
           `);
         }
@@ -230,10 +229,10 @@
           const alertMatch = bqLines[0].match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i);
           if (alertMatch) {
             cls = ` class="alert-${alertMatch[1].toLowerCase()}"`;
-            bqLines[0] = `<strong>${escapeHtml(alertMatch[1].toUpperCase())}:</strong> ${alertMatch[2]}`;
+            bqLines[0] = `**${alertMatch[1].toUpperCase()}:** ${alertMatch[2]}`;
           }
         }
-        html.push(`<blockquote${cls}>${bqLines.map((l) => renderInline(l, basePath)).join("<br />")}</blockquote>`);
+        html.push(`<blockquote${cls}>${renderMarkdown(bqLines.join("\n"), basePath, null)}</blockquote>`);
         continue;
       }
 
@@ -274,6 +273,32 @@
     return html.join("\n");
   }
 
+  function highlightCode(rawCode) {
+    const src = String(rawCode || "");
+    const tokenRe =
+      /(#[^\n]*|\/\/[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:def|class|import|from|as|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|async|await|yield|raise|pass|break|continue|lambda|const|let|var|function|export|default|type|interface|new|throw|catch|switch|case)\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\())/g;
+    let out = "";
+    let last = 0;
+    for (const m of src.matchAll(tokenRe)) {
+      const idx = m.index || 0;
+      if (idx > last) out += escapeHtml(src.slice(last, idx));
+      const tok = m[0];
+      let cls = "tok-fn";
+      if (tok.startsWith("#") || tok.startsWith("//")) cls = "tok-com";
+      else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+      else if (/^\d/.test(tok)) cls = "tok-num";
+      else if (
+        /^(def|class|import|from|as|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|async|await|yield|raise|pass|break|continue|lambda|const|let|var|function|export|default|type|interface|new|throw|catch|switch|case)$/.test(tok)
+      ) {
+        cls = "tok-kw";
+      }
+      out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+      last = idx + tok.length;
+    }
+    if (last < src.length) out += escapeHtml(src.slice(last));
+    return out;
+  }
+
   function renderRichText(raw) {
     const text = String(raw || "");
     const parts = text.split(/(```[\s\S]*?```)/g);
@@ -308,6 +333,7 @@
     els.simShell.classList.toggle("hidden", ws !== "sim");
     els.navWikiBtn.className = `btn btn-sm ${ws === "wiki" ? "btn-primary" : "btn-ghost"}`;
     els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function renderWikiSidebar() {
@@ -384,8 +410,11 @@
           : "";
         return `
           <div class="nb-cell nb-code-cell">
-            <div class="nb-cell-label">${label} · Python</div>
-            <pre><code class="language-python">${escapeHtml(cell.source)}</code></pre>
+            <div class="nb-cell-label">
+              <span>${label} · Python</span>
+              <button class="copy-code-btn" type="button">Copy</button>
+            </div>
+            <pre><code class="language-python">${highlightCode(cell.source)}</code></pre>
             ${outHtml}
           </div>
         `;
@@ -413,24 +442,6 @@
       } catch {
         // Fallback leaves raw mermaid text visible
       }
-    }
-
-    // Syntax highlight code blocks if Highlight.js loaded
-    const runHighlight = () => {
-      if (!window.hljs) return;
-      els.wikiBody.querySelectorAll("pre code").forEach((block) => {
-        try {
-          delete block.dataset.highlighted;
-          window.hljs.highlightElement(block);
-        } catch {
-          // Ignore unknown language errors
-        }
-      });
-    };
-    if (window.hljs) {
-      runHighlight();
-    } else {
-      window.addEventListener("load", runHighlight, { once: true });
     }
 
     // Pager (Previous / Back to top / Next)
@@ -522,12 +533,6 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     els.themeToggleBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
-    if (els.hljsThemeLink) {
-      els.hljsThemeLink.href =
-        theme === "dark"
-          ? "https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css"
-          : "https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github.min.css";
-    }
   }
 
   function initTheme() {
@@ -999,7 +1004,7 @@
     els.wikiBody.addEventListener("click", (e) => {
       const copyBtn = e.target.closest(".copy-code-btn");
       if (copyBtn) {
-        const codeEl = copyBtn.closest(".code-block-wrap")?.querySelector("code");
+        const codeEl = copyBtn.closest(".code-block-wrap, .nb-code-cell")?.querySelector("code");
         if (codeEl && navigator.clipboard) {
           navigator.clipboard.writeText(codeEl.textContent || "");
           copyBtn.textContent = "Copied!";
