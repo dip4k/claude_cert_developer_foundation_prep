@@ -159,7 +159,22 @@
         i += 1;
         const codeStr = codeLines.join("\n").replace(/^\n+|\n+$/g, "");
         if (lang === "mermaid") {
-          html.push(`<div class="mermaid-wrap"><div class="mermaid" data-mermaid-src="${escapeHtml(codeStr)}">${escapeHtml(codeStr)}</div></div>`);
+          html.push(`
+            <div class="mermaid-wrap" data-zoom="100">
+              <div class="mermaid-toolbar">
+                <span>Diagram</span>
+                <div class="mermaid-zoom-controls">
+                  <button class="mermaid-zoom-btn" data-zoom-action="out" type="button" title="Zoom out">−</button>
+                  <button class="mermaid-zoom-btn mermaid-zoom-reset" data-zoom-action="reset" type="button" title="Reset zoom">100%</button>
+                  <button class="mermaid-zoom-btn" data-zoom-action="in" type="button" title="Zoom in">+</button>
+                  <button class="mermaid-zoom-btn" data-zoom-action="full" type="button" title="Toggle fullscreen">⤢</button>
+                </div>
+              </div>
+              <div class="mermaid-viewport">
+                <div class="mermaid" data-mermaid-src="${escapeHtml(codeStr)}">${escapeHtml(codeStr)}</div>
+              </div>
+            </div>
+          `);
         } else {
           const langLabel = lang || "text";
           const langCls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
@@ -1254,6 +1269,31 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.wikiSearchInput.addEventListener("input", (e) => runWikiSearch(e.target.value));
 
     els.wikiBody.addEventListener("click", (e) => {
+      const zoomBtn = e.target.closest(".mermaid-zoom-btn");
+      if (zoomBtn) {
+        const wrap = zoomBtn.closest(".mermaid-wrap");
+        const mEl = wrap?.querySelector(".mermaid");
+        const resetBtn = wrap?.querySelector(".mermaid-zoom-reset");
+        if (!wrap || !mEl) return;
+        const action = zoomBtn.dataset.zoomAction;
+        if (action === "full") {
+          const isFull = wrap.classList.toggle("mermaid-fullscreen");
+          zoomBtn.textContent = isFull ? "✕" : "⤢";
+          return;
+        }
+        let zoom = Number(wrap.dataset.zoom || "100");
+        if (action === "in") zoom = Math.min(250, zoom + 25);
+        else if (action === "out") zoom = Math.max(50, zoom - 25);
+        else if (action === "reset") zoom = 100;
+        wrap.dataset.zoom = String(zoom);
+        if (resetBtn) resetBtn.textContent = `${zoom}%`;
+        const svg = mEl.querySelector("svg");
+        if (svg) {
+          svg.style.width = `${zoom}%`;
+          svg.style.maxWidth = zoom > 100 ? "none" : "100%";
+        }
+        return;
+      }
       const runBtn = e.target.closest(".nb-run-btn");
       if (runBtn) {
         const cellEl = runBtn.closest(".nb-code-cell");
