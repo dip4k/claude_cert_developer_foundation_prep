@@ -21,22 +21,22 @@
   --danger-soft: rgba(181, 61, 61, 0.09);
   --warn: #a36214;
   --warn-soft: rgba(163, 98, 20, 0.1);
-  --code-bg: #f6f7f9;
-  --code-header-bg: #ebedf2;
-  --code-border: #dde0e7;
-  --code-text: #2a2f3a;
-  --nb-out-bg: #f7faf8;
-  --nb-out-err-bg: #fdf5f5;
-  --tok-kw: #7c3aed;
-  --tok-type: #0369a1;
-  --tok-const: #b45309;
-  --tok-dec: #9333ea;
-  --tok-str: #0f766e;
-  --tok-com: #788292;
-  --tok-num: #c2410c;
-  --tok-fn: #2563eb;
-  --tok-key: #4338ca;
-  --tok-op: #64748b;
+  --code-bg: #262b36;
+  --code-header-bg: #1f242e;
+  --code-border: #333947;
+  --code-text: #e6edf3;
+  --nb-out-bg: #f4f7f5;
+  --nb-out-err-bg: #fdf4f4;
+  --tok-kw: #d2a8ff;
+  --tok-type: #79c0ff;
+  --tok-const: #ffd173;
+  --tok-dec: #e2b8ff;
+  --tok-str: #7ee787;
+  --tok-com: #98a4b8;
+  --tok-num: #ffa657;
+  --tok-fn: #79c0ff;
+  --tok-key: #a5d6ff;
+  --tok-op: #b6c2d2;
   --radius: 10px;
   --shadow: 0 1px 3px rgba(24, 26, 32, 0.05);
 }
@@ -64,22 +64,22 @@
   --danger-soft: rgba(226, 120, 120, 0.12);
   --warn: #e0a852;
   --warn-soft: rgba(224, 168, 82, 0.12);
-  --code-bg: #151821;
-  --code-header-bg: #1e2330;
-  --code-border: #2b3242;
-  --code-text: #d6dce6;
-  --nb-out-bg: #161e1c;
-  --nb-out-err-bg: #22181a;
-  --tok-kw: #c084fc;
-  --tok-type: #38bdf8;
-  --tok-const: #fbbf24;
-  --tok-dec: #d8b4fe;
-  --tok-str: #5eead4;
-  --tok-com: #768196;
-  --tok-num: #fb923c;
-  --tok-fn: #7aa2f7;
-  --tok-key: #a5b4fc;
-  --tok-op: #94a3b8;
+  --code-bg: #202531;
+  --code-header-bg: #171b24;
+  --code-border: #303746;
+  --code-text: #e6edf3;
+  --nb-out-bg: #171f1d;
+  --nb-out-err-bg: #23181b;
+  --tok-kw: #d2a8ff;
+  --tok-type: #79c0ff;
+  --tok-const: #ffd173;
+  --tok-dec: #e2b8ff;
+  --tok-str: #7ee787;
+  --tok-com: #98a4b8;
+  --tok-num: #ffa657;
+  --tok-fn: #79c0ff;
+  --tok-key: #a5d6ff;
+  --tok-op: #b6c2d2;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -434,11 +434,11 @@ strong, b {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.3rem 0.75rem;
+  padding: 0.34rem 0.85rem;
   background: var(--code-header-bg);
   border-bottom: 1px solid var(--code-border);
   font-size: 0.72rem;
-  color: var(--muted);
+  color: #a6b1c2;
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -455,14 +455,14 @@ strong, b {
 
 .copy-code-btn {
   background: transparent;
-  border: 1px solid var(--border);
-  color: var(--muted);
+  border: 1px solid #3c4456;
+  color: #cbd5e1;
   border-radius: 5px;
-  padding: 0.12rem 0.45rem;
+  padding: 0.14rem 0.5rem;
   font-size: 0.7rem;
   cursor: pointer;
 }
-.copy-code-btn:hover { color: var(--text-strong); border-color: var(--primary); }
+.copy-code-btn:hover { color: #ffffff; border-color: var(--primary); }
 
 .wiki-body pre {
   background: transparent;
@@ -593,10 +593,10 @@ strong, b {
   justify-content: space-between;
   align-items: center;
   background: var(--code-header-bg);
-  color: var(--muted);
+  color: #a6b1c2;
   font-size: 0.72rem;
   font-weight: 550;
-  padding: 0.3rem 0.75rem;
+  padding: 0.34rem 0.85rem;
   border-bottom: 1px solid var(--code-border);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
