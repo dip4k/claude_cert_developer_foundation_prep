@@ -5,6 +5,7 @@
 This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification. It pairs plain-language domain study guides with runnable Python 3.12+ diagnostics, agent patterns, Jupyter practice notebooks, an integrated capstone, realistic engineering scenarios, trace/log debugging labs, a 32-item weighted question bank, six timed 35-item mock sprints, and two full-length 70-item / 120-minute simulations (`382` total practice items).
 
 > 🌐 **Interactive Study Wiki & Exam Simulator (Live):** [https://dip4k.github.io/claude_cert_developer_foundation_prep/](https://dip4k.github.io/claude_cert_developer_foundation_prep/)  
+> **Run Locally:** `python -m http.server 8000 --directory docs` (then open `http://localhost:8000`; see [docs/README.md](./docs/README.md))  
 > **All Certification Wikis:** **CCDV-F** (`claude_cert_developer_foundation_prep`) · [CCDV-P](https://dip4k.github.io/claude_cert_developer_professional_prep/) · [CCAR-F](https://dip4k.github.io/claude_cert_architect_foundation_prep/) · [CCAR-P](https://dip4k.github.io/claude_cert_architect_professional_prep/)
 
 ---
