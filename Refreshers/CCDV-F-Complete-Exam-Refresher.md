@@ -451,6 +451,14 @@ Use this final reference immediately before mock exams or the live test to map p
 | Server tool loop hits `pause_turn` | Server-side iteration cap reached | Replay assistant turn unchanged to continue | Treating `pause_turn` as final answer |
 | 30% of streamed replies render blank | Broke on `content_block_stop` | Consume until `message_stop`; read `message_delta` | Switching to non-streaming or retrying |
 | `429` retry loop keeps failing | Hit hard billing cap | Halt & alert on `enforced_spend_limit_reached` | Retrying billing cap errors with backoff |
+| `settings.json` model pin ignored | Exported `ANTHROPIC_MODEL` env var | Unset `ANTHROPIC_MODEL` so `settings.json` applies | Editing `CLAUDE.md` to pin model |
+| `@filename` bypasses `PreToolUse` hook | `@` makes no tool call | Keep secrets out of workspace + use ignore/permissions | Expecting `PostToolUse` to catch `@file` |
+| `can_use_tool` fails under `bypassPermissions` | `bypassPermissions` runs before `can_use_tool` | Enforce hard invariants in `PreToolUse` (`on_failure="block"`) | Widening regexes inside `can_use_tool` |
+| Empty thinking blocks + high output bill | Thinking display omitted; still billed | Set `thinking.display="summarized"` or lower `effort` | Assuming empty block = `0` billed tokens |
+| Streamed tool runs truncated JSON args | Parsed `partial_json` on every delta | Buffer per block `index` and parse at `content_block_stop` | `try/except` `json.loads()` on every chunk |
+| `.csv` in `document` block returns `400` | `document` takes PDF/plain text only | Pass `.csv` in `container_upload` + code execution | Retrying `400` or converting CSV to PNG |
+| Browser swaps `file_id` to read other tenant | `file_id` is workspace-scoped | Map user/session doc UUID to `file_id` server-side | Accepting raw `file_id` from browser |
+| `6–9` min tool calls show `0%` cache reads | Default `5m` cache TTL expires | Switch cache breakpoints to `1h` TTL (`ttl: "1h"`) | Adding more `5m` breakpoints in history |
 | New devs lack shared Claude Code rules | Rules in `~/.claude/` | Project `./CLAUDE.md` + `.claude/rules/*.md` | Copying files into 30 subfolders |
 | Discovery skill dumps 30k logs in chat | Skill runs inline | `SKILL.md` with `context: fork` | Running inline and typing `/clear` later |
 | Session stale after 40-commit `git rebase` | Cached file reads outdated | Summarize verified facts and start a fresh session | Silently running `claude --resume` |

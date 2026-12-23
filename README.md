@@ -98,7 +98,7 @@ flowchart TD
   11. [Tools, MCP Servers & Capability Selection](./Scenario-Bank/Tools-MCP-Capability-Deep-Dive.md) (`D8.1`–`D8.3`)
 
 ### Diagnostics, Cheat Sheets, Refreshers & Practice Exams
-- 🔬 [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) — 12 log, trace, config, and Python-code debugging cases with root causes and rejected alternatives.
+- 🔬 [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) — 16 log, trace, config, and Python-code debugging cases with root causes and rejected alternatives.
 - ⚡ [Cheat-Sheets/Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) — 1-page API, CLI, caching-floor, and schema syntax reference.
 - 🎯 [Cheat-Sheets/Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) — Canonical look-alike pairs, incompatible-parameter / HTTP error matrix, and red-flag distractor elimination.
 - 📖 [Refreshers/CCDV-F-Complete-Exam-Refresher.md](./Refreshers/CCDV-F-Complete-Exam-Refresher.md) — Complete study refresher with code/schema patterns, pacing, and 50/50 tie-breakers ([Printable HTML](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.html) · [Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)).

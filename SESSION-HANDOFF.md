@@ -7,7 +7,7 @@
 ## Snapshot
 - **Study Guides:** 8 guides (`Domain-Study-Guides/D1`–`D8`, 100% weight)
 - **Scenarios:** 24 scenarios (`Scenario-Bank/Scenarios.md`) + 11 cross-domain deep dives
-- **Diagnostics:** 12 cases (`Artifact-Diagnostics/Diagnostics.md`)
+- **Diagnostics:** 16 cases (`Artifact-Diagnostics/Diagnostics.md`)
 - **Question Bank:** 32 items (`Question-Bank/Questions.md`)
 - **Mock Exams:** 7x 35-item sprints (`Mock-Exam-1`–`6`, `Mock-Exam-9-Troubleshooting-Hard`) + 2x 70-item full-length sims (`Mock-Exam-7-Full-Length`, `Mock-Exam-8-Full-Length-Hard`) = 385 mock items (`417` total with Question Bank)
 - **Python Labs:** `cert_diagnostics.py`, `Agent-Patterns/`, `Capstone/`, `Notebooks/` (`D1`–`D8`), `tests/`

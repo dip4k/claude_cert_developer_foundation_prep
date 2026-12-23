@@ -1,4 +1,4 @@
-# 🔬 `CCDV-F` Artifact Diagnostics (12 Cases)
+# 🔬 `CCDV-F` Artifact Diagnostics (16 Cases)
 
 Analyze each broken log, trace, config, or Python snippet below. Identify the root cause, apply the exact fix, verify why tempting alternatives fail, and practice the **Twister / Follow-Up** constraint flip.
 
@@ -153,3 +153,73 @@ Analyze each broken log, trace, config, or Python snippet below. Identify the ro
 - ✅ **Fix:** Use **one** strategy per request—either `clear_tool_uses_20250919` for lightweight tool-output pruning, or `compact-2026-01-12` / on-demand `compact-2026-09-04` for full conversation compaction—and start a fresh session when switching tasks.
 - ❌ **Rejected Alternatives:** Leaving both enabled and catching `400` to retry (never succeeds); removing all context management (causes 120K-token tool-output bloat and instruction drift).
 - 🔄 **Twister / Follow-Up:** If the agent's tool outputs are bloated because each `get_logs` call returns 50 KB of raw metadata, apply **response shaping** at the tool boundary first so context fills much more slowly.
+
+---
+
+### `AD13` — `claude-agent-sdk` Ignores `CLAUDE.md` & Hook Fails Open (`D1.2`, `D7.2`)
+- 📦 **Artifact (SDK Config + Incident Log):**
+  ```python
+  options = ClaudeAgentOptions(
+      setting_sources=["user"],
+      permission_mode="acceptEdits",
+      hooks={"PreToolUse": [HookMatcher(matcher="wire_funds", hooks=[check_policy])]},
+  )
+  # Incident: policy service raised TimeoutError -> check_policy crashed -> 2 transfers executed!
+  # Also: ./CLAUDE.md and ./.claude/settings.json deny rules were completely ignored.
+  ```
+- 🔍 **Root Cause:** Passing an explicit `setting_sources=["user"]` list replaces the defaults and drops `"project"`, so `./CLAUDE.md` and `./.claude/settings.json` are never loaded. In addition, hook callbacks **fail open** by default when they raise an unhandled exception.
+- ✅ **Fix:** Include `"project"` in `setting_sources` (`["user", "project"]`), catch timeouts/exceptions inside `check_policy` to return `permissionDecision: "deny"`, and set `on_failure="block"` on `HookMatcher`.
+- ❌ **Rejected Alternatives:** Pasting `CLAUDE.md` into `system` (still leaves `.claude/settings.json` hooks unloaded); increasing the HTTP timeout to 60s (still fails open when the service stays down).
+- 🔄 **Twister / Follow-Up:** If an agent is told *"Never edit `/migrations`"* only in its turn-1 prompt and breaks that rule after a `compact_boundary` event, move the standing rule into `./CLAUDE.md` (reloaded after compaction) and back it with a `PreToolUse` hook.
+
+---
+
+### `AD14` — `ANTHROPIC_MODEL` Override, `@filename` Hook Bypass & `bypassPermissions` (`D2.3`, `D3.1`, `D7.2`)
+- 📦 **Artifact (Environment + Trace):**
+  ```bash
+  # .claude/settings.json pins "claude-sonnet-5-5", yet /model shows "claude-haiku-5-5"
+  $ env | grep ANTHROPIC_MODEL
+  ANTHROPIC_MODEL=claude-haiku-5-5
+
+  # Claude Code prompt: "@.env.production summarize keys" -> PreToolUse(Read) hook log: 0 entries!
+  # SDK agent with permission_mode="bypassPermissions" + can_use_tool() -> still pushed to main!
+  ```
+- 🔍 **Root Cause:** Three distinct precedence/boundary rules: (1) an exported `ANTHROPIC_MODEL` env var overrides `settings.json` model pins; (2) `@filename` injects file contents directly without a tool call, so tool hooks never see it; (3) SDK permission checks run `PreToolUse` -> `deny/ask` -> `permission_mode` -> `allow` -> `can_use_tool`, so `bypassPermissions` approves calls *before* `can_use_tool` runs.
+- ✅ **Fix:** Unset `ANTHROPIC_MODEL`, keep secrets out of reachable workspace files (and enforce ignore/permission rules), and move mandatory invariants like blocking `git push main` from `can_use_tool` into a `PreToolUse` hook (`on_failure="block"`).
+- ❌ **Rejected Alternatives:** Adding `"Never push to main"` to `CLAUDE.md` (advisory only); widening regexes inside `can_use_tool` (still bypassed under `bypassPermissions`).
+- 🔄 **Twister / Follow-Up:** On a fresh CI runner where `.claude/settings.json` enables a marketplace plugin and `claude -p "/org:release"` fails with *"skill not found"*, run `claude plugin install` in the CI setup step.
+
+---
+
+### `AD15` — Empty Thinking Blocks + High Output Bill & `max_tokens` Truncation (`D4.2`, `D5.1`, `D5.3`)
+- 📦 **Artifact (API Response + Billing Usage):**
+  ```json
+  {
+    "stop_reason": "max_tokens",
+    "content": [
+      {"type": "thinking", "thinking": ""},
+      {"type": "text", "text": "The contract contains three indemnity clauses."}
+    ],
+    "usage": {"input_tokens": 1150, "output_tokens": 1998}
+  }
+  ```
+- 🔍 **Root Cause:** `max_tokens=2000` caps **thinking tokens and visible text together**, so high `effort` consumed almost the entire budget in thinking before text finished. Meanwhile, omitted thinking display returns `thinking: ""` while **still billing all thinking tokens at output rates**.
+- ✅ **Fix:** Raise `max_tokens` (or lower `output_config.effort` on simple tasks) so visible text is never truncated, and set `thinking={"type": "adaptive", "display": "summarized"}` when debugging to inspect reasoning summaries.
+- ❌ **Rejected Alternatives:** Treating `stop_reason == "max_tokens"` as a safety refusal (refusals return `stop_reason == "refusal"`); caching the 1,150-token input prompt to fix an output-dominated bill (`92%` of cost is output tokens).
+- 🔄 **Twister / Follow-Up:** If a `24,000`-token cached system prompt shows `0%` cache reads when tool calls take `6–9` minutes between turns, switch the cache TTL from `5m` to `1h` (`ttl: "1h"`).
+
+---
+
+### `AD16` — Streamed `input_json_delta` Partial Parse & `.csv` in `document` Block (`D2.4`, `D4.2`)
+- 📦 **Artifact (SSE Handler + Files API Call):**
+  ```python
+  # Bug 1: calling json.loads() on every input_json_delta event
+  if event.type == "content_block_delta" and event.delta.type == "input_json_delta":
+      dispatch_tool(json.loads(event.delta.partial_json))  # Crashes or runs truncated args!
+
+  # Bug 2: sending .csv and .docx file_ids in "type": "document" -> HTTP 400 invalid file type
+  ```
+- 🔍 **Root Cause:** `input_json_delta` streams raw JSON string fragments that can accidentally parse mid-stream (e.g., an incomplete list); full arguments are only guaranteed at `content_block_stop`. For Files API blocks, `document` accepts PDF and plain text only.
+- ✅ **Fix:** Buffer `partial_json` strings keyed by block `index` and call `json.loads()` only on that block's `content_block_stop`. Convert `.docx` to text/PDF for `document` blocks, and pass `.csv` files for arithmetic in a `container_upload` block with code execution.
+- ❌ **Rejected Alternatives:** Wrapping `json.loads()` in `try/except` and dispatching on first success (still dispatches truncated lists); retrying `HTTP 400 invalid file type` with backoff (deterministic validation error).
+- 🔄 **Twister / Follow-Up:** If a customer browser submits `{ "file_id": "file_..." }` to `/ask`, never trust client-supplied `file_id` values—map authenticated user/session document UUIDs to `file_id` server-side.
