@@ -105,6 +105,27 @@ def _extract_md_title(content: str, fallback: str) -> str:
     return fallback
 
 
+def _simplify_sidebar_title(rel: str, raw_title: str) -> str:
+    """Keep sidebar titles concise and consistently cased."""
+    overrides = {
+        "README.md": "Suite Home & Quick Start",
+        "LEARNING-ACTION-PLAN.md": "Learning Action Plan",
+        "Exam-Blueprint.md": "Exam Blueprint (v1.1)",
+        "V1.0-to-V1.1-Delta.md": "v1.0 → v1.1 Delta",
+        "Coverage-Matrix.md": "Coverage Matrix",
+        "Error-Notebook.md": "Error Notebook",
+        "Notebooks/README.md": "Notebooks Overview",
+        "Agent-Patterns/README.md": "10 Core Agent Patterns",
+        "Capstone/README.md": "Capstone Architecture",
+    }
+    if rel in overrides:
+        return overrides[rel]
+    title = re.sub(r"^CCDV-F\s+", "", raw_title).strip()
+    title = re.sub(r"\s*\(\d+%\s+of\s+CCDV-F(?:\s+—[^)]+)?\)", "", title).strip()
+    title = re.sub(r"^Domain\s+(\d+):", r"D\1:", title)
+    return title
+
+
 def _parse_notebook(nb_path: Path) -> dict[str, Any]:
     raw = json.loads(nb_path.read_text(encoding="utf-8"))
     cells_out: list[dict[str, Any]] = []
@@ -163,7 +184,7 @@ def build_wiki_data() -> dict[str, Any]:
                     "sectionId": sec_id,
                     "sectionTitle": sec_title,
                     "kind": "notebook",
-                    "title": parsed["title"],
+                    "title": _simplify_sidebar_title(rel, parsed["title"]),
                     "cells": parsed["cells"],
                 }
             elif path.suffix == ".py":
@@ -184,7 +205,7 @@ def build_wiki_data() -> dict[str, Any]:
                     "sectionId": sec_id,
                     "sectionTitle": sec_title,
                     "kind": "markdown",
-                    "title": title,
+                    "title": _simplify_sidebar_title(rel, title),
                     "content": md_text,
                 }
 
