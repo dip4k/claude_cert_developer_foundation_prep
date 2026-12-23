@@ -300,13 +300,21 @@
   function renderWikiSidebar() {
     if (!WIKI) return;
     els.wikiNavTree.innerHTML = "";
-    WIKI.sections.forEach((sec, idx) => {
+    WIKI.sections.forEach((sec) => {
+      const isActiveGroup = sec.items.some((it) => it.path === state.currentWikiPath);
       const details = document.createElement("details");
       details.className = "wiki-nav-group";
-      details.open = idx < 2 || sec.items.some((it) => it.path === state.currentWikiPath);
+      details.open = isActiveGroup;
 
       const summary = document.createElement("summary");
-      summary.textContent = sec.title;
+      summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span>${escapeHtml(sec.title)}</span>`;
+      summary.addEventListener("click", () => {
+        if (!details.open) {
+          els.wikiNavTree.querySelectorAll(".wiki-nav-group[open]").forEach((other) => {
+            if (other !== details) other.open = false;
+          });
+        }
+      });
       details.appendChild(summary);
 
       const list = document.createElement("div");
@@ -315,7 +323,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `wiki-nav-link${item.path === state.currentWikiPath ? " active" : ""}`;
-        btn.innerHTML = `<span>${escapeHtml(item.title)}</span>${
+        btn.innerHTML = `<span class="tree-label">${escapeHtml(item.title)}</span>${
           item.kind === "notebook" ? '<span class="nb-pill">.ipynb</span>' : ""
         }`;
         btn.addEventListener("click", () => {
