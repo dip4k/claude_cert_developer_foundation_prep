@@ -4,17 +4,18 @@
   --bg: #f4f3ef;
   --surface: #ffffff;
   --surface-2: #efeee8;
-  --text: #383c45;
-  --text-strong: #20232a;
-  --muted: #686e7a;
-  --border: #e3e0d7;
-  --border-subtle: #eceae2;
+  --text: #272b33;
+  --text-strong: #151820;
+  --muted: #5b6270;
+  --border: #e0ddd4;
+  --border-subtle: #ebe8e0;
   --accent: #b85d3e;
-  --accent-soft: rgba(184, 93, 62, 0.09);
+  --accent-soft: rgba(184, 93, 62, 0.1);
   --primary: #355cc9;
   --primary-hover: #274ab0;
-  --code-inline-bg: rgba(90, 100, 120, 0.09);
-  --code-inline-text: #3f4552;
+  --code-inline-bg: rgba(85, 95, 115, 0.1);
+  --code-inline-border: rgba(85, 95, 115, 0.16);
+  --code-inline-text: #252a36;
   --success: #1f7a4f;
   --success-soft: rgba(31, 122, 79, 0.09);
   --danger: #b53d3d;
@@ -32,7 +33,7 @@
   --tok-const: #ffd173;
   --tok-dec: #e2b8ff;
   --tok-str: #7ee787;
-  --tok-com: #98a4b8;
+  --tok-com: #a3b0c4;
   --tok-num: #ffa657;
   --tok-fn: #79c0ff;
   --tok-key: #a5d6ff;
@@ -47,17 +48,18 @@
   --bg: #101217;
   --surface: #181b22;
   --surface-2: #21252f;
-  --text: #c2c8d4;
-  --text-strong: #e2e6ef;
-  --muted: #8a93a4;
-  --border: #2b313e;
-  --border-subtle: #232833;
+  --text: #d4dae6;
+  --text-strong: #eef2f8;
+  --muted: #98a1b3;
+  --border: #2c3240;
+  --border-subtle: #232834;
   --accent: #e08669;
-  --accent-soft: rgba(224, 134, 105, 0.13);
+  --accent-soft: rgba(224, 134, 105, 0.14);
   --primary: #668ef5;
   --primary-hover: #5079e8;
-  --code-inline-bg: rgba(160, 174, 198, 0.13);
-  --code-inline-text: #d0d7e3;
+  --code-inline-bg: rgba(160, 174, 198, 0.15);
+  --code-inline-border: rgba(160, 174, 198, 0.22);
+  --code-inline-text: #e2e8f2;
   --success: #52be89;
   --success-soft: rgba(82, 190, 137, 0.12);
   --danger: #e27878;
@@ -75,7 +77,7 @@
   --tok-const: #ffd173;
   --tok-dec: #e2b8ff;
   --tok-str: #7ee787;
-  --tok-com: #98a4b8;
+  --tok-com: #a3b0c4;
   --tok-num: #ffa657;
   --tok-fn: #79c0ff;
   --tok-key: #a5d6ff;
@@ -92,11 +94,11 @@
 body {
   margin: 0;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 400;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.65;
+  line-height: 1.68;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -337,8 +339,8 @@ strong, b {
   background: transparent;
   border: none;
   border-radius: 6px;
-  padding: 0.36rem 0.55rem;
-  font-size: 0.83rem;
+  padding: 0.4rem 0.58rem;
+  font-size: 0.87rem;
   font-weight: 400;
   color: var(--text);
   cursor: pointer;
@@ -396,8 +398,8 @@ strong, b {
 .wiki-breadcrumb { font-size: 0.82rem; }
 
 .wiki-body {
-  font-size: 15px;
-  line-height: 1.72;
+  font-size: 16px;
+  line-height: 1.74;
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -410,10 +412,10 @@ strong, b {
   letter-spacing: -0.014em;
 }
 
-.wiki-body h1 { font-size: 1.55rem; margin-top: 0; font-weight: 600; line-height: 1.3; }
-.wiki-body h2 { font-size: 1.22rem; margin-top: 1.8rem; font-weight: 600; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border-subtle); }
-.wiki-body h3 { font-size: 1.06rem; margin-top: 1.35rem; font-weight: 600; }
-.wiki-body h4 { font-size: 0.96rem; margin-top: 1.1rem; font-weight: 550; }
+.wiki-body h1 { font-size: 1.8rem; margin-top: 0; font-weight: 600; line-height: 1.28; }
+.wiki-body h2 { font-size: 1.38rem; margin-top: 1.9rem; font-weight: 600; padding-bottom: 0.38rem; border-bottom: 1px solid var(--border-subtle); }
+.wiki-body h3 { font-size: 1.16rem; margin-top: 1.45rem; font-weight: 600; }
+.wiki-body h4 { font-size: 1.04rem; margin-top: 1.15rem; font-weight: 550; }
 
 .wiki-body p { margin: 0.75rem 0; }
 .wiki-body li { margin: 0.3rem 0; }
@@ -467,11 +469,11 @@ strong, b {
 .wiki-body pre {
   background: transparent;
   color: var(--code-text);
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1.1rem;
   margin: 0;
   overflow-x: auto;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.6;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -639,9 +641,9 @@ strong, b {
 .nb-output {
   background: var(--nb-out-bg);
   border-top: 1px solid var(--code-border);
-  padding: 0.7rem 0.95rem;
-  font-size: 0.82rem;
-  line-height: 1.55;
+  padding: 0.75rem 1rem;
+  font-size: 13.2px;
+  line-height: 1.58;
   color: var(--text);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
@@ -962,14 +964,15 @@ select {
 
 code {
   background: var(--code-inline-bg);
+  border: 1px solid var(--code-inline-border);
   color: var(--code-inline-text);
-  padding: 0.08rem 0.32rem;
-  border-radius: 4px;
-  font-size: 0.85em;
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-pre code { background: transparent; color: inherit; padding: 0; }
+pre code { background: transparent; border: none; color: inherit; padding: 0; }
 h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
 
 .options-list { display: grid; gap: 0.6rem; }
