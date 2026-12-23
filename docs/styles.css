@@ -431,16 +431,18 @@ strong, b {
 .wiki-body p { margin: 0.85rem 0; }
 .wiki-body ul, .wiki-body ol { padding-left: 1.4rem; margin: 0.75rem 0 1.1rem; }
 .wiki-body li { margin: 0.52rem 0; line-height: 1.74; }
-.wiki-body li > code:first-child {
+.wiki-body li > code:first-child,
+.wiki-body li > strong:first-child > code {
   color: var(--primary);
-  background: rgba(37, 99, 235, 0.085);
-  font-weight: 550;
-  padding: 0.12rem 0.45rem;
+  background: rgba(37, 99, 235, 0.1);
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
   border-radius: 5px;
 }
-[data-theme="dark"] .wiki-body li > code:first-child {
+[data-theme="dark"] .wiki-body li > code:first-child,
+[data-theme="dark"] .wiki-body li > strong:first-child > code {
   color: #7dd3fc;
-  background: rgba(59, 130, 246, 0.15);
+  background: rgba(59, 130, 246, 0.18);
 }
 
 .wiki-body a { color: var(--primary); text-decoration: none; }
