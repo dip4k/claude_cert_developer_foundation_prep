@@ -389,6 +389,7 @@ strong, b {
   font-size: 15px;
   line-height: 1.72;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .wiki-body h1,
@@ -503,6 +504,33 @@ strong, b {
   border: none;
   border-top: 1px solid var(--border);
   margin: 1.5rem 0;
+}
+
+.md-details {
+  margin: 0.75rem 0 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.md-details summary {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.md-details summary:hover {
+  background: rgba(59, 99, 212, 0.06);
+}
+
+.md-details-body {
+  padding: 0.65rem 1rem 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface);
 }
 
 .mermaid-wrap {

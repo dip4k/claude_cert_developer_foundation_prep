@@ -187,6 +187,27 @@
         continue;
       }
 
+      if (/^<details(?:\s[^>]*)?>$/i.test(trimmed)) {
+        const innerLines = [];
+        let summaryText = "Show Details";
+        i += 1;
+        while (i < lines.length && !/^<\/details>$/i.test(lines[i].trim())) {
+          const cur = lines[i].trim();
+          const sumMatch = cur.match(/^<summary>(.*?)<\/summary>$/i);
+          if (sumMatch) {
+            summaryText = sumMatch[1];
+          } else {
+            innerLines.push(lines[i]);
+          }
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        html.push(
+          `<details class="md-details"><summary>${renderInline(summaryText, basePath)}</summary><div class="md-details-body">${renderMarkdown(innerLines.join("\n"), basePath, null)}</div></details>`
+        );
+        continue;
+      }
+
       const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
       if (hMatch) {
         const level = hMatch[1].length;
