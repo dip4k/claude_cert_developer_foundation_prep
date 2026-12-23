@@ -22,22 +22,22 @@
   --danger-soft: rgba(185, 28, 28, 0.1);
   --warn: #b45309;
   --warn-soft: rgba(180, 83, 9, 0.11);
-  --code-bg: #1e2430;
-  --code-header-bg: #161b24;
-  --code-border: #2e3646;
-  --code-text: #f1f5f9;
-  --nb-out-bg: #f0f9f4;
+  --code-bg: #f1f5f9;
+  --code-header-bg: #e2e8f0;
+  --code-border: #cbd5e1;
+  --code-text: #0f172a;
+  --nb-out-bg: #f0fdf4;
   --nb-out-err-bg: #fef2f2;
-  --tok-kw: #d2a8ff;
-  --tok-type: #79c0ff;
-  --tok-const: #ffd173;
-  --tok-dec: #e2b8ff;
-  --tok-str: #7ee787;
-  --tok-com: #a5b4c8;
-  --tok-num: #ffa657;
-  --tok-fn: #79c0ff;
-  --tok-key: #a5d6ff;
-  --tok-op: #cbd5e1;
+  --tok-kw: #6d28d9;
+  --tok-type: #0369a1;
+  --tok-const: #b45309;
+  --tok-dec: #7e22ce;
+  --tok-str: #047857;
+  --tok-com: #475569;
+  --tok-num: #c2410c;
+  --tok-fn: #1d4ed8;
+  --tok-key: #3730a3;
+  --tok-op: #334155;
   --radius: 8px;
   --shadow: none;
 }
@@ -436,11 +436,11 @@ strong, b {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.36rem 0.85rem;
+  padding: 0.38rem 0.9rem;
   background: var(--code-header-bg);
   border-bottom: 1px solid var(--code-border);
-  font-size: 0.78rem;
-  color: #b5bfd0;
+  font-size: 0.8rem;
+  color: var(--muted);
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -456,24 +456,24 @@ strong, b {
 .tok-op { color: var(--tok-op); }
 
 .copy-code-btn {
-  background: transparent;
-  border: 1px solid #424b5f;
-  color: #d7e0ec;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   border-radius: 5px;
   padding: 0.16rem 0.55rem;
   font-size: 0.76rem;
   cursor: pointer;
 }
-.copy-code-btn:hover { color: #ffffff; border-color: var(--primary); }
+.copy-code-btn:hover { color: var(--primary); border-color: var(--primary); }
 
 .wiki-body pre {
   background: transparent;
   color: var(--code-text);
-  padding: 0.95rem 1.1rem;
+  padding: 1rem 1.15rem;
   margin: 0;
   overflow-x: auto;
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  line-height: 1.65;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -595,10 +595,10 @@ strong, b {
   justify-content: space-between;
   align-items: center;
   background: var(--code-header-bg);
-  color: #b5bfd0;
-  font-size: 0.78rem;
+  color: var(--muted);
+  font-size: 0.8rem;
   font-weight: 550;
-  padding: 0.36rem 0.85rem;
+  padding: 0.38rem 0.9rem;
   border-bottom: 1px solid var(--code-border);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -625,13 +625,13 @@ strong, b {
 .nb-editor {
   width: 100%;
   min-height: 110px;
-  padding: 0.85rem 1rem;
+  padding: 1rem 1.15rem;
   border: none;
   background: var(--code-bg);
   color: var(--code-text);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.65;
   resize: vertical;
   outline: none;
 }
@@ -641,9 +641,9 @@ strong, b {
 .nb-output {
   background: var(--nb-out-bg);
   border-top: 1px solid var(--code-border);
-  padding: 0.75rem 1rem;
-  font-size: 13.2px;
-  line-height: 1.58;
+  padding: 0.8rem 1.05rem;
+  font-size: 14px;
+  line-height: 1.62;
   color: var(--text);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
@@ -957,11 +957,11 @@ select {
   background: var(--code-bg);
   color: var(--code-text);
   border: 1px solid var(--code-border);
-  padding: 0.9rem 1.05rem;
+  padding: 0.95rem 1.1rem;
   border-radius: 8px;
   overflow-x: auto;
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  line-height: 1.65;
 }
 
 code {
@@ -970,11 +970,11 @@ code {
   color: var(--code-inline-text);
   padding: 0.08rem 0.35rem;
   border-radius: 5px;
-  font-size: 0.86em;
+  font-size: 0.88em;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-pre code { background: transparent; border: none; color: inherit; padding: 0; }
+pre code { background: transparent; border: none; color: inherit; padding: 0; font-size: 1em; }
 h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
 
 .options-list { display: grid; gap: 0.6rem; }
