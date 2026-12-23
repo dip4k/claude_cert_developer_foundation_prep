@@ -348,7 +348,7 @@ In Step 1 of the two-step **Cite-then-Extract** pipeline, the Citations API retu
 }
 ```
 
-**What to check when parsing:** First verify `stop_reason == "end_turn"` and inspect the `citations` coordinate types. Remember that `page_location` uses **1-indexed** `start_page_number` and `end_page_number` for PDFs, while `char_location` uses **0-indexed** `start_char_index` and `end_char_index` for plain text. Finally, pass the grounded text into Step 2's `.parse(output_format=ClaimDecision)` or `parse_defensively()`.
+**What to check when parsing:** First verify `stop_reason == "end_turn"` and inspect the `citations` coordinate types. Remember that `page_location` uses **1-indexed** `start_page_number` and **exclusive** `end_page_number` for PDFs (so `4`–`5` cites page `4` only), while `char_location` uses **0-indexed** `start_char_index` and **exclusive** `end_char_index` for plain text. Finally, pass the grounded text into Step 2's `.parse(output_format=ClaimDecision)` or `parse_defensively()`.
 
 ### 5.3 TypeScript Parity (`@anthropic-ai/sdk`): `output_config.format` & Defensive Parsing
 

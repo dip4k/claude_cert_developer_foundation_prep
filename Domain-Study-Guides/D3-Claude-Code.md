@@ -253,6 +253,7 @@ paths:
 To run a non-interactive Pull Request (`PR`) review in `CI` and parse the single final JSON output:
 
 ```bash
+# EXAM: -p runs headless, dontAsk denies unapproved tools, --output-format json emits session_id for --resume
 claude -p "Review the staged git diff for security issues." \
   --permission-mode dontAsk \
   --output-format json
@@ -261,6 +262,7 @@ claude -p "Review the staged git diff for security issues." \
 For real-time `NDJSON` streaming in a `CI` dashboard, remember `--verbose`:
 
 ```bash
+# EXAM: --verbose is REQUIRED whenever stream-json is paired with -p
 claude -p "Run unit tests and summarize failures." \
   --permission-mode dontAsk \
   --output-format stream-json --verbose
@@ -269,6 +271,7 @@ claude -p "Run unit tests and summarize failures." \
 To lock down both **which tools exist** (`--tools`) and **which commands auto-approve without prompting** (`--allowedTools`) in a `CI` run:
 
 ```bash
+# EXAM: --tools restricts available built-ins; --allowedTools pre-approves patterns without prompting
 claude -p "Inspect failing tests and summarize root causes." \
   --tools "Read,Grep,Glob,Bash" \
   --allowedTools "Read,Grep,Glob,Bash(python -m unittest *)" \
