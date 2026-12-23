@@ -1436,6 +1436,17 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   }
 
   function wireEvents() {
+    const goHome = (e) => {
+      if (e) e.preventDefault();
+      els.wikiShell.classList.remove("sidebar-collapsed");
+      localStorage.setItem(STORAGE_SIDEBAR_KEY, "0");
+      openWikiPage("README.md");
+    };
+    const brandHomeLink = document.getElementById("brandHomeLink");
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    if (brandHomeLink) brandHomeLink.addEventListener("click", goHome);
+    if (navHomeBtn) navHomeBtn.addEventListener("click", goHome);
+
     els.navWikiBtn.addEventListener("click", () => {
       if (state.workspace !== "wiki") {
         els.wikiShell.classList.remove("sidebar-collapsed");
