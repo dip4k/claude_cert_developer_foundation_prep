@@ -136,7 +136,7 @@ Set the active permission mode with `--permission-mode <mode>`, persist a defaul
 - **`dontAsk`:** Auto-denies any tool call not already pre-approved in `allow` rules and never prompts. Use this mode for unattended `CI` automation where only explicitly allowlisted tools may run; on an untrusted `CI` folder, pass allow rules via `--allowedTools` or user or managed settings because repository-level allow rules are ignored until the folder is trusted.
 - **`bypassPermissions`:** Skips all permission prompts (also available via `--dangerously-skip-permissions`). Use this mode **only** inside ephemeral, isolated containers or sandboxed `CI` runners.
 
-> 🔑 **SDK & CLI Precedence Note:** In `claude-agent-sdk`, these exact modes map to `ClaudeAgentOptions(permission_mode="...")`. Deterministic `PreToolUse` hooks always run **before** `permission_mode`, so even `bypassPermissions` cannot override a `PreToolUse` `"deny"`.
+> 🔑 **SDK & CLI Precedence Note:** In `claude-agent-sdk`, these exact modes map to `ClaudeAgentOptions(permission_mode="...")`. Deterministic `PreToolUse` hooks always run **before** `permission_mode`, so even `bypassPermissions` cannot override a `PreToolUse` `"deny"`. Two additional CLI subtleties frequently appear in troubleshooting questions: first, an exported `ANTHROPIC_MODEL` environment variable overrides the model configured in `settings.json`, so remove it if a project's model setting is ignored; second, referencing a file with `@filename` injects its content directly into context without making a tool call, meaning `PreToolUse` and `PostToolUse` tool hooks never see `@` file reads.
 
 ```bash
 # INVALID: uses nonexistent CI flags (--batch, CLAUDE_HEADLESS) and unsafe bypassPermissions in shared CI

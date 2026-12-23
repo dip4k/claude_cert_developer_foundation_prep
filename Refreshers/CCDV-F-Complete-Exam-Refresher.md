@@ -43,7 +43,7 @@ flowchart LR
 ```
 
 ### 60-Second Triage & Fast Elimination Checklist
-- [ ] **Underline the binding constraint first:** Look for `ZDR`, `Bedrock/Vertex/Foundry`, `< 3s` latency, `audit trail`, or `must never execute`; one constraint usually eliminates 2–3 options immediately.
+- [ ] **Read Backwards / Constraint-First on lengthy stems:** On the 70-item / 120-minute live exam (~1.7 min/item), read the final question sentence first, then underline binding constraints (`ZDR`, `Bedrock/Vertex/Foundry`, `< 3s` latency, `audit trail`, `must never execute`) to eliminate 2–3 options immediately.
 - [ ] **Reject prompt-only security or compliance:** Never pick bold uppercase prompt warnings when a `PreToolUse` hook or Python code gate is available.
 - [ ] **Reject HTTP 400 & fake-flag combos:** Cross out `budget_tokens` or `temperature` on `5.x`, assistant prefill on `4.6+`, forced `tool_choice` with thinking, `output_config.format` + Citations, and fake flags (`--batch`, `CLAUDE_HEADLESS`, `tool_choice: "required"`).
 - [ ] **Reject silent error suppression & averaging:** Cross out returning `[]` on timeouts, marking 0 hits as `isError: true`, averaging conflicting numbers, or trusting aggregate accuracy without stratified audits.
@@ -200,10 +200,11 @@ context_management = {
     ]
 }
 
-# Grounded Citations request + response citation shape (PDF=1-indexed page; text=0-indexed char):
+# Grounded Citations request + response citation shape (PDF=1-indexed page, exclusive end; text=0-indexed char, exclusive end):
+# Split plain text into smaller document blocks to obtain finer-grained citations.
 doc = {"type": "document", "source": {"type": "text", "media_type": "text/plain", "data": policy_text},
        "title": "Refund Policy", "citations": {"enabled": True}}
-# Citation block: {"type": "page_location", "start_page_number": 2, "end_page_number": 3}  (or char_location: start_char_index=0)
+# Citation block: {"type": "page_location", "start_page_number": 2, "end_page_number": 3}  (or char_location: start_char_index=0, end_char_index=42)
 ```
 
 > **Memory Hook:** Never combine Citations + `output_config.format` in one request (`HTTP 400`)—use a 2-step pipeline (cite first, extract JSON second). Require `"not found"` abstention and show conflicting claims side-by-side.
@@ -367,12 +368,12 @@ Every exam question maps to one of 24 named skills across 8 domains. Use these d
 
 ### Domain 2: Applications & Integration (`20%` — `D2.1`, `D2.2`, `D2.3`, `D2.4`)
 - **D2.1 Messages & Batch API:** Use Message Batches (50% off, 24h SLA, 100k req / 256 MB, 29d retention, no ZDR) only for latency-tolerant bulk jobs; re-submit only failed `custom_id` items.
-- **D2.2 Application Boundary & Surfaces:** Raw Messages API is stateless (0 built-in tools; your backend owns history, PII scrubbing, and schemas), whereas `claude.ai` Projects and Claude Code load surface context automatically.
-- **D2.3 Config & SDLC Integration:** Pin dated model snapshots, version prompts alongside code, declare plugin dependencies explicitly, and gate promotion (`dev -> staging -> prod`) on golden-set regression evals.
+- **D2.2 Application Boundary & Surfaces:** Raw Messages API is stateless (0 built-in tools; your backend owns history, PII scrubbing, and schemas), whereas `claude.ai` Projects and Claude Code load surface context automatically. Never accept raw `file_id` values from a browser—map authenticated user/session IDs to `file_id` server-side to prevent cross-tenant IDOR.
+- **D2.3 Config & SDLC Integration:** Pin dated model snapshots, version prompts alongside code, declare plugin dependencies explicitly, and gate promotion (`dev -> staging -> prod`) on golden-set regression evals. Watch for shell overrides: an exported `ANTHROPIC_MODEL` environment variable beats `settings.json`.
 - **D2.4 Integration Resilience:** Blank streams come from breaking on `content_block_stop` instead of `message_stop`. Retry `429 rate_limit_error` with jitter; never retry `enforced_spend_limit_reached`. Drop Files API and Agent Skills on Microsoft Foundry (`400`).
 
 ### Domain 3: Claude Code (`8%` — `D3.1`, `D3.2`)
-- **D3.1 Operation:** Claude Code runs across 5 surfaces (`CLI`, `desktop`, `IDE`, `web`, and `mobile`), though cloud sessions (`claude.ai/code`) start from a fresh clone and do not read local `~/.claude/`. Use `--allowedTools` to auto-approve tools, `--tools` to restrict built-ins, `dontAsk` in CI (passing allow rules via `--allowedTools` on untrusted CI folders), and `bypassPermissions` only in isolated sandboxes. Use `/clear` for new tasks, `/compact` for continuing long tasks, and `--resume <session_id>` (never `--continue`) on shared CI runners.
+- **D3.1 Operation:** Claude Code runs across 5 surfaces (`CLI`, `desktop`, `IDE`, `web`, and `mobile`), though cloud sessions (`claude.ai/code`) start from a fresh clone and do not read local `~/.claude/`. An exported `ANTHROPIC_MODEL` env var overrides `settings.json`, and `@filename` mentions inject file contents directly without making a tool call (so `PreToolUse`/`PostToolUse` hooks never see them). Use `--allowedTools` to auto-approve tools, `--tools` to restrict built-ins, `dontAsk` in CI (passing allow rules via `--allowedTools` on untrusted CI folders), and `bypassPermissions` only in isolated sandboxes. Use `/clear` for new tasks, `/compact` for continuing long tasks, and `--resume <session_id>` (never `--continue`) on shared CI runners.
 - **D3.2 Customization & Extension:** Use `.claude/rules/*.md` (`paths:` globs) for path-scoped monorepo conventions, `SKILL.md` (`context: fork`, or `disable-model-invocation: true` for human-only release workflows) for portable procedures, exit code `2` hooks for deterministic enforcement, and Plugins (`.claude-plugin/plugin.json`) for versioned team distribution.
 
 ### Domain 4: Eval, Testing & Debugging (`10%` — `D4.1`, `D4.2`)
@@ -380,7 +381,7 @@ Every exam question maps to one of 24 named skills across 8 domains. Use these d
 - **D4.2 Failure-Mode Diagnosis:** Isolate integration defects (`top_k=0`, SSE bugs, schema mismatches) from model failures (hallucination, refusal, under-acting, context loss, format drift, inconsistent output) before editing prompts.
 
 ### Domain 5: Model Selection & Optimization (`12%` — `D5.1`, `D5.2`, `D5.3`)
-- **D5.1 Generation & Options:** Tune `output_config.effort` with `adaptive` thinking; omit `budget_tokens` and sampling parameters on `4.7+`/`5.x`.
+- **D5.1 Generation & Options:** Tune `output_config.effort` with `adaptive` thinking; omit `budget_tokens` and sampling parameters on `4.7+`/`5.x`. Even if thinking blocks appear empty when display is omitted, thinking tokens still bill as output tokens; set `thinking={"type": "adaptive", "display": "summarized"}` to inspect reasoning summaries during debugging.
 - **D5.2 Tier Selection & Lifecycle:** Match Haiku/Sonnet/Opus to latency, quality, and cost constraints; track retirements (`claude-sonnet-4-5-20250929` retired `2026-11-30`; `claude-opus-4-5-20251101` retires `2027-01-22`) and gate migrations on golden evals.
 - **D5.3 Cost Diagnosis:** Avoid `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens; optimize with single, layered, or rolling cache breakpoints and Batch API.
 
@@ -396,7 +397,7 @@ Every exam question maps to one of 24 named skills across 8 domains. Use these d
 - **D7.3 Credential Handling:**
   - **Server proxy:** Route API calls through an authenticated backend (never embed keys in web/mobile bundles; `App Attest` is optional on iOS/macOS).
   - **Key separation:** Isolate workspace-scoped keys per environment, and reserve Admin keys for org management.
-  - **Hygiene:** Enforce key rotation and access monitoring.
+  - **Hygiene:** Set key expiration at creation time (it cannot be added later), enforce key rotation (`issue-new -> deploy -> verify -> revoke`), and monitor access logs.
 
 ### Domain 8: Tools & MCP (`10%` — `D8.1`, `D8.2`, `D8.3`)
 - **D8.1 Tool Design:** Write clear parameter descriptions with format examples, shape responses to minimal actionable fields, set `strict: true`, return `is_error: true` with expected format hints on validation failures, consolidate/namespace overlapping tools alongside `tool_search`, and enforce payout/approval thresholds in code.

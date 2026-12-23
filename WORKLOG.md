@@ -2,6 +2,12 @@
 
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
+## 2026-12-24 — Dec 2026 Troubleshooting Gap Closure & Mock Exam 9
+- Audited `CCDV-F` repo against Matthew Purcell's Dec 7, 2026 70-question set, the "36 lines to remember" summary, and post-Dec 10, 2026 live exam feedback (lengthy scenarios, 120-min pacing pressure, and production bug-fixing focus).
+- Closed technical gaps in `D2` (`ANTHROPIC_MODEL` env override, server-side `file_id` mapping), `D3` (`ANTHROPIC_MODEL` + `@filename` bypassing tool hooks), `D4` & `D5` (`thinking.display="summarized"` vs omitted billing), `D6` (Citations exclusive end bounds + smaller text blocks), and `D7` (API key expiration set at creation).
+- Updated `Cheat-Sheets/Quick-Reference.md`, `Cheat-Sheets/Exam-Distractors-and-Lookalikes.md`, and `Refreshers/Pre-Exam-Refresher.md` with Constraint-First / Read-Backwards pacing and the new troubleshooting traps.
+- Added `Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md` (35 lengthy troubleshooting items weighted to `v1.1`, 60 min), registered `mock-9` in `scripts/build_exam_data.py` (`417` total items), updated `tests/test_build_exam_data.py`, and rebuilt `docs/` web data.
+
 ## 2026-12-23 — Full Study Wiki & Interactive Browser Exam Simulator
 - Expanded `Agent-Patterns/README.md` with per-pattern walkthroughs (all 10 patterns), comparison matrix, 50/50 exam tie-breakers, and corrected `unittest` command.
 - Added viewable and Pyodide-runnable `.py` source pages (`workflow_patterns.py`, `autonomous_and_guarded_agents.py`, `cert_diagnostics.py`, `Capstone/assistant.py`) to `scripts/build_wiki_data.py` and `docs/`.

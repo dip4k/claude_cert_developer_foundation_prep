@@ -278,7 +278,7 @@ Treat prompts, tool schemas, `CLAUDE.md`, `settings.json`, and plugin manifests 
 | **Update `.claude-plugin/plugin.json` or `.mcp.json`** | This updates shared skills, hooks, and `MCP` servers for all plugin consumers. | The change breaks `CI` immediately if a required `${ENV_VAR}` or `MCP` dependency is missing. | This has **no effect** unless the production runtime connects to the same `MCP` server. |
 | **Bump pinned `model` ID (e.g., `4.5` -> `5.5`)** | Developers see an immediate behavior shift if their local config uses the same pin. | The bump triggers golden-evaluation and deprecation gates on the `PR`. | The bump can trigger **`HTTP 400`** if legacy `budget_tokens` or assistant prefill remain in requests. |
 
-> **Exam Perspective:** When a question asks how a configuration change affects each environment, trace **which runtime actually reads that artifact**. `CLAUDE.md`, `.claude/settings.json`, and plugins govern Claude Code, and they govern `claude-agent-sdk` only when `setting_sources` is configured. Raw Messages API microservices are governed solely by your backend code, environment variables, and pinned `model` IDs.
+> **Exam Perspective:** When a question asks how a configuration change affects each environment, trace **which runtime actually reads that artifact**. `CLAUDE.md`, `.claude/settings.json`, and plugins govern Claude Code, and they govern `claude-agent-sdk` only when `setting_sources` is configured. Also watch for shell environment overrides: an exported `ANTHROPIC_MODEL` environment variable beats the model configured in `settings.json`, so unset it when a repository's model pin appears to be ignored. Raw Messages API microservices are governed solely by your backend code, environment variables, and pinned `model` IDs.
 
 Even with clean `CI/CD` gates, live network calls and multi-cloud deployments will encounter transient failures, large files, and provider-specific caps.
 
@@ -320,7 +320,7 @@ if "enforced_spend_limit_reached" in str(err):
 When an application asks multiple follow-up questions about the same large PDF, image, or plain-text file, re-sending base64 bytes on every turn wastes upload bandwidth and slows down requests. On the **first-party Anthropic API**, you can upload the file once via the **Files API (`files-api-2025-04-14`, up to `500 MB`)** and reference its `file_id` across subsequent turns.
 
 > **🔐 What `file_id` Is (and Is Not)**
-> `file_id` is an **opaque, workspace-scoped server reference** (`files-api-2025-04-14`, up to `500 MB`)—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it, and it works only inside first-party Anthropic Messages API `document`, `image`, or `container_upload` blocks in the same workspace.
+> `file_id` is an **opaque, workspace-scoped server reference** (`files-api-2025-04-14`, up to `500 MB`)—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it, and it works only inside first-party Anthropic Messages API `document`, `image`, or `container_upload` blocks in the same workspace. Never accept raw `file_id` values from a browser or untrusted client; always map client-facing document or session identifiers to their `file_id` server-side so users cannot access another tenant's uploaded files.
 
 ```python
 uploaded = client.beta.files.upload(file=("contract.pdf", pdf_bytes, "application/pdf"))

@@ -468,6 +468,12 @@ When an evaluation gate fails or live production metrics degrade, map the observ
   - *Correct diagnosis:* The aggregate average masks a localized slice regression.
   - *Recommended fix:* Report **slice-level metrics** and enforce minimum pass-rate gates per critical slice.
   - *Exam trap:* Avoid shipping a prompt or model upgrade solely because the overall average rose, because Simpson's Paradox can hide a severe regression in a smaller, high-stakes user cohort.
+- **Response shows empty thinking blocks alongside unexpectedly high output-token bills:**
+  - *Likely cause:* Thinking display is omitted by default on the active model or configuration, so reasoning tokens are still generated and billed as output tokens even though the thinking block text is empty.
+  - *Evidence to inspect:* Inspect `usage.output_tokens` relative to the short visible `text` block, and check `thinking.display` in the request payload.
+  - *Correct diagnosis:* Thinking tokens are being billed without visible reasoning summaries.
+  - *Recommended fix:* Set `thinking={"type": "adaptive", "display": "summarized"}` when debugging so reasoning summaries appear in the trace, or lower `output_config.effort` if deep reasoning is unnecessary.
+  - *Exam trap:* Avoid assuming an empty thinking block means zero thinking tokens were billed, because omitted thinking still charges full output-token rates.
 - **Eval score rises while customer escalations increase:**
   - *Likely cause:* The team is **optimizing for a metric that does not represent business quality (Goodhart's Law)**.
   - *Evidence to inspect:* Check the correlation between the proxy metric (such as length, Recall-Oriented Understudy for Gisting Evaluation (`ROUGE`), or an uncalibrated judge) and human Customer Satisfaction (`CSAT`) or resolution rates.

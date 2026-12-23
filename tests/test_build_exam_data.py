@@ -11,7 +11,7 @@ class BuildExamDataTests(unittest.TestCase):
     def test_all_exams_parse_with_expected_counts(self) -> None:
         data = build_all_exams()
         self.assertEqual(data["passingScore"], 720)
-        self.assertEqual(data["totalQuestions"], 382)
+        self.assertEqual(data["totalQuestions"], 417)
 
         counts = {exam["id"]: exam["questionCount"] for exam in data["exams"]}
         self.assertEqual(
@@ -26,6 +26,7 @@ class BuildExamDataTests(unittest.TestCase):
                 "mock-6": 35,
                 "mock-7": 70,
                 "mock-8": 70,
+                "mock-9": 35,
             },
         )
 

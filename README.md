@@ -2,7 +2,7 @@
 
 **Active Blueprint:** `Version 1.1` (Effective December 7, 2026) · **Exam Code:** `CCDV-F` · **Official Guides:** [v1.1 PDF (Dec 7, 2026)](./official-guides/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) · [v1.0 PDF](./official-guides/Claude_Certified_Developer-Foundations_Exam_Guide_v1_0.pdf) · [v1.0 → v1.1 Delta](./V1.0-to-V1.1-Delta.md)
 
-This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification. It pairs plain-language domain study guides with runnable Python 3.12+ diagnostics, agent patterns, Jupyter practice notebooks, an integrated capstone, realistic engineering scenarios, trace/log debugging labs, a 32-item weighted question bank, six timed 35-item mock sprints, and two full-length 70-item / 120-minute simulations (`382` total practice items).
+This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification. It pairs plain-language domain study guides with runnable Python 3.12+ diagnostics, agent patterns, Jupyter practice notebooks, an integrated capstone, realistic engineering scenarios, trace/log debugging labs, a 32-item weighted question bank, seven timed 35-item mock sprints (including a lengthy Dec 2026 troubleshooting sprint), and two full-length 70-item / 120-minute simulations (`417` total practice items).
 
 > 🌐 **Interactive Study Wiki & Exam Simulator (Live):** [https://dip4k.github.io/claude_cert_developer_foundation_prep/](https://dip4k.github.io/claude_cert_developer_foundation_prep/)  
 > **Run Locally:** `python -m http.server 8000 --directory docs` (then open `http://localhost:8000`; see [docs/README.md](./docs/README.md))  
@@ -104,11 +104,12 @@ flowchart TD
 - 📖 [Refreshers/CCDV-F-Complete-Exam-Refresher.md](./Refreshers/CCDV-F-Complete-Exam-Refresher.md) — Complete study refresher with code/schema patterns, pacing, and 50/50 tie-breakers ([Printable HTML](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.html) · [Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)).
 - 🚀 [Refreshers/Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) — 15-minute exam-day rapid drill (10-second rules, flashcards, pacing cues, and teach-back prompts).
 - ❓ [Question-Bank/Questions.md](./Question-Bank/Questions.md) — 32 weighted, scenario-driven items with full A/B/C/D rationales.
-- **Mock Exams (`6` 35-Item Timed Sprints + `2` Full-Length 70-Item Simulations):**
+- **Mock Exams (`7` 35-Item Timed Sprints + `2` Full-Length 70-Item Simulations):**
   - [Mock Exam 1](./Mock-Exams/Mock-Exam-1.md) · [Mock Exam 2](./Mock-Exams/Mock-Exam-2.md) · [Mock Exam 3](./Mock-Exams/Mock-Exam-3.md) · [Mock Exam 4](./Mock-Exams/Mock-Exam-4.md) · [Mock Exam 5](./Mock-Exams/Mock-Exam-5.md) · [Mock Exam 6](./Mock-Exams/Mock-Exam-6.md)
   - [Mock Exam 7 — Full-Length (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-7-Full-Length.md)
   - [Mock Exam 8 — Full-Length Hard Mode (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md)
-- 🌐 **Interactive Browser Simulator:** [docs/README.md](./docs/README.md) — Timed exam & study-mode UI for all 382 items (runs locally or via GitHub Pages; rebuilt from `.md` via `python scripts/build_exam_data.py`).
+  - [Mock Exam 9 — Dec 2026 Lengthy Troubleshooting Sprint (35 Items / 60 Min)](./Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md)
+- 🌐 **Interactive Browser Simulator:** [docs/README.md](./docs/README.md) — Timed exam & study-mode UI for all 417 items (runs locally or via GitHub Pages; rebuilt from `.md` via `python scripts/build_exam_data.py`).
 
 ### Runnable Python 3.12+ Diagnostics, Agent Patterns & Practice Notebooks
 - 🤖 [Agent-Patterns/README.md](./Agent-Patterns/README.md) — Runnable Python 3.12+ implementations of all **10 exam-tested agent types, workflow patterns, and safety architectures** ([`workflow_patterns.py`](./Agent-Patterns/workflow_patterns.py), [`autonomous_and_guarded_agents.py`](./Agent-Patterns/autonomous_and_guarded_agents.py), and 10 `unittest` cases in [`tests/test_agent_patterns.py`](./tests/test_agent_patterns.py)).

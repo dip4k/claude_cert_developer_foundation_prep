@@ -2,14 +2,14 @@
 
 **Repository:** `claude_cert_developer_foundation_prep` (`CCDV-F` standalone exam prep)  
 **Active Blueprint:** `v1.1` (Effective December 7, 2026)  
-**Last Updated:** 2026-12-23
+**Last Updated:** 2026-12-24
 
 ## Snapshot
 - **Study Guides:** 8 guides (`Domain-Study-Guides/D1`–`D8`, 100% weight)
 - **Scenarios:** 24 scenarios (`Scenario-Bank/Scenarios.md`) + 11 cross-domain deep dives
 - **Diagnostics:** 12 cases (`Artifact-Diagnostics/Diagnostics.md`)
 - **Question Bank:** 32 items (`Question-Bank/Questions.md`)
-- **Mock Exams:** 6x 35-item sprints (`Mock-Exam-1`–`6`) + 2x 70-item full-length sims (`Mock-Exam-7-Full-Length`, `Mock-Exam-8-Full-Length-Hard`) = 350 mock items (`382` total with Question Bank)
+- **Mock Exams:** 7x 35-item sprints (`Mock-Exam-1`–`6`, `Mock-Exam-9-Troubleshooting-Hard`) + 2x 70-item full-length sims (`Mock-Exam-7-Full-Length`, `Mock-Exam-8-Full-Length-Hard`) = 385 mock items (`417` total with Question Bank)
 - **Python Labs:** `cert_diagnostics.py`, `Agent-Patterns/`, `Capstone/`, `Notebooks/` (`D1`–`D8`), `tests/`
 - **Official Guides:** Archived PDFs in `official-guides/` (`v1.0` and `v1.1`)
 - **Study Wiki & Exam Simulator:** `docs/` (`index.html`, `styles.css`, `app.js`, `README.md`) built from `.md`/`.ipynb` sources via `scripts/build_exam_data.py` and `scripts/build_wiki_data.py`, plus `.github/workflows/pages.yml` for GitHub Pages.
