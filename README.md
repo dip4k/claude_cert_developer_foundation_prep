@@ -2,17 +2,27 @@
 
 **Active Blueprint:** `Version 1.1` (Effective December 7, 2026) · **Exam Code:** `CCDV-F` · **Official Guides:** [v1.1 PDF (Dec 7, 2026)](./official-guides/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) · [v1.0 PDF](./official-guides/Claude_Certified_Developer-Foundations_Exam_Guide_v1_0.pdf) · [v1.0 → v1.1 Delta](./V1.0-to-V1.1-Delta.md)
 
-This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification. It pairs plain-language domain study guides with runnable Python 3.12+ diagnostics, agent patterns, Jupyter practice notebooks, an integrated capstone, realistic engineering scenarios, trace/log debugging labs, a 32-item weighted question bank, seven timed 35-item mock sprints (including a lengthy Dec 2026 troubleshooting sprint), and two full-length 70-item / 120-minute simulations (`417` total practice items).
+This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification (**`417` total practice items** across 8 domain guides, 16 trace diagnostics, 4 refreshers/cheat sheets, 32 question-bank items, 7x 35-item sprints, and 2x 70-item full-length simulations).
 
-> 🌐 **Interactive Study Wiki & Exam Simulator (Live):** [https://dip4k.github.io/claude_cert_developer_foundation_prep/](https://dip4k.github.io/claude_cert_developer_foundation_prep/)  
+> 🌐 **Interactive Study Wiki & Exam Simulator (Live):** [https://dip4k.github.io/claude_cert_developer_foundation_prep/](https://dip4k.github.io/claude_cert_developer_foundation_prep/) *(click **Exam Simulator** in the top bar to drill all `417` items timed or by domain)*  
 > **Run Locally:** `python -m http.server 8000 --directory docs` (then open `http://localhost:8000`; see [docs/README.md](./docs/README.md))  
 > **All Certification Wikis:** **CCDV-F** (`claude_cert_developer_foundation_prep`) · [CCDV-P](https://dip4k.github.io/claude_cert_developer_professional_prep/) · [CCAR-F](https://dip4k.github.io/claude_cert_architect_foundation_prep/) · [CCAR-P](https://dip4k.github.io/claude_cert_architect_professional_prep/)
 
 ---
 
-## 🚀 Quick Start
+## 🧭 Start Here: Choose Your Focus
 
-1. **Follow the step-by-step study plan:** Open [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) and choose either the **14-Day Standard Track** or the **4-Day Weekend Sprint**.
+| Goal | Best Starting Point | What You Get |
+|---|---|---|
+| **⚡ Quick Refresher** *(Short on time / exam week)* | [Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) → [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) | 1-page `v1.1` rules, `CLAUDE.md` vs. `settings.json` & 6 permission modes, 10-second rules, and [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) ([Complete Refresher](./Refreshers/CCDV-F-Complete-Exam-Refresher.md) · [Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)). |
+| **🎯 Exam Practice & Bug-Fixing Drills** *(Dec 2026 `v1.1` focus)* | [Mock-Exam-9-Troubleshooting-Hard.md](./Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md) → [Mock-Exam-8-Full-Length-Hard.md](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md) | Lengthy troubleshooting scenarios (`35` items / `60` min), full `70`-item / `120`-min simulations (`Mock-Exam-7` & `8`), [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`16` broken trace/config cases), and [Question-Bank/Questions.md](./Question-Bank/Questions.md) (`32` items). |
+| **📚 Full Guided Study** *(New to Claude API / SDK)* | [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) → [Domain Study Guides](./Domain-Study-Guides/D2-Applications-and-Integration.md) | **14-Day** or **4-Day** track starting with the top 4 domains (`64%` of score: `D2 20%`, `D1 17%`, `D6 15%`, `D5 12%`), paired with [Scenarios.md](./Scenario-Bank/Scenarios.md), [Notebooks/](./Notebooks/README.md), and [Capstone/](./Capstone/README.md). |
+
+---
+
+## 🚀 Quick Start (Local Labs & Tests)
+
+1. **Follow a study track:** Open [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) (14-Day Standard or 4-Day Sprint).
 2. **Run the verification suites (Python 3.12+, stdlib `unittest`):**
    ```powershell
    # Diagnostics + Agent Patterns tests
@@ -21,7 +31,7 @@ This standalone repository is a complete, Python-first preparation suite for the
    # Integrated 8-domain Capstone tests
    python -m unittest discover -s Capstone -t Capstone -v
    ```
-3. **Practice hands-on in Jupyter:** See [Notebooks/README.md](./Notebooks/README.md) for the 8 domain-aligned notebooks (`D1`–`D8`), which support both **Offline Simulation Mode** (no API key required) and **Live API Mode** (via `.env`).
+3. **Practice hands-on in Jupyter:** See [Notebooks/README.md](./Notebooks/README.md) for the 8 domain-aligned notebooks (`D1`–`D8`), supporting **Offline Simulation Mode** (no API key) and **Live API Mode** (via `.env`).
 
 ---
 
@@ -141,11 +151,11 @@ claude_cert_developer_foundation_prep/
 ├── SESSION-HANDOFF.md / WORKLOG.md
 ├── Domain-Study-Guides/      # D1–D8 study guides (100% blueprint weight)
 ├── Scenario-Bank/            # 24 scenarios + 11 cross-domain deep dives
-├── Artifact-Diagnostics/     # 12 log, trace, config & code debugging cases
+├── Artifact-Diagnostics/     # 16 log, trace, config & code debugging cases
 ├── Cheat-Sheets/             # Quick reference + distractors & look-alikes
 ├── Refreshers/               # Complete refresher + printable HTML/PDF + 15-min drill
 ├── Question-Bank/            # 32 weighted items with full A/B/C/D rationales
-├── Mock-Exams/               # 6x 35-item sprints + 2x 70-item full-length sims
+├── Mock-Exams/               # 7x 35-item sprints + 2x 70-item full-length sims
 ├── Agent-Patterns/           # 10 runnable agent/workflow/safety patterns
 ├── Notebooks/                # D1–D8 Jupyter practice notebooks
 ├── Capstone/                 # Integrated 8-domain assistant + tests
