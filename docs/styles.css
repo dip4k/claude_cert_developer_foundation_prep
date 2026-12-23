@@ -599,10 +599,9 @@ strong, b {
 .mermaid-zoom-btn:hover { border-color: var(--primary); color: var(--primary); }
 
 .mermaid-viewport {
-  padding: 1.1rem;
+  padding: 1.15rem;
   overflow: auto;
   text-align: center;
-  max-height: 75vh;
 }
 
 .mermaid {
