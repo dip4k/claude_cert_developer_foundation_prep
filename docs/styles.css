@@ -28,10 +28,15 @@
   --nb-out-bg: #f7faf8;
   --nb-out-err-bg: #fdf5f5;
   --tok-kw: #7c3aed;
+  --tok-type: #0369a1;
+  --tok-const: #b45309;
+  --tok-dec: #9333ea;
   --tok-str: #0f766e;
   --tok-com: #788292;
   --tok-num: #c2410c;
   --tok-fn: #2563eb;
+  --tok-key: #4338ca;
+  --tok-op: #64748b;
   --radius: 10px;
   --shadow: 0 1px 3px rgba(24, 26, 32, 0.05);
 }
@@ -66,10 +71,15 @@
   --nb-out-bg: #161e1c;
   --nb-out-err-bg: #22181a;
   --tok-kw: #c084fc;
+  --tok-type: #38bdf8;
+  --tok-const: #fbbf24;
+  --tok-dec: #d8b4fe;
   --tok-str: #5eead4;
   --tok-com: #768196;
   --tok-num: #fb923c;
   --tok-fn: #7aa2f7;
+  --tok-key: #a5b4fc;
+  --tok-op: #94a3b8;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -433,10 +443,15 @@ strong, b {
 }
 
 .tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-type { color: var(--tok-type); }
+.tok-const { color: var(--tok-const); font-weight: 500; }
+.tok-dec { color: var(--tok-dec); }
 .tok-str { color: var(--tok-str); }
 .tok-com { color: var(--tok-com); font-style: italic; }
 .tok-num { color: var(--tok-num); }
 .tok-fn { color: var(--tok-fn); }
+.tok-key { color: var(--tok-key); }
+.tok-op { color: var(--tok-op); }
 
 .copy-code-btn {
   background: transparent;

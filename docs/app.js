@@ -296,24 +296,56 @@
 
   function highlightCode(rawCode) {
     const src = String(rawCode || "");
+    const kwSet = new Set([
+      "def", "class", "import", "from", "as", "return", "if", "elif", "else",
+      "for", "while", "in", "not", "and", "or", "is", "try", "except", "finally",
+      "with", "async", "await", "yield", "raise", "pass", "break", "continue",
+      "lambda", "const", "let", "var", "function", "export", "default", "type",
+      "interface", "new", "throw", "catch", "switch", "case",
+    ]);
+    const constSet = new Set(["None", "True", "False", "null", "true", "false", "self", "cls"]);
+    const builtinSet = new Set([
+      "str", "int", "float", "bool", "list", "dict", "tuple", "set", "bytes",
+      "any", "all", "len", "print", "isinstance", "issubclass", "round", "min",
+      "max", "sum", "sorted", "enumerate", "zip", "range", "type", "object",
+      "Exception", "ValueError", "TypeError", "KeyError", "AssertionError",
+    ]);
     const tokenRe =
-      /(#[^\n]*|\/\/[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:def|class|import|from|as|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|async|await|yield|raise|pass|break|continue|lambda|const|let|var|function|export|default|type|interface|new|throw|catch|switch|case)\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\())/g;
+      /(#[^\n]*|\/\/[^\n]*|@[A-Za-z_][A-Za-z0-9_.]*|[rfbuRFBU]{0,2}"""[\s\S]*?"""|[rfbuRFBU]{0,2}'''[\s\S]*?'''|[rfbuRFBU]{0,2}"(?:\\.|[^"\\])*"(?=\s*:)|[rfbuRFBU]{0,2}"(?:\\.|[^"\\])*"|[rfbuRFBU]{0,2}'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*(?=\s*=[^=])|\b[A-Z][A-Za-z0-9_]*\b|\b[A-Za-z_][A-Za-z0-9_]*\b|->|==|!=|<=|>=|\|)/g;
+
     let out = "";
     let last = 0;
     for (const m of src.matchAll(tokenRe)) {
       const idx = m.index || 0;
       if (idx > last) out += escapeHtml(src.slice(last, idx));
       const tok = m[0];
-      let cls = "tok-fn";
-      if (tok.startsWith("#") || tok.startsWith("//")) cls = "tok-com";
-      else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
-      else if (/^\d/.test(tok)) cls = "tok-num";
-      else if (
-        /^(def|class|import|from|as|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|async|await|yield|raise|pass|break|continue|lambda|const|let|var|function|export|default|type|interface|new|throw|catch|switch|case)$/.test(tok)
+      let cls = "";
+      if (tok.startsWith("#") || tok.startsWith("//")) {
+        cls = "tok-com";
+      } else if (tok.startsWith("@")) {
+        cls = "tok-dec";
+      } else if (
+        (tok.endsWith('"') || tok.endsWith("'")) &&
+        /^([rfbuRFBU]{0,2})["']/.test(tok)
       ) {
+        const after = src.slice(idx + tok.length);
+        cls = /^\s*:/.test(after) ? "tok-key" : "tok-str";
+      } else if (/^\d/.test(tok)) {
+        cls = "tok-num";
+      } else if (kwSet.has(tok)) {
         cls = "tok-kw";
+      } else if (constSet.has(tok)) {
+        cls = "tok-const";
+      } else if (builtinSet.has(tok) || /^[A-Z][A-Za-z0-9_]*$/.test(tok)) {
+        cls = "tok-type";
+      } else if (/^(->|==|!=|<=|>=|\|)$/.test(tok)) {
+        cls = "tok-op";
+      } else if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(tok)) {
+        const after = src.slice(idx + tok.length);
+        if (/^\s*\(/.test(after)) cls = "tok-fn";
+        else if (/^\s*=[^=]/.test(after)) cls = "tok-key";
       }
-      out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+      out += cls ? `<span class="${cls}">${escapeHtml(tok)}</span>` : escapeHtml(tok);
       last = idx + tok.length;
     }
     if (last < src.length) out += escapeHtml(src.slice(last));
