@@ -514,6 +514,26 @@ strong, b {
 /* NOTEBOOK CELLS */
 .nb-cell { margin: 1rem 0; }
 
+.nb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.95rem;
+  margin-bottom: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.nb-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .nb-code-cell {
   border: 1px solid var(--code-border);
   border-left: 3px solid var(--primary);
@@ -535,6 +555,39 @@ strong, b {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+.nb-cell-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nb-run-btn {
+  background: var(--primary);
+  color: #fff;
+  border: 1px solid var(--primary);
+  border-radius: 5px;
+  padding: 0.12rem 0.52rem;
+  font-size: 0.7rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.nb-run-btn:hover { background: var(--primary-hover); }
+.nb-run-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.nb-editor {
+  width: 100%;
+  min-height: 110px;
+  padding: 0.85rem 1rem;
+  border: none;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+}
+
 .nb-code-cell pre { margin: 0; border-radius: 0; }
 
 .nb-output {
@@ -547,6 +600,9 @@ strong, b {
   white-space: pre-wrap;
   overflow-x: auto;
 }
+
+.nb-output.nb-ok { border-left: 3px solid var(--success); }
+.nb-output.nb-err { border-left: 3px solid var(--danger); color: var(--danger); }
 
 .wiki-toc-card {
   background: var(--surface);

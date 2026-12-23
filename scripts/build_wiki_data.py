@@ -179,10 +179,22 @@ def build_wiki_data() -> dict[str, Any]:
 
         sections_out.append({"id": sec_id, "title": sec_title, "items": sec_items})
 
+    python_files: dict[str, str] = {}
+    for py_rel in [
+        "Notebooks/_nb_common.py",
+        "cert_diagnostics.py",
+        "Agent-Patterns/workflow_patterns.py",
+        "Agent-Patterns/autonomous_and_guarded_agents.py",
+    ]:
+        py_path = ROOT / py_rel
+        if py_path.exists():
+            python_files[py_rel] = py_path.read_text(encoding="utf-8")
+
     return {
         "sections": sections_out,
         "pages": pages_by_path,
         "pageCount": len(pages_by_path),
+        "pythonFiles": python_files,
     }
 
 

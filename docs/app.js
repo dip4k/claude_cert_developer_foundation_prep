@@ -336,6 +336,114 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  // PYODIDE IN-BROWSER PYTHON RUNNER
+  let pyodidePromise = null;
+  let pyodideInstance = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePyodide(statusEl) {
+    if (pyodideInstance) return pyodideInstance;
+    if (!pyodidePromise) {
+      pyodidePromise = (async () => {
+        if (statusEl) statusEl.textContent = "Loading Python (Pyodide ~10s first time)...";
+        if (!window.loadPyodide) {
+          await loadScript("https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js");
+        }
+        const py = await window.loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/",
+        });
+        // Mount repo helper Python modules into /repo
+        py.FS.mkdirTree("/repo/Notebooks");
+        py.FS.mkdirTree("/repo/Agent-Patterns");
+        const pyFiles = (WIKI && WIKI.pythonFiles) || {};
+        Object.entries(pyFiles).forEach(([rel, content]) => {
+          py.FS.writeFile(`/repo/${rel}`, content, { encoding: "utf8" });
+        });
+        await py.runPythonAsync(`
+import os, sys
+os.chdir("/repo/Notebooks")
+for p in ("/repo", "/repo/Notebooks", "/repo/Agent-Patterns"):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+`);
+        pyodideInstance = py;
+        if (statusEl) statusEl.textContent = "Python 3.12 (Pyodide) Ready";
+        return py;
+      })();
+    }
+    return pyodidePromise;
+  }
+
+  function preprocessNotebookCode(raw) {
+    const skipped = [];
+    const lines = String(raw || "").split("\n").map((line) => {
+      const t = line.trim();
+      if (t.startsWith("%pip ") || t.startsWith("!pip ") || t.startsWith("%")) {
+        skipped.push(t);
+        return `print("[browser] Skipped magic: ${t.replace(/"/g, '\\"')}")`;
+      }
+      return line;
+    });
+    return lines.join("\n");
+  }
+
+  async function runNotebookCell(cellEl, statusEl) {
+    const runBtn = cellEl.querySelector(".nb-run-btn");
+    const preCode = cellEl.querySelector("pre code");
+    const editor = cellEl.querySelector(".nb-editor");
+    const outEl = cellEl.querySelector(".nb-output");
+    const rawCode = editor && !editor.classList.contains("hidden")
+      ? editor.value
+      : (cellEl.dataset.rawSource || preCode?.textContent || "");
+
+    if (runBtn) {
+      runBtn.disabled = true;
+      runBtn.textContent = "Running...";
+    }
+    outEl.classList.remove("hidden", "nb-ok", "nb-err");
+    outEl.textContent = "Running in browser Python...";
+
+    try {
+      const py = await ensurePyodide(statusEl);
+      const code = preprocessNotebookCode(rawCode);
+      py.globals.set("__nb_user_code__", code);
+      const resultJson = await py.runPythonAsync(`
+import io, json, traceback, contextlib
+_buf_out = io.StringIO()
+_buf_err = io.StringIO()
+_ok = True
+with contextlib.redirect_stdout(_buf_out), contextlib.redirect_stderr(_buf_err):
+    try:
+        exec(compile(__nb_user_code__, "<cell>", "exec"), globals())
+    except Exception:
+        _ok = False
+        traceback.print_exc()
+json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
+`);
+      const res = JSON.parse(resultJson);
+      const combined = [res.out, res.err].filter(Boolean).join("\n").trim();
+      outEl.textContent = combined || "(executed with no stdout output)";
+      outEl.classList.add(res.ok ? "nb-ok" : "nb-err");
+    } catch (err) {
+      outEl.textContent = `Browser Python error: ${err.message || err}`;
+      outEl.classList.add("nb-err");
+    } finally {
+      if (runBtn) {
+        runBtn.disabled = false;
+        runBtn.textContent = "▶ Run";
+      }
+    }
+  }
+
   function renderWikiSidebar() {
     if (!WIKI) return;
     els.wikiNavTree.innerHTML = "";
@@ -400,6 +508,20 @@
     const toc = [];
     if (page.kind === "notebook") {
       let codeIdx = 1;
+      const toolbarHtml = `
+        <div class="nb-toolbar">
+          <div>
+            <span class="badge badge-accent">In-Browser Python (Pyodide)</span>
+            <span id="nbRuntimeStatus" class="muted" style="font-size:0.82rem;margin-left:0.45rem;">
+              ${pyodideInstance ? "Python Ready" : "Click ▶ Run on any cell (Offline Simulation runs in browser)"}
+            </span>
+          </div>
+          <div class="nb-toolbar-actions">
+            <button id="nbRunAllBtn" class="btn btn-primary btn-sm" type="button">▶ Run All Offline Cells</button>
+            <button id="nbResetRuntimeBtn" class="btn btn-ghost btn-sm" type="button">↺ Reset Runtime</button>
+          </div>
+        </div>
+      `;
       const parts = page.cells.map((cell) => {
         if (cell.type === "markdown") {
           return `<div class="nb-cell">${renderMarkdown(cell.source, path, toc)}</div>`;
@@ -407,19 +529,47 @@
         const label = `In [${codeIdx++}]`;
         const outHtml = cell.output
           ? `<div class="nb-output">${escapeHtml(cell.output)}</div>`
-          : "";
+          : `<div class="nb-output hidden"></div>`;
         return `
-          <div class="nb-cell nb-code-cell">
+          <div class="nb-cell nb-code-cell" data-raw-source="${escapeHtml(cell.source)}">
             <div class="nb-cell-label">
               <span>${label} · Python</span>
-              <button class="copy-code-btn" type="button">Copy</button>
+              <div class="nb-cell-actions">
+                <button class="nb-run-btn" type="button">▶ Run</button>
+                <button class="copy-code-btn nb-edit-btn" type="button">✎ Edit</button>
+                <button class="copy-code-btn" type="button">Copy</button>
+              </div>
             </div>
             <pre><code class="language-python">${highlightCode(cell.source)}</code></pre>
+            <textarea class="nb-editor hidden" spellcheck="false">${escapeHtml(cell.source)}</textarea>
             ${outHtml}
           </div>
         `;
       });
-      els.wikiBody.innerHTML = parts.join("\n");
+      els.wikiBody.innerHTML = toolbarHtml + parts.join("\n");
+
+      const statusEl = document.getElementById("nbRuntimeStatus");
+      const runAllBtn = document.getElementById("nbRunAllBtn");
+      const resetBtn = document.getElementById("nbResetRuntimeBtn");
+      if (runAllBtn) {
+        runAllBtn.onclick = async () => {
+          runAllBtn.disabled = true;
+          const cells = Array.from(els.wikiBody.querySelectorAll(".nb-code-cell"));
+          for (const c of cells) {
+            const raw = c.dataset.rawSource || "";
+            if (raw.includes("Part 2") && raw.includes("LIVE_MODE")) continue;
+            await runNotebookCell(c, statusEl);
+          }
+          runAllBtn.disabled = false;
+        };
+      }
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          pyodideInstance = null;
+          pyodidePromise = null;
+          if (statusEl) statusEl.textContent = "Runtime reset. Click ▶ Run to re-initialize.";
+        };
+      }
     } else {
       els.wikiBody.innerHTML = renderMarkdown(page.content, path, toc);
     }
@@ -1002,11 +1152,41 @@
     els.wikiSearchInput.addEventListener("input", (e) => runWikiSearch(e.target.value));
 
     els.wikiBody.addEventListener("click", (e) => {
+      const runBtn = e.target.closest(".nb-run-btn");
+      if (runBtn) {
+        const cellEl = runBtn.closest(".nb-code-cell");
+        const statusEl = document.getElementById("nbRuntimeStatus");
+        if (cellEl) runNotebookCell(cellEl, statusEl);
+        return;
+      }
+      const editBtn = e.target.closest(".nb-edit-btn");
+      if (editBtn) {
+        const cellEl = editBtn.closest(".nb-code-cell");
+        const pre = cellEl?.querySelector("pre");
+        const editor = cellEl?.querySelector(".nb-editor");
+        if (pre && editor) {
+          const editing = !editor.classList.contains("hidden");
+          if (editing) {
+            cellEl.dataset.rawSource = editor.value;
+            pre.querySelector("code").innerHTML = highlightCode(editor.value);
+            editor.classList.add("hidden");
+            pre.classList.remove("hidden");
+            editBtn.textContent = "✎ Edit";
+          } else {
+            editor.value = cellEl.dataset.rawSource || pre.textContent || "";
+            pre.classList.add("hidden");
+            editor.classList.remove("hidden");
+            editBtn.textContent = "✓ Done";
+          }
+        }
+        return;
+      }
       const copyBtn = e.target.closest(".copy-code-btn");
       if (copyBtn) {
-        const codeEl = copyBtn.closest(".code-block-wrap, .nb-code-cell")?.querySelector("code");
+        const cellEl = copyBtn.closest(".code-block-wrap, .nb-code-cell");
+        const codeEl = cellEl?.querySelector("code");
         if (codeEl && navigator.clipboard) {
-          navigator.clipboard.writeText(codeEl.textContent || "");
+          navigator.clipboard.writeText(cellEl.dataset?.rawSource || codeEl.textContent || "");
           copyBtn.textContent = "Copied!";
           setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
         }
