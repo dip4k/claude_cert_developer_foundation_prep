@@ -104,6 +104,7 @@ flowchart TD
   - [Mock Exam 1](./Mock-Exams/Mock-Exam-1.md) · [Mock Exam 2](./Mock-Exams/Mock-Exam-2.md) · [Mock Exam 3](./Mock-Exams/Mock-Exam-3.md) · [Mock Exam 4](./Mock-Exams/Mock-Exam-4.md) · [Mock Exam 5](./Mock-Exams/Mock-Exam-5.md) · [Mock Exam 6](./Mock-Exams/Mock-Exam-6.md)
   - [Mock Exam 7 — Full-Length (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-7-Full-Length.md)
   - [Mock Exam 8 — Full-Length Hard Mode (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md)
+- 🌐 **Interactive Browser Simulator:** [docs/README.md](./docs/README.md) — Timed exam & study-mode UI for all 382 items (runs locally or via GitHub Pages; rebuilt from `.md` via `python scripts/build_exam_data.py`).
 
 ### Runnable Python 3.12+ Diagnostics, Agent Patterns & Practice Notebooks
 - 🤖 [Agent-Patterns/README.md](./Agent-Patterns/README.md) — Runnable Python 3.12+ implementations of all **10 exam-tested agent types, workflow patterns, and safety architectures** ([`workflow_patterns.py`](./Agent-Patterns/workflow_patterns.py), [`autonomous_and_guarded_agents.py`](./Agent-Patterns/autonomous_and_guarded_agents.py), and 10 `unittest` cases in [`tests/test_agent_patterns.py`](./tests/test_agent_patterns.py)).
@@ -127,7 +128,8 @@ claude_cert_developer_foundation_prep/
 ├── cert_diagnostics.py
 ├── official-guides/          # Archived CCDV-F v1.0 & v1.1 PDF exam guides
 ├── TEMPLATES/                # Authoring formats (question, scenario, guide, mock)
-├── scripts/                  # Stdlib repo validator (validate_repo.py)
+├── docs/                     # Interactive browser exam simulator (GitHub Pages)
+├── scripts/                  # Repo validator & exam data builder
 ├── .agents/skills/           # Antigravity / Gemini skills
 ├── .claude/                  # Claude Code skills & specialized subagents
 ├── AGENTS.md / GEMINI.md / CLAUDE.md

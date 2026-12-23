@@ -2,6 +2,12 @@
 
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
+## 2026-12-23 — Full Study Wiki & Interactive Browser Exam Simulator
+- Added `scripts/build_wiki_data.py` to bundle all 42 repository Markdown guides, scenarios, deep dives, cheat sheets, refreshers, and Jupyter notebooks (`D1`–`D8`) into `docs/wiki-data.js` without modifying source `.md`/`.ipynb` files.
+- Added `scripts/build_exam_data.py` to parse all 9 Markdown exam/question files (`382` items) into `docs/exams-data.js` and `docs/exams-data.json`.
+- Built static Study Wiki + Exam Simulator SPA in `docs/` (`index.html`, `styles.css`, `app.js`, `README.md`) with full-text search, Table of Contents, notebook cell rendering, Mermaid support, internal `.md` link routing, Timed Exam Mode, Study/Practice Mode, Custom Domain Drills (`D1`–`D8`), `100–1,000` scaled scoring (`720` pass threshold), and `localStorage` persistence.
+- Added `.github/workflows/pages.yml` for automatic GitHub Pages builds and `tests/test_build_exam_data.py` + `tests/test_build_wiki_data.py` (`unittest`).
+
 ## 2026-12-20 — Agentic Development Setup
 - Added shared operating contract (`AGENTS.md`), platform entry points (`GEMINI.md`, `CLAUDE.md`), and handoff/log files (`SESSION-HANDOFF.md`, `WORKLOG.md`).
 - Added reusable authoring templates under `TEMPLATES/` (question, scenario, study guide, mock exam).
