@@ -143,21 +143,22 @@ Unlike `CLAUDE.md`, `settings.json` resolves conflicts by **strict override** (`
 
 ### A. Messages API Response, `SSE` Terminal Check & Token Accounting (`D2`, `D5`)
 ```python
-# Non-streaming: branch on stop_reason and filter blocks by type (never content[0].text)
+# EXAM: Always branch on stop_reason and filter blocks by block.type (ThinkingBlock is often at index 0)
 if response.stop_reason == "tool_use":
     tool_calls = [block for block in response.content if block.type == "tool_use"]
 elif response.stop_reason == "end_turn":
     reply_text = "".join(block.text for block in response.content if block.type == "text")
 
-# Pre-flight token count (zero inference cost) & full usage accounting
+# EXAM: count_tokens() has zero inference cost—use it to check the 100K Haiku cliff & cache floors
 preflight_tokens = client.messages.count_tokens(model="claude-haiku-5-5", messages=messages).input_tokens
 total_input_tokens = (
     response.usage.input_tokens
-    + (response.usage.cache_creation_input_tokens or 0)
-    + (response.usage.cache_read_input_tokens or 0)
+    + (response.usage.cache_creation_input_tokens or 0)  # 1.25x (5m) or 2.0x (1h) write cost
+    + (response.usage.cache_read_input_tokens or 0)       # 0.05x–0.1x read cost
 )
-# tool_choice modes: "auto" | "none" | "any" | {"type": "tool", "name": "..."}
-# (with thinking enabled, ONLY "auto" or "none" is valid; add "disable_parallel_tool_use": True for <=1 call/turn)
+# EXAM: tool_choice modes: "auto" | "none" | "any" | {"type": "tool", "name": "..."}
+# With thinking enabled, ONLY "auto" or "none" is valid ("any" -> HTTP 400).
+# Add "disable_parallel_tool_use": True inside tool_choice to enforce at most 1 tool call per turn.
 ```
 - **What constitutes a full response:**
   - **Non-streaming:** Verify `HTTP 200` and `stop_reason == "end_turn"`.
@@ -166,7 +167,7 @@ total_input_tokens = (
 
 ### B. `claude-agent-sdk` Stream, Subagent & Hook Return Shapes (`D1`, `D7`)
 ```python
-# Full response = terminal ResultMessage (do not stop on first AssistantMessage)
+# EXAM: Wait for terminal ResultMessage (do not stop on first AssistantMessage).
 # Subtypes: "success" | "error_max_turns" | "error_max_budget_usd" | "error_during_execution"
 async for message in client.receive_response():
     if isinstance(message, AssistantMessage):
@@ -174,17 +175,17 @@ async for message in client.receive_response():
     elif isinstance(message, ResultMessage):
         assert not message.is_error and message.subtype == "success", message.result
 
-# Tool-less quarantine subagent vs. PreToolUse/Stop hook return shapes:
+# EXAM: tools=[] creates a tool-less quarantine subagent for untrusted input (prompt injection defense)
 quarantine = AgentDefinition(description="...", prompt="...", tools=[])
-# PreToolUse (use on_failure="block" on HookMatcher):
+# EXAM: PreToolUse hook return shape (always set on_failure="block" on HookMatcher so errors fail closed):
 {
     "hookSpecificOutput": {
         "hookEventName": "PreToolUse",
-        "permissionDecision": "deny",
+        "permissionDecision": "deny",  # Priority: deny > defer > ask > allow
         "permissionDecisionReason": "...",
     }
 }
-# Stop:
+# EXAM: Stop hook return shape (never return {"decision": "block"} from PreToolUse):
 {
     "decision": "block",
     "reason": "Run unit tests before finishing.",
@@ -193,20 +194,22 @@ quarantine = AgentDefinition(description="...", prompt="...", tools=[])
 
 ### C. Claude Code Session, MCP & Headless `CI` Commands (`D3`)
 ```bash
-claude -c                                    # Continue most recent session in current directory
-claude -r [id|name|path]                     # Resume via picker (no arg), session ID, /rename name, or .jsonl path (--from-pr for PRs)
-claude -r "auth-refactor" --fork-session     # Branch resumed session into new ID without mutating original
-claude -w feature-oauth                      # Isolated Git worktree for parallel editing
+claude -c                                    # Continue most recent session (single-user local only; races in shared CI)
+claude -r [id|name|path]                     # EXAM: use --resume <session_id> in shared CI; supports picker, /rename, or --from-pr
+claude -r "auth-refactor" --fork-session     # EXAM: branches resumed session into new ID without mutating original history
+claude -w feature-oauth                      # Isolated Git worktree for parallel editing without file collisions
 claude mcp add --scope project orders -- uv run orders_mcp.py   # Writes ./.mcp.json (--scope user/local writes ~/.claude.json)
+# EXAM: -p is headless, --bare skips local hooks/CLAUDE.md, dontAsk denies unapproved tools (safe for CI)
 claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --permission-mode dontAsk --output-format json
-claude -p "Stream audit" --permission-mode dontAsk --output-format stream-json --verbose  # --verbose required with -p + stream-json
+claude -p "Stream audit" --permission-mode dontAsk --output-format stream-json --verbose  # --verbose is REQUIRED with -p + stream-json
 # JSON output fields to check: {"type":"result","subtype":"success","is_error":false,"session_id":"..."}
 ```
 - **Interactive commands:** Use `/clear` when starting a new unrelated task, `/compact` to summarize the same long task, `/rename <name>` to name a session for `--resume`, and `/context`, `/cost`, `/permissions`, or `/mcp` to inspect runtime state.
 
 ### D. MCP `CallToolResult`, `tool_search` & Context Betas (`D6`, `D8`)
 ```python
-# MCP CallToolResult (camelCase isError) vs. Messages API tool_result (snake_case is_error); 0 hits = false
+# EXAM: MCP CallToolResult uses camelCase (isError); Messages API tool_result uses snake_case (is_error).
+# Valid 0-hit searches MUST return false (return true only on timeouts, crashes, or permission errors).
 {
     "isError": False,
     "content": [{"type": "text", "text": "{\"count\": 0, \"orders\": []}"}],
@@ -218,10 +221,10 @@ claude -p "Stream audit" --permission-mode dontAsk --output-format stream-json -
     "content": "{\"count\": 0}",
 }
 
-# Large tool catalog (45+ tools): defer specialist schemas & keep >= 1 core tool non-deferred
+# EXAM: For 45+ tools, defer specialist schemas so they stay out of context until tool_search discovers them
 tools = [
     {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},
-    core_tool,
+    core_tool,                          # Keep >= 1 core tool non-deferred
     {**spec_tool, "defer_loading": True},
 ]
 # Test local MCP server interactively: npx @modelcontextprotocol/inspector

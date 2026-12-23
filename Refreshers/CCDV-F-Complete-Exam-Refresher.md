@@ -73,12 +73,12 @@ flowchart TD
 ```
 
 ```python
-# Branch on stop_reason rather than assuming HTTP 200 means a finished answer
+# EXAM: Branch on stop_reason rather than assuming HTTP 200 means a finished answer
 if response.stop_reason == "tool_use":
     tool_calls = [block for block in response.content if block.type == "tool_use"]
-    messages.append({"role": "assistant", "content": response.content})  # Preserves ThinkingBlock.signature verbatim
+    messages.append({"role": "assistant", "content": response.content})  # EXAM: preserves ThinkingBlock.signature verbatim
     messages.append({
-        "role": "user",
+        "role": "user",  # EXAM: ALL parallel tool_result blocks go in ONE user message before any text block
         "content": [
             {
                 "type": "tool_result",
@@ -90,12 +90,12 @@ if response.stop_reason == "tool_use":
         ],
     })
 elif response.stop_reason == "pause_turn":
-    # Replay assistant turn unchanged so the server-side tool loop can resume
+    # EXAM: server-side tool loop hit its iteration cap; replay assistant content as-is (no new user turn)
     messages.append({"role": "assistant", "content": response.content})
 elif response.stop_reason == "end_turn":
     reply_text = "".join(block.text for block in response.content if block.type == "text")
 
-# Streaming SSE: only message_stop is terminal; read stop_reason from message_delta
+# EXAM: In SSE streaming, only message_stop is terminal; read stop_reason from message_delta (never exit on content_block_stop)
 async with async_client.messages.stream(model="claude-haiku-5-5", max_tokens=2048, messages=messages) as stream:
     async for event in stream:
         if event.type == "message_delta":
@@ -110,8 +110,9 @@ async with async_client.messages.stream(model="claude-haiku-5-5", max_tokens=204
 **Basic concept:** The Files API lets you upload documents once on the first-party API (`500 MB` limit) and reference them by `file_id` across turns, avoiding repeated base64 uploads. On Bedrock and Vertex AI, inline payloads cap at `32 MB` (`413 request_too_large`); Microsoft Foundry rejects the Files API with `HTTP 400`.
 
 ```python
-uploaded = client.beta.files.upload(file=("spec.pdf", open("spec.pdf", "rb"), "application/pdf"))
-doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.id}}
+uploaded = client.beta.files.upload(file=("spec.pdf", open("spec.pdf", "rb"), "application/pdf"))  # EXAM: 1P API only (Foundry -> HTTP 400)
+doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.id}}  # EXAM: never accept raw file_id from browser (IDOR)
+# EXAM: 429 body distinguishes retryable "rate_limit_error" from non-retryable "enforced_spend_limit_reached"
 # Error response shape: {"type": "error", "error": {"type": "rate_limit_error" | "enforced_spend_limit_reached", "message": "..."}}
 ```
 
@@ -139,21 +140,21 @@ flowchart TD
 schema = {
     "type": "object",
     "properties": {
-        "po_id": {"type": ["string", "null"], "description": "Null if absent in source"},
+        "po_id": {"type": ["string", "null"], "description": "Null if absent in source"},  # EXAM: nullable prevents hallucinated IDs
         "category": {"type": "string", "enum": ["software", "travel", "unclear", "other"]},
         "category_other_detail": {"type": ["string", "null"]},
         "line_items": {"type": "array", "items": {"type": "string"}},  # Allow [] for empty lists
     },
     "required": ["po_id", "category", "line_items"],
-    "additionalProperties": False,
+    "additionalProperties": False,  # EXAM: required for strict schemas; numeric minimum/dates still need Python validation
 }
-# Enforce strict JSON schema + adaptive thinking (omit temperature/budget_tokens on 5.x)
+# EXAM: On 4.7+/5.x, use adaptive thinking + effort (budget_tokens & temperature return HTTP 400; add "display": "summarized" to debug)
 response = client.messages.create(
     model="claude-haiku-5-5",
     max_tokens=2048,
     thinking={"type": "adaptive"},
     output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
-    tool_choice={"type": "auto", "disable_parallel_tool_use": True},  # At most 1 tool call per turn
+    tool_choice={"type": "auto", "disable_parallel_tool_use": True},  # EXAM: caps tool calls to <= 1 per turn
     messages=messages,
 )
 # Strip optional markdown code fences when parsing legacy free-text fallbacks
@@ -167,12 +168,12 @@ cleaned_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip())
 
 ```python
 options = ClaudeAgentOptions(
-    setting_sources=["user", "project", "local"],  # Required to load CLAUDE.md
+    setting_sources=["user", "project", "local"],  # EXAM: explicit list replaces defaults; omitting "project" skips ./CLAUDE.md & .claude/settings.json
     permission_mode="default",
-    hooks={"PreToolUse": [HookMatcher(matcher="Bash", hooks=[block_dangerous_cmd], on_failure="block")]},
+    hooks={"PreToolUse": [HookMatcher(matcher="Bash", hooks=[block_dangerous_cmd], on_failure="block")]},  # EXAM: on_failure="block" fails closed
 )
 # Terminal stream check: AssistantMessage* -> ResultMessage (check not msg.is_error and msg.subtype == "success")
-quarantine = AgentDefinition(description="Parse untrusted text", prompt="...", tools=[])
+quarantine = AgentDefinition(description="Parse untrusted text", prompt="...", tools=[])  # EXAM: tools=[] isolates untrusted input
 # PreToolUse hook JSON return (priority: deny > defer > ask > allow):
 {
     "hookSpecificOutput": {
