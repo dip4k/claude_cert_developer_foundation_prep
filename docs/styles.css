@@ -21,11 +21,12 @@
   --danger-soft: rgba(181, 61, 61, 0.09);
   --warn: #a36214;
   --warn-soft: rgba(163, 98, 20, 0.1);
-  --code-bg: #f6f7fa;
-  --code-header-bg: #eaecef;
-  --code-border: #dcdfe6;
+  --code-bg: #f6f7f9;
+  --code-header-bg: #ebedf2;
+  --code-border: #dde0e7;
   --code-text: #2a2f3a;
-  --nb-out-bg: #faf9f5;
+  --nb-out-bg: #f7faf8;
+  --nb-out-err-bg: #fdf5f5;
   --tok-kw: #7c3aed;
   --tok-str: #0f766e;
   --tok-com: #788292;
@@ -58,11 +59,12 @@
   --danger-soft: rgba(226, 120, 120, 0.12);
   --warn: #e0a852;
   --warn-soft: rgba(224, 168, 82, 0.12);
-  --code-bg: #13161e;
-  --code-header-bg: #202531;
-  --code-border: #2c3342;
+  --code-bg: #151821;
+  --code-header-bg: #1e2330;
+  --code-border: #2b3242;
   --code-text: #d6dce6;
-  --nb-out-bg: #1c202a;
+  --nb-out-bg: #161e1c;
+  --nb-out-err-bg: #22181a;
   --tok-kw: #c084fc;
   --tok-str: #5eead4;
   --tok-com: #768196;
@@ -85,6 +87,7 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.65;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -536,10 +539,10 @@ strong, b {
 
 .nb-code-cell {
   border: 1px solid var(--code-border);
-  border-left: 3px solid var(--primary);
   border-radius: 8px;
   background: var(--code-bg);
   overflow: hidden;
+  max-width: 100%;
 }
 
 .nb-cell-label {
@@ -593,16 +596,44 @@ strong, b {
 .nb-output {
   background: var(--nb-out-bg);
   border-top: 1px solid var(--code-border);
-  padding: 0.65rem 0.9rem;
+  padding: 0.7rem 0.95rem;
   font-size: 0.82rem;
+  line-height: 1.55;
   color: var(--text);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
+  word-break: break-word;
   overflow-x: auto;
 }
 
-.nb-output.nb-ok { border-left: 3px solid var(--success); }
-.nb-output.nb-err { border-left: 3px solid var(--danger); color: var(--danger); }
+.nb-output::before {
+  content: "OUTPUT";
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  margin-bottom: 0.45rem;
+  margin-right: 100%;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.nb-output.nb-ok::before {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.nb-output.nb-err {
+  background: var(--nb-out-err-bg);
+  color: var(--danger);
+}
+
+.nb-output.nb-err::before {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
 
 .wiki-toc-card {
   background: var(--surface);
