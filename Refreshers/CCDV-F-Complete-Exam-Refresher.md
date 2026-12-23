@@ -193,7 +193,7 @@ quarantine = AgentDefinition(description="Parse untrusted text", prompt="...", t
 **Basic concept:** Long agent loops suffer from stale tool outputs and context drift. Use `clear_tool_uses_20250919` to replace old tool results with placeholders (and optionally `clear_tool_inputs: True`), paired only with on-demand compaction (`compact-2026-09-04`)—never threshold compaction (`compact-2026-01-12`, which returns `HTTP 400`).
 
 ```python
-# Context management request payload (compatible pair):
+# EXAM: Pair clear_tool_uses_20250919 with compact_20260904 (on-demand); compact-2026-01-12 (threshold) returns HTTP 400!
 context_management = {
     "edits": [
         {"type": "clear_tool_uses_20250919"},
@@ -201,8 +201,8 @@ context_management = {
     ]
 }
 
-# Grounded Citations request + response citation shape (PDF=1-indexed page, exclusive end; text=0-indexed char, exclusive end):
-# Split plain text into smaller document blocks to obtain finer-grained citations.
+# EXAM: PDF citations are 1-indexed with EXCLUSIVE end_page_number; plain text is 0-indexed with EXCLUSIVE end_char_index.
+# Split plain text into smaller document blocks to get finer-grained citations; never combine with output_config.format (HTTP 400).
 doc = {"type": "document", "source": {"type": "text", "media_type": "text/plain", "data": policy_text},
        "title": "Refund Policy", "citations": {"enabled": True}}
 # Citation block: {"type": "page_location", "start_page_number": 2, "end_page_number": 3}  (or char_location: start_char_index=0, end_char_index=42)
@@ -228,6 +228,7 @@ flowchart TD
 ```
 
 ```python
+# EXAM: Always html.escape() untrusted XML tags and block private/loopback/metadata SSRF IPs (169.254.169.254, localhost)
 safe_doc = f"<untrusted_document>\n{html.escape(external_text)}\n</untrusted_document>"
 ip = ipaddress.ip_address(resolved_ip)
 if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
@@ -240,10 +241,10 @@ if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
 **Basic concept:** MCP standardizes how Claude connects to external capabilities via three primitives: **Tools** (model-controlled actions), **Resources** (app-controlled read-only data), and **Prompts** (user-controlled templates). Use structured MCP error payloads so subagents recover locally from transient blips without treating `0` search matches as an error.
 
 ```python
-from mcp.server import MCPServer
-from mcp.client.streamable_http import streamable_http_client
+from mcp.server import MCPServer  # EXAM: mcp >= 2.0.0 renamed FastMCP -> MCPServer
+from mcp.client.streamable_http import streamable_http_client  # EXAM: renamed streamablehttp_client -> streamable_http_client
 
-# Structured MCP CallToolResult error vs. valid empty search (0 hits => isError: false):
+# EXAM: MCP uses camelCase isError; 0 valid search hits MUST return isError: False (True only on timeouts/crashes)
 {
     "isError": True,
     "content": [{"type": "text", "text": "Timeout for SKU-101"}],
@@ -254,10 +255,10 @@ from mcp.client.streamable_http import streamable_http_client
     "content": [{"type": "text", "text": "{\"count\": 0, \"results\": []}"}],
 }
 
-# 45+ tools: defer specialist schemas and keep >=1 core tool non-deferred
+# EXAM: For 45+ tools, consolidate duplicates, namespace by service, and defer rarely used schemas via tool_search
 tools = [
     {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},
-    core_tool,
+    core_tool,  # Keep >= 1 core tool non-deferred
     {**spec_tool, "defer_loading": True},
 ]
 ```
@@ -282,7 +283,7 @@ flowchart TD
 ```
 
 ```json
-// .mcp.json (project-committed; never hardcode raw secrets)
+// EXAM: .mcp.json is project-committed—always use ${ENV_VAR} placeholders (never raw secrets); personal MCPs live in ~/.claude.json
 {
   "mcpServers": {
     "orders": {
@@ -297,7 +298,7 @@ flowchart TD
 ```
 
 ```yaml
-# .claude/rules/testing.md (path-scoped)
+# EXAM: .claude/rules/testing.md — one paths: glob covers an entire monorepo and loads ONLY when matching files are touched
 ---
 paths: ["**/*.test.tsx", "tests/**"]
 ---
@@ -305,7 +306,7 @@ Use unittest / Vitest mocks; never hit prod DB.
 ```
 
 ```yaml
-# .claude/skills/audit/SKILL.md (isolated fork)
+# EXAM: .claude/skills/audit/SKILL.md — context: fork isolates noisy runs; add disable-model-invocation: true for human-only releases
 ---
 name: audit-deps
 context: fork
@@ -314,8 +315,8 @@ allowed-tools: [Read, Grep, Glob]
 ```
 
 ```bash
-# CLI session & headless CI commands:
-claude -c  |  claude -r [id|name|path]  |  claude --from-pr 142  |  claude -r "auth" --fork-session  |  claude -w feat
+# EXAM: CLI session & headless CI commands (--resume <session_id> in shared CI; --bare skips local hooks/CLAUDE.md; dontAsk denies unapproved tools)
+claude -c  |  claude -r <session>  |  claude --from-pr 142  |  claude -r "auth" --fork-session  |  claude -w feat
 claude mcp add --scope project orders -- uv run orders_mcp.py
 claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --permission-mode dontAsk --output-format json --json-schema '{...}'
 ```
@@ -359,10 +360,10 @@ flowchart LR
 ```
 
 ```python
-# Order cache breakpoints from least-frequently changing to most-frequently changing (max 4)
+# EXAM: Order cache breakpoints Tools -> System -> Messages (max 4); use ttl="1h" if tool calls take 6-9 min between turns
 cached_tools = [{**tool_def, "cache_control": {"type": "ephemeral"}} for tool_def in tools]  # 1. Tools (static)
 cached_system = [{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}]  # 2. System
-cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Messages (dynamic last)
+cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Messages (dynamic user query uncached at end)
 ```
 
 > **Memory Hook:** Caching requires minimum prefix floors of `512` tokens (`5.2`/`5.5`), `1,024` tokens (`sonnet-4-6`/`4-8`/`sonnet-5`), `2,048` tokens (`opus-4-7`), or `4,096` tokens (`opus-4-5`/`4-6`/`haiku-4-5`). A `5m` write (`1.25x`) breaks even on 1 or more warm reads (`~90%` savings at steady traffic), whereas a `1h` write (`2.0x`) prevents repeated cold writes when tool calls take `6–9` minutes between turns; reads cost `0.05x` (`sonnet-5-5`/`opus-5-5`) or `0.1x` (`haiku-5-5`/`4.x`). Watch for `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens, remember that `max_tokens` caps thinking and visible text together, and lower `effort` when `output_tokens` dominate total spend.
