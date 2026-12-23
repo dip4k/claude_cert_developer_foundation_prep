@@ -6,6 +6,7 @@
   const STORAGE_SESSION_KEY = "ccdvf_active_session_v1";
   const STORAGE_HISTORY_KEY = "ccdvf_attempt_history_v1";
   const STORAGE_THEME_KEY = "ccdvf_theme_v1";
+  const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
 
   const state = {
     workspace: "wiki", // "wiki" | "sim"
@@ -25,6 +26,8 @@
     navWikiBtn: document.getElementById("navWikiBtn"),
     navSimBtn: document.getElementById("navSimBtn"),
     sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
+    backToTopBtn: document.getElementById("backToTopBtn"),
+    hljsThemeLink: document.getElementById("hljsThemeLink"),
     wikiShell: document.getElementById("wikiShell"),
     wikiSidebar: document.getElementById("wikiSidebar"),
     wikiSearchInput: document.getElementById("wikiSearchInput"),
@@ -159,7 +162,17 @@
         if (lang === "mermaid") {
           html.push(`<div class="mermaid-wrap"><div class="mermaid">${escapeHtml(codeStr)}</div></div>`);
         } else {
-          html.push(`<pre><code>${escapeHtml(codeStr)}</code></pre>`);
+          const langLabel = lang || "text";
+          const langCls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
+          html.push(`
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>${escapeHtml(langLabel)}</span>
+                <button class="copy-code-btn" type="button">Copy</button>
+              </div>
+              <pre><code${langCls}>${escapeHtml(codeStr)}</code></pre>
+            </div>
+          `);
         }
         continue;
       }
@@ -372,7 +385,7 @@
         return `
           <div class="nb-cell nb-code-cell">
             <div class="nb-cell-label">${label} · Python</div>
-            <pre><code>${escapeHtml(cell.source)}</code></pre>
+            <pre><code class="language-python">${escapeHtml(cell.source)}</code></pre>
             ${outHtml}
           </div>
         `;
@@ -402,29 +415,51 @@
       }
     }
 
-    // Pager
+    // Syntax highlight code blocks if Highlight.js loaded
+    if (window.hljs) {
+      els.wikiBody.querySelectorAll("pre code").forEach((block) => {
+        try {
+          window.hljs.highlightElement(block);
+        } catch {
+          // Ignore unknown language errors
+        }
+      });
+    }
+
+    // Pager (Previous / Back to top / Next)
     const orderedPaths = WIKI.sections.flatMap((s) => s.items.map((it) => it.path));
     const idx = orderedPaths.indexOf(path);
     const prevPath = idx > 0 ? orderedPaths[idx - 1] : null;
     const nextPath = idx >= 0 && idx < orderedPaths.length - 1 ? orderedPaths[idx + 1] : null;
     els.wikiPager.innerHTML = "";
+
     if (prevPath) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn-ghost btn-sm";
-      b.textContent = `← ${WIKI.pages[prevPath].title}`;
-      b.onclick = () => openWikiPage(prevPath);
-      els.wikiPager.appendChild(b);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "pager-card pager-prev";
+      card.innerHTML = `<span class="pager-dir">← Previous</span><span class="pager-title">${escapeHtml(WIKI.pages[prevPath].title)}</span>`;
+      card.onclick = () => openWikiPage(prevPath);
+      els.wikiPager.appendChild(card);
     } else {
       els.wikiPager.appendChild(document.createElement("span"));
     }
+
+    const topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.className = "btn btn-ghost btn-sm";
+    topBtn.textContent = "↑ Top";
+    topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+    els.wikiPager.appendChild(topBtn);
+
     if (nextPath) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn-secondary btn-sm";
-      b.textContent = `${WIKI.pages[nextPath].title} →`;
-      b.onclick = () => openWikiPage(nextPath);
-      els.wikiPager.appendChild(b);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "pager-card pager-next";
+      card.innerHTML = `<span class="pager-dir">Next →</span><span class="pager-title">${escapeHtml(WIKI.pages[nextPath].title)}</span>`;
+      card.onclick = () => openWikiPage(nextPath);
+      els.wikiPager.appendChild(card);
+    } else {
+      els.wikiPager.appendChild(document.createElement("span"));
     }
 
     renderWikiSidebar();
@@ -477,18 +512,29 @@
     els.resultsView.classList.toggle("hidden", name !== "results");
   }
 
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    els.themeToggleBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    if (els.hljsThemeLink) {
+      els.hljsThemeLink.href =
+        theme === "dark"
+          ? "https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css"
+          : "https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github.min.css";
+    }
+  }
+
   function initTheme() {
     const saved = localStorage.getItem(STORAGE_THEME_KEY) || "light";
-    document.documentElement.setAttribute("data-theme", saved);
-    els.themeToggleBtn.textContent = saved === "dark" ? "☀️ Light" : "🌙 Dark";
+    applyTheme(saved);
+    const collapsed = localStorage.getItem(STORAGE_SIDEBAR_KEY) === "1";
+    if (collapsed) els.wikiShell.classList.add("sidebar-collapsed");
   }
 
   function toggleTheme() {
     const cur = document.documentElement.getAttribute("data-theme") || "light";
     const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem(STORAGE_THEME_KEY, next);
-    els.themeToggleBtn.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    applyTheme(next);
   }
 
   function getSelectedMode() {
@@ -928,11 +974,32 @@
       renderSimHome();
     });
     els.sidebarToggleBtn.addEventListener("click", () => {
-      els.wikiSidebar.classList.toggle("open");
+      if (window.innerWidth <= 860) {
+        els.wikiSidebar.classList.toggle("open");
+      } else {
+        const collapsed = els.wikiShell.classList.toggle("sidebar-collapsed");
+        localStorage.setItem(STORAGE_SIDEBAR_KEY, collapsed ? "1" : "0");
+      }
+    });
+    els.backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    window.addEventListener("scroll", () => {
+      els.backToTopBtn.classList.toggle("hidden", window.scrollY < 320);
     });
     els.wikiSearchInput.addEventListener("input", (e) => runWikiSearch(e.target.value));
 
     els.wikiBody.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".copy-code-btn");
+      if (copyBtn) {
+        const codeEl = copyBtn.closest(".code-block-wrap")?.querySelector("code");
+        if (codeEl && navigator.clipboard) {
+          navigator.clipboard.writeText(codeEl.textContent || "");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+        }
+        return;
+      }
       const a = e.target.closest("a");
       if (!a) return;
       if (a.dataset.wikiPath) {
