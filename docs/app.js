@@ -159,7 +159,7 @@
         i += 1;
         const codeStr = codeLines.join("\n").replace(/^\n+|\n+$/g, "");
         if (lang === "mermaid") {
-          html.push(`<div class="mermaid-wrap"><div class="mermaid">${escapeHtml(codeStr)}</div></div>`);
+          html.push(`<div class="mermaid-wrap"><div class="mermaid" data-mermaid-src="${escapeHtml(codeStr)}">${escapeHtml(codeStr)}</div></div>`);
         } else {
           const langLabel = lang || "text";
           const langCls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
@@ -634,18 +634,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       )
       .join("");
 
-    // Render Mermaid diagrams if CDN loaded
-    if (window.mermaid) {
-      try {
-        window.mermaid.initialize({
-          startOnLoad: false,
-          theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "default",
-        });
-        window.mermaid.run({ nodes: els.wikiBody.querySelectorAll(".mermaid") });
-      } catch {
-        // Fallback leaves raw mermaid text visible
-      }
-    }
+    renderMermaidDiagrams();
 
     // Pager (Previous / Back to top / Next)
     const orderedPaths = WIKI.sections.flatMap((s) => s.items.map((it) => it.path));
@@ -733,9 +722,61 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.resultsView.classList.toggle("hidden", name !== "results");
   }
 
+  function renderMermaidDiagrams() {
+    if (!window.mermaid || !els.wikiBody) return;
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    try {
+      window.mermaid.initialize({
+        startOnLoad: false,
+        theme: "base",
+        themeVariables: isDark
+          ? {
+              darkMode: true,
+              background: "#1c1c1f",
+              primaryColor: "#26262a",
+              primaryTextColor: "#fafafa",
+              primaryBorderColor: "#71717a",
+              lineColor: "#a1a1aa",
+              secondaryColor: "#1c1c1f",
+              tertiaryColor: "#1c1c1f",
+              edgeLabelBackground: "#1c1c1f",
+              fontFamily: "Inter, -apple-system, sans-serif",
+              fontSize: "14px",
+            }
+          : {
+              darkMode: false,
+              background: "#ffffff",
+              primaryColor: "#f4f4f5",
+              primaryTextColor: "#111113",
+              primaryBorderColor: "#52525b",
+              lineColor: "#3f3f46",
+              secondaryColor: "#ffffff",
+              tertiaryColor: "#ffffff",
+              edgeLabelBackground: "#ffffff",
+              fontFamily: "Inter, -apple-system, sans-serif",
+              fontSize: "14px",
+            },
+      });
+      const nodes = els.wikiBody.querySelectorAll(".mermaid");
+      nodes.forEach((node) => {
+        const src = node.getAttribute("data-mermaid-src");
+        if (src) {
+          node.removeAttribute("data-processed");
+          node.textContent = src;
+        }
+      });
+      if (nodes.length) {
+        window.mermaid.run({ nodes });
+      }
+    } catch {
+      // Fallback leaves raw mermaid text visible
+    }
+  }
+
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     els.themeToggleBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    renderMermaidDiagrams();
   }
 
   function initTheme() {
