@@ -368,7 +368,7 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
 
 ### J. Evaluation Funnel, Metrics & Failure Diagnosis (`D4.1`–`D4.2`)
 **Basic concept:** Reliable Claude systems use a three-tier evaluation funnel: fast deterministic checks first, golden regression sets second, and human-calibrated LLM-as-judge scoring third. Always isolate integration-layer defects before rewriting prompts.
-- **Metrics:** Measure **`pass@k`** ($1 - (1-p)^k$) when at least `1` of `k` trials must succeed (useful when a human picks the winner), and measure **`pass^k`** ($p^k$) when **all `k`** trials must succeed in automated production workflows. Optimize **Precision** when false positives are costly, and optimize **Recall** when false negatives are dangerous.
+- **Metrics:** Measure **`pass@k`** (`1 - (1 - p)^k`) when at least `1` of `k` trials must succeed (useful when a human picks the winner), and measure **`pass^k`** (`p^k`) when **all `k`** trials must succeed in automated production workflows. Optimize **Precision** when false positives are costly, and optimize **Recall** when false negatives are dangerous.
 - **Grading & bias:** Grade the final **Outcome** (database or file state) rather than the exact **Transcript** whenever multiple valid tool paths exist. Calibrate LLM-as-judge rubrics on a **held-out** human-labeled set (`Cohen's κ >= 0.7`, not just tuning examples), swap A/B order to check position bias, review code in a fresh instance, and maintain **5–10% stratified human audits** to catch **Simpson's Paradox**.
 
 ---

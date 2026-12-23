@@ -4636,7 +4636,7 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Add `\"Look harder for policy details\"` to the system prompt and raise `output_config.effort` to `\"max\"`.",
             "B": "Diagnose this as an integration-layer retrieval defect and fix the tenant ACL filter before touching any prompt.",
             "C": "Switch from `claude-sonnet-5-5` to `claude-opus-5-5` so the model infers missing policy clauses.",
-            "D": "Lower the LLM-as-judge Cohen's $\\kappa$ threshold from `0.70` to `0.40` so empty-retrieval runs pass CI."
+            "D": "Lower the LLM-as-judge Cohen's `κ` threshold from `0.70` to `0.40` so empty-retrieval runs pass CI."
           },
           "prompt": "A RAG assistant begins replying `\"I cannot find any policy details\"` on valid queries. Trace inspection shows `retrieved_chunks: []` because a recent deployment broke the tenant ACL filter in the vector query, even though the system prompt is unchanged. What is the right diagnosis and fix?",
           "answer": [
@@ -6674,22 +6674,22 @@ window.CCDVF_EXAMS_DATA = {
           "multiSelect": false,
           "options": {
             "A": "Ship the CI gate anyway because raw percent agreement was 78%.",
-            "B": "Check human inter-rater agreement, clarify/isolate rubric dimensions, add an `\"Unknown\"` escape hatch, and re-calibrate until $\\kappa \\ge 0.70$.",
+            "B": "Check human inter-rater agreement, clarify/isolate rubric dimensions, add an `\"Unknown\"` escape hatch, and re-calibrate until `κ >= 0.70`.",
             "C": "Switch the judge to `temperature=1.0` to increase score diversity.",
             "D": "Replace all golden examples with synthetic model outputs."
           },
-          "prompt": "Before trusting an LLM-as-judge in CI, your calibration run against human-labeled golden examples yields Cohen's $\\kappa = 0.42$. What should you do next?",
+          "prompt": "Before trusting an LLM-as-judge in CI, your calibration run against human-labeled golden examples yields Cohen's `κ = 0.42`. What should you do next?",
           "answer": [
             "B"
           ],
           "topic": "Domain 4 · Eval, Testing, and Debugging (LLM-as-Judge Calibration)",
-          "whyCorrect": "$\\kappa = 0.42$ indicates weak agreement—check human inter-rater alignment, isolate rubric dimensions, add an `\"Unknown\"` escape hatch, and re-calibrate to $\\kappa \\ge 0.70$ before gating CI.",
+          "whyCorrect": "`κ = 0.42` indicates weak agreement—check human inter-rater alignment, isolate rubric dimensions, add an `\"Unknown\"` escape hatch, and re-calibrate to `κ >= 0.70` before gating CI.",
           "whyIncorrect": {
             "A": "Raw percent agreement ignores chance agreement.",
             "C": "Raising `temperature` adds noise and fails on `5.x`.",
             "D": "Synthetic outputs cannot substitute for human-labeled golden sets."
           },
-          "examHint": "Always calibrate judges with Cohen's $\\kappa \\ge 0.70$ against human labels first."
+          "examHint": "Always calibrate judges with Cohen's `κ >= 0.70` against human labels first."
         },
         {
           "id": "M34",
@@ -6707,7 +6707,7 @@ window.CCDVF_EXAMS_DATA = {
             "B"
           ],
           "topic": "Domain 4 · Eval, Testing, and Debugging (`pass@k` vs. `pass^k`)",
-          "whyCorrect": "Unattended customer-facing flows require high `pass^k` (all $k$ runs succeed); `pass^5 = 0.33` means two-thirds of 5-run sequences fail at least once.",
+          "whyCorrect": "Unattended customer-facing flows require high `pass^k` (all `k` runs succeed); `pass^5 = 0.33` means two-thirds of 5-run sequences fail at least once.",
           "whyIncorrect": {
             "A": "`pass@5` measures *at least 1* success in 5 offline attempts, not first-try reliability.",
             "C": "`pass^k` measures consistency, not latency.",
@@ -6771,7 +6771,7 @@ window.CCDVF_EXAMS_DATA = {
           "options": {
             "A": "Tier 1 checks catch objective structural and fabricated-ID failures in milliseconds at zero token cost.",
             "B": "Tier 3 judges cannot run in Python `unittest`.",
-            "C": "Tier 1 checks automatically compute Cohen's $\\kappa$.",
+            "C": "Tier 1 checks automatically compute Cohen's `κ`.",
             "D": "Running Tier 1 first waives prompt-caching token minimums."
           },
           "prompt": "Why should a CI evaluation pipeline run Tier 1 deterministic checks (JSON schema, required args, `cited_ids <= retrieved_doc_ids`) **before** calling a Tier 3 LLM-as-judge?",
@@ -6782,7 +6782,7 @@ window.CCDVF_EXAMS_DATA = {
           "whyCorrect": "Tier 1 deterministic checks catch schema errors and fabricated citation IDs in milliseconds at zero token cost before spending tokens on Tier 3 LLM judges.",
           "whyIncorrect": {
             "B": "Tier 3 judges can be invoked from Python `unittest`.",
-            "C": "Cohen's $\\kappa$ is computed during judge calibration.",
+            "C": "Cohen's `κ` is computed during judge calibration.",
             "D": "Tier 1 checks do not alter API cache floors."
           },
           "examHint": "Run fast/free deterministic Tier 1 checks before expensive Tier 3 LLM judges."

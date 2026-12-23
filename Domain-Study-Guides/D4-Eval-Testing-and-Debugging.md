@@ -110,8 +110,8 @@ Suppose a single trial succeeds with probability `p = 0.80` across `k = 5` indep
 
 | Metric | Formula | Value (`p = 0.80, k = 5`) | When to Use |
 |---|---|---|---|
-| **`pass@k`** | $1 - (1 - p)^k$ | $1 - 0.20^5 = \mathbf{99.97\%}$ | Use this metric when **at least 1 of `k` attempts** must succeed, which fits offline code generation or exploration where a human or test suite picks the winning candidate. |
-| **`pass^k`** | $p^k$ | $0.80^5 = \mathbf{32.77\%}$ | Use this metric when **all `k` attempts** must succeed, which is critical for customer-facing, financial, or automated multi-turn workflows where *every* live user run must be reliable. |
+| **`pass@k`** | `1 - (1 - p)^k` | `1 - 0.20^5` = **`99.97%`** | Use this metric when **at least 1 of `k` attempts** must succeed, which fits offline code generation or exploration where a human or test suite picks the winning candidate. |
+| **`pass^k`** | `p^k` | `0.80^5` = **`32.77%`** | Use this metric when **all `k` attempts** must succeed, which is critical for customer-facing, financial, or automated multi-turn workflows where *every* live user run must be reliable. |
 
 Notice the dramatic gap: an `80%` per-run success rate looks great under `pass@5` (`99.97%`) but fails two-thirds of the time under `pass^5` (`32.77%`).
 
@@ -164,9 +164,9 @@ Running the judge in a fresh `messages` list eliminates same-chat self-confirmat
 
 When your Claude application performs binary or multi-class decisions—such as routing support tickets, triggering a content/policy guardrail, or filtering `RAG` chunks—raw accuracy can mislead on imbalanced datasets. Instead, track **True Positives (`TP`)** (correctly flagged positives), **False Positives (`FP`)** (benign items incorrectly flagged), and **False Negatives (`FN`)** (missed positive items) using **Precision**, **Recall**, and their harmonic mean **F1**:
 
-- **Precision** $= \frac{TP}{TP + FP}$: Of all items the system flagged or predicted positive, how many were truly positive? Optimize Precision when **false positives are expensive** (e.g., blocking legitimate customer refunds or auto-escalating benign messages).
-- **Recall** $= \frac{TP}{TP + FN}$: Of all truly positive items in the golden set, how many did the system catch? Optimize Recall when **false negatives are dangerous** (e.g., missing compliance violations, prompt-injection attempts, or critical safety triggers).
-- **F1 Score** $= 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$: The F1 score balances Precision and Recall into a single number when you need to penalize extreme trade-offs between false alarms and missed detections.
+- **Precision** (`TP / (TP + FP)`): Of all items the system flagged or predicted positive, how many were truly positive? Optimize Precision when **false positives are expensive** (e.g., blocking legitimate customer refunds or auto-escalating benign messages).
+- **Recall** (`TP / (TP + FN)`): Of all truly positive items in the golden set, how many did the system catch? Optimize Recall when **false negatives are dangerous** (e.g., missing compliance violations, prompt-injection attempts, or critical safety triggers).
+- **F1 Score** (`2 * (Precision * Recall) / (Precision + Recall)`): The F1 score balances Precision and Recall into a single number when you need to penalize extreme trade-offs between false alarms and missed detections.
 
 #### Task-Specific Quality Metrics by Workload
 
@@ -270,7 +270,7 @@ def grade_deterministic(case: EvalCase) -> tuple[bool, str]:
 
 ### Example 2: Production LLM-as-Judge Calibration (Cohen's Kappa κ + Position-Bias Swap)
 
-Before trusting an LLM judge in Continuous Integration and Continuous Deployment (`CI/CD`), calibrate it against a human-labeled golden set using **Cohen's kappa** ($\kappa = \frac{p_o - p_e}{1 - p_e}$), which corrects raw percent agreement (`p_o`) for chance agreement (`p_e`). For pairwise comparisons, run both `(A, B)` and `(B, A)` orders to eliminate position bias.
+Before trusting an LLM judge in Continuous Integration and Continuous Deployment (`CI/CD`), calibrate it against a human-labeled golden set using **Cohen's kappa** (`κ = (p_o - p_e) / (1 - p_e)`), which corrects raw percent agreement (`p_o`) for chance agreement (`p_e`). For pairwise comparisons, run both `(A, B)` and `(B, A)` orders to eliminate position bias.
 
 ```python
 from collections import Counter
@@ -300,7 +300,7 @@ if __name__ == "__main__":
 ```
 
 ✅ **Why this works:**
-- Here, 9 of 10 labels match ($p_o = 0.90$), and chance agreement is $p_e = (0.6 \times 0.7) + (0.4 \times 0.3) = 0.54$. This gives $\kappa = (0.90 - 0.54) / (1 - 0.54) \approx 0.783$, which is above the `0.70` calibration threshold.
+- Here, 9 of 10 labels match (`p_o = 0.90`), and chance agreement is `p_e = (0.6 × 0.7) + (0.4 × 0.3) = 0.54`. This gives `κ = (0.90 - 0.54) / (1 - 0.54) ≈ 0.783`, which is above the `0.70` calibration threshold.
 - If a judge flips its preference from `"A"` to `"B"` when the presentation order is swapped, `debiased_pairwise_winner` returns `"TIE"` instead of letting position bias corrupt your benchmark.
 - ⚠️ **Edge case:** Pin the exact judge model snapshot in `CI` so a silent alias update cannot shift κ over time.
 
@@ -404,7 +404,7 @@ With the concrete Python patterns and trace-inspection steps in place, use the d
 |---|---|---|
 | Can the property be verified with exact rules (JSON schema, required keys, tool args, citation IDs)? | Choose a **Tier 1 Deterministic `unittest`** check. | Proceed to semantic evaluation. |
 | Is this a known-good production behavior that must never break on a `PR`? | Choose a **Regression Eval** (`~100%` gate). | Choose a **Capability Eval** for headroom tracking. |
-| Does an automated workflow or customer see only **one** live run? | Choose **`pass^k`** ($p^k$). | Choose **`pass@k`** ($1 - (1 - p)^k$). |
+| Does an automated workflow or customer see only **one** live run? | Choose **`pass^k`** (`p^k`). | Choose **`pass@k`** (`1 - (1 - p)^k`). |
 | Are you evaluating open-ended prose or rubric quality? | Choose a **Pinned LLM-as-Judge calibrated with `κ >= 0.7`**. | Choose a Tier 1 deterministic grader. |
 
 ### Constraint-Flip Scenarios: How Stakes, Tolerance, or Workload Flips the Eval Metric
@@ -438,7 +438,7 @@ When an evaluation gate fails or live production metrics degrade, map the observ
   - *Exam trap:* Avoid delegating deterministic ID checks to an LLM judge, because an LLM judge costs tokens, adds latency, and can still miss subtle ID mismatches that a set comparison catches with `100%` precision.
 - **Customer-facing refund bot fails 40% of live runs despite `pass@5 = 99%`:**
   - *Likely cause:* The team gated the release on `pass@5` (since `p = 0.60` gives `1 - 0.4^5 = 99%`).
-  - *Evidence to inspect:* Compare the per-run pass rate (`p`) against `pass^5` ($p^5 = 7.8\%$).
+  - *Evidence to inspect:* Compare the per-run pass rate (`p`) against `pass^5` (`p^5 = 7.8%`).
   - *Correct diagnosis:* The team chose the wrong consistency metric for single-shot live users.
   - *Recommended fix:* Gate customer-facing automation on **`pass^k`** and raise per-run reliability.
   - *Exam trap:* Avoid reporting `pass@5` for a workflow without human selection, because `pass@5` only measures whether at least one of five tries works and masks the high failure rate that live single-attempt users experience.
@@ -506,7 +506,7 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 
 ### Active Recall Answer Key
 
-1. **Answer 1:** `pass@5` $= 1 - 0.20^5 = \mathbf{99.97\%}$; `pass^5` $= 0.80^5 = \mathbf{32.77\%}$. A customer-facing automated refund bot must gate on **`pass^k`** because each live customer only gets one attempt.
+1. **Answer 1:** `pass@5` = `1 - 0.20^5` = **`99.97%`**; `pass^5` = `0.80^5` = **`32.77%`**. A customer-facing automated refund bot must gate on **`pass^k`** because each live customer only gets one attempt.
 2. **Answer 2:** Mitigate **position bias** by swapping A/B order across two passes. Mitigate **verbosity bias** by adding explicit conciseness rubric criteria. Mitigate **self-preference bias** with an independent judge model or blinded scoring. Finally, prevent **judge drift** by pinning the judge model snapshot and re-checking Cohen's κ.
 3. **Answer 3:** Fix the **integration/retrieval layer** (for example, the broken `ACL` filter or `top_k` query) and add a deterministic empty-context guard. Rewriting the `system` prompt cannot supply missing documents when `retrieved_chunks == []`.
 4. **Answer 4:** Deterministic `unittest` checks verify exact structural invariants (valid JSON, required keys, valid citation IDs) in milliseconds at zero API cost. Running them first catches objective failures immediately and avoids wasting LLM-judge tokens on broken payloads.
@@ -531,4 +531,4 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 - **Officially documented behavior:** Structured outputs (`output_config.format` and `.parse(output_format=...)`) and `stop_reason` inspection are documented in [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 - **Officially documented behavior:** Anthropic engineering guidance on building agentic evaluations (`pass@k` vs. `pass^k`, deterministic graders, and calibrated LLM judges) is covered in [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
 - **Official learning portal:** Applied Claude workflows and developer training are available through [Claude Academy](https://academy.claude.com).
-- **Engineering best practice:** Teams should compute Cohen's κ ($\ge 0.70$) on human-labeled golden sets, pin judge model snapshots, and isolate integration-layer failures before making prompt edits.
+- **Engineering best practice:** Teams should compute Cohen's `κ >= 0.70` on human-labeled golden sets, pin judge model snapshots, and isolate integration-layer failures before making prompt edits.

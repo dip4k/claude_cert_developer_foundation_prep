@@ -39,7 +39,7 @@ Real `CCDV-F` questions rarely test whether you recognize a feature name—they 
 ### Domain 4: Eval, Testing & Debugging (`10%`)
 | Look-Alike Pair | Exact Exam Difference |
 |---|---|
-| **`pass@k` vs. `pass^k`** | `pass@k` ($1-(1-p)^k$) measures whether **at least 1** of `k` attempts succeeds (useful when a human picks the winner), whereas `pass^k` ($p^k$) measures whether **all `k`** attempts succeed (required for automated production workflows). |
+| **`pass@k` vs. `pass^k`** | `pass@k` (`1 - (1 - p)^k`) measures whether **at least 1** of `k` attempts succeeds (useful when a human picks the winner), whereas `pass^k` (`p^k`) measures whether **all `k`** attempts succeed (required for automated production workflows). |
 | **Precision vs. Recall vs. F1** | Optimize **Precision** when false positives are costly (such as wrongly blocking valid refunds), optimize **Recall** when false negatives are dangerous (such as missing fraud or prompt injection), and use **F1** when balancing both. |
 | **Outcome Grading vs. Transcript Grading** | Grade the final **Outcome** (database or file state) whenever multiple valid tool sequences exist, and reserve **Transcript** grading for cases where exact step ordering is mandatory. |
 | **Overall Accuracy vs. Stratified Audit (Simpson's Paradox)** | A `98%` overall accuracy average can hide a `40%` failure rate on rare cohorts, so always maintain **5–10% stratified human audits** across document types and vendors. |
