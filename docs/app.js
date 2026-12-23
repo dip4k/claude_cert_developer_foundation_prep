@@ -416,14 +416,21 @@
     }
 
     // Syntax highlight code blocks if Highlight.js loaded
-    if (window.hljs) {
+    const runHighlight = () => {
+      if (!window.hljs) return;
       els.wikiBody.querySelectorAll("pre code").forEach((block) => {
         try {
+          delete block.dataset.highlighted;
           window.hljs.highlightElement(block);
         } catch {
           // Ignore unknown language errors
         }
       });
+    };
+    if (window.hljs) {
+      runHighlight();
+    } else {
+      window.addEventListener("load", runHighlight, { once: true });
     }
 
     // Pager (Previous / Back to top / Next)
