@@ -33,7 +33,14 @@
   <div id="wikiShell" class="wiki-shell">
     <aside id="wikiSidebar" class="wiki-sidebar" aria-label="Wiki navigation">
       <div class="sidebar-search-box">
-        <input id="wikiSearchInput" type="search" placeholder="Search guides, scenarios, notebooks..." aria-label="Search wiki" />
+        <input id="wikiSearchInput" type="search" placeholder="Search wiki... (Ctrl+K or /)" aria-label="Search wiki" />
+      </div>
+      <div id="wikiProgressBox" class="wiki-progress-box">
+        <div class="wiki-progress-meta">
+          <span>Study Progress</span>
+          <strong id="wikiProgressLabel">0 / 0</strong>
+        </div>
+        <div class="bar-track"><div id="wikiProgressBar" class="bar-fill" style="width:0%"></div></div>
       </div>
       <div id="wikiSearchResults" class="search-results hidden"></div>
       <div id="wikiNavTree" class="wiki-nav-tree"></div>
@@ -44,9 +51,12 @@
         <article id="wikiArticle" class="wiki-article">
           <div id="wikiArticleHeader" class="wiki-article-header">
             <div id="wikiBreadcrumb" class="wiki-breadcrumb muted"></div>
-            <button id="wikiDomainPracticeBtn" class="btn btn-secondary btn-sm hidden" type="button">
-              Practice Domain Questions →
-            </button>
+            <div class="wiki-header-actions">
+              <button id="wikiCompleteBtn" class="btn btn-ghost btn-sm" type="button">○ Mark as Read</button>
+              <button id="wikiDomainPracticeBtn" class="btn btn-secondary btn-sm hidden" type="button">
+                Practice Domain Questions →
+              </button>
+            </div>
           </div>
           <div id="wikiBody" class="wiki-body"></div>
           <div id="wikiPager" class="wiki-pager"></div>

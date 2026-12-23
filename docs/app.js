@@ -7,6 +7,7 @@
   const STORAGE_HISTORY_KEY = "ccdvf_attempt_history_v1";
   const STORAGE_THEME_KEY = "ccdvf_theme_v1";
   const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
+  const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
 
   const state = {
     workspace: "wiki", // "wiki" | "sim"
@@ -30,9 +31,12 @@
     wikiShell: document.getElementById("wikiShell"),
     wikiSidebar: document.getElementById("wikiSidebar"),
     wikiSearchInput: document.getElementById("wikiSearchInput"),
+    wikiProgressLabel: document.getElementById("wikiProgressLabel"),
+    wikiProgressBar: document.getElementById("wikiProgressBar"),
     wikiSearchResults: document.getElementById("wikiSearchResults"),
     wikiNavTree: document.getElementById("wikiNavTree"),
     wikiBreadcrumb: document.getElementById("wikiBreadcrumb"),
+    wikiCompleteBtn: document.getElementById("wikiCompleteBtn"),
     wikiDomainPracticeBtn: document.getElementById("wikiDomainPracticeBtn"),
     wikiBody: document.getElementById("wikiBody"),
     wikiPager: document.getElementById("wikiPager"),
@@ -178,15 +182,41 @@
         } else {
           const langLabel = lang || "text";
           const langCls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
-          html.push(`
-            <div class="code-block-wrap">
+          const lineCount = codeStr.split("\n").length;
+          const gutterHtml =
+            lineCount >= 3
+              ? `<div class="code-gutter" aria-hidden="true">${Array.from({ length: lineCount }, (_, n) => n + 1).join("<br />")}</div>`
+              : "";
+          const blockHtml = `
+            <div class="code-block-wrap" data-lang="${escapeHtml(langLabel)}">
               <div class="code-block-header">
                 <span>${escapeHtml(langLabel)}</span>
                 <button class="copy-code-btn" type="button">Copy</button>
               </div>
-              <pre><code${langCls}>${highlightCode(codeStr)}</code></pre>
+              <div class="code-body-grid">${gutterHtml}<pre><code${langCls}>${highlightCode(codeStr)}</code></pre></div>
             </div>
-          `);
+          `;
+          // Group adjacent Python + TypeScript/JS blocks into tabbed view
+          const prev = html[html.length - 1] || "";
+          const isTs = ["typescript", "ts", "javascript", "js"].includes(langLabel);
+          if (isTs && prev.includes('data-lang="python"') && !prev.includes("code-tabs-wrap")) {
+            html.pop();
+            html.push(`
+              <div class="code-tabs-wrap">
+                <div class="code-tabs-bar">
+                  <div class="code-tabs-btns">
+                    <button class="code-tab-btn active" data-tab-idx="0" type="button">Python</button>
+                    <button class="code-tab-btn" data-tab-idx="1" type="button">${langLabel === "js" || langLabel === "javascript" ? "JavaScript" : "TypeScript"}</button>
+                  </div>
+                  <button class="copy-code-btn tab-copy-btn" type="button">Copy</button>
+                </div>
+                <div class="code-tab-pane">${prev}</div>
+                <div class="code-tab-pane hidden">${blockHtml}</div>
+              </div>
+            `);
+          } else {
+            html.push(blockHtml);
+          }
         }
         continue;
       }
@@ -275,16 +305,26 @@
       if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
         const ordered = /^\d+\.\s+/.test(trimmed);
         const tag = ordered ? "ol" : "ul";
-        const items = [];
+        const rawItems = [];
         while (
           i < lines.length &&
           (ordered ? /^\d+\.\s+/.test(lines[i].trim()) : /^[-*]\s+/.test(lines[i].trim()))
         ) {
-          const itemText = lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, "");
-          items.push(`<li>${renderInline(itemText, basePath)}</li>`);
+          rawItems.push(lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, ""));
           i += 1;
         }
-        html.push(`<${tag}>${items.join("")}</${tag}>`);
+        const paramPattern = /^(?:\*\*`([^`]+)`(?::)?\*\*|`([^`]+)`)(?::)?\s+(.+)$/;
+        if (!ordered && rawItems.length >= 2 && rawItems.every((it) => paramPattern.test(it))) {
+          const rows = rawItems.map((it) => {
+            const m = it.match(paramPattern);
+            const term = m[1] || m[2];
+            const desc = m[3];
+            return `<div class="param-row"><div class="param-name"><code>${escapeHtml(term)}</code></div><div class="param-desc">${renderInline(desc, basePath)}</div></div>`;
+          });
+          html.push(`<div class="param-list">${rows.join("")}</div>`);
+        } else {
+          html.push(`<${tag}>${rawItems.map((it) => `<li>${renderInline(it, basePath)}</li>`).join("")}</${tag}>`);
+        }
         continue;
       }
 
@@ -512,8 +552,34 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
   }
 
+  function getCompletedMap() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_COMPLETED_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function updateProgressUI() {
+    if (!WIKI || !els.wikiProgressLabel) return;
+    const completed = getCompletedMap();
+    const total = WIKI.pageCount || Object.keys(WIKI.pages).length;
+    const doneCount = Object.keys(WIKI.pages).filter((p) => completed[p]).length;
+    const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+    els.wikiProgressLabel.textContent = `${doneCount} / ${total} (${pct}%)`;
+    if (els.wikiProgressBar) els.wikiProgressBar.style.width = `${pct}%`;
+
+    if (els.wikiCompleteBtn && state.currentWikiPath) {
+      const isDone = Boolean(completed[state.currentWikiPath]);
+      els.wikiCompleteBtn.textContent = isDone ? "✓ Completed" : "○ Mark as Read";
+      els.wikiCompleteBtn.classList.toggle("btn-completed", isDone);
+    }
+  }
+
   function renderWikiSidebar() {
     if (!WIKI) return;
+    const completed = getCompletedMap();
+    updateProgressUI();
     els.wikiNavTree.innerHTML = "";
     WIKI.sections.forEach((sec) => {
       const isActiveGroup = sec.items.some((it) => it.path === state.currentWikiPath);
@@ -538,7 +604,8 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `wiki-nav-link${item.path === state.currentWikiPath ? " active" : ""}`;
-        btn.innerHTML = `<span class="tree-label">${escapeHtml(item.title)}</span>${
+        const doneMark = completed[item.path] ? '<span class="nav-done-mark" title="Completed">✓</span>' : "";
+        btn.innerHTML = `<span class="tree-label">${doneMark}${escapeHtml(item.title)}</span>${
           item.kind === "notebook" ? '<span class="nb-pill">.ipynb</span>' : ""
         }`;
         btn.addEventListener("click", () => {
@@ -708,8 +775,16 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         page.kind === "notebook"
           ? page.cells.map((c) => c.source).join("\n")
           : page.content;
-      if (page.title.toLowerCase().includes(q) || hay.toLowerCase().includes(q)) {
-        hits.push(page);
+      const lowerHay = hay.toLowerCase();
+      const idx = lowerHay.indexOf(q);
+      if (page.title.toLowerCase().includes(q) || idx >= 0) {
+        let snippet = page.sectionTitle;
+        if (idx >= 0) {
+          const start = Math.max(0, idx - 25);
+          const end = Math.min(hay.length, idx + q.length + 55);
+          snippet = (start > 0 ? "…" : "") + hay.slice(start, end).replace(/\s+/g, " ").trim() + (end < hay.length ? "…" : "");
+        }
+        hits.push({ page, snippet });
       }
     });
 
@@ -719,11 +794,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiSearchResults.innerHTML = '<small class="muted">No matching pages.</small>';
       return;
     }
-    hits.slice(0, 12).forEach((page) => {
+    hits.slice(0, 12).forEach(({ page, snippet }) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "search-hit";
-      btn.innerHTML = `<strong>${escapeHtml(page.title)}</strong><small>${escapeHtml(page.sectionTitle)}</small>`;
+      btn.innerHTML = `<strong>${escapeHtml(page.title)}</strong><small>${escapeHtml(snippet)}</small>`;
       btn.onclick = () => {
         els.wikiSearchInput.value = "";
         els.wikiSearchResults.classList.add("hidden");
@@ -1289,6 +1364,42 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
     window.addEventListener("scroll", () => {
       els.backToTopBtn.classList.toggle("hidden", window.scrollY < 320);
+      if (state.workspace === "wiki") {
+        const headings = els.wikiBody.querySelectorAll("h2[id], h3[id]");
+        let activeId = null;
+        headings.forEach((h) => {
+          if (h.getBoundingClientRect().top <= 110) activeId = h.id;
+        });
+        els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((a) => {
+          a.classList.toggle("toc-active", a.dataset.tocId === activeId);
+        });
+      }
+    });
+    if (els.wikiCompleteBtn) {
+      els.wikiCompleteBtn.addEventListener("click", () => {
+        if (!state.currentWikiPath) return;
+        const map = getCompletedMap();
+        if (map[state.currentWikiPath]) delete map[state.currentWikiPath];
+        else map[state.currentWikiPath] = true;
+        localStorage.setItem(STORAGE_COMPLETED_KEY, JSON.stringify(map));
+        renderWikiSidebar();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (state.workspace !== "wiki") openWikiPage(state.currentWikiPath || "README.md");
+        els.wikiShell.classList.remove("sidebar-collapsed");
+        els.wikiSearchInput.focus();
+      } else if (
+        e.key === "/" &&
+        state.workspace === "wiki" &&
+        !["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
+      ) {
+        e.preventDefault();
+        els.wikiShell.classList.remove("sidebar-collapsed");
+        els.wikiSearchInput.focus();
+      }
     });
     els.wikiSearchInput.addEventListener("input", (e) => runWikiSearch(e.target.value));
 
@@ -1347,9 +1458,21 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         }
         return;
       }
+      const tabBtn = e.target.closest(".code-tab-btn");
+      if (tabBtn) {
+        const tabsWrap = tabBtn.closest(".code-tabs-wrap");
+        const idx = Number(tabBtn.dataset.tabIdx);
+        tabsWrap.querySelectorAll(".code-tab-btn").forEach((b, j) => b.classList.toggle("active", j === idx));
+        tabsWrap.querySelectorAll(".code-tab-pane").forEach((p, j) => p.classList.toggle("hidden", j !== idx));
+        return;
+      }
       const copyBtn = e.target.closest(".copy-code-btn");
       if (copyBtn) {
-        const cellEl = copyBtn.closest(".code-block-wrap, .nb-code-cell");
+        const tabsWrap = copyBtn.closest(".code-tabs-wrap");
+        const activePane = tabsWrap ? tabsWrap.querySelector(".code-tab-pane:not(.hidden)") : null;
+        const cellEl = activePane
+          ? activePane.querySelector(".code-block-wrap")
+          : copyBtn.closest(".code-block-wrap, .nb-code-cell");
         const codeEl = cellEl?.querySelector("code");
         if (codeEl && navigator.clipboard) {
           navigator.clipboard.writeText(cellEl.dataset?.rawSource || codeEl.textContent || "");
