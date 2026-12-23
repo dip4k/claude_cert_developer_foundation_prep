@@ -10,11 +10,11 @@
 2. **🛡️ Enforcing Rules (`D1`/`D7`):** Never trust a prompt alone for security or compliance—always use a **Deterministic Hook** (`PreToolUse`, `on_failure="block"`, Claude Code exit code `2`).
 3. **📡 Streaming Bug (`D2`):** Response cut off mid-stream? Check **`message_stop`** (not `content_block_stop`) and read **`message_delta.delta.stop_reason`**.
 4. **💰 Prompt Caching `0%` Hit Rate (`D5`):** Breakpoint placed after the user query? Move breakpoints earlier in **`Tools -> System -> Messages`** order by change cadence.
-5. **🛠️ Wrong Tool Argument (`D8`):** Model passes a customer name instead of an ID? Fix the **tool description + format example + structured error**, not a system-prompt plea or a duplicate tool.
+5. **🛠️ Wrong Tool Argument (`D8`):** Model passes a customer name instead of an ID? Fix the **tool description, format example, and structured error**, not a system-prompt plea or a duplicate tool.
 6. **🧭 Mechanism Selection (`D8`):** Portable playbook (no external I/O) → **Skill** (`SKILL.md`). Shared external API → **`MCPServer`**. Single-app logic → **Custom Tool**.
-7. **⚠️ HTTP `400` on `5.x` (`D5`/`D2`):** Remove `budget_tokens` (use `thinking={"type": "adaptive"}` + `output_config={"effort": ...}`) and remove **assistant prefill** (`4.6+`).
-8. **🔒 Prompt Injection (`D7`):** Wrap untrusted data in XML tags + isolate in a **tool-less quarantine subagent** (`allowed_tools=[]`) + enforce least-privilege **hooks**.
-9. **🔑 API Keys (`D7`):** Use a **server-side proxy** (never client bundles) + **workspace-scoped keys** per environment (`dev`/`staging`/`prod`), never shared Admin keys.
+7. **⚠️ HTTP `400` on `5.x` (`D5`/`D2`):** Remove `budget_tokens` (use `thinking={"type": "adaptive"}` with `output_config={"effort": ...}`) and remove **assistant prefill** (`4.6+`).
+8. **🔒 Prompt Injection (`D7`):** Wrap untrusted data in XML tags, isolate it in a **tool-less quarantine subagent** (`allowed_tools=[]`), and enforce least-privilege **hooks**.
+9. **🔑 API Keys (`D7`):** Use a **server-side proxy** (never client bundles) with **workspace-scoped keys** per environment (`dev`, `staging`, `prod`), never shared Admin keys.
 10. **🧪 Eval Failures (`D4`):** Isolate the **integration layer** (retriever `top_k=0`, streaming, schema) before rewriting prompts; calibrate LLM-as-judge against human-labeled golden sets (`κ >= 0.7`).
 
 ---
@@ -97,12 +97,12 @@ On the updated `v1.1` exam (**70 lengthy scenario items in 120 minutes**, ~1.7 m
 
 | Production Symptom in Question | Root Cause | Instant Exam Fix |
 |---|---|---|
-| **30% of streamed replies render blank** | `break` on `content_block_stop` (`thinking` block `0`) | Consume until **`message_stop`**; read `message_delta.stop_reason` |
-| **`0%` prompt-cache hit rate** | Breakpoint after user query, wrong order, `<` floor, or `effort` toggle | **`Tools -> System -> Messages`**, meet floor (`512`–`4,096`), pin `effort` |
-| **`HTTP 400` on `5.x` upgrade** | `budget_tokens`, `temperature`, assistant prefill, or `format` + `citations` | Use **`adaptive`** thinking + `effort`; drop prefill/`temp`; 2-step Citations |
-| **Agent loops or forgets filter at turn 16** | Raw logs polluting main context + generic tool errors | **Subagent isolation** + structured recovery error + `max_turns` cap |
-| **Model invents fake PO / Tax ID** | Required non-null `"string"` in JSON schema | Make field nullable (**`["string", "null"]`**) + `"other"`/`"unclear"` enum |
-| **Empty thinking blocks + big output bill** | Thinking display omitted while thinking tokens still bill as output | Set `thinking.display="summarized"` to inspect, or lower `effort` |
+| **30% of streamed replies render blank** | `break` on `content_block_stop` (`thinking` block `0`) | Consume until **`message_stop`**, then read `message_delta.stop_reason` |
+| **`0%` prompt-cache hit rate** | Breakpoint after user query, wrong order, `<` floor, or `effort` toggle | Order **`Tools -> System -> Messages`**, meet the floor (`512`–`4,096`), and pin `effort` |
+| **`HTTP 400` on `5.x` upgrade** | `budget_tokens`, `temperature`, assistant prefill, or `format` with `citations` | Use **`adaptive`** thinking with `effort`, drop prefill and `temp`, and split Citations into 2 steps |
+| **Agent loops or forgets filter at turn 16** | Raw logs polluting main context and generic tool errors | Use **subagent isolation**, structured recovery errors, and a `max_turns` cap |
+| **Model invents fake PO or Tax ID** | Required non-null `"string"` in JSON schema | Make the field nullable (**`["string", "null"]`**) and add an `"other"` or `"unclear"` enum |
+| **Empty thinking blocks with high output bill** | Thinking display omitted while thinking tokens still bill as output | Set `thinking.display="summarized"` to inspect, or lower `effort` |
 | **`settings.json` model pin ignored; `@file` bypasses hook** | Exported `ANTHROPIC_MODEL` overrides config; `@file` makes no tool call | Unset `ANTHROPIC_MODEL`; enforce file access via permissions/sandbox |
 
 ---

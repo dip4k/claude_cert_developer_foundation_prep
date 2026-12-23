@@ -445,37 +445,37 @@ Use this final reference immediately before mock exams or the live test to map p
 
 | What You See in the Question | Root Cause | What to Choose | What to Reject |
 |---|---|---|---|
-| Fixed 5-step pipeline needs auditability | Deterministic control flow fits | Code-driven Workflow + `output_config.format` | Autonomous ReAct agent swarm |
-| Agent skips mandatory compliance check | Prompt rules are probabilistic | `PreToolUse` hook (`on_failure="block"`) / Python gate | Bold `CRITICAL: NEVER` in prompt |
-| Agent loops or forgets filter at turn 16 | Raw logs bloat main context | Subagent isolation + structured error + `max_turns` | Raising `max_turns` to 50 or 1M window |
+| Fixed 5-step pipeline needs auditability | Deterministic control flow fits | Code-driven Workflow with `output_config.format` | Autonomous ReAct agent swarm |
+| Agent skips mandatory compliance check | Prompt rules are probabilistic | `PreToolUse` hook (`on_failure="block"`) or Python gate | Bold `CRITICAL: NEVER` in prompt |
+| Agent loops or forgets filter at turn 16 | Raw logs bloat main context | Subagent isolation, structured error, and `max_turns` | Raising `max_turns` to 50 or 1M window |
 | Server tool loop hits `pause_turn` | Server-side iteration cap reached | Replay assistant turn unchanged to continue | Treating `pause_turn` as final answer |
-| 30% of streamed replies render blank | Broke on `content_block_stop` | Consume until `message_stop`; read `message_delta` | Switching to non-streaming or retrying |
-| `429` retry loop keeps failing | Hit hard billing cap | Halt & alert on `enforced_spend_limit_reached` | Retrying billing cap errors with backoff |
+| 30% of streamed replies render blank | Broke on `content_block_stop` | Consume until `message_stop` and read `message_delta` | Switching to non-streaming or retrying |
+| `429` retry loop keeps failing | Hit hard billing cap | Halt and alert on `enforced_spend_limit_reached` | Retrying billing cap errors with backoff |
 | `settings.json` model pin ignored | Exported `ANTHROPIC_MODEL` env var | Unset `ANTHROPIC_MODEL` so `settings.json` applies | Editing `CLAUDE.md` to pin model |
-| `@filename` bypasses `PreToolUse` hook | `@` makes no tool call | Keep secrets out of workspace + use ignore/permissions | Expecting `PostToolUse` to catch `@file` |
+| `@filename` bypasses `PreToolUse` hook | `@` makes no tool call | Keep secrets out of workspace with ignore/permission rules | Expecting `PostToolUse` to catch `@file` |
 | `can_use_tool` fails under `bypassPermissions` | `bypassPermissions` runs before `can_use_tool` | Enforce hard invariants in `PreToolUse` (`on_failure="block"`) | Widening regexes inside `can_use_tool` |
-| Empty thinking blocks + high output bill | Thinking display omitted; still billed | Set `thinking.display="summarized"` or lower `effort` | Assuming empty block = `0` billed tokens |
+| Empty thinking blocks with high output bill | Thinking display omitted while still billed | Set `thinking.display="summarized"` or lower `effort` | Assuming empty block means `0` billed tokens |
 | Streamed tool runs truncated JSON args | Parsed `partial_json` on every delta | Buffer per block `index` and parse at `content_block_stop` | `try/except` `json.loads()` on every chunk |
-| `.csv` in `document` block returns `400` | `document` takes PDF/plain text only | Pass `.csv` in `container_upload` + code execution | Retrying `400` or converting CSV to PNG |
+| `.csv` in `document` block returns `400` | `document` takes PDF or plain text only | Pass `.csv` in `container_upload` with code execution | Retrying `400` or converting CSV to PNG |
 | Browser swaps `file_id` to read other tenant | `file_id` is workspace-scoped | Map user/session doc UUID to `file_id` server-side | Accepting raw `file_id` from browser |
 | `6–9` min tool calls show `0%` cache reads | Default `5m` cache TTL expires | Switch cache breakpoints to `1h` TTL (`ttl: "1h"`) | Adding more `5m` breakpoints in history |
-| New devs lack shared Claude Code rules | Rules in `~/.claude/` | Project `./CLAUDE.md` + `.claude/rules/*.md` | Copying files into 30 subfolders |
+| New devs lack shared Claude Code rules | Rules live in `~/.claude/` | Project `./CLAUDE.md` and `.claude/rules/*.md` | Copying files into 30 subfolders |
 | Discovery skill dumps 30k logs in chat | Skill runs inline | `SKILL.md` with `context: fork` | Running inline and typing `/clear` later |
 | Session stale after 40-commit `git rebase` | Cached file reads outdated | Summarize verified facts and start a fresh session | Silently running `claude --resume` |
 | Compare 2 fixes from same session | Need clean branch history | `claude -r <id> --fork-session` | Mutating original transcript or restarting |
-| CI runner hangs or leaks host MCPs | Interactive prompt / ambient config | `claude -p ... --bare --permission-mode dontAsk` | Bare `claude` or fake `--batch` flag |
-| 98% overall accuracy hides 40% cohort miss | Simpson's Paradox | Per-segment evals + 5–10% stratified audits | Dropping audits or filtering by raw confidence |
-| Code review bot misses cross-file bugs | Self-review bias / attention dilution | Fresh instance + Two-Pass review | Same-chat review or 1-pass giant prompt |
-| 0% prompt-cache hit rate | Breakpoint after user query | `Tools -> System -> Messages` + floor + pin `effort` | Extending TTL to `1h` on broken prefix |
+| CI runner hangs or leaks host MCPs | Interactive prompt or ambient config | `claude -p ... --bare --permission-mode dontAsk` | Bare `claude` or fake `--batch` flag |
+| 98% overall accuracy hides 40% cohort miss | Simpson's Paradox | Per-segment evals and 5–10% stratified audits | Dropping audits or filtering by raw confidence |
+| Code review bot misses cross-file bugs | Self-review bias or attention dilution | Fresh instance with Two-Pass review | Same-chat review or 1-pass giant prompt |
+| 0% prompt-cache hit rate | Breakpoint placed after user query | `Tools -> System -> Messages`, meet floor, and pin `effort` | Extending TTL to `1h` on broken prefix |
 | Haiku costs spike `5x` on long threads | Crossed `100K` Haiku `5.5` cliff | Trim `< 100K` or route to `claude-sonnet-5-5` | Keeping `130K` prompts on Haiku `5.5` |
-| `HTTP 400` on Citations + strict JSON | Incompatible in one request | Use a 2-step pipeline (cite first, then extract JSON) | Combining `output_config.format` + Citations |
-| `HTTP 400` on compaction + pruning | `compact-2026-01-12` conflict | Pair pruning with `compact-2026-09-04` | Combining `compact-2026-01-12` + pruning |
-| Model invents fake PO / Tax ID | Required non-null `"string"` | Nullable `["string", "null"]` + `"unclear"` enum | Retrying 5 times when fact is absent |
-| Untrusted URL/email triggers tool call | Indirect prompt injection | `html.escape()` XML + quarantine subagent + `PreToolUse` | Disabling URLs or prompt-only warnings |
-| API key exposed in React SPA / mobile | Client-side bundle secret | Server-side proxy + workspace keys + rotation | Embedding keys or sharing Admin keys |
-| Model passes name instead of `order_id` | Vague tool description | Format rules + example + structured error | Training an ML router or duplicate tools |
-| 45+ tools cause massive schema bloat | All schemas loaded upfront | `tool_search_tool_bm25` + `defer_loading: True` | Stuffing 50 schemas or removing tools |
-| Shared REST API needed across 3 apps | Multi-app external I/O | Remote `MCPServer` (Streamable HTTP + OAuth 2.1) | Local `stdio` `FastMCP` or `SKILL.md` |
+| `HTTP 400` on Citations with strict JSON | Incompatible in one request | Use a 2-step pipeline (cite first, then extract JSON) | Combining `output_config.format` with Citations |
+| `HTTP 400` on compaction with pruning | `compact-2026-01-12` conflict | Pair pruning with `compact-2026-09-04` | Combining `compact-2026-01-12` with pruning |
+| Model invents fake PO or Tax ID | Required non-null `"string"` | Nullable `["string", "null"]` with `"unclear"` enum | Retrying 5 times when fact is absent |
+| Untrusted URL/email triggers tool call | Indirect prompt injection | `html.escape()` XML, quarantine subagent, and `PreToolUse` | Disabling URLs or prompt-only warnings |
+| API key exposed in React SPA or mobile | Client-side bundle secret | Server-side proxy, workspace keys, and rotation | Embedding keys or sharing Admin keys |
+| Model passes name instead of `order_id` | Vague tool description | Format rules, example, and structured error | Training an ML router or duplicate tools |
+| 45+ tools cause massive schema bloat | All schemas loaded upfront | `tool_search_tool_bm25` with `defer_loading: True` | Stuffing 50 schemas or removing tools |
+| Shared REST API needed across 3 apps | Multi-app external I/O | Remote `MCPServer` (Streamable HTTP with OAuth 2.1) | Local `stdio` `FastMCP` or `SKILL.md` |
 
 ### B. 50/50 Tie-Breakers (When Two Answers Both Look Good)
 
