@@ -2,7 +2,7 @@
 
 **Claude Certified Developer – Foundations** | Complete Exam Study &amp; Quick-Reference Guide  
 **70 Items** (`60` Scored + `10` Unscored Pretest) · **120 Min** (~90s/item) · **Passing Score:** `720 / 1,000` · **Effective:** December 7, 2026 (`v1.1`)  
-Printable PDF: [CCDV-F-Pre-Exam-Refresher-Printable.pdf](./CCDV-F-Pre-Exam-Refresher-Printable.pdf)
+Prepared by **Deepak Chauhan** ([github.com/dip4k](https://github.com/dip4k)) · Printable PDF: [CCDV-F-Pre-Exam-Refresher-Printable.pdf](./CCDV-F-Pre-Exam-Refresher-Printable.pdf)
 
 ---
 
@@ -435,7 +435,7 @@ Many `CCDV-F` questions test whether a first-party (`1P`) feature works on Bedro
 
 ## 5. Master Decision Guide, 50/50 Tie-Breakers & Command/Crash Traps
 
-Use this final reference immediately before mock exams or the live test to map production symptoms to exact solutions, resolve 50/50 choices, and cross out fake flags and `HTTP 400` traps.
+Use this final reference immediately before practice exams or the live test to map production symptoms to exact solutions, resolve 50/50 choices, and cross out fake flags and `HTTP 400` traps.
 
 ### A. When You See `[Problem]`, Pick `[Architecture]` (All 24 Skills & Exam Variations)
 
@@ -520,4 +520,4 @@ Cross out any option containing the fake flags, legacy SDK imports, or `HTTP 400
 
 ---
 
-Aligned to `CCDV-F v1.1` (Effective December 7, 2026).
+Prepared by **Deepak Chauhan** · [github.com/dip4k](https://github.com/dip4k) · Aligned to `CCDV-F v1.1` (Effective December 7, 2026).
