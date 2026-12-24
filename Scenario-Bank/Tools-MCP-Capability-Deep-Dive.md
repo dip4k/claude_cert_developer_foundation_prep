@@ -36,7 +36,6 @@ A procedural checklist (`SKILL.md`) is a paper instruction manual. A custom tool
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

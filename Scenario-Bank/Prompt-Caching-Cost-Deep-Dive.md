@@ -34,7 +34,6 @@ Prompt caching is like pre-inking a shared rubber stamp for the top of 1,000 for
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

@@ -33,7 +33,6 @@ Before diving into the synthesis flow, review the foundational hook exit-code ru
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

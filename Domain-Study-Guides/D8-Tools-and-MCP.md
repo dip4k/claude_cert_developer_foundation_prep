@@ -35,7 +35,6 @@ Tools and Model Context Protocol (`MCP`) servers turn Claude from a text generat
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -218,7 +217,6 @@ For full transport and security baselines, see the [MCP `2026-07-28` Specificati
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

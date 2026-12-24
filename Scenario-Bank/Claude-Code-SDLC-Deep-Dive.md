@@ -34,7 +34,6 @@ Enterprise Managed Policy (`settings.json`) is the company's legal compliance lo
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

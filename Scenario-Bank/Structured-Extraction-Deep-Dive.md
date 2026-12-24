@@ -42,7 +42,6 @@ For complete schema syntax, batch limits, and model-tier tables, see [D1 Study G
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

@@ -21,7 +21,7 @@ Follow [AGENTS.md](../../../AGENTS.md) as the shared operating contract.
 ## 3. Authoring Quality Gates
 - **Full-sentence plain English:** Expand acronyms on first use; avoid telegraphic shorthand (`=`, `;`, `+`) outside code blocks.
 - **Exact option-to-rationale match:** Verify every `A`/`B`/`C`/`D` (or `A`–`E` for `Select TWO`) rationale matches the printed option text and includes an Exam Hint.
-- **Mermaid safety:** Include YAML frontmatter (`fontFamily: "Arial, sans-serif"`, `htmlLabels: false` for `flowchart`/`stateDiagram-v2`, `flowchart: { padding: 16 }`), wrap labels to `<= 25` chars/line, quote labels with punctuation, and omit hardcoded themes.
+- **Mermaid safety:** Include YAML frontmatter (`fontFamily: "Arial, sans-serif"`, `flowchart: { padding: 16 }`; omit top-level `htmlLabels`), wrap labels to `<= 25` chars/line, quote labels with punctuation, and omit hardcoded themes.
 - **Python 3.12+ & stdlib `unittest`:** Keep runnable code compatible with `unittest` (no `pytest`-only features).
 - **Portable links only:** Use repo-relative links for internal files and `https://` URLs for external docs.
 

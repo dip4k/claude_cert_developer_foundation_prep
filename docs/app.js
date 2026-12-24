@@ -934,8 +934,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
   }
 
+  let mermaidRenderSeq = 0;
+
   async function renderMermaidDiagrams() {
     if (!window.mermaid || !els.wikiBody) return;
+    const seq = ++mermaidRenderSeq;
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     try {
       window.mermaid.initialize({
@@ -965,17 +968,24 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               fontSize: "14px",
             },
       });
-      const nodes = els.wikiBody.querySelectorAll(".mermaid");
-      nodes.forEach((node) => {
+      const nodes = Array.from(els.wikiBody.querySelectorAll(".mermaid"));
+      for (const node of nodes) {
+        if (seq !== mermaidRenderSeq || !node.isConnected) return;
         const src = node.getAttribute("data-mermaid-src");
         if (src) {
           node.removeAttribute("data-processed");
           node.textContent = enhanceMermaidSource(src);
         }
-      });
-      if (nodes.length) {
-        await window.mermaid.run({ nodes });
-        colorizeMermaidSvgs(nodes, isDark);
+        try {
+          await window.mermaid.run({ nodes: [node] });
+          if (seq !== mermaidRenderSeq || !node.isConnected) return;
+          colorizeMermaidSvgs([node], isDark);
+        } catch {
+          if (src) {
+            node.removeAttribute("data-processed");
+            node.textContent = src;
+          }
+        }
       }
     } catch {
       // Fallback leaves raw mermaid text visible

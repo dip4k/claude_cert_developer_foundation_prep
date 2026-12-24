@@ -41,7 +41,6 @@ Every Claude API call is governed by **three coupled levers**:
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -136,7 +135,6 @@ Model tier selection matches a workload's accuracy, latency, and budget constrai
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -187,7 +185,6 @@ Prompt caching hashes an **exact byte-for-byte prefix** in the fixed order **`To
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

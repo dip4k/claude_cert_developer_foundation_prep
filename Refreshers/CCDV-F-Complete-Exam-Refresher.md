@@ -32,7 +32,6 @@ This section summarizes official `CCDV-F v1.1` exam policies, domain weightings,
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -61,7 +60,6 @@ This section pairs every core technical concept with its exact Python code, JSON
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -125,7 +123,6 @@ doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -216,7 +213,6 @@ doc = {"type": "document", "source": {"type": "text", "media_type": "text/plain"
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -271,7 +267,6 @@ tools = [
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
@@ -349,7 +344,6 @@ claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --p
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

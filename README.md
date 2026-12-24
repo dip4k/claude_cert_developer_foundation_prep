@@ -59,7 +59,6 @@ Work through the highest-weight domains first (`Domain 2: 20%`, `Domain 1: 17%`,
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

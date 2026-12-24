@@ -32,7 +32,6 @@ Before diving into the synthesis flow, review the foundational definitions, dete
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

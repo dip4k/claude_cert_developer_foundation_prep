@@ -25,8 +25,7 @@ This repository is the standalone **Claude Certified Developer – Foundations (
   4. **When to Pick Which (Exam Hint)**
   - Every `Select TWO` item uses **5 options (`A`–`E`)**.
 - **Mermaid Diagram Standard (GitHub 12.3.0+ safe):**
-  - Include YAML frontmatter with `fontFamily: "Arial, sans-serif"`.
-  - Add top-level `htmlLabels: false` for `flowchart` and `stateDiagram-v2`, and `flowchart: { padding: 16 }` for flowcharts.
+  - Include YAML frontmatter with `fontFamily: "Arial, sans-serif"`, and `flowchart: { padding: 16 }` for flowcharts (omit top-level `htmlLabels`, which is invalid at top-level `config:` and removed in Mermaid 13.0.0).
   - Prefer `flowchart TD` for 4+ nodes (reserve `flowchart LR` for compact 2–3 node flows).
   - Wrap labels to `<= 25` chars per line (`<= 38` in `sequenceDiagram`) using `\n` in `flowchart`/`stateDiagram-v2` and `<br/>` in `sequenceDiagram`.
   - Quote labels containing spaces, parentheses, brackets, or punctuation. Avoid arbitrary HTML tags and hardcoded `theme` values.

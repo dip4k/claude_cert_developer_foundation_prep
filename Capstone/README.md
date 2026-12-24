@@ -11,7 +11,6 @@ It runs **100% offline with zero API spend** out of the box via deterministic si
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

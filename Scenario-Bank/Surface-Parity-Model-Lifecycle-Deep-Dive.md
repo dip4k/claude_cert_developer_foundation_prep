@@ -37,7 +37,6 @@ Your laptop works right out of the box in your home office (`1P Anthropic API`),
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

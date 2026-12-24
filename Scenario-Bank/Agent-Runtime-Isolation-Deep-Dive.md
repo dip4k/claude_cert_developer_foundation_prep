@@ -39,7 +39,6 @@ For full `claude-agent-sdk` APIs, `HookMatcher` schemas, and cloud-provider capa
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

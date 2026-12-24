@@ -43,7 +43,6 @@ Every autonomous agent runs the same **5-step loop**, driven by the API's `stop_
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

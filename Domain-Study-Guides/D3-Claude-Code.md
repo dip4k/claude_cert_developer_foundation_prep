@@ -64,7 +64,6 @@ Unlike `CLAUDE.md`, `settings.json` applies a **strict override** (`1` beats `2`
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

@@ -2,6 +2,11 @@
 
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
+## 2026-12-24 — Mermaid Diagram Frontmatter & Study Wiki (`docs/`) Rendering Fix
+- Removed invalid/removed top-level `htmlLabels: false` from `config:` YAML frontmatter across all `31` `flowchart` Mermaid blocks in `23` Markdown files (and updated `AGENTS.md` and `ccdvf-authoring` skill docs).
+- Fixed script load ordering in `docs/index.html` (`defer` on `app.js` matching `mermaid@11`) so `window.mermaid` is ready before initialization, and added concurrency-guarded per-diagram rendering in `docs/app.js` so one diagram error cannot block others on the same page.
+- Rebuilt `docs/wiki-data.js` (`46` pages) via `python scripts/build_wiki_data.py`.
+
 ## 2026-12-24 — Post-Dec 10 Shared-Scenario Mock 10, `5.6` Delta & Domain 4/6 Audits
 - Audited Domain 4 (`D4`) and Domain 6 (`D6`) study guides, practice sets, and refreshers; enhanced `D4` with `Outcome` vs. `Transcript` grading, `κ < 0.70` remediation, `temperature=0` caveats, `AD15`/`AD16` and Deep Dive links, and expanded `ACL` / `input_json_delta` / `refusal` triage.
 - Audited post-Dec 10, 2026 live `CCDV-F` candidate reports (5–8 question shared-scenario clusters, reading-comprehension pacing, close distractors) and Dec 2026 `platform.claude.com` `5.6` release notes (`schema_enforcement_failed`, `thinking-display-titles-2026-12-01`, `resumption-2026-10-08`, `mcp-client-2026-11-21`).

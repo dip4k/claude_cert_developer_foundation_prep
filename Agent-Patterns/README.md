@@ -11,7 +11,6 @@ While [D1: Agents and Workflows](../Domain-Study-Guides/D1-Agents-and-Workflows.
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

@@ -44,7 +44,6 @@ The diagram below traces a single streaming request from the moment the `SSE` st
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

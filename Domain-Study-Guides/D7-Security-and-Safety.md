@@ -38,7 +38,6 @@ Any agent that reads emails, web pages, Portable Document Format (`PDF`) files, 
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16

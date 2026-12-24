@@ -36,7 +36,6 @@ Even with a `1M`-token context window, stuffing stale tool outputs and ungrounde
 ```mermaid
 ---
 config:
-  htmlLabels: false
   fontFamily: "Arial, sans-serif"
   flowchart:
     padding: 16
