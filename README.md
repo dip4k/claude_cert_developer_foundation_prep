@@ -4,7 +4,7 @@
 
 This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification (**`452` total practice items** across 8 domain guides, 16 trace diagnostics, 4 refreshers/cheat sheets, 32 question-bank items, 8x 35-item sprints, and 2x 70-item full-length simulations).
 
-- **Interactive Practice:** Use the **Exam Simulator** in the top bar to drill all `452` items timed or by domain (or run `python -m http.server 8000 --directory docs` locally; see [docs/README.md](./docs/README.md)).
+- **Interactive Practice:** [Start Exam Simulator →](#simulator) to drill all `452` items timed or by domain (or run `python -m http.server 8000 --directory docs` locally; see [docs/README.md](./docs/README.md)).
 
 ---
 
