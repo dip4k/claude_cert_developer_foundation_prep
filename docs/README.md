@@ -1,6 +1,6 @@
 # 🌐 Local Study Wiki & Practice Exam Simulator (`CCDV-F`)
 
-This folder contains a zero-dependency static web application that turns the entire repository—all **study guides (`D1`–`D8`), scenarios, deep dives, cheat sheets, refreshers, Jupyter notebooks, and 382 practice exam questions**—into an interactive Study Wiki and Exam Simulator.
+This folder contains a zero-dependency static web application that turns the entire repository—all **study guides (`D1`–`D8`), scenarios, deep dives, cheat sheets, refreshers, Jupyter notebooks, and 452 practice exam questions**—into an interactive Study Wiki and Exam Simulator.
 
 ## Features
 
@@ -11,7 +11,7 @@ This folder contains a zero-dependency static web application that turns the ent
 - **Exam Simulator (Two Modes):**
   - **Timed Exam Mode:** Countdown timer (`60` min for 35-item sprints, `120` min for 70-item full-length simulations), question-grid navigator, **Flag for Review**, and answers hidden until **Submit Exam**.
   - **Study / Practice Mode:** Instant **Check Answer** button per question revealing **Why Correct**, **Why Other Options Are Incorrect**, and **Exam Hint**.
-- **Custom Domain Drill:** Practice all questions for any single domain (`D1`–`D8`) across the entire 382-item pool.
+- **Custom Domain Drill:** Practice all questions for any single domain (`D1`–`D8`) across the entire 452-item pool.
 - **Scaled Scoring:** Mirrors `score_mock_exam()` in [cert_diagnostics.py](../cert_diagnostics.py) (`100–1,000` scale, `720` passing benchmark) with a per-domain accuracy breakdown and filterable review (`All`, `Incorrect Only`, `Flagged Only`).
 - **Offline & Persistent:** Saves in-progress sessions, attempt history, and Light/Dark theme preference in browser `localStorage`.
 

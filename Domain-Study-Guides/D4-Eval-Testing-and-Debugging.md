@@ -10,8 +10,8 @@ Domain 4 accounts for **10% of scored items** (~6 of 60 scored questions on `CCD
 
 | `v1.1` Named Skill | Study Guide Section | Scenario Bank (`Scenarios.md`) | Artifact Diagnostics (`Diagnostics.md`) | Question Bank (`Questions.md`) |
 |---|---|---|---|---|
-| **1. Evaluation Design** | [Section 3](#3-core-mental-model-three-tier-eval-funnel--layer-isolation), [Section 4.1](#41-evaluation-design-tiered-checks-passk-vs-passk-and-judge-calibration), [Section 5](#5-progressive-worked-examples-python-312), [Section 6](#6-decision-frameworks--constraint-flip-scenarios) | [`S12`](../Scenario-Bank/Scenarios.md#s12--uncalibrated-llm-as-judge--passk-vs-passk-d41) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42) | [`Q15`](../Question-Bank/Questions.md#q15--d41), [`Q16`](../Question-Bank/Questions.md#q16--d41-select-two) |
-| **2. Failure-Mode Diagnosis** | [Section 4.2](#42-failure-mode-diagnosis-isolating-integration-defects-from-model-errors), [Section 7](#7-failure-modes--troubleshooting) | [`S13`](../Scenario-Bank/Scenarios.md#s13--isolating-integration-vs-model-failure-d42-failure-mode-diagnosis) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42) | [`Q17`](../Question-Bank/Questions.md#q17--d42) |
+| **1. Evaluation Design** | [Section 3](#3-core-mental-model-three-tier-eval-funnel--layer-isolation), [Section 4.1](#41-evaluation-design-tiered-checks-passk-vs-passk-and-judge-calibration), [Section 5](#5-progressive-worked-examples-python-312), [Section 6](#6-decision-frameworks--constraint-flip-scenarios) | [`S12`](../Scenario-Bank/Scenarios.md#s12--uncalibrated-llm-as-judge--passk-vs-passk-d41), [Deep Dive](../Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42) | [`Q15`](../Question-Bank/Questions.md#q15--d41), [`Q16`](../Question-Bank/Questions.md#q16--d41-select-two) |
+| **2. Failure-Mode Diagnosis** | [Section 4.2](#42-failure-mode-diagnosis-isolating-integration-defects-from-model-errors), [Section 7](#7-failure-modes--troubleshooting) | [`S13`](../Scenario-Bank/Scenarios.md#s13--isolating-integration-vs-model-failure-d42-failure-mode-diagnosis), [Deep Dive](../Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42), [`AD15`](../Artifact-Diagnostics/Diagnostics.md#ad15--empty-thinking-blocks--high-output-bill--max_tokens-truncation-d42-d51-d53), [`AD16`](../Artifact-Diagnostics/Diagnostics.md#ad16--streamed-input_json_delta-partial-parse--csv-in-document-block-d24-d42) | [`Q17`](../Question-Bank/Questions.md#q17--d42) |
 
 With the exam blueprint mapped out, let us check the foundational skills you need—and where developer knowledge diverges from architecture—before diving into the evaluation pipeline.
 
@@ -79,7 +79,7 @@ Every evaluation suite should map a plain-English business requirement into thre
    - **Check human agreement first:** Verify human-vs-human inter-rater agreement on your golden set before running an automated judge. If human reviewers disagree, clarify the rubric first because a model cannot be more consistent than the ground truth.
    - **Isolate dimensions:** Score groundedness separately from tone and formatting so strong prose cannot mask a factual error.
    - **Include an `"Unknown"` escape hatch:** Let the judge abstain when source context lacks enough evidence for a confident `PASS` or `FAIL`.
-   - **Measure Cohen's kappa (κ):** Target substantial judge-to-human agreement (typically `κ >= 0.7`–`0.8`). Unlike raw percent agreement, Cohen's κ corrects for agreements that occur purely by chance on imbalanced datasets.
+   - **Measure Cohen's kappa (κ):** Target substantial judge-to-human agreement (typically `κ >= 0.7`–`0.8`). Unlike raw percent agreement, Cohen's κ corrects for agreements that occur purely by chance on imbalanced datasets. If `κ < 0.70`, inspect the disagreement cases, tighten rubric boundary definitions and `"Unknown"` criteria (or split confounded dimensions), and re-calibrate on a fresh held-out set rather than blindly switching to a larger judge model.
 
    Guard against four classic judge failure modes:
    - **Position bias:** A pairwise judge often prefers whichever answer appears first regardless of quality. Mitigate this by swapping the A/B presentation order across two passes and requiring agreement or averaging the scores.
@@ -96,13 +96,14 @@ When evaluating multi-step agents, keep these five terms distinct so you know wh
 - **`Transcript`:** A transcript is the complete step-by-step execution trace, including prompts, model responses, `tool_use` and `tool_result` turns, and `stop_reason`.
 - **`Outcome`:** An outcome is the actual final state of the environment or database after the trial finishes, independent of what the agent *claims* it did.
 - **`Grader`:** A grader is a deterministic check, calibrated LLM judge, or human reviewer that scores a `Transcript` and/or `Outcome` against the task's criteria.
+  - **Outcome vs. Transcript grading:** Grade the final **`Outcome`** (database, file, or environment state) whenever multiple valid tool-call paths can solve the task, because asserting an exact `Transcript` sequence penalizes valid alternative paths. Reserve **`Transcript`** grading for mandatory ordering or compliance invariants (such as verifying customer identity before issuing a refund).
 
 For the full taxonomy and grading patterns, see [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
 
 #### High-Yield `v1.1` Exam Eval Rules (What Gets Tested Most)
 - **Calibrate judges on a held-out set:** Never grant gating authority based on agreement against the tuning examples (`57 / 60 = 95%`); measure Cohen's `κ` on a fresh **held-out** human-labeled set first.
 - **Report per-class / per-slice metrics on imbalanced sets:** Never ship on an aggregate accuracy score (`96%`) when a rare high-cost class (such as `2%` fraud) has poor recall—use deterministic exact-match per class with a minimum recall gate.
-- **Assert properties across trials, not exact strings:** Generation is sampled, so never assert character-for-character equality against one stored string; assert required properties/fields and measure pass rates across `k` trials (`pass^k` for automated pipelines, `pass@k` when humans pick the winner).
+- **Assert properties across trials, not exact strings:** Generation is sampled (and `temperature=0` neither guarantees full determinism nor is accepted on `4.7+`/`5.x` when adaptive thinking is enabled), so never assert character-for-character equality against one stored string; assert required properties/fields and measure pass rates across `k` trials (`pass^k` for automated pipelines, `pass@k` when humans pick the winner).
 - **Lock past incidents into regression suites:** When revising a prompt, evaluate both old and new versions across multiple trials on the same golden set and add past production incidents as mandatory must-pass regression cases.
 
 #### Consistency Metrics: `pass@k` vs. `pass^k`
@@ -206,11 +207,11 @@ When an evaluation fails, inspect the full request/response trace and **isolate 
 
 | Failure Mode | Integration-Layer Cause | Model-Output Cause | Root-Cause Fix (Avoid Prompt Band-Aids) |
 |---|---|---|---|
-| **Hallucination** | `retrieved_chunks == []` (`top_k=0`, timeout, or broken `ACL` filter). | Context was present, but model extrapolated past supplied facts. | Detect empty retrieval and return `"not found"` instead of adding `"NEVER HALLUCINATE"`. |
-| **Refusal** | Untrusted input concatenated raw into `system`, triggering safety filters. | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` / XML; route `stop_reason == "refusal"` to fallback or human. |
+| **Hallucination** | `retrieved_chunks == []` (`top_k=0`, timeout, or broken Access Control List (`ACL`) filter). | Context was present, but model extrapolated past supplied facts. | Detect empty retrieval and return `"not found"` instead of adding `"NEVER HALLUCINATE"`. |
+| **Refusal** | Untrusted input concatenated raw into `system`, triggering safety filters. | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` / XML; route `stop_reason == "refusal"` (distinct from an `end_turn` `"not found"` abstention) to fallback or human review. |
 | **Under-Acting** | Harness dropped a tool from turn-2 `tools` (so Claude says *"Next I would..."*). | Vague tool description or model answered from parametric memory. | Send the full `tools` list on every turn; sharpen tool descriptions with format examples. |
 | **Context Loss** | App truncated history prematurely, dropped `tool_result`s, or compacted turn-1 rules. | Noisy unpruned tool logs drowned out early user constraints. | Put standing rules in `CLAUDE.md` + `PreToolUse` hooks; isolate bulky reads in subagents. |
-| **Format Drift** | App parser broke on valid output (e.g., parsing `"1,450.00"` at the comma to `1.0`). | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema. | Fix the integration parser, raise `max_tokens`, and enforce `output_config.format`. |
+| **Format Drift** | App parser broke on valid output (e.g., parsing `"1,450.00"` at the comma, or parsing streamed `input_json_delta` before `content_block_stop`). | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema. | Fix the integration parser (buffer until `content_block_stop`), raise `max_tokens`, and enforce `output_config.format`. |
 | **Inconsistent Output** | Unpinned moving model alias or empty thinking display hiding reasoning. | Label boundaries were underspecified on overlapping inputs (e.g. complaint vs. question). | Clarify label definitions + add diverse examples; pin model IDs (do not majority-vote ambiguity). |
 
 ```python

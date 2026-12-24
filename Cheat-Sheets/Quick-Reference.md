@@ -55,6 +55,7 @@
   - **Pin dated snapshots:** `claude-sonnet-4-5-20250929` retired `2026-11-30`; `claude-opus-4-5-20251101` retires `2027-01-22`.
   - **Eval per segment:** Do not rely only on aggregate averages when gating upgrades.
   - **No sampling params:** Never pass `temperature`, `top_p`, or `top_k`—they return `HTTP 400` on `4.7+`/`5.x`, extended thinking, and API version `2026-10-21`.
+  - **Post-Blueprint `5.6` Delta (`claude-opus-5-6` / `claude-sonnet-5-6`, Dec 2026):** `5.5` is the `CCDV-F v1.1` baseline, but on `5.6` models structured outputs introduce **`stop_reason == "schema_enforcement_failed"`** (check `stop_reason` before `json.loads()`), `claude-sonnet-5-6` enables thinking by default, and `thinking-display-titles-2026-12-01` streams thinking titles instead of full summaries.
 
 ---
 

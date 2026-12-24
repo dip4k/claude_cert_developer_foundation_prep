@@ -66,6 +66,7 @@ def parse_exam_markdown(md_path: Path, exam_id: str) -> dict[str, Any]:
     answers_meta: dict[str, dict[str, Any]] = {}
 
     current_domain = "Unknown"
+    current_case_study: str | None = None
     current_q: dict[str, Any] | None = None
     in_answer_section = False
     in_fence = False
@@ -77,7 +78,10 @@ def parse_exam_markdown(md_path: Path, exam_id: str) -> dict[str, Any]:
     def flush_question() -> None:
         nonlocal current_q
         if current_q is not None:
-            current_q["prompt"] = "\n".join(current_q.pop("_prompt_lines")).strip()
+            prompt_text = "\n".join(current_q.pop("_prompt_lines")).strip()
+            if current_case_study:
+                prompt_text = f"{current_case_study}\n\n{prompt_text}"
+            current_q["prompt"] = prompt_text
             questions.append(current_q)
             current_q = None
 
@@ -106,6 +110,15 @@ def parse_exam_markdown(md_path: Path, exam_id: str) -> dict[str, Any]:
                 dom_match = DOMAIN_HEADING_RE.match(stripped)
                 if dom_match:
                     current_domain = f"D{dom_match.group(1)}"
+                    current_case_study = None
+                    continue
+
+                if re.match(r"^###\s+Case Study\b", stripped):
+                    current_case_study = stripped.lstrip("#").strip()
+                    continue
+
+                if current_case_study and stripped.startswith("**Shared Context:**") and current_q is None:
+                    current_case_study = f"**{current_case_study}**\n{stripped}"
                     continue
 
                 q_match = QUESTION_START_RE.match(stripped)
@@ -226,6 +239,7 @@ def build_all_exams() -> dict[str, Any]:
         ("mock-7", ROOT / "Mock-Exams" / "Mock-Exam-7-Full-Length.md"),
         ("mock-8", ROOT / "Mock-Exams" / "Mock-Exam-8-Full-Length-Hard.md"),
         ("mock-9", ROOT / "Mock-Exams" / "Mock-Exam-9-Troubleshooting-Hard.md"),
+        ("mock-10", ROOT / "Mock-Exams" / "Mock-Exam-10-Shared-Scenarios-Hard.md"),
     ]
 
     exams = [parse_exam_markdown(path, eid) for eid, path in sources]

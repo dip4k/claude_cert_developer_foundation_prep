@@ -138,3 +138,17 @@ If an option contains any of these phrases, cross it out right away:
 | **Tool Error Flag (`D8`)** | MCP `CallToolResult` uses **`isError`** (`camelCase`), whereas Messages API `tool_result` uses **`is_error`** (`snake_case`); both return `false` on `0` valid search hits. | Mixing `isError`/`is_error` or returning `true` on `0` search hits. |
 | **Citations Offsets (`D6`)** | PDF documents emit **`page_location`** (**1-indexed** `start_page_number`, **exclusive** `end_page_number`), whereas plain text emits **`char_location`** (**0-indexed** `start_char_index`, **exclusive** `end_char_index`). Split plain text into **smaller `document` blocks** for finer citations. | Treating PDF page numbers as 0-indexed, treating end bounds as inclusive, or combining Citations with `output_config.format` (`HTTP 400`). |
 | **`file_id` & `ANTHROPIC_MODEL` (`D2`, `D3`, `D7`)** | Map client doc UUIDs to **`file_id`** server-side; unset exported **`ANTHROPIC_MODEL`** when `settings.json` pins are ignored; remember **`@filename`** makes no tool call (hooks never see it). | Accepting raw `file_id` from browsers (Insecure Direct Object Reference, `IDOR`) or expecting `PreToolUse` hooks to intercept `@filename` mentions. |
+
+---
+
+## 6. "Both Sound Right" Tie-Breakers (Close-Distractor Elimination)
+
+When two options both describe valid Anthropic patterns, apply these tie-breakers:
+
+| When Two Options Both Sound Reasonable... | Pick This One | Over This Distractor |
+|---|---|---|
+| **Reliability vs. Speed (`D1`/`D7`)** | Deterministic **Hook / Code Gate** (`PreToolUse`, schema, regex/parser) | Stronger system-prompt wording (`"ALWAYS"`, `"NEVER"`) |
+| **Fixed Steps vs. Autonomy (`D1`)** | **Deterministic Workflow** (chaining, routing, parallel fan-out) | Open-ended agent loop with `max_turns` |
+| **Wrong Tool Arg (`D8`)** | Sharpen **tool description + format example + structured error** | Add a second duplicate tool or plead in `system` |
+| **Trace Failure (`D4`)** | Fix **integration layer** first (`retrieved_chunks == []`, `max_tokens`, parser) | Rewrite `system` prompt or upgrade model tier |
+| **Shared Team Workflow (`D3`/`D8`)** | **Skill (`SKILL.md`)** for local procedure; **`MCPServer`** for shared external I/O | Inline copy-pasted prompt text across repos |

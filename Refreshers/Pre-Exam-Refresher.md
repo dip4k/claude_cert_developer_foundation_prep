@@ -87,11 +87,12 @@ If you can explain each of these five mechanisms out loud in plain English, you 
 
 ## ✅ 5. Exam-Day 60-Second Triage Checklist (Constraint-First / Read Backwards)
 
-On the updated `v1.1` exam (**70 lengthy scenario items in 120 minutes**, ~1.7 min/item), reading top-to-bottom burns time. Use **Read Backwards / Constraint-First triage**:
+On the updated `v1.1` exam (**70 lengthy scenario items in 120 minutes**, ~1.7 min/item), many items arrive as **5–8 question shared-scenario clusters** sharing one long architectural brief. Reading top-to-bottom on every item burns time. Use **Read Backwards / Constraint-First triage**:
 - 🎯 **Step 0 — Read the Final Question Line First:** Read the last sentence (*"Which fix addresses the root cause?"*) before the long scenario paragraph so you know what defect you are hunting for.
-- 🔍 **Step 1 — Spot the Binding Constraint:** Underline words like **`ZDR`**, **`Bedrock` / `Vertex` / `Foundry`**, **`< 3s` latency**, **`audit trail`**, or **`must never execute`**. One binding constraint usually eliminates 2–3 distractors immediately.
-- 🚫 **Step 2 — Apply Red-Flag Elimination:** Cross out any option that uses prompts for security, retries `400` or `enforced_spend_limit_reached`, uses assistant prefill on `4.6+`/`5.x`, or uses `budget_tokens` on `5.x`.
-- ✌️ **Step 3 — Verify `Select TWO` Counts:** On multi-response items, double-check that you picked **all required options** and that they complement rather than contradict each other.
+- 🗂️ **Step 1 — Shared-Scenario Cluster Pass (5–8 Questions per Case):** On the first question of a shared scenario, skim the architecture once and jot down the **immutable constraints** (platform: `1P` vs. `Bedrock`/`Vertex`/`Foundry`; latency/SLA; `ZDR`; corpus size; safety boundary). On questions 2–8 of the same cluster, scan only for the **new delta** instead of re-reading the entire case study.
+- 🔍 **Step 2 — Spot the Binding Constraint:** Underline words like **`ZDR`**, **`Bedrock` / `Vertex` / `Foundry`**, **`< 3s` latency**, **`audit trail`**, or **`must never execute`**. One binding constraint usually eliminates 2–3 distractors immediately.
+- 🚫 **Step 3 — Apply Red-Flag Elimination:** Cross out any option that uses prompts for security, retries `400` or `enforced_spend_limit_reached`, uses assistant prefill on `4.6+`/`5.x`, or uses `budget_tokens` on `5.x`.
+- ✌️ **Step 4 — Verify `Select TWO` Counts:** On multi-response items, double-check that you picked **all required options** and that they complement rather than contradict each other.
 
 ### 🩺 30-Second Symptom → Root Cause → Exam Fix
 

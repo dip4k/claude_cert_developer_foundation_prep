@@ -2,6 +2,12 @@
 
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
+## 2026-12-24 — Post-Dec 10 Shared-Scenario Mock 10, `5.6` Delta & Domain 4/6 Audits
+- Audited Domain 4 (`D4`) and Domain 6 (`D6`) study guides, practice sets, and refreshers; enhanced `D4` with `Outcome` vs. `Transcript` grading, `κ < 0.70` remediation, `temperature=0` caveats, `AD15`/`AD16` and Deep Dive links, and expanded `ACL` / `input_json_delta` / `refusal` triage.
+- Audited post-Dec 10, 2026 live `CCDV-F` candidate reports (5–8 question shared-scenario clusters, reading-comprehension pacing, close distractors) and Dec 2026 `platform.claude.com` `5.6` release notes (`schema_enforcement_failed`, `thinking-display-titles-2026-12-01`, `resumption-2026-10-08`, `mcp-client-2026-11-21`).
+- Updated `Refreshers/Pre-Exam-Refresher.md`, `Cheat-Sheets/Exam-Distractors-and-Lookalikes.md`, `Cheat-Sheets/Quick-Reference.md`, and `D2`/`D6`/`D8` study guides with shared-scenario triage, close-distractor tie-breakers, and version-flagged `5.6` deltas.
+- Added `Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md` (35 items across 5 shared-context case studies × 7 questions), added shared Case Study parsing to `scripts/build_exam_data.py` (`452` total items), updated `tests/test_build_exam_data.py`, and rebuilt `docs/`.
+
 ## 2026-12-24 — Dec 2026 Troubleshooting Gap Closure & Mock Exam 9
 - Audited `CCDV-F` repo against Matthew Purcell's Dec 7, 2026 70-question set, the "36 lines to remember" summary, and post-Dec 10, 2026 live exam feedback (lengthy scenarios, 120-min pacing pressure, and production bug-fixing focus).
 - Closed technical gaps in `D2` (`ANTHROPIC_MODEL` env override, server-side `file_id` mapping), `D3` (`ANTHROPIC_MODEL` + `@filename` bypassing tool hooks), `D4` & `D5` (`thinking.display="summarized"` vs omitted billing), `D6` (Citations exclusive end bounds + smaller text blocks), and `D7` (API key expiration set at creation).

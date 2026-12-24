@@ -544,6 +544,7 @@ Use your performance on those recall prompts to check off the mastery criteria b
 - **Officially documented behavior:**
   - The [Model Context Protocol Specification (`2026-07-28`)](https://modelcontextprotocol.io/specification/2026-07-28) defines OAuth 2.1 with `RFC 8707`, `RFC 9207`, and `Origin` header validation.
   - The [Official MCP Python SDK (`mcp` `2.3.0`)](https://pypi.org/project/mcp/) documents `MCPServer`, `streamable_http_client`, and `Client`.
+  - **Post-Blueprint Dec 2026 Beta:** The `mcp-client-2026-11-21` beta header adds support for returning images from MCP tools through the MCP connector.
   - The [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) outlines the security baseline for MCP servers and clients.
   - The [Structured Outputs Documentation](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) explains `strict: true` schema enforcement.
   - The [Building Effective Agents Guide](https://www.anthropic.com/engineering/building-effective-agents) covers agent tool design and `tool_search`.

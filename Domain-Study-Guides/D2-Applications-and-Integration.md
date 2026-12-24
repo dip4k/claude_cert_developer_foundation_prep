@@ -145,6 +145,7 @@ Prompting alone cannot guarantee valid JSON under complex nesting, so Structured
 - On `client.messages.create()`, pass `output_config={"format": {"type": "json_schema", "schema": ...}}` (with `strict: true` / `additionalProperties: false`).
 - On `client.messages.parse()` or `client.messages.stream()`, pass `output_format=YourPydanticModel` and read `response.parsed_output`. *(See [D6: Structured Outputs & Schema Design](./D6-Prompt-and-Context-Engineering.md) for deep schema rules, optional fields, and defensive parsing.)*
 - 🚨 **Verified Anthropic constraint:** `output_config={"format": ...}` is **incompatible with Citations**—combining both in the same request returns HTTP `400`. ([Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs))
+- 📌 **Post-Blueprint `5.6` Delta (Dec 2026):** While `CCDV-F v1.1` targets `5.5`, `claude-opus-5-6` and `claude-sonnet-5-6` introduce Structured Outputs v2 (`stop_reason == "schema_enforcement_failed"` when the schema cannot be satisfied), `thinking-display-titles-2026-12-01` (stream thinking titles), and `resumption-2026-10-08` (resumable messages). Always check `stop_reason` before parsing output.
 
 ```python
 from pydantic import BaseModel
