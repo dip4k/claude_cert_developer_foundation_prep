@@ -89,7 +89,7 @@ If you can explain each of these five mechanisms out loud in plain English, you 
 
 On the updated `v1.1` exam (**70 lengthy scenario items in 120 minutes**, ~1.7 min/item), many items arrive as **5–8 question shared-scenario clusters** sharing one long architectural brief. Reading top-to-bottom on every item burns time. Use **Read Backwards / Constraint-First triage**:
 - 🎯 **Step 0 — Read the Final Question Line First:** Read the last sentence (*"Which fix addresses the root cause?"*) before the long scenario paragraph so you know what defect you are hunting for.
-- 🗂️ **Step 1 — Shared-Scenario Cluster Pass (5–8 Questions per Case):** On the first question of a shared scenario, skim the architecture once and jot down the **immutable constraints** (platform: `1P` vs. `Bedrock`/`Vertex`/`Foundry`; latency/SLA; `ZDR`; corpus size; safety boundary). On questions 2–8 of the same cluster, scan only for the **new delta** instead of re-reading the entire case study.
+- 🗂️ **Step 1 — Shared-Scenario Cluster Pass (5–8 Questions per Case):** On the first question of a shared scenario, skim the architecture once and note the **immutable constraints** (`1P` vs. `Bedrock`/`Vertex`/`Foundry`, latency/SLA, `ZDR`, corpus size, and safety boundaries). On questions 2–8 of the same cluster, scan only for the **new delta** instead of re-reading the entire case study.
 - 🔍 **Step 2 — Spot the Binding Constraint:** Underline words like **`ZDR`**, **`Bedrock` / `Vertex` / `Foundry`**, **`< 3s` latency**, **`audit trail`**, or **`must never execute`**. One binding constraint usually eliminates 2–3 distractors immediately.
 - 🚫 **Step 3 — Apply Red-Flag Elimination:** Cross out any option that uses prompts for security, retries `400` or `enforced_spend_limit_reached`, uses assistant prefill on `4.6+`/`5.x`, or uses `budget_tokens` on `5.x`.
 - ✌️ **Step 4 — Verify `Select TWO` Counts:** On multi-response items, double-check that you picked **all required options** and that they complement rather than contradict each other.
@@ -104,7 +104,7 @@ On the updated `v1.1` exam (**70 lengthy scenario items in 120 minutes**, ~1.7 m
 | **Agent loops or forgets filter at turn 16** | Raw logs polluting main context and generic tool errors | Use **subagent isolation**, structured recovery errors, and a `max_turns` cap |
 | **Model invents fake PO or Tax ID** | Required non-null `"string"` in JSON schema | Make the field nullable (**`["string", "null"]`**) and add an `"other"` or `"unclear"` enum |
 | **Empty thinking blocks with high output bill** | Thinking display omitted while thinking tokens still bill as output | Set `thinking.display="summarized"` to inspect, or lower `effort` |
-| **`settings.json` model pin ignored; `@file` bypasses hook** | Exported `ANTHROPIC_MODEL` overrides config; `@file` makes no tool call | Unset `ANTHROPIC_MODEL`; enforce file access via permissions/sandbox |
+| **`settings.json` model pin ignored or `@file` bypasses hook** | Exported `ANTHROPIC_MODEL` overrides config, and `@file` makes no tool call | Unset `ANTHROPIC_MODEL`, and enforce file access via permissions or a sandbox |
 
 ---
 
