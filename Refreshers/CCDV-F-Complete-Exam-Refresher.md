@@ -13,8 +13,8 @@ This section summarizes official `CCDV-F v1.1` exam policies, domain weightings,
 ### Official Exam Scoring & Policies
 - **Criterion-referenced scoring:** Pass or fail depends solely on your total scaled score (`720` on a `100–1,000` scale). Section percentages on your score report are diagnostic only, so a weaker score in an 8% domain cannot fail you if your total reaches `720`.
 - **Unscored pretest items:** Ten of the 70 questions are unscored pretest items mixed indistinguishably with the 60 scored items. If a question feels unusually experimental, select your best answer, flag it, and move on to protect your 90-second pace.
-- **Reschedule and cancellation windows:** OnVUE (online proctored) allows changes up to 1 hour before start time; test centers require 48 hours notice. Later changes or no-shows forfeit the `$125 USD` fee.
-- **Retake and renewal policy:** Failed attempts require waiting 14 days (1st), 30 days (2nd), and 90 days (3rd), capped at 4 attempts per 12 months. Valid for 12 months; on-time renewal is a free, non-proctored assessment on the Anthropic Partner Academy.
+- **Reschedule and cancellation windows:** OnVUE (online proctored) allows changes up to 1 hour before start time, while test centers require 48 hours notice. Later changes or no-shows forfeit the `$125 USD` fee.
+- **Retake and renewal policy:** Failed attempts require waiting 14 days (1st), 30 days (2nd), and 90 days (3rd), capped at 4 attempts per 12 months. The credential is valid for 12 months, and on-time renewal is a free, non-proctored assessment on the Anthropic Partner Academy.
 
 ### Domain Weights & Three-Pass Time Budget (`120` Minutes)
 
@@ -105,7 +105,7 @@ async with async_client.messages.stream(model="claude-haiku-5-5", max_tokens=204
 > **Memory Hook:** Never exit the stream on `content_block_stop`. Compute total input tokens as `input_tokens + (cache_creation_input_tokens or 0) + (cache_read_input_tokens or 0)`, and call `count_tokens()` for free preflight sizing.
 
 ### B. Files API, Vision Limits & Integration Error Classes (`D2.1`, `D2.4`)
-**Basic concept:** The Files API lets you upload documents once on the first-party API (`500 MB` limit) and reference them by `file_id` across turns, avoiding repeated base64 uploads. On Bedrock and Vertex AI, inline payloads cap at `32 MB` (`413 request_too_large`); Microsoft Foundry rejects the Files API with `HTTP 400`.
+**Basic concept:** The Files API lets you upload documents once on the first-party API (`500 MB` limit) and reference them by `file_id` across turns, avoiding repeated base64 uploads. On Bedrock and Vertex AI, inline payloads cap at `32 MB` (`413 request_too_large`), whereas Microsoft Foundry rejects the Files API with `HTTP 400`.
 
 ```python
 uploaded = client.beta.files.upload(file=("spec.pdf", open("spec.pdf", "rb"), "application/pdf"))  # EXAM: 1P API only (Foundry -> HTTP 400)
@@ -114,7 +114,7 @@ doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.
 # Error response shape: {"type": "error", "error": {"type": "rate_limit_error" | "enforced_spend_limit_reached", "message": "..."}}
 ```
 
-- **Vision, Files API, & error rules:** Pre-resize images to `<= 1568px` on the long edge (`2576px` high-res on `4.7+`/`5.x`), because multi-image requests `> 2000px` or any image `> 8000px` return `HTTP 400`. When reading small handwritten text in large photos, crop to the region of interest and place the image before the question text. Use `document` blocks for PDFs and plain text, convert `.docx` files before uploading, and pass `.csv` files in a `container_upload` block with code execution to compute exact totals. Retry transient `429 rate_limit_error`, `500`, `529 overloaded_error`, and timeouts with exponential backoff and jitter; never retry `400`, `401/403`, `404`, `413`, `stop_reason == "refusal"`, or `enforced_spend_limit_reached`.
+- **Vision, Files API, & error rules:** Pre-resize images to `<= 1568px` on the long edge (`2576px` high-res on `4.7+`/`5.x`), because multi-image requests `> 2000px` or any image `> 8000px` return `HTTP 400`. When reading small handwritten text in large photos, crop to the region of interest and place the image before the question text. Use `document` blocks for PDFs and plain text, convert `.docx` files before uploading, and pass `.csv` files in a `container_upload` block with code execution to compute exact totals. Retry transient `429 rate_limit_error`, `500`, `529 overloaded_error`, and timeouts with exponential backoff and jitter, and never retry `400`, `401/403`, `404`, `413`, `stop_reason == "refusal"`, or `enforced_spend_limit_reached`.
 - **Streaming `tool_use` & parallel `tool_result` layout:** When tool inputs stream via `input_json_delta`, buffer `partial_json` fragments separately by block `index` and call `json.loads()` only after `content_block_stop` fires. After parallel `tool_use` calls, place all `tool_result` blocks in **one** `user` message immediately after the `assistant` turn, before any `text` block.
 
 ### C. Adaptive Thinking, Structured Output Schema & Defensive Parsing (`D2.1`, `D5.1`, `D6.3`)
@@ -259,7 +259,7 @@ tools = [
 ]
 ```
 
-> **Memory Hook:** `ToolAnnotations` are untrusted hints. Secure remote Streamable HTTP MCP with OAuth 2.1 (`RFC 9728`/`8707`/`9207`) + `Origin` checks; test locally with `npx @modelcontextprotocol/inspector`.
+> **Memory Hook:** `ToolAnnotations` are untrusted hints. Secure remote Streamable HTTP MCP with OAuth 2.1 (`RFC 9728`/`8707`/`9207`) and `Origin` checks, and test locally with `npx @modelcontextprotocol/inspector`.
 
 ### H. Claude Code CLI, Config Schemas, Precedence & Discovery Flow (`D3.1`–`D3.2`, `D2.3`)
 **Basic concept:** Claude Code operates across 5 surfaces (`CLI`, `desktop`, `IDE`, `web`, `mobile`). Project-shared rules and MCP servers live in Git (`./CLAUDE.md`, `.claude/rules/*.md`, `.claude/skills/<name>/SKILL.md`, `.mcp.json`), while personal overrides stay in `~/.claude/`.
@@ -332,11 +332,11 @@ claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --p
 | Mode | Behavior | Exam Use Case |
 |---|---|---|
 | **`default`** | Prompts before edits and shell commands. | Interactive local work on sensitive repos. |
-| **`acceptEdits`** | Auto-approves file edits; prompts for shell commands. | Interactive refactoring with shell review. |
-| **`plan`** | Read-only exploration; blocks edits and writes. | Unfamiliar legacy codebase investigation. |
+| **`acceptEdits`** | Auto-approves file edits and prompts for shell commands. | Interactive refactoring with shell review. |
+| **`plan`** | Provides read-only exploration and blocks edits and writes. | Unfamiliar legacy codebase investigation. |
 | **`auto`** | Background classifier approves low-risk actions. | Autonomous local runs (ignored in repo `settings.json`). |
-| **`dontAsk`** | Denies anything not in `allow` rules; never prompts. | Unattended CI (pass allow rules via `--allowedTools` on untrusted folders). |
-| **`bypassPermissions`** | Skips all prompts (`--dangerously-skip-permissions`). | Isolated containers only (`PreToolUse` still blocks; `can_use_tool` bypassed). |
+| **`dontAsk`** | Denies anything not in `allow` rules and never prompts. | Unattended CI (pass allow rules via `--allowedTools` on untrusted folders). |
+| **`bypassPermissions`** | Skips all prompts (`--dangerously-skip-permissions`). | Isolated containers only (`PreToolUse` still blocks, while `can_use_tool` is bypassed). |
 
 ### I. Prompt Caching Breakpoints & Model Tier Economics (`D5.2`, `D5.3`)
 **Basic concept:** Prompt caching matches an exact byte-for-byte prefix from the start of the request up to each `cache_control` breakpoint (maximum 4 breakpoints). Items must be ordered from least-frequently changing to most-frequently changing so early prefixes stay hot across requests.
@@ -360,7 +360,7 @@ cached_system = [{"type": "text", "text": system_prompt, "cache_control": {"type
 cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Messages (dynamic user query uncached at end)
 ```
 
-> **Memory Hook:** Caching requires minimum prefix floors of `512` tokens (`5.2`/`5.5`), `1,024` tokens (`sonnet-4-6`/`4-8`/`sonnet-5`), `2,048` tokens (`opus-4-7`), or `4,096` tokens (`opus-4-5`/`4-6`/`haiku-4-5`). A `5m` write (`1.25x`) breaks even on 1 or more warm reads (`~90%` savings at steady traffic), whereas a `1h` write (`2.0x`) prevents repeated cold writes when tool calls take `6–9` minutes between turns; reads cost `0.05x` (`sonnet-5-5`/`opus-5-5`) or `0.1x` (`haiku-5-5`/`4.x`). Watch for `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens, remember that `max_tokens` caps thinking and visible text together, and lower `effort` when `output_tokens` dominate total spend.
+> **Memory Hook:** Caching requires minimum prefix floors of `512` tokens (`5.2`/`5.5`), `1,024` tokens (`sonnet-4-6`/`4-8`/`sonnet-5`), `2,048` tokens (`opus-4-7`), or `4,096` tokens (`opus-4-5`/`4-6`/`haiku-4-5`). A `5m` write (`1.25x`) breaks even on 1 or more warm reads (`~90%` savings at steady traffic), whereas a `1h` write (`2.0x`) prevents repeated cold writes when tool calls take `6–9` minutes between turns. Cache reads cost `0.05x` (`sonnet-5-5`/`opus-5-5`) or `0.1x` (`haiku-5-5`/`4.x`). Watch for `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens, remember that `max_tokens` caps thinking and visible text together, and lower `effort` when `output_tokens` dominate total spend.
 
 ### J. Evaluation Funnel, Metrics & Failure Diagnosis (`D4.1`–`D4.2`)
 **Basic concept:** Reliable Claude systems use a three-tier evaluation funnel: fast deterministic checks first, golden regression sets second, and human-calibrated LLM-as-judge scoring third. Always isolate integration-layer defects before rewriting prompts.
@@ -380,9 +380,9 @@ Every exam question maps to one of 24 named skills across 8 domains. Use these d
 
 ### Domain 2: Applications & Integration (`20%` — `D2.1`, `D2.2`, `D2.3`, `D2.4`)
 - **D2.1 Messages & Batch API:** Use Message Batches (50% off, 24h Service Level Agreement (`SLA`), 100k requests / 256 MB, 29-day retention, no Zero Data Retention (`ZDR`)) only for latency-tolerant bulk jobs, and re-submit only failed `custom_id` items.
-- **D2.2 Application Boundary & Surfaces:** The Raw Messages API is stateless (`0` built-in tools; your backend owns history, Personally Identifiable Information (`PII`) scrubbing, and schemas), whereas `claude.ai` Projects and Claude Code load surface context automatically. Never accept raw `file_id` values from a browser—map authenticated user or session IDs to `file_id` server-side to prevent cross-tenant Insecure Direct Object Reference (`IDOR`) access.
+- **D2.2 Application Boundary & Surfaces:** The Raw Messages API is stateless (`0` built-in tools, so your backend owns history, Personally Identifiable Information (`PII`) scrubbing, and schemas), whereas `claude.ai` Projects and Claude Code load surface context automatically. Never accept raw `file_id` values from a browser—map authenticated user or session IDs to `file_id` server-side to prevent cross-tenant Insecure Direct Object Reference (`IDOR`) access.
 - **D2.3 Config & SDLC Integration:** Pin dated model snapshots, version prompts alongside code, declare plugin dependencies explicitly, and gate promotion (`dev -> staging -> prod`) on golden-set regression evals. Watch for shell overrides: an exported `ANTHROPIC_MODEL` environment variable beats `settings.json`.
-- **D2.4 Integration Resilience:** Blank streams come from breaking on `content_block_stop` instead of `message_stop`. Retry `429 rate_limit_error` with jitter; never retry `enforced_spend_limit_reached`. Drop Files API and Agent Skills on Microsoft Foundry (`400`).
+- **D2.4 Integration Resilience:** Blank streams come from breaking on `content_block_stop` instead of `message_stop`. Retry `429 rate_limit_error` with jitter, and never retry `enforced_spend_limit_reached`. Drop Files API and Agent Skills on Microsoft Foundry (`400`).
 
 ### Domain 3: Claude Code (`8%` — `D3.1`, `D3.2`)
 - **D3.1 Operation:** Claude Code runs across 5 surfaces (`CLI`, `desktop`, `IDE`, `web`, and `mobile`), though cloud sessions (`claude.ai/code`) start from a fresh clone and do not read local `~/.claude/`. An exported `ANTHROPIC_MODEL` env var overrides `settings.json`, and `@filename` mentions inject file contents directly without making a tool call (so `PreToolUse`/`PostToolUse` hooks never see them). Use `--allowedTools` to auto-approve tools, `--tools` to restrict built-ins, `dontAsk` in CI (passing allow rules via `--allowedTools` on untrusted CI folders), and `bypassPermissions` only in isolated sandboxes. Use `/clear` for new tasks, `/compact` for continuing long tasks, and `--resume <session_id>` (never `--continue`) on shared CI runners.
@@ -393,27 +393,27 @@ Every exam question maps to one of 24 named skills across 8 domains. Use these d
 - **D4.2 Failure-Mode Diagnosis:** Isolate integration defects (`top_k=0`, SSE bugs, schema mismatches) from model failures (hallucination, refusal, under-acting, context loss, format drift, inconsistent output) before editing prompts.
 
 ### Domain 5: Model Selection & Optimization (`12%` — `D5.1`, `D5.2`, `D5.3`)
-- **D5.1 Generation & Options:** Tune `output_config.effort` with `adaptive` thinking; omit `budget_tokens` and sampling parameters on `4.7+`/`5.x`. Even if thinking blocks appear empty when display is omitted, thinking tokens still bill as output tokens; set `thinking={"type": "adaptive", "display": "summarized"}` to inspect reasoning summaries during debugging.
-- **D5.2 Tier Selection & Lifecycle:** Match Haiku/Sonnet/Opus to latency, quality, and cost constraints; track retirements (`claude-sonnet-4-5-20250929` retired `2026-11-30`; `claude-opus-4-5-20251101` retires `2027-01-22`) and gate migrations on golden evals.
-- **D5.3 Cost Diagnosis:** Avoid `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens; optimize with single, layered, or rolling cache breakpoints and Batch API.
+- **D5.1 Generation & Options:** Tune `output_config.effort` with `adaptive` thinking, and omit `budget_tokens` and sampling parameters on `4.7+`/`5.x`. Even if thinking blocks appear empty when display is omitted, thinking tokens still bill as output tokens, so set `thinking={"type": "adaptive", "display": "summarized"}` to inspect reasoning summaries during debugging.
+- **D5.2 Tier Selection & Lifecycle:** Match Haiku, Sonnet, and Opus to latency, quality, and cost constraints. Track model retirements (`claude-sonnet-4-5-20250929` retired on `2026-11-30`, and `claude-opus-4-5-20251101` retires on `2027-01-22`) and gate migrations on golden evals.
+- **D5.3 Cost Diagnosis:** Avoid `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens, and optimize spend with single, layered, or rolling cache breakpoints and the Batch API.
 
 ### Domain 6: Prompt & Context Engineering (`15%` — `D6.1`, `D6.2`, `D6.3`, `D6.4`)
 - **D6.1 Context Management:** Pair `clear_tool_uses_20250919` with `compact-2026-09-04` (never `compact-2026-01-12`). Isolate heavy sub-tasks in subagents or start fresh (`/clear`) on topic shifts.
 - **D6.2 Prompt Revision:** Close regression gaps using clear system-vs-user placement, realistic edge-case few-shot examples, output constraints, and input sanitization, verified against golden sets.
-- **D6.3 Structured Output:** Enforce strict JSON via `output_config.format` with nullable fields and `"other"`/`"unclear"` enums; wrap free-text fallbacks in fence-stripping + Pydantic validation.
-- **D6.4 Grounding & Citations:** Wrap sources in `<document id="...">`, require `"not found"` abstention, and show conflicts side-by-side. Use Full-Context with Caching for static corpora `<= 80K–100K` without Access Control Lists (`ACLs`); use Hybrid RAG with Pre-Filter `ACLs` for large, live, or permissioned corpora. Use a 2-step pipeline for Citations plus JSON schema.
+- **D6.3 Structured Output:** Enforce strict JSON via `output_config.format` with nullable fields and `"other"`/`"unclear"` enums, and wrap free-text fallbacks in fence-stripping plus Pydantic validation.
+- **D6.4 Grounding & Citations:** Wrap sources in `<document id="...">`, require `"not found"` abstention, and show conflicts side-by-side. Use Full-Context with Caching for static corpora `<= 80K–100K` without Access Control Lists (`ACLs`), and use Hybrid RAG with Pre-Filter `ACLs` for large, live, or permissioned corpora. Use a 2-step pipeline for Citations plus JSON schema.
 
 ### Domain 7: Security & Safety (`8%` — `D7.1`, `D7.2`, `D7.3`)
 - **D7.1 Prompt Injection Defense:** Return untrusted external content in `tool_result` (never in `system`), escape it with `html.escape()` inside XML boundaries, and parse it in a tool-less quarantine subagent (`tools=[]`) while removing unnecessary write tools.
 - **D7.2 Deterministic Guardrails:** Remember that SDK permission checks run `PreToolUse -> deny/ask -> permission_mode -> allow -> can_use_tool`, so mandatory invariants under `bypassPermissions` belong in a fail-closed `PreToolUse` hook (`on_failure="block"`), never `can_use_tool`. Enforce domain allowlists inside `fetch_url`, backend Role-Based Access Control (`RBAC`), `SSRF` IP/metadata blocks, `../` path validation, `srt` sandboxing, and out-of-band Human-in-the-Loop (`HITL`) approval.
 - **D7.3 Credential Handling:**
-  - **Server proxy:** Route API calls through an authenticated backend (never embed keys in web/mobile bundles; `App Attest` is optional on iOS/macOS).
+  - **Server proxy:** Route API calls through an authenticated backend (never embed keys in web or mobile bundles, noting that `App Attest` is optional on iOS/macOS).
   - **Key separation:** Isolate workspace-scoped keys per environment, and reserve Admin keys for org management.
   - **Hygiene:** Set key expiration at creation time (it cannot be added later), enforce key rotation (`issue-new -> deploy -> verify -> revoke`), and monitor access logs.
 
 ### Domain 8: Tools & MCP (`10%` — `D8.1`, `D8.2`, `D8.3`)
 - **D8.1 Tool Design:** Write clear parameter descriptions with format examples, shape responses to minimal actionable fields, set `strict: true`, return `is_error: true` with expected format hints on validation failures, consolidate/namespace overlapping tools alongside `tool_search`, and enforce payout/approval thresholds in code.
-- **D8.2 MCP Integration:** Build with `MCPServer`; use `stdio` locally and Streamable HTTP with OAuth 2.1 (`RFC 9728`/`8707`/`9207`) and `Origin` checks remotely; test locally with `npx @modelcontextprotocol/inspector`.
+- **D8.2 MCP Integration:** Build servers with `MCPServer`, use `stdio` locally and Streamable HTTP with OAuth 2.1 (`RFC 9728`/`8707`/`9207`) and `Origin` checks remotely, and test locally with `npx @modelcontextprotocol/inspector`.
 - **D8.3 Mechanism Selection:** Pick Built-in Tools for vendor standards (`web_search`), Custom Client Tools for single-app private-network logic, `SKILL.md` for team-maintained multi-step procedures without external I/O, and `MCPServer` for shared external APIs.
 
 ---
@@ -425,9 +425,9 @@ Many `CCDV-F` questions test whether a first-party (`1P`) feature works on Bedro
 | Platform / Scenario | Supported / Right Architecture | Hard Constraints & What Breaks |
 |---|---|---|
 | **First-Party Anthropic API (1P)** | Messages API, Files API (`500 MB`), Batch API, Agent Skills, Managed Agents (GA) | `ZDR` covers Messages API only—Batch API (`29d` retention) and Files API are excluded from `ZDR` |
-| **Amazon Bedrock** | Self-hosted `claude-agent-sdk`, Managed Agents (Public Preview via AgentCore), `32 MB` inline | No 1P Files API; keep inline documents `<= 32 MB` (`413` if exceeded) |
-| **Google Vertex AI** | Self-hosted `claude-agent-sdk` in GCP VPC, `32 MB` inline payloads | Claude Managed Agents is unavailable; `ZDR` does not replace GCP VPC residency |
-| **Microsoft Foundry** | Self-hosted `claude-agent-sdk` + standard tools + inline base64/text | Rejects Files API, Agent Skills, dynamic filtering, and programmatic tool calling (`HTTP 400`); no Managed Agents |
+| **Amazon Bedrock** | Self-hosted `claude-agent-sdk`, Managed Agents (Public Preview via AgentCore), `32 MB` inline | No 1P Files API, so keep inline documents `<= 32 MB` (`413` if exceeded) |
+| **Google Vertex AI** | Self-hosted `claude-agent-sdk` in GCP VPC, `32 MB` inline payloads | Claude Managed Agents is unavailable, and `ZDR` does not replace GCP VPC residency |
+| **Microsoft Foundry** | Self-hosted `claude-agent-sdk` + standard tools + inline base64/text | Rejects Files API, Agent Skills, dynamic filtering, and programmatic tool calling (`HTTP 400`), and Managed Agents is unavailable |
 | **Agentic Support (`< 2.5s`, audit)** | `PreToolUse` / Python gate + subagent isolation + `max_turns` | Never use bold prompt warnings for refund/PII gates |
 | **CI/CD Headless Review** | `claude -p ... --permission-mode dontAsk --output-format json` + fresh reviewer | Never run bare `claude` in CI or ask the generating session to review itself |
 
@@ -505,9 +505,9 @@ Cross out any option containing the fake flags, legacy SDK imports, or `HTTP 400
 | **Permission Modes** | `--permission-mode readonly`, `--no-prompt` | `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` |
 | **MCP Python SDK** | `FastMCP`, `streamablehttp_client` | `from mcp.server import MCPServer`, `streamable_http_client` |
 | **Thinking & Sampling** | `budget_tokens`, `temperature`/`top_p`/`top_k` (on `5.x`) | `thinking={"type": "adaptive"}` + `output_config={"effort": ...}` |
-| **`tool_choice` & Prefill** | `tool_choice: "required"`, forced tool + thinking, prefill (`4.6+`) | `"auto"` or `"none"` when thinking is active; `output_config.format` |
-| **Context & Citations** | `compact-2026-01-12` + pruning; `format` + Citations in 1 call | `clear_tool_uses_20250919` + `compact-2026-09-04`; 2-step Citations |
-| **HTTP Status & Errors** | Retrying `400`, `401/403`, `404`, `413`, or `enforced_spend_limit_reached` | Retry `429 rate_limit_error` / `500` / `529` with jitter; pin Active dated snapshots |
+| **`tool_choice` & Prefill** | `tool_choice: "required"`, forced tool + thinking, prefill (`4.6+`) | `"auto"` or `"none"` when thinking is active<br>`output_config.format` |
+| **Context & Citations** | `compact-2026-01-12` + pruning<br>`format` + Citations in 1 call | `clear_tool_uses_20250919` + `compact-2026-09-04`<br>2-step Citations |
+| **HTTP Status & Errors** | Retrying `400`, `401/403`, `404`, `413`, or `enforced_spend_limit_reached` | Retry `429 rate_limit_error`, `500`, and `529` with jitter<br>Pin Active dated snapshots |
 
 ### D. Red-Flag Distractor Phrases (Cross Out Immediately)
 - **×** *"Write `CRITICAL: NEVER DO X` in bold in the system prompt"* to enforce security: prompt wording is probabilistic, so use `PreToolUse` hooks or Python code gates instead.
