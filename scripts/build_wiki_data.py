@@ -105,25 +105,77 @@ def _extract_md_title(content: str, fallback: str) -> str:
     return fallback
 
 
+
+_MINOR_WORDS = {"and", "or", "of", "in", "for", "with", "to", "at", "vs.", "vs", "the", "a", "an"}
+
+
+def _title_case_label(text: str) -> str:
+    """Normalize normal words to Title Case while preserving acronyms and version tags."""
+    tokens = text.split(" ")
+    out: list[str] = []
+    for i, tok in enumerate(tokens):
+        if not tok:
+            continue
+        # Preserve tokens with digits, slashes, colons, parens, or existing uppercase acronyms
+        if (
+            re.match(r"^v\d", tok)
+            or re.match(r"^D\d+:", tok)
+            or any(c.isupper() for c in tok[1:])
+            or "_" in tok
+            or (tok.isupper() and len(tok) > 1)
+        ):
+            out.append(tok)
+            continue
+        low = tok.lower()
+        if 0 < i < len(tokens) - 1 and low in _MINOR_WORDS and not tokens[i - 1].endswith(":"):
+            out.append(low)
+        elif tok[0].islower() and tok[0].isalpha():
+            out.append(tok[0].upper() + tok[1:])
+        else:
+            out.append(tok)
+    return " ".join(out)
+
+
 def _simplify_sidebar_title(rel: str, raw_title: str) -> str:
-    """Keep sidebar titles concise and consistently cased."""
+    """Keep sidebar titles concise, course-agnostic, and consistently cased."""
     overrides = {
         "README.md": "Suite Home & Quick Start",
         "LEARNING-ACTION-PLAN.md": "Learning Action Plan",
-        "Exam-Blueprint.md": "Exam Blueprint (v1.1)",
+        "Exam-Blueprint.md": "Exam Blueprint",
         "V1.0-to-V1.1-Delta.md": "v1.0 → v1.1 Delta",
+        "Pre-Dec-7-to-Dec-7-Delta.md": "Pre-Dec-7 → Dec-7 Delta",
         "Coverage-Matrix.md": "Coverage Matrix",
         "Error-Notebook.md": "Error Notebook",
+        "Scenario-Bank/Scenarios.md": "Scenario Bank",
+        "Architecture-Scenarios/Scenarios.md": "Architecture Scenarios",
+        "Artifact-Diagnostics/Diagnostics.md": "Artifact Diagnostics",
+        "Decision-Tradeoffs/Diagnostics.md": "Decision Trade-Offs & Diagnostics",
+        "Cheat-Sheets/Quick-Reference.md": "Quick-Reference Cheat Sheet",
+        "Cheat-Sheets/Exam-Distractors-and-Lookalikes.md": "Exam Distractors & Look-Alikes",
+        "Refreshers/CCDV-F-Complete-Exam-Refresher.md": "Complete Exam Refresher",
+        "Refreshers/CCDV-P-Complete-Exam-Refresher.md": "Complete Exam Refresher",
+        "Refreshers/CCAR-P-Complete-Exam-Refresher.md": "Complete Exam Refresher",
+        "Refreshers/Pre-Exam-Refresher.md": "Pre-Exam Rapid Refresher",
         "Notebooks/README.md": "Notebooks Overview",
         "Agent-Patterns/README.md": "10 Core Agent Patterns",
         "Capstone/README.md": "Capstone Architecture",
     }
     if rel in overrides:
         return overrides[rel]
-    title = re.sub(r"^CCDV-F\s+", "", raw_title).strip()
-    title = re.sub(r"\s*\(\d+%\s+of\s+CCDV-F(?:\s+—[^)]+)?\)", "", title).strip()
+    title = re.sub(r"^(?:CCDV-F|CCDV-P|CCAR-P|CCAR-F)\s+", "", raw_title).strip()
+    title = re.sub(
+        r"^(?:Deep-Dive\s+Scenario|Deep-Dive\s+Guide|Cross-Domain\s+Deep[\s-]+Dive):\s*",
+        "",
+        title,
+    ).strip()
+    title = re.sub(r"\s*[—–-]\s*Cross-Domain\s+Deep\s+Dive.*$", "", title).strip()
+    title = re.sub(r"\s*\((?:CCDV-F|CCDV-P|CCAR-P|CCAR-F)[^)]*\)", "", title).strip()
+    title = re.sub(r"\s*\(D\d+[^)]*\)", "", title).strip()
+    if rel.startswith("Notebooks/"):
+        title = re.sub(r"\s*\(\d+%[^)]*\)", "", title).strip()
     title = re.sub(r"^Domain\s+(\d+):", r"D\1:", title)
-    return title
+    title = re.sub(r"^D(\d+)\s+[—–-]\s+", r"D\1: ", title)
+    return _title_case_label(title)
 
 
 def _parse_notebook(nb_path: Path) -> dict[str, Any]:
