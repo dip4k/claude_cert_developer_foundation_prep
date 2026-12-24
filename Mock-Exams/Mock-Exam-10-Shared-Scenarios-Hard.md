@@ -449,14 +449,16 @@
   - ✅ **Why Correct:** Streamed tool arguments arrive as `partial_json` fragments; buffer them **per block `index`** and parse only after **`content_block_stop`**.
   - ❌ **Why Other Options Are Incorrect:**
     - **B:** Free-text regex is brittle compared to structured tool schemas.
-    - **C/D:** Complete JSON arguments do not exist yet at `content_block_start` or `message_start`.
+    - **C:** `content_block_start` fires before any `input_json_delta` fragments arrive, so complete JSON arguments do not exist yet.
+    - **D:** Breaking out on `message_start` aborts the stream before any `tool_use` block or `input_json_delta` arguments are received.
   - 💡 **When to Pick Which (Exam Hint):** `input_json_delta` = **buffer per block `index` until `content_block_stop`**.
 
 - **M25: A** — **Domain 4 · Eval, Testing, and Debugging (Integration-Layer Format Drift)**
   - ✅ **Why Correct:** The model produced valid `"1,450.00"`, and the downstream parser truncated at the comma to `1.0`—an **integration-layer parsing defect**; fix the parser and enforce `"type": "number"` in `output_config.format`.
   - ❌ **Why Other Options Are Incorrect:**
-    - **B:** Prompting does not fix a broken application parser.
-    - **C/D:** Neither judge upgrades nor context compaction fix a comma-splitting parser bug.
+    - **B:** Prompting `"Never use commas in numbers"` does not fix a broken application-layer parser that splits on commas.
+    - **C:** Upgrading the CI judge from `claude-haiku-5-5` to `claude-opus-5-5` does not fix a comma-splitting bug in the downstream ingestion parser.
+    - **D:** Enabling `compact-2026-09-04` manages long multi-turn context, not a single-turn parser defect.
   - 💡 **When to Pick Which (Exam Hint):** Valid model output corrupted on save = **integration-layer parser bug**.
 
 - **M26: A** — **Domain 5 · Model Selection and Optimization (Model Tiering & Binding Constraints)**
@@ -471,7 +473,8 @@
   - ✅ **Why Correct:** Constrained decoding enforces JSON syntax and types, **not** semantic range/date rules (`minimum`, `format: date`); verify `stop_reason == "end_turn"` and validate business rules in **Python code post-parse**.
   - ❌ **Why Other Options Are Incorrect:**
     - **B:** `additionalProperties: false` is required for strict object schemas, but it still does not enforce `minimum: 1` or date logic.
-    - **C/D:** Prompting and model upgrades do not provide deterministic range enforcement.
+    - **C:** Adding `"Strictly enforce minimum: 1"` to the `system` prompt is probabilistic and does not provide deterministic range enforcement.
+    - **D:** Upgrading to `claude-opus-5-5` with `effort="max"` increases reasoning, not deterministic schema range or date validation.
   - 💡 **When to Pick Which (Exam Hint):** Numeric ranges and business dates = **post-parse Python validation**.
 
 - **M28: A** — **Domain 8 · Tools and MCP (`tool_search` & Tool-Catalog Scaling)**
@@ -504,15 +507,17 @@
 - **M31: A** — **Domain 2 · Applications and Integration (`5.x` Parameter Migration)**
   - ✅ **Why Correct:** Claude `4.7+`/`5.x` reject manual `budget_tokens`, sampling params (`temperature`, `top_p`, `top_k`), and `4.6+` reject assistant prefill with `HTTP 400`. Migrate to `thinking={"type": "adaptive"}` + `output_config={"effort": "medium", "format": ...}`.
   - ❌ **Why Other Options Are Incorrect:**
-    - **B/C:** Any `budget_tokens`, `temperature`, or prefill triggers `HTTP 400` on `5.x`.
-    - **D:** Never retry `HTTP 400`.
+    - **B:** Lowering `budget_tokens` to `1024` and keeping `temperature=0.0` with assistant prefill still triggers `HTTP 400` on `5.x` models.
+    - **C:** Keeping `budget_tokens=2048` alongside `thinking.type="adaptive"` is rejected with `HTTP 400` on `5.x` models.
+    - **D:** Never retry `HTTP 400` errors; they are deterministic client-request defects that fail again unchanged.
   - 💡 **When to Pick Which (Exam Hint):** `400` on `5.x` upgrade = remove **`budget_tokens`**, **`temperature`**, and **assistant prefill**.
 
 - **M32: A** — **Domain 2 · Applications and Integration (Application Boundary)**
   - ✅ **Why Correct:** The Raw Messages API (`/v1/messages`) is **stateless** across the application boundary; your app owns history, PII scrubbing, tools, and loading standing instructions into `system`.
   - ❌ **Why Other Options Are Incorrect:**
-    - **B:** `/v1/messages` does not read `./CLAUDE.md` automatically.
-    - **C/D:** Neither `claude.ai` Projects nor `stream=True` gives `/v1/messages` server-side session memory.
+    - **B:** `/v1/messages` does not read `./CLAUDE.md` automatically, even when `ANTHROPIC_MODEL` is set.
+    - **C:** `claude.ai` Projects and `/v1/messages` do not share a server-side session store; `/v1/messages` is stateless.
+    - **D:** Enabling `stream=True` streams response events over SSE but does not turn `/v1/messages` into a stateful server session.
   - 💡 **When to Pick Which (Exam Hint):** Raw Messages API = **stateless** (app owns history & instructions).
 
 - **M33: A** — **Domain 3 · Claude Code (`--fork-session`)**
@@ -534,6 +539,7 @@
 - **M35: A** — **Domain 6 · Prompt and Context Engineering (Fresh Session Criteria)**
   - ✅ **Why Correct:** When switching to an **unrelated** goal after a long session, start a **fresh session (`/clear`)** so old warehouse context cannot cause drift.
   - ❌ **Why Other Options Are Incorrect:**
-    - **B:** Compaction carries forward warehouse summaries that are irrelevant to Slack formatting.
-    - **C/D:** Neither `max_tokens` nor all-caps repetition removes irrelevant prior turns.
+    - **B:** Compaction (`/compact`) carries forward summarized warehouse SKU history that is irrelevant to Slack formatting.
+    - **C:** Increasing `max_tokens` to `16000` raises the output token limit without removing irrelevant prior turns from input context.
+    - **D:** Repeating instructions in all caps does not remove irrelevant prior warehouse turns that cause context drift.
   - 💡 **When to Pick Which (Exam Hint):** Unrelated new task after long session = **fresh session (`/clear`)**.

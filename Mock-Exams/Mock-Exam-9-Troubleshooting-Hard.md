@@ -475,7 +475,9 @@ Which model selection is justified by the binding constraints?
   - **Domain & Main Topic:** `D5 Model Selection and Optimization` · Matching cache TTL (`5m` vs. `1h`) to turn inter-arrival time.
   - **Why Correct:** Default cache entries expire after `5` minutes of inactivity. Because tool calls take `6`–`9` minutes, every turn finds an expired cache and pays a write. Switching to the `1`-hour TTL keeps entries alive across `6`–`9` minute tool calls.
   - **Why Other Options Are Incorrect:**
-    - **B, C, D:** All three keep the `5`-minute TTL, so every entry still expires before the `6`–`9` minute tool call returns.
+    - **B:** Adding more `cache_control` breakpoints inside conversation history still uses the default `5`-minute TTL, so every entry expires during the `6`–`9` minute tool call.
+    - **C:** Moving the `system` breakpoint to the end of `tools` leaves `system` uncached and keeps the `5`-minute TTL, so the cache still expires before the next turn.
+    - **D:** Removing the message breakpoint reduces cached prefix coverage while keeping the `5`-minute TTL, so entries still expire during the `6`–`9` minute tool wait.
   - **When to Pick Which (Exam Hint):** Inter-turn gaps `> 5` minutes (`6–9 min`) require **`1`-hour cache TTL** (`ttl: "1h"`).
 
 - **M22: B** — D5.2 Model Tier Selection and Release Planning (Binding Constraints)

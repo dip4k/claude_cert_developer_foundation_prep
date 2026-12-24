@@ -9804,7 +9804,11 @@ window.CCDVF_EXAMS_DATA = {
           ],
           "topic": "D5.3 Cost Diagnosis and Optimization (`1h` Cache TTL)",
           "whyCorrect": "Default cache entries expire after `5` minutes of inactivity. Because tool calls take `6`–`9` minutes, every turn finds an expired cache and pays a write. Switching to the `1`-hour TTL keeps entries alive across `6`–`9` minute tool calls.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Adding more `cache_control` breakpoints inside conversation history still uses the default `5`-minute TTL, so every entry expires during the `6`–`9` minute tool call.",
+            "C": "Moving the `system` breakpoint to the end of `tools` leaves `system` uncached and keeps the `5`-minute TTL, so the cache still expires before the next turn.",
+            "D": "Removing the message breakpoint reduces cached prefix coverage while keeping the `5`-minute TTL, so entries still expire during the `6`–`9` minute tool wait."
+          },
           "examHint": "Inter-turn gaps `> 5` minutes (`6–9 min`) require **`1`-hour cache TTL** (`ttl: \"1h\"`)."
         },
         {
@@ -10730,7 +10734,9 @@ window.CCDVF_EXAMS_DATA = {
           "topic": "Domain 2 · Applications and Integration (Streaming `input_json_delta`)",
           "whyCorrect": "Streamed tool arguments arrive as `partial_json` fragments; buffer them **per block `index`** and parse only after **`content_block_stop`**.",
           "whyIncorrect": {
-            "B": "Free-text regex is brittle compared to structured tool schemas. **C/D:** Complete JSON arguments do not exist yet at `content_block_start` or `message_start`."
+            "B": "Free-text regex is brittle compared to structured tool schemas.",
+            "C": "`content_block_start` fires before any `input_json_delta` fragments arrive, so complete JSON arguments do not exist yet.",
+            "D": "Breaking out on `message_start` aborts the stream before any `tool_use` block or `input_json_delta` arguments are received."
           },
           "examHint": "`input_json_delta` = **buffer per block `index` until `content_block_stop`**."
         },
@@ -10752,7 +10758,9 @@ window.CCDVF_EXAMS_DATA = {
           "topic": "Domain 4 · Eval, Testing, and Debugging (Integration-Layer Format Drift)",
           "whyCorrect": "The model produced valid `\"1,450.00\"`, and the downstream parser truncated at the comma to `1.0`—an **integration-layer parsing defect**; fix the parser and enforce `\"type\": \"number\"` in `output_config.format`.",
           "whyIncorrect": {
-            "B": "Prompting does not fix a broken application parser. **C/D:** Neither judge upgrades nor context compaction fix a comma-splitting parser bug."
+            "B": "Prompting `\"Never use commas in numbers\"` does not fix a broken application-layer parser that splits on commas.",
+            "C": "Upgrading the CI judge from `claude-haiku-5-5` to `claude-opus-5-5` does not fix a comma-splitting bug in the downstream ingestion parser.",
+            "D": "Enabling `compact-2026-09-04` manages long multi-turn context, not a single-turn parser defect."
           },
           "examHint": "Valid model output corrupted on save = **integration-layer parser bug**."
         },
@@ -10798,7 +10806,9 @@ window.CCDVF_EXAMS_DATA = {
           "topic": "Domain 6 · Prompt and Context Engineering (Post-Parse Business Validation)",
           "whyCorrect": "Constrained decoding enforces JSON syntax and types, **not** semantic range/date rules (`minimum`, `format: date`); verify `stop_reason == \"end_turn\"` and validate business rules in **Python code post-parse**.",
           "whyIncorrect": {
-            "B": "`additionalProperties: false` is required for strict object schemas, but it still does not enforce `minimum: 1` or date logic. **C/D:** Prompting and model upgrades do not provide deterministic range enforcement."
+            "B": "`additionalProperties: false` is required for strict object schemas, but it still does not enforce `minimum: 1` or date logic.",
+            "C": "Adding `\"Strictly enforce minimum: 1\"` to the `system` prompt is probabilistic and does not provide deterministic range enforcement.",
+            "D": "Upgrading to `claude-opus-5-5` with `effort=\"max\"` increases reasoning, not deterministic schema range or date validation."
           },
           "examHint": "Numeric ranges and business dates = **post-parse Python validation**."
         },
@@ -10892,7 +10902,9 @@ window.CCDVF_EXAMS_DATA = {
           "topic": "Domain 2 · Applications and Integration (`5.x` Parameter Migration)",
           "whyCorrect": "Claude `4.7+`/`5.x` reject manual `budget_tokens`, sampling params (`temperature`, `top_p`, `top_k`), and `4.6+` reject assistant prefill with `HTTP 400`. Migrate to `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": \"medium\", \"format\": ...}`.",
           "whyIncorrect": {
-            "D": "Never retry `HTTP 400`."
+            "B": "Lowering `budget_tokens` to `1024` and keeping `temperature=0.0` with assistant prefill still triggers `HTTP 400` on `5.x` models.",
+            "C": "Keeping `budget_tokens=2048` alongside `thinking.type=\"adaptive\"` is rejected with `HTTP 400` on `5.x` models.",
+            "D": "Never retry `HTTP 400` errors; they are deterministic client-request defects that fail again unchanged."
           },
           "examHint": "`400` on `5.x` upgrade = remove **`budget_tokens`**, **`temperature`**, and **assistant prefill**."
         },
@@ -10914,7 +10926,9 @@ window.CCDVF_EXAMS_DATA = {
           "topic": "Domain 2 · Applications and Integration (Application Boundary)",
           "whyCorrect": "The Raw Messages API (`/v1/messages`) is **stateless** across the application boundary; your app owns history, PII scrubbing, tools, and loading standing instructions into `system`.",
           "whyIncorrect": {
-            "B": "`/v1/messages` does not read `./CLAUDE.md` automatically. **C/D:** Neither `claude.ai` Projects nor `stream=True` gives `/v1/messages` server-side session memory."
+            "B": "`/v1/messages` does not read `./CLAUDE.md` automatically, even when `ANTHROPIC_MODEL` is set.",
+            "C": "`claude.ai` Projects and `/v1/messages` do not share a server-side session store; `/v1/messages` is stateless.",
+            "D": "Enabling `stream=True` streams response events over SSE but does not turn `/v1/messages` into a stateful server session."
           },
           "examHint": "Raw Messages API = **stateless** (app owns history & instructions)."
         },
@@ -10984,7 +10998,9 @@ window.CCDVF_EXAMS_DATA = {
           "topic": "Domain 6 · Prompt and Context Engineering (Fresh Session Criteria)",
           "whyCorrect": "When switching to an **unrelated** goal after a long session, start a **fresh session (`/clear`)** so old warehouse context cannot cause drift.",
           "whyIncorrect": {
-            "B": "Compaction carries forward warehouse summaries that are irrelevant to Slack formatting. **C/D:** Neither `max_tokens` nor all-caps repetition removes irrelevant prior turns."
+            "B": "Compaction (`/compact`) carries forward summarized warehouse SKU history that is irrelevant to Slack formatting.",
+            "C": "Increasing `max_tokens` to `16000` raises the output token limit without removing irrelevant prior turns from input context.",
+            "D": "Repeating instructions in all caps does not remove irrelevant prior warehouse turns that cause context drift."
           },
           "examHint": "Unrelated new task after long session = **fresh session (`/clear`)**."
         }
