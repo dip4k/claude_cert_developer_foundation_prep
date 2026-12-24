@@ -1,8 +1,8 @@
 # `CCDV-F v1.1` Complete Exam Refresher & Quick Guide
 
-**Claude Certified Developer – Foundations** | Complete Pre-Exam & Mock-Exam Study Reference  
+**Claude Certified Developer – Foundations** | Complete Exam Study &amp; Quick-Reference Guide  
 **70 Items** (`60` Scored + `10` Unscored Pretest) · **120 Min** (~90s/item) · **Passing Score:** `720 / 1,000` · **Effective:** December 7, 2026 (`v1.1`)  
-Prepared by **Deepak Chauhan** ([github.com/dip4k](https://github.com/dip4k)) · Printable PDF: [CCDV-F-Pre-Exam-Refresher-Printable.pdf](./CCDV-F-Pre-Exam-Refresher-Printable.pdf)
+Printable PDF: [CCDV-F-Pre-Exam-Refresher-Printable.pdf](./CCDV-F-Pre-Exam-Refresher-Printable.pdf)
 
 ---
 
@@ -520,4 +520,4 @@ Cross out any option containing the fake flags, legacy SDK imports, or `HTTP 400
 
 ---
 
-Prepared by **Deepak Chauhan** · [github.com/dip4k](https://github.com/dip4k) · Aligned to `CCDV-F v1.1` (Effective December 7, 2026).
+Aligned to `CCDV-F v1.1` (Effective December 7, 2026).
