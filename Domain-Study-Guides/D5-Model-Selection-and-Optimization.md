@@ -77,7 +77,7 @@ A larger context window does **not** make extra tokens free or harmless. Stuffin
 When Claude generates text, it scores every possible next token and selects one. On **non-thinking `4.5` and `4.6` requests**, three sampling parameters control how narrowly or broadly the model chooses:
 - **`temperature` (`0.0` to `1.0`):** Controls how predictable or varied word choice is. Lower values (`0.0`–`0.2`) keep Claude focused on the most likely tokens for extraction and classification, whereas higher values (`0.7`–`1.0`) allow less-likely tokens to win for creative brainstorming. Under the hood, it scales the raw token scores (logits) before softmax normalization.
 - **`top_p` (nucleus sampling) and `top_k`:** Instead of scaling scores, these parameters trim the candidate list. `top_p` keeps only the smallest group of top tokens whose probabilities add up to `p` (for example, `0.9`), while `top_k` caps selection to the top `k` candidates. Adjust **either** `temperature` **or** `top_p`—avoid tuning both simultaneously unless you have a measured evaluation reason.
-- **Incompatible with thinking modes, `4.7+`/`5.x`, and API version `2026-10-21`:** `temperature`, `top_p`, and `top_k` are **incompatible** with thinking modes and all **`4.7+` and `5.x` models** (`4.7`, `4.8`, `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`). API version **`2026-10-21`** removed sampling parameters altogether, so passing them returns **`400 invalid_request_error`**. On `4.7+`/`5.x` models—or whenever thinking is enabled—steer reasoning depth with `output_config.effort`. Enforce predictable formatting with `output_config.format` and prompt/schema constraints instead. When testing sampled outputs in `unittest` or CI, assert on **required output properties** and measure pass rates across repeated trials rather than asserting character-for-character string equality.
+- **Incompatible with thinking modes, `4.7+`/`5.x`, and API version `2026-10-21`:** `temperature`, `top_p`, and `top_k` are rejected with **`400 invalid_request_error`** on thinking modes, all **`4.7+` and `5.x` models**, and API version **`2026-10-21`**. On `4.7+`/`5.x`, steer depth with `output_config.effort`, enforce JSON via `output_config.format`, and assert required properties in `unittest` rather than exact string equality.
 - **Why `temperature=0` Still Has Variance (on non-thinking `4.5`/`4.6`):** Setting `temperature=0` selects the highest-probability token at each step, but **it does not guarantee bitwise determinism**. Parallel Graphics Processing Unit (`GPU`) floating-point reductions are non-associative, and dynamic request batching or Mixture-of-Experts (`MoE`) routing can flip near-tie logits across runs.
   - **When to use `temperature=0`:** Use it on non-thinking `4.5` and `4.6` extraction, classification, and regression evaluations where you want minimal output variance.
   - **When NOT to rely on `temperature=0` alone:** Never rely on `temperature=0` alone for downstream code that requires strict `JSON` schema compliance. Always pair sampling or effort controls with `output_config={"format": ...}` and code-level validation.
@@ -118,7 +118,7 @@ response = client.messages.create(
 
 #### `max_tokens` & Thinking-Token Billing
 `max_tokens` sets the hard upper bound on generated tokens for a single response, up to the model's **`128K`** maximum output cap (note that `128K` output capacity is distinct from the `200K`/`1M` total context window). Two billing and budgeting rules trip up developers most often:
-- **Thinking tokens bill as output tokens:** Internal thinking tokens are billed at the **output token rate** and count toward both your `max_tokens` limit and the `128K` output cap. Because **output tokens cost ~3x–5x input tokens**, high `output_config.effort` or careless `max_tokens` values inflate unit cost. Setting `max_tokens` too tight during thinking can also exhaust the budget before a `text` block is emitted (`stop_reason="max_tokens"`). Even if thinking blocks appear empty in the response because display is omitted, those thinking tokens are still billed; set `thinking={"type": "adaptive", "display": "summarized"}` when you need visible reasoning summaries for debugging.
+- **Thinking tokens bill as output tokens:** Internal thinking tokens bill at the **output token rate** (`~3x–5x` input rate) and count toward `max_tokens` and the `128K` output cap. Too-tight `max_tokens` can trigger `stop_reason="max_tokens"` before any `text` block emits; hidden thinking is still billed, so set `thinking={"type": "adaptive", "display": "summarized"}` when debugging.
 - **Pre-flight budgeting with `client.messages.count_tokens()`:** Before dispatching large or variable-length prompts, call `client.messages.count_tokens()` to measure exact input token counts offline from billing. This lets you detect whether a `claude-haiku-5-5` prompt would cross the `100K` price cliff. It also confirms that a static prefix meets the model's minimum cache floor and reserves enough headroom under `max_tokens` and context limits.
 
 *References: [Models Overview](https://platform.claude.com/docs/en/models/overview) · [Adaptive Thinking & Effort](https://platform.claude.com/docs/en/build-with-claude/thinking)*
@@ -492,6 +492,18 @@ When an exam question asks you to pick a model tier or cut API spend, identify t
 - **Flip 3 (Multi-Turn Growth):** A single-turn cached lookup evolves into a 20-turn coding assistant.
   - 🎯 *Decision:* Static `Tools + System` breakpoints alone will re-bill growing conversation history at `1.0x` on every turn. Add a **rolling breakpoint** on the latest stable turn (and pair with compaction or pruning if history approaches window limits).
 
+### 6.3 Exam-Day Scenario-to-Action Triage
+
+| Exam Scenario Clue | Exact `v1.1` Engineering Direction |
+|---|---|
+| Simple synchronous routing or extraction under `100K` tokens. | Use **`claude-haiku-5-5`** with `output_config.effort="low"`. |
+| Synchronous prompt over `100K` tokens or multi-step agent loop. | Use **`claude-sonnet-5-5`** with layered prompt caching (avoids Haiku `5x` cliff). |
+| Offline bulk job where a 24-hour turnaround is acceptable. | Combine **Message Batches API (`0.5x`)** with layered prompt caching. |
+| Hard architecture synthesis or edge cases where Sonnet fails. | Escalate to **`claude-opus-5-5`** with `output_config.effort="high"`. |
+| `1,500`-token static prompt shows `0` cache hits on `4.5` models. | Check the **cache floor** (`4,096` on `4.5` vs. `512` on `5.2`/`5.5`). |
+| 20-turn chat shows quadratic input token growth despite static cache. | Add a **rolling cache breakpoint** on the latest stable turn. |
+| Model is pinned to a retiring `4.5` ID (`2027-01-22`). | Run **golden-set regression evals** and migrate `budget_tokens` to adaptive thinking + `effort`. |
+
 ---
 
 ## 7. Failure Modes & Troubleshooting
@@ -557,6 +569,21 @@ Even after mastering individual API flags, exam scenarios often pair two similar
 |---|---|---|---|---|
 | **Static Breakpoint** | **Rolling Breakpoint** | A static breakpoint caches `Tools + System` once, whereas a rolling breakpoint advances onto the latest stable turn in multi-turn chat. | The scenario describes a 20-turn session whose input cost grows quadratically. | Use static breakpoints for single-turn prompts, and add a rolling breakpoint for multi-turn conversations. |
 | **`512` Cache Floor** | **`4,096` Cache Floor** | The `512` floor applies to `5.2` and `5.5` models, whereas `4,096` applies to `opus-4-5`, `opus-4-6`, and `haiku-4-5` (`1,024` applies to `sonnet-4-6`, `sonnet-4-8`, and `sonnet-5`; `2,048` applies to `opus-4-7`). | The scenario gives an exact model ID and a `1,500`-token static prompt with `0` cache hits. | Remember the four cache floors: `512` for `5.5`, `1,024` for Sonnet `4.6`/`5`, `2,048` for Opus `4.7`, and `4,096` for `4.5`. |
+
+### 8.1 4-Step MCQ Decision Process
+
+1. **Identify the binding constraint:** Check for latency `SLA` (`< 5s` vs. `24h` batch), prompt length (`<= 100K` vs. `> 100K`), or accuracy floor.
+2. **Isolate the dominant cost driver:** Inspect whether uncached static prefixes, growing multi-turn history, excessive thinking effort, or oversized tier selection drives spend.
+3. **Select the targeted optimization:** Apply layered/rolling cache breakpoints, `output_config.effort`, Message Batches (`0.5x`), or tier routing (`Haiku`/`Sonnet`/`Opus`).
+4. **Verify release and cache invariants:** Confirm the prefix meets the model's exact token floor (`512` / `1,024` / `2,048` / `4,096`) and gate any model upgrade with golden regression evals.
+
+### 8.2 Common Mistakes That Cost Marks
+
+1. **Batch API is not for synchronous `SLA`s:** Never pick Message Batches when a user-facing endpoint requires sub-5-second responses.
+2. **Cache breakpoints fail silently below the model's token floor:** A `1,500`-token prefix caches on `5.5` (`512` floor) but misses completely on `haiku-4-5` (`4,096` floor).
+3. **Static breakpoints do not cache growing chat turns:** Multi-turn sessions need a rolling breakpoint on the latest stable turn.
+4. **Deprecated `thinking.budget_tokens` should be migrated:** On `4.6+` and `5.x`, use `thinking={"type": "adaptive"}` paired with `output_config.effort`.
+5. **Never swap model tiers in production without regression evals:** Behavior shifts across releases must be measured against your golden evaluation suite first.
 
 ---
 

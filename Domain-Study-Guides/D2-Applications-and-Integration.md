@@ -297,7 +297,10 @@ The official Python SDK (`anthropic>=2.14.0`) defaults to **`max_retries=2`** an
 
 ([Rate Limits](https://platform.claude.com/docs/en/api/rate-limits))
 
-**Streaming Event & Terminal-Event Defects:** When debugging degraded streaming code, verify three invariants first. (1) Accumulate all `content_block_delta` chunks until **`message_stop`**. Do not exit on `content_block_stop`, which only closes one block such as `thinking` at `index=0`. (2) For streamed tool arguments (`input_json_delta`), accumulate `partial_json` fragments **by block `index`**. Parse JSON only after that block's **`content_block_stop`** arrives. Never call `json.loads` on every delta chunk, because an early fragment can accidentally parse as incomplete valid JSON. (3) Read `stop_reason` from **`message_delta`**. Treat any mid-stream `event: error` (`overloaded_error`, `529`) as a failed request even after an initial `HTTP 200`. Discard partial buffers instead of saving truncated output.
+**Streaming Event & Terminal-Event Defects:** Check three invariants whenever streaming output truncates or crashes:
+1. **Wait for `message_stop`:** Accumulate `content_block_delta` chunks until `message_stop`, never exiting on `content_block_stop` (which only closes one block such as `thinking` at `index=0`).
+2. **Buffer `input_json_delta` by block `index`:** Concatenate `partial_json` fragments per block `index` and call `json.loads()` only after that block's `content_block_stop` (never per chunk, as early fragments can form incomplete valid JSON).
+3. **Read `message_delta` `stop_reason` and fail on mid-stream errors:** Treat any mid-stream `event: error` (`overloaded_error`, `529`) as a failed request even after an initial `HTTP 200`, and discard partial buffers.
 
 ```python
 # INVALID: stops on content_block_stop (truncates multi-block output) and retries spend caps
@@ -585,6 +588,19 @@ When evaluating an integration question, identify the **binding constraint** fir
 4. **Flip 4 — First-Party API to Vertex AI (`50 MB` PDF):**
    *If* a workflow sending `50 MB` inline PDFs moves from the first-party Anthropic API to Google Vertex AI, **split or pre-extract the PDF**. Vertex enforces a **`32 MB` / `100` visual page** ceiling and does not support the `500 MB` Files API.
 
+### Exam-Day Scenario-to-Action Triage
+
+| Exam Scenario Clue | Exact `v1.1` Engineering Direction |
+|---|---|
+| Overnight `80,000`-doc job with no `ZDR` requirement. | Use the **Message Batches API** for a `50%` token cost discount. |
+| Bulk job has a strict Zero Data Retention (`ZDR`) contract. | Stay on the **Realtime Messages API** with rate-paced concurrency (Batches retain 29 days). |
+| Stream exits early after the first text or `thinking` block. | Treat **`message_stop`** (not `content_block_stop`) as terminal and read `message_delta` `stop_reason`. |
+| `stop_reason == "tool_use"` returned instead of `"end_turn"`. | Execute all requested `tool_use` blocks and send a new `user` turn with `tool_result` blocks. |
+| `HTTP 429` JSON body shows `enforced_spend_limit_reached`. | **Halt and alert immediately**; do not retry a hard billing stop. |
+| Transient `429` rate limit or `529` overloaded error. | Retry with **exponential backoff and jitter** (respecting `Retry-After` if present). |
+| `50 MB` PDF needs ingestion on Bedrock, Vertex, or Foundry. | **Split or pre-extract** the PDF (`32 MB` / `100` visual page limit; `files-api-2025-04-14` is `1P`-only). |
+| Need exact `CLAUDE.md` / `settings.json` / `CI` impact across envs. | Audit configuration precedence and **pin model versions** before promoting changes. |
+
 When those architectural boundaries are misconfigured or violated at runtime, they surface as predictable HTTP and streaming failure modes.
 
 ---
@@ -666,6 +682,22 @@ To make sure you do not fall for look-alike exam distractors on those failure mo
 | **Transient `429` (`RPM`/`ITPM`/`OTPM`)** | **`429` `enforced_spend_limit_reached`** | Transient `429` clears after backoff; `enforced_spend_limit_reached` is a hard billing stop that never clears on retry. | Check whether the `429` JSON error body cites `enforced_spend_limit_reached` rather than `rate_limit_error`. | Retry rate-limit errors with jittered backoff, but halt and alert immediately on a spend limit. |
 
 For additional Domain 2 look-alikes (`Batches vs. ZDR`, `First-Party Files API vs. Bedrock/Vertex/Foundry`, and `output_config={"format": ...}` vs. `output_format=`), see [Exam Distractors & Look-Alikes — Domain 2](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-2-applications--integration-20).
+
+### 8.1 4-Step MCQ Decision Process
+
+1. **Identify the layer:** Determine whether the issue is request mechanics (`stop_reason`, `tool_use`, Batches), application boundaries/config, or resilience (streaming, retries, Files API).
+2. **Check the binding constraint:** Look for `< 5s` latency, `ZDR` compliance, `32 MB` / `100`-page cloud limits, or non-retryable error classes.
+3. **Select the documented API fix:** Handle `message_stop` as terminal, distinguish transient `429`/`529` from `enforced_spend_limit_reached` or `400`, and respect `1P` vs. cloud Files API parity.
+4. **Verify end-to-end loop integrity:** Confirm `tool_result` blocks match `tool_use` IDs and configuration changes are pinned across `dev`, `staging`, and `CI`.
+
+### 8.2 Common Mistakes That Cost Marks
+
+1. **`content_block_stop` is not the end of the stream:** Always wait for `message_stop` and inspect `message_delta` `stop_reason`.
+2. **Message Batches are incompatible with `ZDR`:** Batches retain results for 29 days, so `ZDR` workloads must use the Realtime Messages API.
+3. **Not every `HTTP 429` should be retried:** `enforced_spend_limit_reached` is a hard billing stop that fails on every retry.
+4. **The Files API (`files-api-2025-04-14`) is first-party only:** Bedrock, Vertex AI, and Foundry reject `file_id` references or enforce the `32 MB` / `100`-page inline limit.
+5. **Every `tool_use` block requires a matching `tool_result`:** Returning partial assistant text when `stop_reason == "tool_use"` leaves the turn incomplete.
+6. **Configuration changes affect `SDLC` environments differently:** Pin model IDs and test `settings.json` / `CLAUDE.md` changes in `CI` before rollout.
 
 Now test your recall on these mechanics and edge cases before checking the answer key.
 

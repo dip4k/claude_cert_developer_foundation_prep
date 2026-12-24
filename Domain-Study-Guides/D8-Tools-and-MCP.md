@@ -452,6 +452,18 @@ Now that you have implemented both custom tools and `MCPServer` integrations in 
 - **Flip 3 (Large Tool Catalog):** A specialist agent grows from 4 tools to 45 overlapping tools and begins picking the wrong tool.
   - 🎯 *Decision:* Split into focused specialists with **4–5 tools each**, or enable **`tool_search`** (`tool_search_tool_regex_20251119` / `_bm25_20251119`) instead of stuffing all 45 schemas into every request.
 
+### 6.3 Exam-Day Scenario-to-Action Triage
+
+| Exam Scenario Clue | Exact `v1.1` Engineering Direction |
+|---|---|
+| `get_order_status` receives a customer name instead of `order_id`. | Revise the **tool description** with exact format/examples, ask when missing, and return structured errors. |
+| Search query finds 0 matching rows and Claude retries 5 times. | Return **`isError: false`** with `count: 0` (empty set is a valid query, not an error). |
+| Tool returns 10,000 raw database columns and bloats context. | Apply **response shaping** so the tool returns only minimal, actionable fields. |
+| Portable 6-step review checklist with no external I/O. | Choose a **Skill (`SKILL.md`)** rather than building a custom tool or MCP server. |
+| Local developer CLI/IDE tool on one workstation. | Choose an **`MCPServer` (`stdio`)** configured in `.mcp.json` or `~/.claude.json`. |
+| Shared company-wide Jira/CRM service for multiple apps. | Choose a **Streamable HTTP `MCPServer`** with **OAuth 2.1** and **`Origin` validation**. |
+| Agent has 45 overlapping tools and picks the wrong one. | Split into **4–5-tool specialists** or enable **`tool_search`**. |
+
 Even with the right mechanism selected, small schema or transport mistakes can cause infinite retries, HTTP `400` errors, or security gaps—let us look at how to diagnose them quickly.
 
 ---
@@ -500,6 +512,21 @@ Once you can spot those failure modes in logs and payloads, review the side-by-s
 | **Valid Empty Set** | **Structured Recovery Error** | A query returning zero matching rows succeeds with `isError: false` and `count: 0`, whereas invalid input or a transient outage fails with `isError: true` and an error category. | The scenario shows Claude retrying a search five times when no matching records exist. | Returning zero matching records is still a successful query, so always set `isError: false`. |
 
 For additional Domain 8 look-alike pairs (`isError` vs. `is_error`, `MCPServer` vs. `FastMCP`, Capability Mechanism Selection, and `ToolAnnotations` vs. `PreToolUse`), see [Exam Distractors & Look-Alikes](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-8-tools--mcp-10). For `.mcp.json` vs. `~/.claude.json` scoping, see [Domain 3: Claude Code](./D3-Claude-Code.md).
+
+### 8.1 4-Step MCQ Decision Process
+
+1. **Identify the question type:** Determine whether the scenario asks about **tool design/response shaping**, **MCP transport/auth**, or **capability mechanism selection** (built-in tool vs. custom tool vs. Skill vs. MCP server).
+2. **Check ownership and runtime location:** Ask where the capability must live (in-app, local workstation, or shared remote service) and who maintains it.
+3. **Select the matching design or transport:** Use response shaping for lean payloads, `isError: false` for valid empty sets, `stdio` for local subprocesses, and Streamable HTTP + OAuth 2.1 for remote multi-user servers.
+4. **Verify discovery and safety:** Confirm tool descriptions clarify required formats, catalogs stay lean (`4–5` tools or `tool_search`), and mutating tools require approval or `PreToolUse` gates.
+
+### 8.2 Common Mistakes That Cost Marks
+
+1. **Zero matching records is not an error:** Returning `isError: true` on an empty search result triggers unnecessary retry loops.
+2. **Do not return raw database dumps to the model:** Shape tool responses to minimal, actionable fields so context stays clean.
+3. **Do not build an MCP server for pure prompt guidance:** A portable checklist with no external I/O belongs in a `SKILL.md` file.
+4. **Remote HTTP MCP servers require OAuth 2.1 and `Origin` checks:** `stdio` is for local subprocesses, whereas multi-user HTTP endpoints need proper authentication and origin validation.
+5. **More tools do not improve accuracy:** Stuffing 40+ overlapping tool schemas into one context degrades selection; split into focused specialists or use `tool_search`.
 
 To lock these distinctions into memory, test yourself on the active recall drills and teach-back prompts below before checking the answer key.
 

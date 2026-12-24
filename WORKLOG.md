@@ -2,6 +2,11 @@
 
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
+## 2026-12-25 — Pedagogical & Exam-Triage Enhancements Across `D1`–`D8`
+- Benchmarked `Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md` against an external Domain 6 study summary to identify high-yield pedagogical gaps while preserving `v1.1` Anthropic API/SDK precision.
+- Enhanced `D6` with observable context-rot symptoms, concrete weak-vs-better prompt rewrites, a shot-selection table (`Zero-shot`/`One-shot`/`Few-shot`), a 4-layer output guarantee comparison table, and explicit conflicting-source cross-references.
+- Applied the standardized **Exam-Day Scenario-to-Action Triage** table (Section 6), **4-Step MCQ Decision Process** (`8.1`), and **Common Mistakes That Cost Marks** (`8.2`) across all 8 Domain Study Guides (`D1`–`D8`), and rebuilt `docs/wiki-data.js`.
+
 ## 2026-12-24 — Mermaid Diagram Frontmatter & Study Wiki (`docs/`) Rendering Fix
 - Removed invalid/removed top-level `htmlLabels: false` from `config:` YAML frontmatter across all `31` `flowchart` Mermaid blocks in `23` Markdown files (and updated `AGENTS.md` and `ccdvf-authoring` skill docs).
 - Fixed script load ordering in `docs/index.html` (`defer` on `app.js` matching `mermaid@11`) so `window.mermaid` is ready before initialization, and added concurrency-guarded per-diagram rendering in `docs/app.js` so one diagram error cannot block others on the same page.

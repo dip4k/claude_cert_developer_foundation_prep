@@ -160,8 +160,8 @@ Before any tool executes, the SDK evaluates **Stage-1 tool filtering and `PreToo
 1. **Hook Lifecycle Events, Matching, and Fail-Closed Priority:**
    - **Three case-sensitive lifecycle events:** `PreToolUse` runs *before* a tool executes, so you can inspect, rewrite, or block the call. `PostToolUse` runs *after* the tool returns, letting you redact secrets or trim bloated output before Claude sees it. `Stop` runs when Claude tries to finish its turn, letting you force another turn if required checks such as running tests are missing.
    - **Tool-name-only matching:** `HookMatcher(matcher=..., hooks=[...])` matches **tool names only** using exact names or regular expressions (for example, `"run_sql"` or `"Bash|Edit"`). It does *not* match against file paths or command arguments. Whenever your policy depends on *what* the tool is about to touch—such as a file path or a Structured Query Language (`SQL`) query—read `input_data.get("tool_input", {})` inside your callback function.
-   - **Parallel execution and decision priority:** When multiple hooks match the same tool call, the SDK runs them in parallel and resolves conflicting decisions using strict precedence: **`deny` > `defer` > `ask` > `allow`**. Specifically, **`deny`** blocks the tool call immediately, while **`defer`** lets other hooks or `permission_mode` decide. **`ask`** requires explicit human confirmation before running. **`allow`** approves the call unless a higher-priority hook blocks or escalates it.
-   - **Fail-open vs. fail-closed (`on_failure="block"`):** What happens if the hook itself crashes, throws an exception, or times out instead of returning a decision? Under **fail-open** (the default for convenience hooks), the SDK logs a warning and lets the tool run anyway. That suits non-critical helpers like formatting or Slack notifications, where a broken script should not halt work. Under **fail-closed** (`on_failure="block"`), any hook exception or timeout blocks the tool call immediately as if it returned `"deny"`. Always set `on_failure="block"` on safety-critical matchers (such as blocking `DROP TABLE`, `git push` before tests, or path traversal) so a buggy or timed-out check never silently lets a dangerous action execute.
+   - **Parallel execution & priority (`deny` > `defer` > `ask` > `allow`):** Matching hooks run in parallel. `deny` blocks immediately; `defer` lets other hooks or `permission_mode` decide; `ask` prompts a human; `allow` approves unless a higher-priority hook overrides it.
+   - **Fail-open vs. fail-closed (`on_failure="block"`):** By default, a crashing or timed-out hook **fails open** (logs a warning and allows the tool), which suits non-critical formatters or notifications. Set **`on_failure="block"`** on safety matchers (such as `DROP TABLE`, `git push`, or path traversal) so any hook crash or timeout immediately **denies** the tool call.
 
 ```python
 # INVALID: Stop's {"decision": "block"} shape in PreToolUse (wrong schema) + missing on_failure="block" (fails open)
@@ -206,9 +206,9 @@ When choosing between the **Raw Messages API (`anthropic`)** and **`claude-agent
 #### Flat Subagent Isolation & Parallel Spawning
 - **Why subagents start with empty memory (`[]`):** Subagents do *not* inherit the coordinator's chat history, which prevents noisy file dumps or unrelated logs from polluting their reasoning—or leaking back into the coordinator. Because their memory starts empty, you must pass every required file path, constraint, and goal explicitly in the subagent task prompt.
 - **Flat hub-and-spoke topology & parallel dispatch:** Keep topology flat (coordinator -> worker subagents -> coordinator, never mesh subagent-to-subagent chatter) and emit multiple `Agent` tool calls in **one coordinator turn** when subtasks are independent.
-- **Single-agent vs. multi-agent trade-off:** Do *not* reach for multi-agent orchestration by default. A **single agent with focused tools** beats multi-agent whenever subtasks are sequential, share tight working state, or fit easily in context (such as a single 4,000-token contract). Splitting tightly coupled steps across six subagents multiplies token cost and latency. It also introduces cross-section contradictions from handoffs. Reserve subagents for noisy exploration or genuinely independent parallel workstreams.
-- **Resuming a subagent by `agent ID`:** Each fresh subagent invocation starts with empty memory and returns only its final message to the parent. Suppose a follow-up question targets detail the subagent already read, such as item 14 of a 300-page data-room index. **Resume the original subagent by its `agent ID`** within the same session. It keeps its earlier history instead of re-reading all 300 pages.
-- **Surviving `compact_boundary` events:** In long-running Agent SDK sessions, automatic compaction replaces older messages with a summary at a `compact_boundary` stream event, which can drop a standing rule placed only in the first user prompt. Put persistent repository rules in project-root `CLAUDE.md` (which reloads after compaction when `setting_sources` includes `"project"`) and back critical prohibitions with a `PreToolUse` hook or deny rule (see [Domain 3: Claude Code](./D3-Claude-Code.md) for `CLAUDE.md` and `settings.json` precedence).
+- **Single-agent vs. multi-agent trade-off:** Prefer a **single agent with focused tools** for sequential tasks or tight shared state (such as a single 4,000-token contract); splitting coupled steps across six subagents multiplies token cost and introduces handoff contradictions. Reserve subagents for noisy exploration or independent parallel workstreams.
+- **Resuming a subagent by `agent ID`:** Fresh subagent calls start with empty memory (`[]`). When a follow-up targets details a subagent already read (such as item 14 of a 300-page index), **resume that subagent by its `agent ID`** so it reuses its existing history instead of re-reading all 300 pages.
+- **Surviving `compact_boundary` events:** Automatic compaction replaces older history at `compact_boundary`, dropping standing rules placed only in turn 1. Put persistent rules in project-root `CLAUDE.md` (reloaded when `setting_sources` includes `"project"`) and enforce hard blocks with a `PreToolUse` hook or deny rule ([Domain 3](./D3-Claude-Code.md)).
 - 🔍 **Diagnostic rule:** If a final report misses an entire topic while every individual subagent's own output is accurate, the bug is in the **coordinator's decomposition or synthesis**, not the subagents.
 
 ```python
@@ -559,6 +559,18 @@ On an exam scenario, spot the **binding constraint** first, because one requirem
 5. **Flip 5 — Single-Turn One-Shot to Multi-Turn Guarded Session:**
    *If* a one-shot script built with `query()` suddenly requires interactive user clarifications and `PreToolUse` compliance hooks, **flip from `query()` to `ClaudeSDKClient`**.
 
+### Exam-Day Scenario-to-Action Triage
+
+| Exam Scenario Clue | Exact `v1.1` Engineering Direction |
+|---|---|
+| Fixed, predictable steps with strict auditability and `SLA` targets. | Use a **code-driven Workflow** (Prompt Chaining, Routing, or Parallelization). |
+| Unknown number of files or subtasks discovered at runtime. | Use **Orchestrator-Workers** with isolated subagent contexts. |
+| Deployment targets Vertex AI, Microsoft Foundry, or an air-gapped `VPC`. | Choose **self-hosted `claude-agent-sdk`** instead of Claude Managed Agents. |
+| Compliance rule must block a destructive tool call every time. | Enforce it deterministically with a **`PreToolUse` hook** (`permissionDecision="deny"` or `"ask"`). |
+| Standing rule in turn 1 is forgotten after `compact_boundary`. | Move the standing rule into **project-root `CLAUDE.md`** (reloads after compaction). |
+| Multi-turn session needs hooks, custom in-process tools, or state. | Use **`ClaudeSDKClient`** instead of stateless `query()`. |
+| Agent retries the same failing tool call indefinitely. | Add **bounded `max_turns`**, explicit termination criteria, and structured error feedback. |
+
 ---
 
 ## 7. Failure Modes & Troubleshooting
@@ -621,6 +633,22 @@ Many of these troubleshooting traps stem from subtle boundary confusions between
 | **`PreToolUse` return** | **`Stop` return** | `PreToolUse` uses `hookSpecificOutput.permissionDecision` (`"allow"`/`"deny"`/`"ask"`/`"defer"`); `Stop` uses `{"decision": "block", "reason": ...}` or `{}`. | Check the hook event name in `ClaudeAgentOptions.hooks`. | `PreToolUse` decides with `permissionDecision`, whereas `Stop` blocks completion with `decision: "block"`. |
 
 For additional Domain 1 look-alike pairs (such as Managed Agents vs. self-hosted `claude-agent-sdk` and increasing `max_turns` vs. Subagent Isolation), see [Exam Distractors and Look-Alikes](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-1-agents--workflows-17).
+
+### 8.1 4-Step MCQ Decision Process
+
+1. **Identify the binding constraint:** Check for strict auditability, cloud-platform parity (Vertex/Foundry/`VPC`), unknown subtask count, or irreversible side effects.
+2. **Separate orchestration from enforcement:** Decide whether the failure is a pattern choice (Workflow vs. Orchestrator vs. Bounded Loop) or a missing deterministic guardrail.
+3. **Select the smallest effective fix:** Use `CLAUDE.md` for standing conventions, `PreToolUse` hooks for deterministic blocks, subagent isolation for noisy exploration, and `ClaudeSDKClient` for stateful sessions.
+4. **Verify runtime and termination safety:** Confirm that loops have bounded termination, `compact_boundary` does not erase standing rules, and cloud-deployment parity holds.
+
+### 8.2 Common Mistakes That Cost Marks
+
+1. **Prompting is not deterministic enforcement:** A system-prompt warning cannot replace a `PreToolUse` hook when blocking destructive writes or wire transfers.
+2. **Raising `max_turns` does not cure context pollution:** If noisy exploration fills the window, delegate to isolated subagents instead of extending turns.
+3. **Orchestrator-Workers is not Parallelization:** Pick Orchestrator-Workers when subtasks are discovered dynamically, and Parallelization when branches are fixed upfront.
+4. **Managed Agents is not universal across clouds:** Vertex AI, Microsoft Foundry, and air-gapped `VPC` environments require self-hosted `claude-agent-sdk`.
+5. **`query()` cannot host `PreToolUse` hooks or multi-turn state:** Switch to `ClaudeSDKClient` whenever hooks or interactive state are required.
+6. **Turn-1 user rules do not survive compaction:** Standing exclusions belong in `CLAUDE.md` and hard blocks belong in deny rules or hooks.
 
 ---
 

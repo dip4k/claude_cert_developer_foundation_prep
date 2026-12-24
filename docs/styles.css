@@ -989,6 +989,7 @@ strong, b {
   font-weight: 550;
 }
 .wiki-toc-list li.toc-h3 { padding-left: 0.7rem; }
+.wiki-toc-list li.toc-h4 { padding-left: 1.35rem; font-size: 0.78rem; opacity: 0.88; }
 
 .wiki-body h1[id],
 .wiki-body h2[id],

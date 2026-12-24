@@ -199,7 +199,7 @@ Choosing the wrong extension mechanism wastes context tokens or fails to enforce
 | **Slash Command** | Defined in `.claude/commands/*.md`. | Requires explicit `/command` invocation by the developer and supports `$ARGUMENTS`. | Best suited for repeatable user-triggered prompt shortcuts (for example, `/release-notes`). |
 
 Three extension nuances appear frequently on the exam:
-- **Forked & Human-Only Skills (`context: fork`, `disable-model-invocation: true`):** By default, a `SKILL.md` runs in your active conversation context and can be auto-triggered by Claude when its description matches. Adding `context: fork` executes the skill inside an isolated subagent context. Setting `disable-model-invocation: true` prevents Claude from starting a side-effecting workflow, such as a production release, on its own initiative. Engineers must invoke it explicitly via its slash command, and its body stays out of context until invoked.
+- **Forked & Human-Only Skills (`context: fork`, `disable-model-invocation: true`):** By default, a `SKILL.md` runs in your active conversation context and can be auto-triggered by Claude. Add `context: fork` to run it in an isolated subagent context, or set `disable-model-invocation: true` (for example, on a `/prod-deploy` skill) so only engineers can invoke it manually.
 - **Path-Scoped Monorepo Rules (`.claude/rules/*.md`):** Place `paths:` glob frontmatter (such as `paths: ["**/*.test.ts"]`) in a single rules file. It loads automatically across all matching packages whenever Claude reads or edits a matching file. It stays out of context otherwise, which avoids duplicate per-package `CLAUDE.md` files.
 - **Subagent Context Isolation (`.claude/agents/*.md`):** Subagents start with a fresh context window and obey their own `tools`, `model`, and `permissionMode` frontmatter. They return only a concise final summary to the parent agent. This makes them ideal for read-only security audits or broad repository searches.
 - **Slash Commands with `$ARGUMENTS` (`.claude/commands/*.md`):** Unlike Skills (which Claude can auto-trigger when relevant), Slash Commands are explicitly invoked by the developer (such as `/release-notes v2.4.0`), substituting everything typed after the command name into `$ARGUMENTS`.
@@ -490,6 +490,18 @@ For the full comparison of all six extension mechanisms (**Hook**, **Rules File*
 4. **Flip 4 — Single-Repo Rules to Multi-Repo Toolkit:**
    Suppose three Skills, two Hooks, and an `.mcp.json` must stay synchronized across 15 microservice repositories. **Package them as a versioned Plugin** (`.claude-plugin/plugin.json`) instead of copy-pasting files into each repo.
 
+### Exam-Day Scenario-to-Action Triage
+
+| Exam Scenario Clue | Exact `v1.1` Engineering Direction |
+|---|---|
+| Unattended `CI` job on a shared runner with a strict allowlist. | Use **`dontAsk`** paired with an explicit `allow` list in `.claude/settings.json`. |
+| Parallel feature and bugfix work in the same Git repo. | Launch separate sessions with **`--worktree` (`-w`)** for isolated working trees. |
+| Switching to an unrelated task in the same terminal. | Run **`/clear`** (not `/compact`) so old context does not bias the new task. |
+| Team-wide build/test conventions vs. personal local notes. | Commit **`./CLAUDE.md`** for the team; keep personal notes in **`./CLAUDE.local.md`**. |
+| User global preferences/hooks vs. user-scoped `MCP` servers. | Put preferences/hooks in **`~/.claude/settings.json`** and user `MCP` state in **`~/.claude.json`**. |
+| Rule must block a dangerous command deterministically. | Use a **`PreToolUse` hook** (exit `2` blocks execution), not just `CLAUDE.md` prose. |
+| Bundle Skills, Hooks, Commands, and `.mcp.json` across 15 repos. | Package and distribute as a **versioned Plugin** (`.claude-plugin/plugin.json`). |
+
 ---
 
 ## 7. Failure Modes & Troubleshooting
@@ -535,6 +547,21 @@ For core Domain 3 look-alikes (`/clear` vs. `/compact`, `dontAsk` vs. `bypassPer
 | **`~/.claude/settings.json`** | **`~/.claude.json`** | `~/.claude/settings.json` holds user global preferences, permissions, and hooks; `~/.claude.json` holds internal CLI state, auth, and user or local `MCP` servers. | Look for *"global permissions/hooks"* (`settings.json`) versus *"user-scoped `MCP` server or auth state"* (`~/.claude.json`). | Store user preferences and hooks in `settings.json`, and keep internal state and user-scoped `MCP` servers in `.claude.json`. |
 | **`./CLAUDE.md`** | **`./CLAUDE.local.md`** | `./CLAUDE.md` is committed and shared with the team; `./CLAUDE.local.md` is gitignored for personal repo-specific notes. | Look for *"team build/test conventions"* (`CLAUDE.md`) versus *"personal local ports or private notes"* (`CLAUDE.local.md`). | Commit `CLAUDE.md` for the whole team, and keep personal machine-specific notes in `CLAUDE.local.md`. |
 | **Slash Command** | **Plugin** | Slash Command (`.claude/commands/*.md`) is a single repo-local `/shortcut`; Plugin (`.claude-plugin/plugin.json`) packages skills, hooks, commands, and `.mcp.json` across repos. | Look for *"distribute across 12 team repos"* to identify a Plugin. | Use a Slash Command for a single repo-local shortcut, and use a Plugin to distribute a versioned bundle across repositories. |
+
+### 8.1 4-Step MCQ Decision Process
+
+1. **Identify the domain focus:** Decide whether the question tests interactive/headless **operation** (surfaces, permissions, `CLAUDE.md` precedence) or **customization/extension** (Skill, Hook, Rules, Subagent, Slash Command, Plugin).
+2. **Check determinism and scope:** Ask if the rule must execute deterministically in code (Hook) and whether the workflow is personal, single-repo, or multi-repo (Plugin).
+3. **Select the matching mechanism:** Pick `dontAsk` + allowlist for shared `CI`, `/clear` for unrelated task switches, `--worktree` for parallel branches, and the right config file scope.
+4. **Verify packaging and precedence:** Confirm that managed/project/local precedence and plugin bundling match the team distribution requirement.
+
+### 8.2 Common Mistakes That Cost Marks
+
+1. **`bypassPermissions` is unsafe on shared `CI` runners:** Use `dontAsk` with an explicit `allow` list whenever an unattended runner is not a disposable sandbox.
+2. **`CLAUDE.md` is guidance, not a hard security gate:** Use a `PreToolUse` hook (exit `2`) when an action must never execute.
+3. **`/compact` is for continuing the same task, not switching tasks:** Run `/clear` before starting an unrelated task so stale assumptions do not leak.
+4. **`~/.claude/settings.json` and `~/.claude.json` serve different roles:** Global preferences and hooks live in `settings.json`, while auth and user-scoped `MCP` configs live in `~/.claude.json`.
+5. **Copy-pasting `.claude/` files across 15 repos creates drift:** Package shared Skills, Hooks, Commands, and `.mcp.json` into a versioned Plugin.
 
 ---
 

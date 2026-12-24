@@ -181,6 +181,9 @@
     const lines = String(mdText || "").replace(/\r\n/g, "\n").split("\n");
     const html = [];
     let i = 0;
+    let h2Count = 0;
+    let h3Count = 0;
+    let h4Count = 0;
 
     while (i < lines.length) {
       const line = lines[i];
@@ -292,10 +295,47 @@
         const level = Math.min(hMatch[1].length, 6);
         const rawHeading = hMatch[2].trim();
         const id = slugify(rawHeading);
-        if (tocOut && (level === 2 || level === 3)) {
-          tocOut.push({ level, id, text: rawHeading.replace(/`/g, "") });
+        let displayHeading = rawHeading;
+        if (tocOut) {
+          const numMatch = rawHeading.match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.)?\s+/);
+          if (level === 2) {
+            h2Count = numMatch ? Number(numMatch[1]) : h2Count + 1;
+            h3Count = 0;
+            h4Count = 0;
+          } else if (level === 3) {
+            if (numMatch) {
+              if (numMatch[2]) {
+                h2Count = Number(numMatch[1]);
+                h3Count = Number(numMatch[2]);
+              } else {
+                h3Count = Number(numMatch[1]);
+              }
+            } else {
+              h3Count += 1;
+              if (h2Count > 0) {
+                displayHeading = `${h2Count}.${h3Count} ${rawHeading}`;
+              }
+            }
+            h4Count = 0;
+          } else if (level === 4) {
+            if (numMatch && numMatch[3]) {
+              h2Count = Number(numMatch[1]);
+              h3Count = Number(numMatch[2]);
+              h4Count = Number(numMatch[3]);
+            } else if (!numMatch) {
+              h4Count += 1;
+              if (h2Count > 0 && h3Count > 0) {
+                displayHeading = `${h2Count}.${h3Count}.${h4Count} ${rawHeading}`;
+              } else if (h2Count > 0) {
+                displayHeading = `${h2Count}.${h4Count} ${rawHeading}`;
+              }
+            }
+          }
+          if (level >= 2 && level <= 4) {
+            tocOut.push({ level, id, text: displayHeading.replace(/`/g, "") });
+          }
         }
-        html.push(`<h${level} id="${escapeHtml(id)}">${renderInline(rawHeading, basePath)}</h${level}>`);
+        html.push(`<h${level} id="${escapeHtml(id)}">${renderInline(displayHeading, basePath)}</h${level}>`);
         i += 1;
         continue;
       }
@@ -338,26 +378,43 @@
 
       if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
         const ordered = /^\d+\.\s+/.test(trimmed);
+        const startMatch = ordered ? trimmed.match(/^(\d+)\.\s+/) : null;
+        const startNum = startMatch ? Number(startMatch[1]) : 1;
         const tag = ordered ? "ol" : "ul";
         const rawItems = [];
         while (
           i < lines.length &&
           (ordered ? /^\d+\.\s+/.test(lines[i].trim()) : /^[-*]\s+/.test(lines[i].trim()))
         ) {
-          rawItems.push(lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, ""));
+          const itemText = lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, "");
+          const subBullets = [];
           i += 1;
+          while (i < lines.length && /^\s{2,}[-*]\s+/.test(lines[i])) {
+            subBullets.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+            i += 1;
+          }
+          rawItems.push({ text: itemText, subBullets });
         }
         const paramPattern = /^(?:\*\*`([^`]+)`(?::)?\*\*|`([^`]+)`)(?::)?\s+(.+)$/;
-        if (!ordered && rawItems.length >= 2 && rawItems.every((it) => paramPattern.test(it))) {
+        if (!ordered && rawItems.length >= 2 && rawItems.every((it) => !it.subBullets.length && paramPattern.test(it.text))) {
           const rows = rawItems.map((it) => {
-            const m = it.match(paramPattern);
+            const m = it.text.match(paramPattern);
             const term = m[1] || m[2];
             const desc = m[3];
             return `<div class="param-row"><div class="param-name"><code>${escapeHtml(term)}</code></div><div class="param-desc">${renderInline(desc, basePath)}</div></div>`;
           });
           html.push(`<div class="param-list">${rows.join("")}</div>`);
         } else {
-          html.push(`<${tag}>${rawItems.map((it) => `<li>${renderInline(it, basePath)}</li>`).join("")}</${tag}>`);
+          const startAttr = ordered && startNum !== 1 ? ` start="${startNum}"` : "";
+          const listHtml = rawItems
+            .map((it) => {
+              const nested = it.subBullets.length
+                ? `<ul>${it.subBullets.map((sb) => `<li>${renderInline(sb, basePath)}</li>`).join("")}</ul>`
+                : "";
+              return `<li>${renderInline(it.text, basePath)}${nested}</li>`;
+            })
+            .join("");
+          html.push(`<${tag}${startAttr}>${listHtml}</${tag}>`);
         }
         continue;
       }

@@ -379,6 +379,17 @@ When a security scenario changes—such as adding a write tool or discovering an
 - **Flip 3 (Jailbreak on Output):** Users attempt to jailbreak a customer-facing bot into leaking internal policies or customer PII.
   - 🎯 *Decision:* Never place secrets or raw cross-tenant PII in the prompt context, enforce tenant filtering *before* retrieval, and add a deterministic **post-generation output filter / PII redactor** in code.
 
+### 6.3 Exam-Day Scenario-to-Action Triage
+
+| Exam Scenario Clue | Exact `v1.1` Engineering Direction |
+|---|---|
+| Untrusted PDF, email, or web page may contain indirect injection. | Isolate reading in a **tool-less quarantine subagent (`tools=[]`)** plus escaped XML tags. |
+| Agent gains a write tool (`send_email`, `update_ticket`, DB delete). | Gate execution with a **`PreToolUse` hook** (`on_failure="block"` / exit `2`) and backend `RBAC`. |
+| Web or mobile client embeds an Anthropic API key. | Move calls behind a **server-side API proxy** and rotate the exposed key immediately. |
+| Staging key is committed to a public repository. | **Revoke and rotate the exposed key**, audit usage logs, and verify `dev`/`staging`/`prod` workspace isolation. |
+| Multi-tenant RAG bot risks leaking another customer's records. | Enforce **tenant `ACL` filtering before retrieval** and add post-generation PII redaction. |
+| Service needs routine inference keys vs. org-wide key management. | Use **workspace-scoped keys** for services and restrict **admin keys** to privileged automation. |
+
 ---
 
 ## 7. Failure Modes & Troubleshooting
@@ -431,6 +442,21 @@ Once you can diagnose these production incidents from traces and logs, the next 
 | **Direct Injection** | **Indirect Injection** | Direct injection happens when a user types an attack in chat, whereas indirect injection hides inside retrieved PDF, web, or database data. | The scenario mentions a poisoned email, web page, or support ticket. | Direct injection comes from the user's own prompt, whereas indirect injection hides inside external data the agent reads. |
 
 For the remaining Domain 7 look-alike pairs (`Prompt Warning` vs. `Quarantine + PreToolUse`, `Exit Code 1` vs. `Exit Code 2`, and `Workspace-Scoped Key` vs. `Admin Key`), review [Exam Distractors & Look-Alikes — Domain 7](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md#domain-7-security--safety-8).
+
+### 8.1 4-Step MCQ Decision Process
+
+1. **Identify the threat surface:** Decide whether the risk is **untrusted input/injection**, **destructive tool execution**, or **API key/credential exposure**.
+2. **Assume the model can be tricked:** Treat prompt-level warnings and XML delimiters as helpful layers, never as sole security boundaries.
+3. **Select layered deterministic controls:** Pair tool-less quarantine (`tools=[]`) with `PreToolUse` hooks, backend `RBAC`, pre-retrieval `ACL` filtering, and server-side proxies.
+4. **Verify least privilege and blast radius:** Confirm workspace-scoped keys are separated by environment (`dev`/`staging`/`prod`) and exposed keys are revoked immediately.
+
+### 8.2 Common Mistakes That Cost Marks
+
+1. **System prompts are not security boundaries:** Adversarial text in a ticket or web page can still hijack model behavior unless enforced deterministically in code.
+2. **Tool-less quarantine (`tools=[]`) beats inline reading for untrusted docs:** Do not give the same context both untrusted external content and privileged write tools.
+3. **Exit code `1` is not exit code `2` in hooks:** Know which exit code/decision actually blocks execution (`exit 2` / `"deny"`) rather than logging a non-blocking warning.
+4. **Client-side API keys are always a vulnerability:** Web and mobile apps must route requests through a server-side proxy.
+5. **Deleting a Git commit does not secure an exposed key:** Always revoke and rotate the compromised key and audit usage logs.
 
 Use these distinctions to test your recall without looking at your notes, before running a final readiness check against the Domain 7 mastery checklist.
 

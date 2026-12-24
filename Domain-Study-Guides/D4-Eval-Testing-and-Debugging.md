@@ -418,6 +418,19 @@ With the concrete Python patterns and trace-inspection steps in place, use the d
 4. **Flip 4 — Hallucination With `retrieved_chunks == []`:**
    *If* a `RAG` trace shows fabricated answers while `retrieved_chunks == []`, **do not tweak the prompt**. Fix the broken retriever or `ACL` filter in the integration layer. Then add a deterministic empty-context guard.
 
+### Exam-Day Scenario-to-Action Triage
+
+| Exam Scenario Clue | Exact `v1.1` Engineering Direction |
+|---|---|
+| Automated single-run workflow requires consistent success. | Gate releases on **`pass^k`** (`p^k`), not `pass@k`. |
+| Coding assistant where a human picks 1 of 5 candidate patches. | Measure headroom with **`pass@k`** (`1 - (1 - p)^k`). |
+| Known-good production behavior must never break on a `PR`. | Add a **Regression Eval** (`~100%` pass gate) to the golden set. |
+| LLM-as-judge disagrees with human reviewers (`κ < 0.70`). | Refine the rubric, add boundary anchors, and **re-calibrate against human labels**. |
+| Pairwise judge favors Option A `78%` of the time. | **Swap A/B order across two passes** (or use independent rubric scoring). |
+| `Format Drift` appears with `stop_reason == "max_tokens"`. | **Increase `max_tokens`** and use structured output; do not rewrite prompt prose first. |
+| Hallucination occurs while `retrieved_chunks == []`. | Fix the **integration-layer retriever / `ACL` filter** and add an empty-context guard. |
+| Exact JSON keys, types, or citation IDs must be verified. | Use a **Tier 1 Deterministic `unittest`** check before any LLM-as-judge. |
+
 ---
 
 ## 7. Failure Modes & Troubleshooting
@@ -491,6 +504,21 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 | **Integration-Layer Bug** | **Model-Output Bug** | An integration bug involves wrong or empty context, a dropped `tool_result`, or a low `max_tokens` limit, whereas a model bug occurs when the model hallucinates despite valid context. | Inspect `retrieved_chunks`, `stop_reason`, and `messages` before blaming the model. | Always inspect the trace payload and retrieved context before editing the prompt. |
 | **Tier 1 Deterministic Check** | **Tier 3 LLM-as-Judge** | Tier 1 verifies exact rules (JSON, keys, citation IDs) in `unittest`, whereas Tier 3 grades open-ended semantics. | Ask whether Python can assert the rule with `100%` precision, and use Tier 1 whenever it can. | Run fast deterministic checks first, and reserve LLM-as-judge grading for open-ended quality. |
 | **Cohen's κ** | **Raw % Agreement** | Raw agreement ignores chance agreement (for example, on imbalanced `90% PASS` sets), whereas κ adjusts for chance. | Look for scenarios that describe calibrating a judge against a human-labeled golden set. | Cohen's κ measures judge-to-human agreement after removing agreements that happen by pure chance. |
+
+### 8.1 4-Step MCQ Decision Process
+
+1. **Identify the evaluation or failure goal:** Determine whether the question asks how to **design an eval** (`pass@k` vs. `pass^k`, Tier 1 vs. Judge, calibration) or **diagnose a failing trace**.
+2. **Isolate integration vs. model origin:** Inspect `retrieved_chunks`, `stop_reason`, and `messages` before blaming the model or rewriting prompts.
+3. **Select the cause-level fix:** Fix broken retrievers, `max_tokens` truncation, or judge position bias at their source rather than patching symptoms.
+4. **Verify metric alignment:** Confirm that automated production flows gate on `pass^k`, regressions gate at `~100%`, and judges calibrate with `κ >= 0.70`.
+
+### 8.2 Common Mistakes That Cost Marks
+
+1. **`pass@k` is not `pass^k`:** `pass@k` measures whether *at least one* of `k` tries works; `pass^k` measures whether *all* `k` tries succeed reliably.
+2. **Raw percent agreement hides chance agreement:** Always use Cohen's `κ` (`>= 0.70`) when calibrating an LLM judge on imbalanced datasets.
+3. **Do not rewrite prompts for integration bugs:** Empty `retrieved_chunks`, dropped `tool_result` blocks, and `max_tokens` truncation are integration-layer fixes.
+4. **Run deterministic checks before LLM-as-judge:** Schema, key, and citation-ID checks belong in fast Tier 1 `unittest` assertions.
+5. **Pairwise judges suffer from position bias:** Always swap A/B order across passes or switch to calibrated rubric scoring.
 
 ---
 
