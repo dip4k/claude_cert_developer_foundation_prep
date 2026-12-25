@@ -1154,32 +1154,29 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   }
 
   function updateTimerDisplay() {
-    if (state.mode === "exam") {
+    const isExam = state.mode === "exam";
+    els.timerBox.classList.toggle("hidden", !isExam);
+    if (isExam) {
       els.timerDisplay.textContent = formatSeconds(state.secondsLeft);
       els.timerBox.classList.toggle("timer-warn", state.secondsLeft <= 300);
       els.timerBox.querySelector(".timer-label").textContent = "Time Left";
     } else {
-      els.timerDisplay.textContent = formatSeconds(state.secondsElapsed);
       els.timerBox.classList.remove("timer-warn");
-      els.timerBox.querySelector(".timer-label").textContent = "Elapsed";
     }
   }
 
   function startTimer() {
     stopTimer();
     updateTimerDisplay();
+    if (state.mode !== "exam") return;
     state.timerId = setInterval(() => {
       state.secondsElapsed += 1;
-      if (state.mode === "exam") {
-        state.secondsLeft = Math.max(0, state.secondsLeft - 1);
-        updateTimerDisplay();
-        if (state.secondsLeft === 0) {
-          stopTimer();
-          submitExam(true);
-          return;
-        }
-      } else {
-        updateTimerDisplay();
+      state.secondsLeft = Math.max(0, state.secondsLeft - 1);
+      updateTimerDisplay();
+      if (state.secondsLeft === 0) {
+        stopTimer();
+        submitExam(true);
+        return;
       }
       if (state.secondsElapsed % 5 === 0) saveSession();
     }, 1000);
@@ -1509,7 +1506,8 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.passBadge.className = `badge ${result.passed ? "badge-pass" : "badge-fail"}`;
     els.rawScoreVal.textContent = `${result.correct} / ${result.total}`;
     els.percentVal.textContent = `${result.percent}%`;
-    els.timeUsedVal.textContent = formatSeconds(result.secondsElapsed);
+    els.timeUsedVal.textContent =
+      result.mode === "exam" ? formatSeconds(result.secondsElapsed) : "Untimed";
     els.flaggedSummaryVal.textContent = `${result.flaggedCount} flagged`;
 
     els.domainBars.innerHTML = "";
