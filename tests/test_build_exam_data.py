@@ -41,9 +41,14 @@ class BuildExamDataTests(unittest.TestCase):
             for q in by_id[exam_id]["questions"]:
                 self.assertTrue(q["caseTitle"].strip(), f"{exam_id}:{q['id']}")
                 self.assertTrue(q["sharedContext"].strip(), f"{exam_id}:{q['id']}")
+                self.assertTrue(q["scenarioProse"].strip(), f"{exam_id}:{q['id']}")
+                self.assertIsInstance(q["requiresCode"], bool, f"{exam_id}:{q['id']}")
+        self.assertFalse(any(q["requiresCode"] for q in by_id["mock-10"]["questions"]))
         for exam_id in ("mock-11", "mock-12", "mock-13"):
+            self.assertTrue(any(q["requiresCode"] for q in by_id[exam_id]["questions"]), exam_id)
             for q in by_id[exam_id]["questions"]:
                 self.assertIn("```", q["sharedContext"], f"{exam_id}:{q['id']} missing code fence")
+                self.assertTrue(q["scenarioCode"].strip(), f"{exam_id}:{q['id']} missing scenarioCode")
 
     def test_every_question_has_options_answer_and_rationale(self) -> None:
         data = build_all_exams()

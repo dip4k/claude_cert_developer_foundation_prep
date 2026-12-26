@@ -51,6 +51,71 @@ def _infer_time_limit(item_count: int, title: str) -> int:
     return 55
 
 
+_GENERIC_CODE_TOKENS = {
+    "True", "False", "None", "dict", "list", "str", "int", "float", "bool",
+    "json", "type", "text", "name", "role", "user", "assistant", "system",
+    "content", "messages", "model", "tools", "tool_use", "tool_result",
+    "max_tokens", "stop_reason", "end_turn", "HTTP", "JSON", "client",
+    "response", "result", "error", "data", "value", "items", "status",
+    "citations", "document", "source", "enabled", "trigger", "judge",
+    "auto", "adaptive", "base64", "high", "medium", "low", "ephemeral",
+    "claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5",
+    "claude-sonnet-5-6", "claude-opus-4-7", "claude-sonnet-4-5-20250929",
+}
+
+
+def _split_scenario_context(shared_ctx: str) -> tuple[str, str]:
+    """Separate scenario narrative prose from fenced code/trace blocks."""
+    if not shared_ctx:
+        return "", ""
+    code_blocks: list[str] = []
+
+    def _collect(match: re.Match[str]) -> str:
+        code_blocks.append(match.group(0).strip())
+        return ""
+
+    prose = re.sub(r"```[\w-]*\n[\s\S]*?```", _collect, shared_ctx).strip()
+    prose = re.sub(r"\n{3,}", "\n\n", prose)
+    return prose, "\n\n".join(code_blocks)
+
+
+def _question_requires_code(prompt: str, code_str: str) -> bool:
+    """Return True when the question stem actually inspects symbols, lines, or traces in code_str."""
+    if not code_str.strip():
+        return False
+    symbols: set[str] = set()
+    for match in re.finditer(
+        r"\b(?:async\s+)?def\s+([a-zA-Z_]\w+)|\bclass\s+([a-zA-Z_]\w+)|^([A-Z][A-Z0-9_]{3,})\s*=|([a-zA-Z_]\w{2,}\.(?:py|json|sh|md|yaml|yml|jsonl))\b",
+        code_str,
+        re.M,
+    ):
+        for grp in match.groups():
+            if grp and grp not in _GENERIC_CODE_TOKENS:
+                symbols.add(grp)
+    for match in re.finditer(r'"([a-zA-Z_][a-zA-Z0-9_.-]{3,})"', code_str):
+        val = match.group(1)
+        if val not in _GENERIC_CODE_TOKENS and not val.startswith("claude-"):
+            symbols.add(val)
+    for match in re.finditer(r"^([a-z_][a-z0-9_]{3,})\s*=", code_str, re.M):
+        val = match.group(1)
+        if val not in _GENERIC_CODE_TOKENS:
+            symbols.add(val)
+
+    for sym in symbols:
+        if re.search(rf"(?<![A-Za-z0-9_]){re.escape(sym)}(?![A-Za-z0-9_])", prompt):
+            return True
+    for bt in re.findall(r"`([^`]{4,})`", prompt):
+        if bt not in _GENERIC_CODE_TOKENS and bt in code_str:
+            return True
+    if re.search(
+        r"\bsnippet\b|\bworker module\b|\bcode above\b|\bscript above\b|\bshown above\b|\bin the code\b|\bline[s]?\s+\d+",
+        prompt,
+        re.I,
+    ):
+        return True
+    return False
+
+
 def parse_exam_markdown(md_path: Path, exam_id: str) -> dict[str, Any]:
     """Parse a single Question-Bank or Mock-Exam Markdown file."""
     text = md_path.read_text(encoding="utf-8")
@@ -244,6 +309,10 @@ def parse_exam_markdown(md_path: Path, exam_id: str) -> dict[str, Any]:
         if q["multiSelect"] and len(meta["answer"]) != 2:
             raise ValueError(f"{md_path.name}: {qid} is Select TWO but answer has {meta['answer']}")
         q.update(meta)
+        scenario_prose, scenario_code = _split_scenario_context(q.get("sharedContext", ""))
+        q["scenarioProse"] = scenario_prose
+        q["scenarioCode"] = scenario_code
+        q["requiresCode"] = _question_requires_code(q["prompt"], scenario_code)
 
     return {
         "id": exam_id,

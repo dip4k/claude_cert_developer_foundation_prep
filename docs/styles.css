@@ -1368,6 +1368,68 @@ select {
   resize: vertical;
 }
 
+.scenario-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+.scenario-tab-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.scenario-tab-btn:hover {
+  border-color: var(--primary);
+  color: var(--text-strong);
+}
+
+.scenario-tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.scenario-prose-details {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 0.85rem;
+  background: var(--surface-2);
+}
+
+.scenario-prose-details summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-strong);
+  user-select: none;
+}
+
+.scenario-prose-body {
+  margin-top: 0.55rem;
+}
+
+.scenario-code-section {
+  margin-top: 0.25rem;
+}
+
+.scenario-code-heading {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 0.35rem;
+}
+
 .scenario-body {
   font-size: 0.96rem;
   line-height: 1.66;
@@ -1453,6 +1515,10 @@ select {
 }
 
 .question-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.question-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+.nav-card-title-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.2rem; }
+.nav-card-title-row h3 { margin: 0; }
+.nav-min-btn { padding: 0.22rem 0.5rem; font-size: 0.76rem; }
 
 .flag-active {
   background: var(--warn-soft) !important;

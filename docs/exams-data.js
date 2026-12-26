@@ -46,7 +46,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A multi-agent supervisor hierarchy over-engineers a straightforward sequential task and risks unbounded critique loops.",
             "D": "A `ClaudeSDKClient` session with `max_turns=25` adds unnecessary agent turns and dynamic output branching to a fixed EDI pipeline."
           },
-          "examHint": "Choose a deterministic workflow when steps and schemas are fixed; switch to a bounded agent (`max_turns`) only when unstructured inputs require dynamic clarification or branching."
+          "examHint": "Choose a deterministic workflow when steps and schemas are fixed; switch to a bounded agent (`max_turns`) only when unstructured inputs require dynamic clarification or branching.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q02",
@@ -72,7 +75,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Claude Code headless mode (`claude -p`) hosted on Anthropic's cloud runner is outside your private Vertex AI VPC boundary.",
             "D": "A single Messages API call with `thinking={\"type\": \"adaptive\"}` performs reasoning, not local VPC tool execution loops."
           },
-          "examHint": "**Self-hosted harness:** Vertex AI, Microsoft Foundry, or air-gapped custom VPC isolation.\n**Claude Managed Agents:** Zero-ops sandboxed execution on `1P` Anthropic API (or Bedrock AgentCore Public Preview)."
+          "examHint": "**Self-hosted harness:** Vertex AI, Microsoft Foundry, or air-gapped custom VPC isolation.\n**Claude Managed Agents:** Zero-ops sandboxed execution on `1P` Anthropic API (or Bedrock AgentCore Public Preview).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q03",
@@ -98,7 +104,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Lowering `output_config={\"effort\": \"low\"}` and `temperature=0.0` does not enforce command-level security rules.",
             "D": "Increasing `max_turns` and adding a `PostToolUse` prompt reminder only acts after a destructive force-push has already executed."
           },
-          "examHint": "Use deterministic hooks whenever a policy must never be violated; use prompt instructions only for soft style or workflow preferences."
+          "examHint": "Use deterministic hooks whenever a policy must never be violated; use prompt instructions only for soft style or workflow preferences.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q04",
@@ -124,7 +133,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Omitting `max_turns` allows runaway infinite tool-call loops when an external dependency or path fails repeatedly.",
             "D": "Trailing assistant prefill messages return HTTP `400` on Claude `4.6+` and `5.x` models."
           },
-          "examHint": "Pair `ClaudeSDKClient` streaming iteration with `max_turns` and deterministic hooks on every multi-turn agent; use single-shot `query()` only for stateless one-off tasks."
+          "examHint": "Pair `ClaudeSDKClient` streaming iteration with `max_turns` and deterministic hooks on every multi-turn agent; use single-shot `query()` only for stateless one-off tasks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q05",
@@ -150,7 +162,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Switching the orchestrator to `claude-haiku-5-5` with `effort=\"low\"` reduces reasoning capacity without fixing context pollution.",
             "C": "Passing `tool_choice={\"type\": \"any\"}` forces a tool call on every turn, worsening repetitive tool loops."
           },
-          "examHint": "Use subagent isolation when verbose intermediate exploration bloats the main context; if the subagent itself loops on missing paths, return a structured non-retryable error."
+          "examHint": "Use subagent isolation when verbose intermediate exploration bloats the main context; if the subagent itself loops on missing paths, return a structured non-retryable error.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q06",
@@ -176,7 +191,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Switching to `stream=False` abandons streaming unnecessarily and checking final punctuation is an unreliable heuristic for truncation.",
             "D": "`message_start` is the opening stream event and does not carry the final `stop_reason` emitted in `message_delta`."
           },
-          "examHint": "Always terminate SSE loops on `message_stop` and check `message_delta.delta.stop_reason`; if an `error` event arrives without `message_stop`, treat the stream as incomplete and retry transient errors with jitter."
+          "examHint": "Always terminate SSE loops on `message_stop` and check `message_delta.delta.stop_reason`; if an `error` event arrives without `message_stop`, treat the stream as incomplete and retry transient errors with jitter.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q07",
@@ -202,7 +220,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Streaming SSE on `claude-opus-5-5` with `effort=\"max\"` increases both cost and latency when neither streaming nor maximum reasoning is needed.",
             "D": "Running 40,000 contracts sequentially in one `claude-agent-sdk` session mixes unrelated contracts and overflows context limits."
           },
-          "examHint": "Choose the Message Batches API for bulk jobs that tolerate up to 24 hours; flip to real-time `claude-haiku-5-5` with prompt caching if a sub-second SLA is required."
+          "examHint": "Choose the Message Batches API for bulk jobs that tolerate up to 24 hours; flip to real-time `claude-haiku-5-5` with prompt caching if a sub-second SLA is required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q08",
@@ -228,7 +249,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Python `anthropic>=2.14.0` sends `system` prompts normally regardless of whether `thinking` is enabled.",
             "D": "`.claude/rules/` files are a Claude Code workspace feature, not a filter tied to `output_config.format` or `claude-haiku-5-5`."
           },
-          "examHint": "Expect implicit workspace files (`CLAUDE.md`, `.claude/rules/`) to load in Claude Code, whereas raw Messages API apps require your application code to read and inject those instructions explicitly."
+          "examHint": "Expect implicit workspace files (`CLAUDE.md`, `.claude/rules/`) to load in Claude Code, whereas raw Messages API apps require your application code to read and inject those instructions explicitly.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q09",
@@ -254,7 +278,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Setting `temperature=0.0` and `max_retries=2` does not prevent schema or behavioral drift across different model releases.",
             "C": "Storing prompt templates in a runtime feature-flag store without CI evals prevents reproducible rollbacks and pre-deploy validation."
           },
-          "examHint": "Always pin exact model IDs and gate upgrades behind CI evals in regulated production systems; when a pinned model retires (such as `claude-sonnet-4-5-20250929` on `2026-11-30`), stage the replacement ID in CI first."
+          "examHint": "Always pin exact model IDs and gate upgrades behind CI evals in regulated production systems; when a pinned model retires (such as `claude-sonnet-4-5-20250929` on `2026-11-30`), stage the replacement ID in CI first.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q10",
@@ -280,7 +307,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Increasing `max_retries` to `10` makes retry storms worse because `400` invalid-request errors never succeed on retry.",
             "C": "Disabling request timeouts (`timeout=None`) causes worker threads to hang indefinitely during upstream network stalls."
           },
-          "examHint": "Retry only transient `429` rate limits, `529` overloaded errors, and timeouts with jitter; fail fast on `400` errors and inspect `429` error types so `enforced_spend_limit_reached` triggers billing alerts instead of retries."
+          "examHint": "Retry only transient `429` rate limits, `529` overloaded errors, and timeouts with jitter; fail fast on `400` errors and inspect `429` error types so `enforced_spend_limit_reached` triggers billing alerts instead of retries.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q11",
@@ -306,7 +336,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Microsoft Foundry does not automatically translate Agent Skills into remote `MCPServer` endpoints.",
             "C": "Files API exclusion on Foundry is platform-level, so switching to `claude-haiku-5-5` with `stream=False` still fails."
           },
-          "examHint": "Use Files API and Agent Skills only on supported first-party/compatible endpoints, and also check inline PDF size limits (`128 MB` first-party vs. `32 MB` cloud) when migrating to Bedrock, Vertex, or Foundry."
+          "examHint": "Use Files API and Agent Skills only on supported first-party/compatible endpoints, and also check inline PDF size limits (`128 MB` first-party vs. `32 MB` cloud) when migrating to Bedrock, Vertex, or Foundry.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q12",
@@ -332,7 +365,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Global `~/.claude/CLAUDE.md` provides advisory instructions, not enforceable permission deny rules above user settings.",
             "D": "Project `.claude/rules/security.md` supplies prompt guidance rather than hard tool-permission deny enforcement."
           },
-          "examHint": "Place organization-wide mandatory security blocks in Enterprise Managed Policy; use `.claude/settings.local.json` or `.claude/settings.json` only for developer or repo-level defaults."
+          "examHint": "Place organization-wide mandatory security blocks in Enterprise Managed Policy; use `.claude/settings.local.json` or `.claude/settings.json` only for developer or repo-level defaults.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q13",
@@ -358,7 +394,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/compact` is an interactive session slash command, not a headless CI print invocation.",
             "D": "`--no-json` disables structured JSON output and `bypassPermissions` is unsafe on untrusted PRs."
           },
-          "examHint": "Use `-p` (`--print`) with `--output-format json` (or `stream-json`) for CI automation, and never pair headless CI on untrusted PRs with unisolated `bypassPermissions`."
+          "examHint": "Use `-p` (`--print`) with `--output-format json` (or `stream-json`) for CI automation, and never pair headless CI on untrusted PRs with unisolated `bypassPermissions`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q14",
@@ -384,7 +423,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Copying rules and hooks into `~/.claude/settings.local.json` is unversioned, local-only, and cannot distribute `SKILL.md` or commands cleanly.",
             "D": "A remote `MCPServer` exposes live tools/resources rather than packaging local Claude Code Skills, slash commands, and hooks."
           },
-          "examHint": "Choose a Plugin when bundling multiple extensions (Skills + commands + hooks) across repos; use a standalone `SKILL.md` for a single portable checklist or an `MCPServer` for live external I/O."
+          "examHint": "Choose a Plugin when bundling multiple extensions (Skills + commands + hooks) across repos; use a standalone `SKILL.md` for a single portable checklist or an `MCPServer` for live external I/O.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q15",
@@ -410,7 +452,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Lowering the CI pass-rate gate to 65% masks the disclosure defect instead of detecting missing refund policies.",
             "C": "Adding few-shot examples to the production prompt may help drafts, but leaves the broken evaluation suite uncalibrated."
           },
-          "examHint": "Always pair LLM-as-judge rubrics (calibrated against human labels) with deterministic assertions for mandatory rules; never trust a high judge pass rate without human-agreement checks."
+          "examHint": "Always pair LLM-as-judge rubrics (calibrated against human labels) with deterministic assertions for mandatory rules; never trust a high judge pass rate without human-agreement checks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q16",
@@ -436,7 +481,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`pass@5 = 0.95` only measures whether at least 1 of 5 attempts succeeded, which is unsafe for production payment routing.",
             "C": "Replacing deterministic schema checks with an uncalibrated judge removes cheap, reliable structural guarantees."
           },
-          "examHint": "Require high `pass^k` (not just `pass@k`) for production workflows where every single run must succeed, and combine human-calibrated judges with deterministic assertions."
+          "examHint": "Require high `pass^k` (not just `pass@k`) for production workflows where every single run must succeed, and combine human-calibrated judges with deterministic assertions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q17",
@@ -462,7 +510,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Increasing `output_config.effort` to `\"max\"` cannot synthesize corpus facts that never entered the context window.",
             "C": "Switching away from `output_config.format` affects output serialization, not vector index retrieval failures."
           },
-          "examHint": "Isolate retrieval/integration defects (`top_k=0`, broken filters, auth failures) first after infra changes; revise grounding prompts only after confirming relevant chunks reach the context window."
+          "examHint": "Isolate retrieval/integration defects (`top_k=0`, broken filters, auth failures) first after infra changes; revise grounding prompts only after confirming relevant chunks reach the context window.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q18",
@@ -488,7 +539,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Passing `budget_tokens=4096` in `extra_body` still sends the rejected parameter even with `thinking={\"type\": \"disabled\"}`.",
             "D": "Downgrading the `anthropic` SDK to `1.x` does not remove server-side HTTP `400` validation on `5.x` models."
           },
-          "examHint": "Use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` on `4.7+`/`5.x` models; `budget_tokens` is only valid on legacy `4.5`/`4.6` models."
+          "examHint": "Use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` on `4.7+`/`5.x` models; `budget_tokens` is only valid on legacy `4.5`/`4.6` models.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q19",
@@ -514,7 +568,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude-haiku-5-5` is an active `5.x` fast/low-cost model.",
             "D": "`claude-opus-5-5` is an active `5.x` flagship reasoning model."
           },
-          "examHint": "Track pinned model retirement dates in CI/CD and stage migrations (e.g., `claude-sonnet-4-5-20250929` to `claude-sonnet-5-5`) behind golden-set evals well before cutoff."
+          "examHint": "Track pinned model retirement dates in CI/CD and stage migrations (e.g., `claude-sonnet-4-5-20250929` to `claude-sonnet-5-5`) behind golden-set evals well before cutoff.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q20",
@@ -540,7 +597,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Switching to `claude-sonnet-5-5` with `effort=\"high\"` while removing caching increases input cost and still underperforms Haiku on latency.",
             "D": "The Message Batches API has up to a 24-hour turnaround and cannot serve real-time 200 req/s email routing."
           },
-          "examHint": "Downshift from Opus/Sonnet to `claude-haiku-5-5` (`effort=\"low\"`) for high-throughput fixed classification; escalate to tiered routing (`haiku` -> `sonnet`) only if edge cases fail golden-set thresholds."
+          "examHint": "Downshift from Opus/Sonnet to `claude-haiku-5-5` (`effort=\"low\"`) for high-throughput fixed classification; escalate to tiered routing (`haiku` -> `sonnet`) only if edge cases fail golden-set thresholds.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q21",
@@ -566,7 +626,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Moving the single breakpoint before `tools` leaves the system prompt and tenant policy uncached, and caching the unique query yields 0% reuse.",
             "C": "Switching to `claude-opus-4-7` raises the minimum cache floor to `2,048` tokens without fixing the broken breakpoint placement."
           },
-          "examHint": "**Order by change cadence:** Place cache breakpoints in `Tools -> System -> Messages` order (static → periodic → uncached query).\n**Verify the token floor:** `512` on `5.x`, `2,048` on `opus-4-7`, and `4,096` on `haiku-4-5`."
+          "examHint": "**Order by change cadence:** Place cache breakpoints in `Tools -> System -> Messages` order (static → periodic → uncached query).\n**Verify the token floor:** `512` on `5.x`, `2,048` on `opus-4-7`, and `4,096` on `haiku-4-5`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q22",
@@ -592,7 +655,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude-sonnet-5-5` with `output_config={\"format\": ...}` supports compaction without restriction.",
             "D": "Multi-block `system` prompts wrapped in XML tags are standard prompt structuring and fully compatible with compaction."
           },
-          "examHint": "Use `clear_tool_uses_20250919` alone when you only want to prune stale tool outputs, or use compaction (`compact-2026-01-12` / `compact-2026-09-04`) when summarizing full conversation history."
+          "examHint": "Use `clear_tool_uses_20250919` alone when you only want to prune stale tool outputs, or use compaction (`compact-2026-01-12` / `compact-2026-09-04`) when summarizing full conversation history.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q23",
@@ -618,7 +684,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Switching to `claude-opus-5-5` with `effort=\"high\"` wastes flagship tokens processing 80,000 tokens of irrelevant billing history.",
             "D": "Pruning tool outputs with `clear_tool_uses_20250919` still leaves irrelevant billing conversation turns in the thread."
           },
-          "examHint": "Start a fresh session (or run `/clear` in Claude Code) whenever switching to an unrelated task; use compaction only when continuing the same long-running task."
+          "examHint": "Start a fresh session (or run `/clear` in Claude Code) whenever switching to an unrelated task; use compaction only when continuing the same long-running task.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q24",
@@ -644,7 +713,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The Python SDK forwards the payload as sent and does not silently strip trailing assistant prefill messages.",
             "D": "Trailing assistant prefill is rejected on `4.6+`/`5.x` regardless of whether `thinking` is enabled or omitted."
           },
-          "examHint": "Replace all legacy assistant prefill patterns with `output_config.format` (or SDK `.parse()`) on `4.6+` and `5.x` models."
+          "examHint": "Replace all legacy assistant prefill patterns with `output_config.format` (or SDK `.parse()`) on `4.6+` and `5.x` models.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q25",
@@ -670,7 +742,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The conflict exists regardless of whether documents are passed inline or via the Files API.",
             "C": "Setting `stream=False` and `strict=True` does not lift the single-call incompatibility between `output_config.format` and Citations."
           },
-          "examHint": "Use a two-step pipeline or defensive parsing when you need both span-level Citations and strict JSON; if you only need a `\"section_id\"` string field, drop `citations` and keep single-call `output_config.format`."
+          "examHint": "Use a two-step pipeline or defensive parsing when you need both span-level Citations and strict JSON; if you only need a `\"section_id\"` string field, drop `citations` and keep single-call `output_config.format`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q26",
@@ -696,7 +771,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Fine-tuning `claude-haiku-5-5` does not guarantee verbatim grounding or reliable `\"not found\"` behavior and requires retraining on edits.",
             "D": "Splitting 10 pages into 50-token chunks fragments policy clauses and adds unnecessary retrieval latency and edge-case misses."
           },
-          "examHint": "Use cached full-context `<document>` grounding for small, stable corpora; switch to hybrid retrieval + ACL filtering when the corpus grows to tens of thousands of docs or updates frequently."
+          "examHint": "Use cached full-context `<document>` grounding for small, stable corpora; switch to hybrid retrieval + ACL filtering when the corpus grows to tens of thousands of docs or updates frequently.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q27",
@@ -722,7 +800,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Enabling `thinking={\"type\": \"adaptive\"}` with `effort=\"max\"` improves reasoning, not deterministic tool-call authorization.",
             "D": "Upgrading to `claude-opus-5-5` with `output_config.format` does not create an enforceable security boundary against untrusted content."
           },
-          "examHint": "Combine untrusted-data isolation (tool-less subagent) with deterministic `PreToolUse` hooks whenever an agent reads external web pages, emails, or third-party MCP outputs."
+          "examHint": "Combine untrusted-data isolation (tool-less subagent) with deterministic `PreToolUse` hooks whenever an agent reads external web pages, emails, or third-party MCP outputs.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q28",
@@ -748,7 +829,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Hooks are runtime code gates and do not compress tool-definition schemas by 90%.",
             "D": "Hooks validate, block, or require approval rather than silently rewriting arbitrary invalid SQL queries."
           },
-          "examHint": "Always gate irreversible actions (deletes, transfers, force-pushes) with deterministic `PreToolUse` hooks and least-privilege scopes rather than relying on system prompt warnings alone."
+          "examHint": "Always gate irreversible actions (deletes, transfers, force-pushes) with deterministic `PreToolUse` hooks and least-privilege scopes rather than relying on system prompt warnings alone.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q29",
@@ -774,7 +858,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Passing an organization admin key from browser JWTs/headers still exposes a high-privilege credential to client inspection.",
             "D": "Sharing one production organization admin key across a public CDN worker violates environment separation and least privilege."
           },
-          "examHint": "Always proxy browser/mobile traffic through a backend using workspace-scoped, per-environment keys; never embed API keys in client bundles or share one admin key across services."
+          "examHint": "Always proxy browser/mobile traffic through a backend using workspace-scoped, per-environment keys; never embed API keys in client bundles or share one admin key across services.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q30",
@@ -800,7 +887,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Setting `tool_choice={\"type\": \"any\"}` forces tool calls on every turn without fixing the malformed email argument.",
             "D": "Returning raw Python stack traces leaks implementation internals instead of giving Claude a clean, actionable format hint."
           },
-          "examHint": "Fix recurring argument mistakes in tool schemas/descriptions with concrete examples and structured `is_error` recovery messages; add response shaping if valid tool calls return bloated 40–50 KB JSON payloads."
+          "examHint": "Fix recurring argument mistakes in tool schemas/descriptions with concrete examples and structured `is_error` recovery messages; add response shaping if valid tool calls return bloated 40–50 KB JSON payloads.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q31",
@@ -826,7 +916,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`ClaudeSDKClient` with `stdio` is for local subprocess agent clients, not multi-service remote HTTP servers.",
             "D": "`stdio_server` runs over local standard I/O pipes rather than serving remote multi-client HTTP + OAuth 2.1 traffic."
           },
-          "examHint": "Use `MCPServer` + `streamable_http_client` with OAuth 2.1 (`RFC 8707`/`9207`) and `Origin` header validation for remote multi-client servers; use `stdio` only for local single-user tools."
+          "examHint": "Use `MCPServer` + `streamable_http_client` with OAuth 2.1 (`RFC 8707`/`9207`) and `Origin` header validation for remote multi-client servers; use `stdio` only for local single-user tools.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "Q32",
@@ -852,7 +945,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A `SKILL.md` file provides procedural instructions and playbooks rather than hosting live authenticated REST integrations.",
             "D": "Anthropic's built-in `web_fetch` tool is for public web retrieval and does not replace a private authenticated internal ERP `MCPServer`."
           },
-          "examHint": "Choose a shared `MCPServer` for live external I/O reused across apps; choose a Skill (`SKILL.md`) for pure procedural checklists without external APIs, or a custom tool for app-specific single-app logic."
+          "examHint": "Choose a shared `MCPServer` for live external I/O reused across apps; choose a Skill (`SKILL.md`) for pure procedural checklists without external APIs, or a custom tool for app-specific single-app logic.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -887,7 +983,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A multi-agent debate between two Opus models introduces severe latency and cost for a fixed, deterministic formula pipeline.",
             "D": "A `ClaudeSDKClient` session with `max_turns=25` adds unnecessary agent turns and dynamic output branching to a fixed actuarial pipeline."
           },
-          "examHint": "Choose a deterministic workflow when steps and formulas are fixed; switch to a bounded agent (`max_turns`) only when unstructured inputs require dynamic branching or clarification."
+          "examHint": "Choose a deterministic workflow when steps and formulas are fixed; switch to a bounded agent (`max_turns`) only when unstructured inputs require dynamic branching or clarification.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -913,7 +1012,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A self-hosted `ClaudeSDKClient` loop inside AWS Lambda with no sandbox requires self-managed infrastructure and lacks Anthropic-hosted container isolation.",
             "D": "The Messages API with `thinking={\"type\": \"adaptive\"}` performs single-turn reasoning without an Anthropic-hosted sandboxed execution runtime."
           },
-          "examHint": "Pick Claude Managed Agents for zero-ops sandboxed execution on the 1P Anthropic API (or in Public Preview on Amazon Bedrock via AgentCore Runtime/Gateway); pick a self-hosted harness (`claude-agent-sdk` or custom Python loop) when running on Google Vertex AI, Microsoft Foundry, or inside an air-gapped custom VPC."
+          "examHint": "Pick Claude Managed Agents for zero-ops sandboxed execution on the 1P Anthropic API (or in Public Preview on Amazon Bedrock via AgentCore Runtime/Gateway); pick a self-hosted harness (`claude-agent-sdk` or custom Python loop) when running on Google Vertex AI, Microsoft Foundry, or inside an air-gapped custom VPC.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -939,7 +1041,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`output_config={\"effort\": \"low\"}` and `temperature=0.0` adjust generation behavior, not tool-level authorization rules.",
             "D": "A `PostToolUse` hook runs after the S3 object has already been deleted, which is too late for destructive actions."
           },
-          "examHint": "Enforce non-negotiable safety boundaries in deterministic `PreToolUse` hooks; reserve prompt instructions for soft formatting or workflow guidance."
+          "examHint": "Enforce non-negotiable safety boundaries in deterministic `PreToolUse` hooks; reserve prompt instructions for soft formatting or workflow guidance.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -965,7 +1070,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Higher temperature (`1.0`) adds randomness without stopping loops, and trailing assistant prefill returns HTTP `400` on `4.6+`/`5.x`.",
             "D": "Combining `citations` with `output_config.format` is an incompatible API configuration that fails rather than fixing tool-loop behavior."
           },
-          "examHint": "Always pair hard loop bounds (`max_turns` / repeat detection) with structured, non-retryable tool error guidance when an agent repeats empty searches."
+          "examHint": "Always pair hard loop bounds (`max_turns` / repeat detection) with structured, non-retryable tool error guidance when an agent repeats empty searches.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -991,7 +1099,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Subagents isolate raw tool outputs in a separate context rather than running `compact-2026-01-12` on the parent thread.",
             "C": "Subagents still enforce `PreToolUse` schema and hook validation normally."
           },
-          "examHint": "Delegate verbose search, log-scanning, or file-reading tasks to a subagent whenever intermediate tool outputs would bloat the orchestrator's context."
+          "examHint": "Delegate verbose search, log-scanning, or file-reading tasks to a subagent whenever intermediate tool outputs would bloat the orchestrator's context.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -1017,7 +1128,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`compact-2026-01-12` compacts long single-session transcripts rather than restoring preferences when `messages` starts empty.",
             "D": "`tool_choice={\"type\": \"auto\"}` and `clear_tool_uses_20250919` manage single-session tool execution, not cross-session recall."
           },
-          "examHint": "Use persistent memory (`memory_20250818` or an external store) for cross-session recall; use compaction or `clear_tool_uses` only for managing context within a single long-running session."
+          "examHint": "Use persistent memory (`memory_20250818` or an external store) for cross-session recall; use compaction or `clear_tool_uses` only for managing context within a single long-running session.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -1043,7 +1157,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`message_start` initializes the message metadata and `message_delta` reports final deltas before `message_stop`.",
             "D": "`ping` is a keepalive event and `error` indicates a stream failure rather than normal completion."
           },
-          "examHint": "Always wait for `message_stop` to confirm stream completion and read `stop_reason` from `message_delta`; if `error` arrives without `message_stop`, treat the stream as incomplete."
+          "examHint": "Always wait for `message_stop` to confirm stream completion and read `stop_reason` from `message_delta`; if `error` arrives without `message_stop`, treat the stream as incomplete.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -1069,7 +1186,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Exiting the loop cleanly in application code does not trigger an automatic SDK retry to re-request the text block.",
             "D": "Stopping client-side SSE reading early does not cause the Messages API server to return a `400 BadRequestError`."
           },
-          "examHint": "Never break out of a streaming loop on `content_block_stop` when thinking or tool blocks may precede text; always iterate until `message_stop`."
+          "examHint": "Never break out of a streaming loop on `content_block_stop` when thinking or tool blocks may precede text; always iterate until `message_stop`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -1095,7 +1215,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Synchronous Messages API calls without prompt caching pay full on-demand rates instead of the 50% batch discount.",
             "C": "`ClaudeSDKClient` with `max_turns=50` adds unnecessary agent loop overhead and full-price tokens."
           },
-          "examHint": "Choose the Message Batches API whenever latency tolerance is up to 24 hours and cost reduction matters; switch to real-time `claude-haiku-5-5` if sub-second responses are required."
+          "examHint": "Choose the Message Batches API whenever latency tolerance is up to 24 hours and cost reduction matters; switch to real-time `claude-haiku-5-5` if sub-second responses are required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -1121,7 +1244,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Python `anthropic>=2.14.0` returns the model's Markdown output verbatim without requiring `.parse()`.",
             "C": "`claude-sonnet-5-5` does not require `thinking={\"type\": \"adaptive\"}` to format Markdown tables."
           },
-          "examHint": "When output differs between `claude.ai`/Claude Code and a raw API script, inspect what implicit system prompts or workspace rules the hosted surface injects that your API payload omitted."
+          "examHint": "When output differs between `claude.ai`/Claude Code and a raw API script, inspect what implicit system prompts or workspace rules the hosted surface injects that your API payload omitted.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -1147,7 +1273,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`thinking={\"type\": \"adaptive\"}` is supported on compatible Claude models hosted on Foundry.",
             "D": "`tool_search` with deferred tool definitions is supported rather than returning a Foundry-specific `400` exclusion."
           },
-          "examHint": "Check cloud parity exclusions before migrating: Foundry rejects Files API and Agent Skills (`400`); Managed Agents is available on the 1P Anthropic API and in Public Preview on Amazon Bedrock (via AgentCore Runtime/Gateway), but unavailable on Google Vertex AI, Microsoft Foundry, and air-gapped custom VPCs; and all cloud endpoints (`Bedrock`/`Vertex`/`Foundry`) cap inline PDFs at `32 MB` vs. `128 MB` first-party."
+          "examHint": "Check cloud parity exclusions before migrating: Foundry rejects Files API and Agent Skills (`400`); Managed Agents is available on the 1P Anthropic API and in Public Preview on Amazon Bedrock (via AgentCore Runtime/Gateway), but unavailable on Google Vertex AI, Microsoft Foundry, and air-gapped custom VPCs; and all cloud endpoints (`Bedrock`/`Vertex`/`Foundry`) cap inline PDFs at `32 MB` vs. `128 MB` first-party.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -1173,7 +1302,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Increasing backoff to 60 seconds and `max_retries=10` prolongs request hangs and retry storms against a hard spend limit.",
             "C": "Switching to an organization admin key violates least privilege and does not fix retry-loop error handling."
           },
-          "examHint": "Inspect the `429` error type: retry transient `rate_limit_error` with jitter, but fail fast and alert billing on `enforced_spend_limit_reached`."
+          "examHint": "Inspect the `429` error type: retry transient `rate_limit_error` with jitter, but fail fast and alert billing on `enforced_spend_limit_reached`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -1199,7 +1331,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Unpinned `\"-latest\"` model aliases expose production to unannounced behavioral drift.",
             "D": "Editing system prompts in a runtime feature-flag store without Git or CI evals prevents reproducible rollbacks and pre-deploy gating."
           },
-          "examHint": "Keep prompts, schemas, and pinned model IDs in Git behind CI eval gates; only promote changes after golden-set checks pass."
+          "examHint": "Keep prompts, schemas, and pinned model IDs in Git behind CI eval gates; only promote changes after golden-set checks pass.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -1225,7 +1360,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Claude Code resolves precedence deterministically without prompting the user on every `Bash` call.",
             "D": "Project `.claude/settings.json` sits below both Enterprise Managed Policy and `.claude/settings.local.json`."
           },
-          "examHint": "Remember the precedence order: Enterprise Managed Policy > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json`."
+          "examHint": "Remember the precedence order: Enterprise Managed Policy > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -1251,7 +1389,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/compact` summarizes the existing conversation to continue the same task, keeping prior context around.",
             "D": "`--worktree` creates an isolated Git worktree for parallel work rather than clearing an active chat session."
           },
-          "examHint": "Use `/clear` when switching to an unrelated task; use `/compact` when continuing a long-running task that needs its history condensed."
+          "examHint": "Use `/clear` when switching to an unrelated task; use `/compact` when continuing a long-running task that needs its history condensed.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -1277,7 +1418,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A manual `/test` slash command relies on developer memory rather than running automatically after every edit.",
             "C": "A `SKILL.md` checklist is advisory guidance and cannot return exit code `2` to deterministically block completion."
           },
-          "examHint": "Choose a Hook (`PreToolUse`, `PostToolUse`, `Stop`) whenever an action or gate must run deterministically in code; choose a Skill or Rules file for reusable guidance."
+          "examHint": "Choose a Hook (`PreToolUse`, `PostToolUse`, `Stop`) whenever an action or gate must run deterministically in code; choose a Skill or Rules file for reusable guidance.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -1303,7 +1447,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Skipping golden datasets leaves the LLM judge uncalibrated against human clinical standards.",
             "C": "Calibrating an evaluator improves grading alignment, not generation determinism at inference time."
           },
-          "examHint": "Always combine cheap deterministic assertions (schemas, citations, required strings) with a human-calibrated LLM judge for open-ended quality."
+          "examHint": "Always combine cheap deterministic assertions (schemas, citations, required strings) with a human-calibrated LLM judge for open-ended quality.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -1329,7 +1476,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`pass@3` (succeeding at least once in 3 tries) is mathematically greater than or equal to `pass^3` (succeeding in all 3 tries).",
             "D": "Raising `temperature` from `0.0` to `0.7` increases randomness and typically worsens `pass^3` consistency."
           },
-          "examHint": "Use `pass^k` (all `k` runs succeed) for production workflows where every execution must be reliable; use `pass@k` only when generating candidate solutions for human or automated selection."
+          "examHint": "Use `pass^k` (all `k` runs succeed) for production workflows where every execution must be reliable; use `pass@k` only when generating candidate solutions for human or automated selection.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -1355,7 +1505,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The `512`-token cache floor affects prompt-cache billing, not tool-selection behavior.",
             "D": "`output_config={\"effort\": \"low\"}` adjusts thinking depth, whereas the trace shows a missing/vague tool description."
           },
-          "examHint": "When traces show a tool is never called, inspect tool names, descriptions, and parameter schemas first; when a tool is called with wrong arguments, add format examples and structured `is_error` feedback."
+          "examHint": "When traces show a tool is never called, inspect tool names, descriptions, and parameter schemas first; when a tool is called with wrong arguments, add format examples and structured `is_error` feedback.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -1381,7 +1534,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Combining `\"adaptive\"` with `\"budget_tokens\"` still triggers HTTP `400` on `5.x`.",
             "D": "Both manual `budget_tokens` and trailing assistant prefill `\"{\"` return HTTP `400` on `claude-opus-5-5`."
           },
-          "examHint": "Always use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` on `4.7+` and `5.x` models; `budget_tokens` is only valid on `4.5`/`4.6`."
+          "examHint": "Always use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` on `4.7+` and `5.x` models; `budget_tokens` is only valid on `4.5`/`4.6`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -1407,7 +1563,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Prompt caching works with both `stream=True` and `stream=False` and defaults to a 5-minute TTL.",
             "D": "Cache breakpoints should sit after static/periodic prefixes (`Tools -> System -> Messages`), not after unique per-request user queries."
           },
-          "examHint": "If `cache_creation_input_tokens` is `0`, check the model's minimum cache floor (`512` on `5.x`, `1,024` on `sonnet-4-6`/`4-8`, `2,048` on `opus-4-7`, `4,096` on `haiku-4-5`/`opus-4-5`/`4-6`)."
+          "examHint": "If `cache_creation_input_tokens` is `0`, check the model's minimum cache floor (`512` on `5.x`, `1,024` on `sonnet-4-6`/`4-8`, `2,048` on `opus-4-7`, `4,096` on `haiku-4-5`/`opus-4-5`/`4-6`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -1433,7 +1592,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Keeping `claude-sonnet-4-5-20250929` (retired `2026-11-30`) fails against a retired model ID regardless of `effort`.",
             "C": "Switching to an unpinned `\"-latest\"` alias trades one surprise for future unannounced behavioral shifts."
           },
-          "examHint": "Always stage pinned model upgrades behind golden regression evals and check breaking parameter changes (`budget_tokens`, prefill, cache floors) before promoting."
+          "examHint": "Always stage pinned model upgrades behind golden regression evals and check breaking parameter changes (`budget_tokens`, prefill, cache floors) before promoting.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -1459,7 +1621,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Leaving the 3,000-token weekly manual uncached wastes `3,000` tokens of cacheable prefix on every request.",
             "D": "Placing a 4th breakpoint after the unique 120-token user question wastes a cache write on unmatchable per-request text."
           },
-          "examHint": "Place breakpoints in `Tools -> System -> Messages` order at cadence boundaries (static -> periodic -> uncached per-request input)."
+          "examHint": "Place breakpoints in `Tools -> System -> Messages` order at cadence boundaries (static -> periodic -> uncached per-request input).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -1485,7 +1650,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "On-demand compaction (`compact-2026-09-04`) is a valid strategy after long tool loops.",
             "C": "Starting a fresh session when switching repositories is the recommended way to prevent cross-task context pollution."
           },
-          "examHint": "Use `clear_tool_uses_20250919` when you want to prune stale tool outputs, or compaction (`compact-2026-01-12` / `compact-2026-09-04`) when summarizing full conversation history—never combine `compact-2026-01-12` with `context-management-2025-06-27`."
+          "examHint": "Use `clear_tool_uses_20250919` when you want to prune stale tool outputs, or compaction (`compact-2026-01-12` / `compact-2026-09-04`) when summarizing full conversation history—never combine `compact-2026-01-12` with `context-management-2025-06-27`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -1511,7 +1679,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding a trailing assistant prefill message returns HTTP `400` on `claude-sonnet-5-5`.",
             "D": "Removing `<document>` XML tags blurs the boundary between instructions and source evidence."
           },
-          "examHint": "Combine explicit `<document>` boundaries, a `\"not found\"` fallback instruction, and a regression test whenever evals reveal unsupported extrapolation."
+          "examHint": "Combine explicit `<document>` boundaries, a `\"not found\"` fallback instruction, and a regression test whenever evals reveal unsupported extrapolation.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -1537,7 +1708,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`citations={\"enabled\": True}` is incompatible with `output_config={\"format\": ...}` in a single API call.",
             "D": "Passing `strict=True` without a Pydantic model or JSON schema does not enforce structured output validation."
           },
-          "examHint": "Use `output_format=Model` with `.stream()` / `.parse()` for strict JSON schemas; use a two-step pipeline if you also need span-level Citations."
+          "examHint": "Use `output_format=Model` with `.stream()` / `.parse()` for strict JSON schemas; use a two-step pipeline if you also need span-level Citations.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -1563,7 +1737,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Fine-tuning every 10 minutes is operationally infeasible and does not enforce per-user document ACLs.",
             "D": "`CLAUDE.md` is a Claude Code project-guidance file, not a 500,000-document archive store."
           },
-          "examHint": "Choose cached full-context `<document>` supply for small, stable corpora (<~20K tokens); choose hybrid retrieval + ACL filtering when corpus size or rapid freshness makes full context impossible."
+          "examHint": "Choose cached full-context `<document>` supply for small, stable corpora (<~20K tokens); choose hybrid retrieval + ACL filtering when corpus size or rapid freshness makes full context impossible.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -1589,7 +1766,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Assistant prefill returns HTTP `400` on `claude-opus-5-5`.",
             "C": "Raising `effort` without schema validation still leaves `json.loads` vulnerable to markdown fences or extra prose."
           },
-          "examHint": "Always pair strict `output_config.format` / `.parse()` on primary calls with defensive fence-stripping + Pydantic validation on fallback paths."
+          "examHint": "Always pair strict `output_config.format` / `.parse()` on primary calls with defensive fence-stripping + Pydantic validation on fallback paths.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -1615,7 +1795,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Polite system-prompt rules alone are advisory and can be bypassed by indirect prompt injection.",
             "D": "Setting `temperature=0.0` and using a larger model reduces randomness but does not create a deterministic security boundary."
           },
-          "examHint": "Never rely on prompts or temperature for security; isolate untrusted external content in a tool-less subagent and gate irreversible tools with `PreToolUse` hooks + HITL approval."
+          "examHint": "Never rely on prompts or temperature for security; isolate untrusted external content in a tool-less subagent and gate irreversible tools with `PreToolUse` hooks + HITL approval.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -1641,7 +1824,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Organization admin keys can call `claude-haiku-5-5`, but they violate least privilege for runtime microservices.",
             "D": "No Anthropic API key—workspace-scoped or admin—should ever be embedded in public frontend JavaScript."
           },
-          "examHint": "Always issue distinct workspace-scoped keys per service and environment; reserve admin keys strictly for automated key-management/billing administration."
+          "examHint": "Always issue distinct workspace-scoped keys per service and environment; reserve admin keys strictly for automated key-management/billing administration.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -1667,7 +1853,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Reading an API key from a client-side mobile environment variable still ships the secret inside the app bundle.",
             "D": "Putting a workspace-scoped key inside `Info.plist` still exposes it to anyone extracting the mobile app package."
           },
-          "examHint": "Whenever an API key is found in client code (web, mobile, or desktop), rotate it immediately and move all Anthropic API calls behind an authenticated backend proxy."
+          "examHint": "Whenever an API key is found in client code (web, mobile, or desktop), rotate it immediately and move all Anthropic API calls behind an authenticated backend proxy.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -1693,7 +1882,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Forcing `tool_choice={\"type\": \"any\"}` on every turn forces tool invocation even when the ID is missing, worsening bad calls.",
             "D": "`tool_choice={\"type\": \"auto\"}` with `effort=\"high\"` does not clarify the missing `\"CUST-8841\"` format requirement in the schema."
           },
-          "examHint": "Fix recurring argument mistakes by tightening parameter descriptions with concrete examples and returning structured `is_error` hints; add a separate lookup tool only when the workflow intentionally supports name-based disambiguation."
+          "examHint": "Fix recurring argument mistakes by tightening parameter descriptions with concrete examples and returning structured `is_error` hints; add a separate lookup tool only when the workflow intentionally supports name-based disambiguation.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -1719,7 +1911,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Switching from `MCPServer` to legacy `FastMCP` downgrades the MCP SDK class without reducing the 40-KB payload.",
             "D": "`clear_tool_uses_20250919` only prunes older turns later, whereas response shaping prevents the 40-KB bloat from entering context at all."
           },
-          "examHint": "Apply response shaping whenever tool outputs dump large raw JSON records into context; apply tool-description disambiguation when the model passes wrong arguments."
+          "examHint": "Apply response shaping whenever tool outputs dump large raw JSON records into context; apply tool-description disambiguation when the model passes wrong arguments.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -1745,7 +1940,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`FastMCP` and `streamablehttp_client` are legacy `1.x` names, and hardcoded workspace keys violate OAuth 2.1 security.",
             "D": "Legacy SSE over unauthenticated HTTP with basic-auth headers does not meet MCP `2026-07-28` Streamable HTTP + OAuth 2.1 standards."
           },
-          "examHint": "Use `MCPServer` + `streamable_http_client` with OAuth 2.1 and `Origin` validation for remote multi-client servers; use `stdio` only for local single-user developer tools."
+          "examHint": "Use `MCPServer` + `streamable_http_client` with OAuth 2.1 and `Origin` validation for remote multi-client servers; use `stdio` only for local single-user developer tools.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -1771,7 +1969,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A remote `MCPServer` over OAuth 2.1 over-engineers a static procedural checklist that requires no live external data.",
             "D": "A `PreToolUse` hook that blocks `git commit` is an enforcement gate, not a portable 6-step code-review checklist."
           },
-          "examHint": "Pick a Skill (`SKILL.md`) for pure procedural playbooks across repos; pick an `MCPServer` when multiple apps need shared live external I/O."
+          "examHint": "Pick a Skill (`SKILL.md`) for pure procedural playbooks across repos; pick an `MCPServer` when multiple apps need shared live external I/O.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -1806,7 +2007,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Stripping `ThinkingBlock` entries breaks multi-turn tool-use continuity rather than delivering a free 40% latency win.",
             "D": "Omitting `ThinkingBlock` entries does not silently flip `tool_choice` from `\"auto\"` to `\"none\"`."
           },
-          "examHint": "Preserve `ThinkingBlock` objects and their `signature` verbatim across every tool-use turn; only drop or compact older turns cleanly via official compaction betas."
+          "examHint": "Preserve `ThinkingBlock` objects and their `signature` verbatim across every tool-use turn; only drop or compact older turns cleanly via official compaction betas.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -1832,7 +2036,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`FastMCP` is a legacy `mcp 1.x` server library and does not unlock Managed Agents inside Cloud Run.",
             "D": "`claude-haiku-5-5` is a model tier, not a Vertex AI Managed Agents runtime."
           },
-          "examHint": "Pick Claude Managed Agents only on the **1P Anthropic API** or **Amazon Bedrock (Public Preview via AgentCore)**; pick a self-hosted harness (`claude-agent-sdk` or custom Python loop) whenever **Vertex AI** or **Microsoft Foundry** is required."
+          "examHint": "Pick Claude Managed Agents only on the **1P Anthropic API** or **Amazon Bedrock (Public Preview via AgentCore)**; pick a self-hosted harness (`claude-agent-sdk` or custom Python loop) whenever **Vertex AI** or **Microsoft Foundry** is required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -1858,7 +2065,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The SDK does not silently strip `thinking` to make `tool_choice={\"type\": \"any\"}` succeed.",
             "C": "`stop_reason=\"pause_turn\"` indicates a paused server-side turn, not a forced `tool_choice` + thinking call."
           },
-          "examHint": "Use `tool_choice=\"auto\"` (or `\"none\"`) whenever `thinking` is enabled; if you must force `tool_choice=\"any\"` or `\"tool\"`, disable thinking on that call."
+          "examHint": "Use `tool_choice=\"auto\"` (or `\"none\"`) whenever `thinking` is enabled; if you must force `tool_choice=\"any\"` or `\"tool\"`, disable thinking on that call.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -1884,7 +2094,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Removing `max_turns` invites an infinite retry loop against a failing external gateway.",
             "C": "Forcing `tool_choice` to `verify_tax_id` on every turn locks the agent onto the broken dependency."
           },
-          "examHint": "Return `is_error=True` with explicit `retryable: false` / fallback instructions for upstream `503`s, and pair `max_turns` with a human-review or fallback branch."
+          "examHint": "Return `is_error=True` with explicit `retryable: false` / fallback instructions for upstream `503`s, and pair `max_turns` with a human-review or fallback branch.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -1910,7 +2123,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "The Messages API allows many tools in an agent loop rather than capping at two.",
             "D": "Deterministic workflows still obey API rate limits (`429`) just like agent loops."
           },
-          "examHint": "Choose a deterministic workflow whenever stage order and audit rules are fixed; choose a bounded agent only when inputs require dynamic tool planning."
+          "examHint": "Choose a deterministic workflow whenever stage order and audit rules are fixed; choose a bounded agent only when inputs require dynamic tool planning.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -1936,7 +2152,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A hook failure does not cause the Messages API to replay the conversation from turn 1.",
             "D": "`ThinkingBlock` signatures are cryptographic model outputs and are unaffected by a client-side logging hook timeout."
           },
-          "examHint": "Use `on_failure=\"ignore\"` for best-effort observability hooks (logging, metrics) and `on_failure=\"block\"` for mandatory security or test gates."
+          "examHint": "Use `on_failure=\"ignore\"` for best-effort observability hooks (logging, metrics) and `on_failure=\"block\"` for mandatory security or test gates.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -1962,7 +2181,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`content_block_start` arrives earlier in the stream before `message_delta`.",
             "C": "Closing before `message_stop` does not trigger an automatic `anthropic>=2.14.0` retry."
           },
-          "examHint": "Read `stop_reason` from `message_delta`, but always wait for `message_stop` before closing the stream and marking the response complete."
+          "examHint": "Read `stop_reason` from `message_delta`, but always wait for `message_stop` before closing the stream and marking the response complete.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -1988,7 +2210,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The upload fails rather than returning a 30-day `file_id` on `AnthropicVertex`.",
             "D": "Vertex AI does not silently convert a Files API request into a Message Batch."
           },
-          "examHint": "Use the Files API only on the first-party Anthropic API; on Bedrock, Vertex AI, and Foundry, pass inline document blocks (respecting the `32 MB` cloud inline PDF limit) or cloud-native storage."
+          "examHint": "Use the Files API only on the first-party Anthropic API; on Bedrock, Vertex AI, and Foundry, pass inline document blocks (respecting the `32 MB` cloud inline PDF limit) or cloud-native storage.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -2014,7 +2239,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Retrying `400 BadRequestError` with fixed 12-second sleeps wastes worker threads because invalid payloads never succeed on retry.",
             "D": "Disabling `timeout` limits and retrying `enforced_spend_limit_reached` causes hanging threads and retry storms against a hard billing cap."
           },
-          "examHint": "Retry `429` (`rate_limit_error`, honoring `retry-after`), `529`, and timeouts with jitter; fail fast on `400` and `429 enforced_spend_limit_reached`."
+          "examHint": "Retry `429` (`rate_limit_error`, honoring `retry-after`), `529`, and timeouts with jitter; fail fast on `400` and `429 enforced_spend_limit_reached`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -2040,7 +2268,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`thinking={\"type\": \"adaptive\"}` is supported on `claude-sonnet-5-5` on Foundry.",
             "D": "Streaming SSE (`stream=True`) is fully supported on Microsoft Foundry."
           },
-          "examHint": "Before migrating to Foundry, audit for Files API and Agent Skills (`400` exclusions) as well as Managed Agents unavailability (available on the 1P Anthropic API and Amazon Bedrock AgentCore Public Preview, but unavailable on Vertex AI and Microsoft Foundry) and the `32 MB` inline PDF cap."
+          "examHint": "Before migrating to Foundry, audit for Files API and Agent Skills (`400` exclusions) as well as Managed Agents unavailability (available on the 1P Anthropic API and Amazon Bedrock AgentCore Public Preview, but unavailable on Vertex AI and Microsoft Foundry) and the `32 MB` inline PDF cap.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -2066,7 +2297,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Electron's Chromium runtime does not strip JSON keys named `strict` from outbound POST bodies.",
             "D": "`claude-sonnet-5-5` fully supports `tool_use` from desktop apps when valid schemas are provided."
           },
-          "examHint": "Replicate desired `claude.ai` formatting explicitly in your API `system` prompt, and keep `strict: true` tool schemas free of unsupported constraints like `minimum`, `maximum`, or `minLength`."
+          "examHint": "Replicate desired `claude.ai` formatting explicitly in your API `system` prompt, and keep `strict: true` tool schemas free of unsupported constraints like `minimum`, `maximum`, or `minLength`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -2092,7 +2326,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Storing system prompts in local `.env` files outside Git prevents code review and reproducible rollbacks.",
             "C": "Disabling schema validation in staging hides breaking regressions until they hit production."
           },
-          "examHint": "Always pin exact model IDs and version prompts in Git behind CI regression gates; test new model IDs in staging before promoting."
+          "examHint": "Always pin exact model IDs and version prompts in Git behind CI regression gates; test new model IDs in staging before promoting.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -2118,7 +2355,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`ping` is a keep-alive heartbeat, not `stop_reason=\"pause_turn\"`.",
             "D": "The Messages API uses unidirectional SSE for streaming responses and does not expect a follow-up `messages.create()` acknowledgment for `ping`."
           },
-          "examHint": "Ignore `ping` SSE events; only treat `error` events (or streams ending without `message_stop`) as failures."
+          "examHint": "Ignore `ping` SSE events; only treat `error` events (or streams ending without `message_stop`) as failures.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -2144,7 +2384,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`.claude/settings.json` is not ignored when `~/.claude/settings.json` exists; project settings take precedence over user settings.",
             "D": "Claude Code uses a strict scope hierarchy rather than alphabetical filename merging."
           },
-          "examHint": "Put mandatory org-wide blocks in Enterprise Managed Policy, repo-shared defaults in `.claude/settings.json`, and personal repo overrides in `.claude/settings.local.json`."
+          "examHint": "Put mandatory org-wide blocks in Enterprise Managed Policy, repo-shared defaults in `.claude/settings.json`, and personal repo overrides in `.claude/settings.local.json`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -2170,7 +2413,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/init` is an interactive slash command for creating `CLAUDE.md`, not a headless JSON CI invocation.",
             "D": "`--ui-mode desktop` targets desktop UI execution rather than non-interactive CI JSON output."
           },
-          "examHint": "Use `-p` with `--output-format json` (or `stream-json` for incremental logs) in CI pipelines, and isolate untrusted PR runs carefully."
+          "examHint": "Use `-p` with `--output-format json` (or `stream-json` for incremental logs) in CI pipelines, and isolate untrusted PR runs carefully.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -2196,7 +2442,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "An `AnthropicBedrock` proxy server adds unnecessary server infrastructure when no external API I/O is needed.",
             "C": "A `tool_choice=\"any\"` API wrapper is a Messages API call pattern, not a portable Claude Code checklist artifact."
           },
-          "examHint": "Use a Skill (`SKILL.md`) for pure procedural checklists; use a Plugin to bundle Skills + hooks + commands; use an `MCPServer` only when live external I/O is required."
+          "examHint": "Use a Skill (`SKILL.md`) for pure procedural checklists; use a Plugin to bundle Skills + hooks + commands; use an `MCPServer` only when live external I/O is required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -2222,7 +2471,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Switching from SSE to polling changes transport, not `create_invoice` argument validation.",
             "D": "Rotating the workspace API key is a security operation unrelated to tool-parameter formatting."
           },
-          "examHint": "When traces show wrong argument values or formats, fix the tool schema (`enum`, `strict: true`, examples) and error feedback before changing model tiers."
+          "examHint": "When traces show wrong argument values or formats, fix the tool schema (`enum`, `strict: true`, examples) and error feedback before changing model tiers.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -2248,7 +2500,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Divergence between `pass@4` and `pass^4` measures run-to-run variance in the agent, not a broken LLM judge.",
             "C": "High `pass@4` does not guarantee single-run production reliability when `pass^4` is only `0.42`."
           },
-          "examHint": "Gate unattended production workflows on `pass^k` consistency; use `pass@k` only when multiple attempts can be generated and filtered automatically."
+          "examHint": "Gate unattended production workflows on `pass^k` consistency; use `pass@k` only when multiple attempts can be generated and filtered automatically.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -2274,7 +2529,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A `400 BadRequestError` raises an HTTP error rather than returning a normal response with `stop_reason=\"pause_turn\"`.",
             "D": "Reaching a 200K context limit does not trigger `compact-2026-01-12` with `stop_reason=\"pause_turn\"`."
           },
-          "examHint": "When you receive `stop_reason=\"pause_turn\"`, append the assistant response and send a follow-up request to let the server-side turn resume; when you receive `\"max_tokens\"`, the output was truncated."
+          "examHint": "When you receive `stop_reason=\"pause_turn\"`, append the assistant response and send a follow-up request to let the server-side turn resume; when you receive `\"max_tokens\"`, the output was truncated.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -2300,7 +2558,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Passing `budget_tokens` causes a `400` error rather than doubling `max_tokens`.",
             "C": "The SDK does not silently rewrite `budget_tokens` into `effort=\"high\"`."
           },
-          "examHint": "Replace `budget_tokens` with `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` whenever upgrading from `4.5`/`4.6` to `4.7+` or `5.x`."
+          "examHint": "Replace `budget_tokens` with `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` whenever upgrading from `4.5`/`4.6` to `4.7+` or `5.x`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -2326,7 +2587,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Prompt caching reduces repeated input token costs rather than adding a 5x surcharge.",
             "D": "`output_config={\"effort\": \"low\"}` lowers thinking effort and does not trigger a 5x input multiplier."
           },
-          "examHint": "Keep `claude-haiku-5-5` requests under `100K` input tokens (by chunking or retrieval) to avoid the 5x pricing cliff, or evaluate `claude-sonnet-5-5` for >100K-token inputs."
+          "examHint": "Keep `claude-haiku-5-5` requests under `100K` input tokens (by chunking or retrieval) to avoid the 5x pricing cliff, or evaluate `claude-sonnet-5-5` for >100K-token inputs.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -2352,7 +2616,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`effort=\"high\"` does not double the prompt cache TTL to 24 hours.",
             "D": "Keeping `temperature=0` does not preserve cache hits across different `output_config.effort` values."
           },
-          "examHint": "Keep `output_config.effort` consistent within a cached traffic pool (or route distinct effort levels to separate cached pools) to avoid unexpected cache writes."
+          "examHint": "Keep `output_config.effort` consistent within a cached traffic pool (or route distinct effort levels to separate cached pools) to avoid unexpected cache writes.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -2378,7 +2645,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Switching straight to `claude-haiku-5-5` in production without running evals risks silent accuracy regressions.",
             "D": "Increasing `max_tokens` to `64000` does not reduce p95 latency on classification responses."
           },
-          "examHint": "Always benchmark candidate faster tiers (`haiku-5-5`, `sonnet-5-5`) and lower `effort` levels against your golden eval suite before promoting to production."
+          "examHint": "Always benchmark candidate faster tiers (`haiku-5-5`, `sonnet-5-5`) and lower `effort` levels against your golden eval suite before promoting to production.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -2404,7 +2674,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The API rejects the request with `400` rather than silently ignoring `citations`.",
             "C": "The SDK does not automatically split the request into two parallel calls."
           },
-          "examHint": "Embed `\"source_id\"` / `\"quote\"` fields inside `output_config.format` when you need single-call strict JSON, or run a two-step pipeline when native span-level `citations` blocks are mandatory."
+          "examHint": "Embed `\"source_id\"` / `\"quote\"` fields inside `output_config.format` when you need single-call strict JSON, or run a two-step pipeline when native span-level `citations` blocks are mandatory.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -2430,7 +2703,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude-haiku-5-5` supports JSON natively via `output_config.format` and does not require XML.",
             "D": "Curly braces `{` are allowed in message content; it is the trailing `assistant` role turn that triggers HTTP `400`."
           },
-          "examHint": "Remove all trailing `{\"role\": \"assistant\", ...}` prefill messages when upgrading to `4.6+` or `5.x`, and switch to `output_config.format` or `.parse()`."
+          "examHint": "Remove all trailing `{\"role\": \"assistant\", ...}` prefill messages when upgrading to `4.6+` or `5.x`, and switch to `output_config.format` or `.parse()`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -2456,7 +2732,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Enabling `citations` and `output_config.format` in a single `messages.create()` call returns HTTP `400`; use a two-step pipeline if strict JSON is also required.",
             "D": "Chunking a tiny 10,000-token corpus into a vector database adds unnecessary retrieval complexity and can drop cross-clause context."
           },
-          "examHint": "Use cached full-context + `citations={\"enabled\": True}` + explicit `\"not found\"` abstention for small static corpora (`<= 80K` tokens); switch to Hybrid RAG only when corpus size or freshness demands retrieval."
+          "examHint": "Use cached full-context + `citations={\"enabled\": True}` + explicit `\"not found\"` abstention for small static corpora (`<= 80K` tokens); switch to Hybrid RAG only when corpus size or freshness demands retrieval.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -2482,7 +2761,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Putting untrusted customer text inside the `system` prompt gives user input system-level authority, worsening injection risk.",
             "D": "Leaving examples in `user` with an advisory warning does not enforce formatting or separate untrusted input cleanly."
           },
-          "examHint": "Keep rules and few-shot examples in `system` (cached), isolate untrusted user input in XML tags inside `user`, and enforce structure with `output_config.format`."
+          "examHint": "Keep rules and few-shot examples in `system` (cached), isolate untrusted user input in XML tags inside `user`, and enforce structure with `output_config.format`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -2508,7 +2790,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`citations={\"enabled\": True}` enables document citations, not context compaction.",
             "C": "`clear_tool_uses_20250919` (`context-management-2025-06-27`) cannot be combined with `compact-2026-01-12` in the same request."
           },
-          "examHint": "Use `compact-2026-09-04` for explicit milestone compaction, `compact-2026-01-12` for automatic threshold compaction, and `clear_tool_uses_20250919` alone for tool-output pruning."
+          "examHint": "Use `compact-2026-09-04` for explicit milestone compaction, `compact-2026-01-12` for automatic threshold compaction, and `clear_tool_uses_20250919` alone for tool-output pruning.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -2534,7 +2819,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Keeping untrusted comments in `system` with a polite warning leaves adversarial text at system-prompt privilege.",
             "D": "Switching from `claude-sonnet-5-5` to `claude-opus-5-5` does not create a deterministic security boundary."
           },
-          "examHint": "Never concatenate untrusted external text into `system`; always isolate untrusted data in tagged `user` blocks and gate privileged tools with deterministic `PreToolUse` hooks."
+          "examHint": "Never concatenate untrusted external text into `system`; always isolate untrusted data in tagged `user` blocks and gate privileged tools with deterministic `PreToolUse` hooks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -2560,7 +2848,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Workspace-scoped keys can and should be rotated regularly.",
             "D": "Kubernetes CronJobs do not automatically publish environment variables to public logs, though leaking an admin key in any pod/config is high risk."
           },
-          "examHint": "Use workspace-scoped keys for all runtime workloads and CronJobs; reserve `sk-ant-admin-...` strictly for key/workspace administration."
+          "examHint": "Use workspace-scoped keys for all runtime workloads and CronJobs; reserve `sk-ant-admin-...` strictly for key/workspace administration.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -2586,7 +2877,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`PreToolUse` runs *before* the tool executes (unlike `PostToolUse`, which runs after).",
             "C": "The hook blocks the disallowed call rather than silently mutating `\"prod\"` to `\"staging\"`."
           },
-          "examHint": "Use `PreToolUse` to block or require approval before dangerous calls execute; use `PostToolUse` to validate, redact, or log results after execution."
+          "examHint": "Use `PreToolUse` to block or require approval before dangerous calls execute; use `PostToolUse` to validate, redact, or log results after execution.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -2612,7 +2906,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Raising an unhandled exception aborts the turn instead of letting Claude report that no documents matched.",
             "D": "Returning low-similarity unrelated documents pollutes context and induces hallucinations."
           },
-          "examHint": "Return `isError: false` for valid empty search results; reserve `isError: true` (MCP) / `is_error: true` (API) for genuine execution failures or invalid parameters."
+          "examHint": "Return `isError: false` for valid empty search results; reserve `isError: true` (MCP) / `is_error: true` (API) for genuine execution failures or invalid parameters.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -2638,7 +2935,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Authentication must never be disabled, and `Origin` headers are not automatically validated without server-side checks.",
             "D": "`CLAUDE.md` is advisory model context, not a network authentication or authorization boundary."
           },
-          "examHint": "Use `stdio` only for local single-machine subprocesses; for remote shared `MCPServer` endpoints, use `streamable_http_client` with OAuth 2.1 and strict `Origin` header validation."
+          "examHint": "Use `stdio` only for local single-machine subprocesses; for remote shared `MCPServer` endpoints, use `streamable_http_client` with OAuth 2.1 and strict `Origin` header validation.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -2664,7 +2964,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Setting `\"additionalProperties\": true` violates strict schema compilation and triggers HTTP `400`.",
             "D": "`patternProperties` with regexes is unsupported in the constrained `strict: true` JSON Schema subset."
           },
-          "examHint": "Enable `strict: true` when exact tool-argument conformance is critical, and verify `\"additionalProperties\": false` + explicit `required` fields + no unsupported numeric/string constraints."
+          "examHint": "Enable `strict: true` when exact tool-argument conformance is critical, and verify `\"additionalProperties\": false` + explicit `required` fields + no unsupported numeric/string constraints.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -2690,7 +2993,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`FastMCP` and `streamablehttp_client` are legacy `mcp 1.x` names and unnecessary for a local single-user tool.",
             "C": "Remote `MCPServer` over Streamable HTTP with OAuth 2.1 over-engineers a local single-user developer utility."
           },
-          "examHint": "Pick `stdio` in `.mcp.json` for local single-user developer tools; pick `MCPServer` + `streamable_http_client` with OAuth 2.1 and `Origin` validation for shared remote servers."
+          "examHint": "Pick `stdio` in `.mcp.json` for local single-user developer tools; pick `MCPServer` + `streamable_http_client` with OAuth 2.1 and `Origin` validation for shared remote servers.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -2725,7 +3031,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Claude Code and `claude-agent-sdk` resolve hook policy deterministically without asking the user to vote.",
             "D": "`PreToolUse` hooks are never skipped in favor of `PostToolUse` for pre-execution gating."
           },
-          "examHint": "Use `PreToolUse` `deny` rules for non-negotiable blocks (like `--force`), knowing `deny` always beats `allow`."
+          "examHint": "Use `PreToolUse` `deny` rules for non-negotiable blocks (like `--force`), knowing `deny` always beats `allow`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -2751,7 +3060,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Moving a compliance check into `CLAUDE.md` turns an enforceable code gate into advisory prompt text.",
             "C": "Switching to `PostToolUse` with exit code `0` runs after `deploy_production` has already executed and always succeeds."
           },
-          "examHint": "Set `on_failure=\"block\"` for security, compliance, and destructive-action gates; use `on_failure=\"ignore\"` only for non-critical telemetry/logging hooks."
+          "examHint": "Set `on_failure=\"block\"` for security, compliance, and destructive-action gates; use `on_failure=\"ignore\"` only for non-critical telemetry/logging hooks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -2777,7 +3089,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Returning exit code `1` is a non-blocking warning/error signal and does not revoke `Write` or `Edit` permissions.",
             "D": "Hooks execute deterministically on matching tool events regardless of the `output_config.effort` setting."
           },
-          "examHint": "Use exit code `2` + `stderr` in `PreToolUse` hooks to block and guide Claude; use `PostToolUse` hooks to run formatters or test suites after edits."
+          "examHint": "Use exit code `2` + `stderr` in `PreToolUse` hooks to block and guide Claude; use `PostToolUse` hooks to run formatters or test suites after edits.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -2803,7 +3118,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Giving the subagent read-only tools follows least-privilege best practices without breaking isolation.",
             "D": "Bounding the subagent with `max_turns=12` prevents runaway loops without polluting the parent context."
           },
-          "examHint": "Return only distilled summaries or structured findings from subagents to the orchestrator; never forward raw bulk tool outputs upward."
+          "examHint": "Return only distilled summaries or structured findings from subagents to the orchestrator; never forward raw bulk tool outputs upward.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -2829,7 +3147,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Autonomous agents can emit structured JSON when configured, so JSON support is not the issue.",
             "D": "Scripted workflows still validate structured outputs (`output_config` / Pydantic) rather than bypassing validation."
           },
-          "examHint": "Use a scripted deterministic workflow whenever step order and invariants are fixed; use an agent only when runtime inputs require dynamic branching."
+          "examHint": "Use a scripted deterministic workflow whenever step order and invariants are fixed; use an agent only when runtime inputs require dynamic branching.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -2855,7 +3176,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Adding `\"Please don't repeat yourself\"` to the user message is advisory and often ignored in deep tool loops.",
             "C": "Enabling `clear_tool_uses_20250919` while removing `max_turns` allows runaway tool loops without a hard turn cap."
           },
-          "examHint": "Combine `max_turns` with repeated `(tool_name, args)` signature detection in every custom agent harness to catch stalled loops early."
+          "examHint": "Combine `max_turns` with repeated `(tool_name, args)` signature detection in every custom agent harness to catch stalled loops early.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -2881,7 +3205,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`plan` mode is read-only planning and never automatically runs `rm -rf`.",
             "D": "`default` mode attempts interactive prompts and hangs or fails in headless CI containers."
           },
-          "examHint": "Use `dontAsk` with an explicit `permissions.allow` list in headless CI; reserve `bypassPermissions` strictly for fully isolated sandboxes with no secrets."
+          "examHint": "Use `dontAsk` with an explicit `permissions.allow` list in headless CI; reserve `bypassPermissions` strictly for fully isolated sandboxes with no secrets.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -2907,7 +3234,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`.mcp.json` is supported in standard interactive sessions after user approval, not gated on `bypassPermissions`.",
             "D": "Project `.mcp.json` is a Claude Code workspace feature, not restricted to Microsoft Foundry."
           },
-          "examHint": "Treat repo-checked `.mcp.json` changes as untrusted PR surface area; rely on Claude Code's explicit approval prompt locally and strict allow/deny policies in CI."
+          "examHint": "Treat repo-checked `.mcp.json` changes as untrusted PR surface area; rely on Claude Code's explicit approval prompt locally and strict allow/deny policies in CI.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -2933,7 +3263,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`max_tokens` truncation arrives via `message_delta.delta.stop_reason`, not an `overloaded_error` event without `message_stop`.",
             "D": "`overloaded_error` is a transient `529` server-capacity error, not a `400` `strict: true` schema error."
           },
-          "examHint": "Only treat a stream as complete when `message_stop` is received with no `error` event; retry `overloaded_error` streams with exponential backoff and jitter."
+          "examHint": "Only treat a stream as complete when `message_stop` is received with no `error` event; retry `overloaded_error` streams with exponential backoff and jitter.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -2959,7 +3292,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`thinking={\"type\": \"adaptive\"}` with `output_config={\"effort\": \"medium\"}` is supported on `claude-opus-5-5` on Bedrock.",
             "C": "Streaming SSE `content_block_delta` events are supported on Bedrock."
           },
-          "examHint": "Expect Bedrock/Vertex/Foundry to support core Messages API (`tools`, `adaptive` thinking, streaming); Managed Agents is available on the 1P Anthropic API and in Bedrock AgentCore Public Preview, but unavailable on Google Vertex AI, Microsoft Foundry, and air-gapped custom VPCs, while the Files API remains a 1P-only feature."
+          "examHint": "Expect Bedrock/Vertex/Foundry to support core Messages API (`tools`, `adaptive` thinking, streaming); Managed Agents is available on the 1P Anthropic API and in Bedrock AgentCore Public Preview, but unavailable on Google Vertex AI, Microsoft Foundry, and air-gapped custom VPCs, while the Files API remains a 1P-only feature.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -2985,7 +3321,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`CLAUDE.md` is a project instruction file and cannot store a 25-MB CSV dataset.",
             "D": "`cache_control` `ttl` controls prompt-cache lifetime, not Files API `file_id` retention."
           },
-          "examHint": "Use the Files API to avoid re-uploading large assets across short-lived multi-turn first-party workflows, but always treat durable object storage (S3/GCS) as the source of truth."
+          "examHint": "Use the Files API to avoid re-uploading large assets across short-lived multi-turn first-party workflows, but always treat durable object storage (S3/GCS) as the source of truth.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -3011,7 +3350,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Root `CLAUDE.md` is retained alongside `packages/billing/CLAUDE.md`, not discarded.",
             "D": "`/compact` summarizes conversation history and is unrelated to loading `CLAUDE.md` files."
           },
-          "examHint": "Put org/repo-wide conventions in root `CLAUDE.md` and domain-specific package rules in subdirectory `CLAUDE.md` files so they load on demand without bloating every session."
+          "examHint": "Put org/repo-wide conventions in root `CLAUDE.md` and domain-specific package rules in subdirectory `CLAUDE.md` files so they load on demand without bloating every session.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -3037,7 +3379,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Beta headers are not passed inside the `system` prompt on Foundry.",
             "D": "`AnthropicFoundry()` supports `thinking={\"type\": \"adaptive\"}`, and `skills-2025-10-02` fails regardless of `thinking`."
           },
-          "examHint": "Remember Foundry's two `400` exclusions: Files API and Agent Skills; inline Skill instructions into prompts/tools when deploying to Foundry."
+          "examHint": "Remember Foundry's two `400` exclusions: Files API and Agent Skills; inline Skill instructions into prompts/tools when deploying to Foundry.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -3063,7 +3408,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`permissionMode: \"bypassPermissions\"` disables tool prompts rather than forking context.",
             "C": "`output_format: \"json\"` formats CLI output rather than isolating Skill execution in a subagent."
           },
-          "examHint": "Add `context: fork` to any Skill that performs heavy file exploration or compliance auditing so raw reads stay out of the main session."
+          "examHint": "Add `context: fork` to any Skill that performs heavy file exploration or compliance auditing so raw reads stay out of the main session.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -3089,7 +3437,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Asking developers in Slack relies on human memory and provides zero deterministic enforcement.",
             "C": "A `CLAUDE.md` note without hooks or permissions is advisory and cannot block `curl` or run `ruff format` automatically."
           },
-          "examHint": "Use Managed Policy `deny` / `PreToolUse` for security blocks and `PostToolUse` (`Write|Edit`) for automatic formatting/linting; never rely on `CLAUDE.md` alone for enforcement."
+          "examHint": "Use Managed Policy `deny` / `PreToolUse` for security blocks and `PostToolUse` (`Write|Edit`) for automatic formatting/linting; never rely on `CLAUDE.md` alone for enforcement.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -3115,7 +3466,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`--output-format stream-json` controls headless JSON streaming output, not Git worktree isolation.",
             "D": "`/init --fork` is not a valid flag combination for creating a Git worktree."
           },
-          "examHint": "Use `claude --worktree` (`-w`) for parallel branch/file isolation on disk; use `/clear` for conversation-context resets and `context: fork` for subagent Skill isolation."
+          "examHint": "Use `claude --worktree` (`-w`) for parallel branch/file isolation on disk; use `/clear` for conversation-context resets and `context: fork` for subagent Skill isolation.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -3141,7 +3495,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Setting `temperature=0.0` and increasing `max_retries` does not correct verbosity bias in the judge's grading rubric.",
             "D": "Prompt-cache token floors (`512`) affect billing, not LLM-as-judge scoring bias."
           },
-          "examHint": "Mitigate verbosity bias with factual checklists + human-calibrated conciseness rubrics; mitigate position bias in pairwise evals by swapping A/B order."
+          "examHint": "Mitigate verbosity bias with factual checklists + human-calibrated conciseness rubrics; mitigate position bias in pairwise evals by swapping A/B order.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -3167,7 +3524,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Lowering `effort` to `\"low\"` weakens review depth without removing same-session confirmation bias.",
             "D": "Disabling `PostToolUse` hooks removes automated checks rather than fixing confirmation bias."
           },
-          "examHint": "Always run code/architecture reviews in a fresh, clean-context instance rather than asking the generating session to critique its own work."
+          "examHint": "Always run code/architecture reviews in a fresh, clean-context instance rather than asking the generating session to critique its own work.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -3193,7 +3553,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`strict: true` JSON schema validation enforces structure, not keyword refusal triggers.",
             "C": "`CLAUDE.md` file permissions do not cause keyword-based customer-support refusals."
           },
-          "examHint": "When benign queries trigger refusals on sensitive keywords, replace keyword bans with intent-based examples (distinguishing victim recovery from attack assistance) and add regression cases."
+          "examHint": "When benign queries trigger refusals on sensitive keywords, replace keyword bans with intent-based examples (distinguishing victim recovery from attack assistance) and add regression cases.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -3219,7 +3582,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Prompt caching does not require `thinking={\"type\": \"adaptive\"}`.",
             "D": "`cache_control` is explicitly supported on `system` blocks (in `Tools -> System -> Messages` order)."
           },
-          "examHint": "Always match prefix size to the model's cache floor: `512` (`5.x`), `1,024` (`sonnet-4-6`/`4-8`), `2,048` (`opus-4-7`), `4,096` (`haiku-4-5`/`opus-4-5`/`4-6`)."
+          "examHint": "Always match prefix size to the model's cache floor: `512` (`5.x`), `1,024` (`sonnet-4-6`/`4-8`), `2,048` (`opus-4-7`), `4,096` (`haiku-4-5`/`opus-4-5`/`4-6`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -3245,7 +3611,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Combining emails into 150,000-token mega-prompts on `claude-haiku-5-5` triggers the `5x` >100K input pricing cliff and mixes unrelated records.",
             "D": "Streaming SSE with `claude-sonnet-5-5` and `effort=\"high\"` pays full real-time Sonnet pricing instead of the 50% batch discount on Haiku."
           },
-          "examHint": "Combine `claude-haiku-5-5` + Message Batches API for bulk overnight extraction, and keep every Haiku request `< 100K` input tokens to avoid the `5x` cliff."
+          "examHint": "Combine `claude-haiku-5-5` + Message Batches API for bulk overnight extraction, and keep every Haiku request `< 100K` input tokens to avoid the `5x` cliff.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -3271,7 +3640,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`stream=False` buffers the full response and increases time-to-first-token rather than doubling GPU speed.",
             "D": "Adding an assistant prefill message returns HTTP `400` on `claude-sonnet-5-5`."
           },
-          "examHint": "Tune `output_config.effort` (`\"low\"` -> `\"medium\"` -> `\"high\"` -> `\"max\"`) to balance latency vs. reasoning depth on `4.7+`/`5.x`, and downshift to `haiku-5-5` if `effort=\"low\"` on Sonnet is still too slow."
+          "examHint": "Tune `output_config.effort` (`\"low\"` -> `\"medium\"` -> `\"high\"` -> `\"max\"`) to balance latency vs. reasoning depth on `4.7+`/`5.x`, and downshift to `haiku-5-5` if `effort=\"low\"` on Sonnet is still too slow.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -3297,7 +3669,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`System -> Messages -> Tools` places dynamic `Messages` before `Tools`, invalidating the `Tools` prefix on every turn.",
             "C": "`Tools -> Messages -> System` with no breakpoints disables prefix caching altogether."
           },
-          "examHint": "Always order cacheable segments `Tools -> System -> Messages` from least-frequently changing to most-frequently changing, placing breakpoints at cadence boundaries."
+          "examHint": "Always order cacheable segments `Tools -> System -> Messages` from least-frequently changing to most-frequently changing, placing breakpoints at cadence boundaries.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -3323,7 +3698,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Combining `output_config.format` and `citations={\"enabled\": True}` in the same request returns HTTP `400`.",
             "C": "Trailing assistant prefill returns HTTP `400` on `claude-sonnet-5-5`."
           },
-          "examHint": "When you need both strict JSON and verifiable quotes in a single call, embed `verbatim_quote` in `output_config.format` and verify substrings in Python; use a two-step pipeline only if native API `citations` blocks are required."
+          "examHint": "When you need both strict JSON and verifiable quotes in a single call, embed `verbatim_quote` in `output_config.format` and verify substrings in Python; use a two-step pipeline only if native API `citations` blocks are required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -3349,7 +3727,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Raising `max_tokens` to `200000` adjusts the output cap, not the accumulated input context from 50 old `Read` results.",
             "D": "Turning off `system` prompts strips core instructions without clearing stale tool outputs."
           },
-          "examHint": "Use `clear_tool_uses_20250919` (`context-management-2025-06-27`) to prune old tool outputs cleanly; never combine `context-management-2025-06-27` with `compact-2026-01-12`."
+          "examHint": "Use `clear_tool_uses_20250919` (`context-management-2025-06-27`) to prune old tool outputs cleanly; never combine `context-management-2025-06-27` with `compact-2026-01-12`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -3375,7 +3756,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Retrying 10 times with `temperature=0.8` wastes tokens and latency without guaranteeing valid JSON.",
             "D": "`str.replace(\"'\", '\"')` corrupts valid apostrophes inside string values and produces broken JSON."
           },
-          "examHint": "Use `output_config.format` / `.parse()` on primary calls, and wrap any legacy fallback in fence-stripping + `json.loads()` `try/except` + Pydantic validation."
+          "examHint": "Use `output_config.format` / `.parse()` on primary calls, and wrap any legacy fallback in fence-stripping + `json.loads()` `try/except` + Pydantic validation.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -3401,7 +3785,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Compaction summarizes prior context, which is harmful when switching to an unrelated task or recovering from poisoned dead ends regardless of `compact-2026-09-04` availability.",
             "D": "`cache_read_input_tokens > 0` means prompt caching is saving money, which is desirable rather than a reason to reset."
           },
-          "examHint": "Use `/clear` (fresh session) on task switches or poisoned context; use compaction (`compact-2026-09-04` or `/compact`) when continuing the same long-running task."
+          "examHint": "Use `/clear` (fresh session) on task switches or poisoned context; use compaction (`compact-2026-09-04` or `/compact`) when continuing the same long-running task.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -3427,7 +3814,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Falling back to pretraining knowledge bypasses the retrieved RAG evidence completely.",
             "C": "Combining `citations={\"enabled\": True}` with `output_config={\"format\": ...}` in one call returns HTTP `400`."
           },
-          "examHint": "In multi-chunk RAG prompts, always require explicit `<doc id=\"...\">` citations, conflict reporting, and `\"not found\"` fallback when evidence is absent."
+          "examHint": "In multi-chunk RAG prompts, always require explicit `<doc id=\"...\">` citations, conflict reporting, and `\"not found\"` fallback when evidence is absent.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -3453,7 +3843,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Auto-trusting `.mcp.json` in CI lets an untrusted PR connect Claude to an attacker-controlled MCP server.",
             "D": "Storing production secrets in `.claude/settings.local.json` places secrets inside the workspace where tools can read them."
           },
-          "examHint": "Never combine `bypassPermissions` or broad cloud credentials with untrusted PRs in CI; always use `dontAsk` + minimal scoped tokens + sandboxed containers."
+          "examHint": "Never combine `bypassPermissions` or broad cloud credentials with untrusted PRs in CI; always use `dontAsk` + minimal scoped tokens + sandboxed containers.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -3479,7 +3872,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Embedding `ANTHROPIC_API_KEY` in a React frontend exposes the key publicly to every browser user.",
             "D": "Giving every tenant an `sk-ant-admin-...` key grants organization-wide admin control to untrusted end users."
           },
-          "examHint": "Always enforce tenant isolation and authorization in backend/MCP code and `PreToolUse` hooks—never rely on prompt instructions to guard multi-tenant boundaries."
+          "examHint": "Always enforce tenant isolation and authorization in backend/MCP code and `PreToolUse` hooks—never rely on prompt instructions to guard multi-tenant boundaries.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -3505,7 +3901,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Lowering the rate limit while keeping the leaked key active still allows unauthorized callers to consume spend.",
             "D": "Renaming the environment variable does not revoke the exposed key value."
           },
-          "examHint": "Treat any public key commit as permanently compromised: revoke/rotate first, audit spend logs second, and add secret-manager + pre-commit scanning."
+          "examHint": "Treat any public key commit as permanently compromised: revoke/rotate first, audit spend logs second, and add secret-manager + pre-commit scanning.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -3531,7 +3930,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Setting `tool_choice=\"none\"` disables all tool calls instead of fixing date formatting.",
             "C": "Upgrading to `claude-opus-5-5` with `effort=\"high\"` adds cost without fixing the missing `YYYY-MM-DD` schema format or `is_error=True` guidance."
           },
-          "examHint": "Pair concrete format examples in parameter descriptions with structured `is_error=True` recovery hints whenever Claude passes natural-language values instead of structured formats."
+          "examHint": "Pair concrete format examples in parameter descriptions with structured `is_error=True` recovery hints whenever Claude passes natural-language values instead of structured formats.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -3557,7 +3959,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`FastMCP` / `streamablehttp_client` are legacy `1.x` names, and static passwords in URL query strings leak in logs.",
             "D": "Legacy SSE over unauthenticated HTTP with shared workspace keys violates MCP `2026-07-28` Streamable HTTP and OAuth 2.1 standards."
           },
-          "examHint": "Use `MCPServer` + `streamable_http_client` + OAuth 2.1 + `Origin` checks for shared remote servers; use `stdio` only for local single-user tools."
+          "examHint": "Use `MCPServer` + `streamable_http_client` + OAuth 2.1 + `Origin` checks for shared remote servers; use `stdio` only for local single-user tools.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -3583,7 +3988,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A `SKILL.md` file with hardcoded SQL credentials is insecure and cannot act as a live per-user OAuth server.",
             "D": "A `PostToolUse` hook runs after a tool executes rather than serving as a shared multi-client database connector."
           },
-          "examHint": "Choose an **MCP Server** for shared, live external I/O with per-user auth; choose a **Skill** for pure procedural checklists; choose a **Hook** for deterministic harness-level gates."
+          "examHint": "Choose an **MCP Server** for shared, live external I/O with per-user auth; choose a **Skill** for pure procedural checklists; choose a **Hook** for deterministic harness-level gates.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -3609,7 +4017,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding `cache_control` to dynamic pod YAML lines is invalid and does not prevent context exhaustion.",
             "D": "Switching from `MCPServer` to `stdio` changes transport without reducing the 150-KB payload size."
           },
-          "examHint": "Shape list/search tool responses to minimal summary fields and provide a separate `get_*_detail(id)` tool whenever raw API objects exceed a few kilobytes."
+          "examHint": "Shape list/search tool responses to minimal summary fields and provide a separate `get_*_detail(id)` tool whenever raw API objects exceed a few kilobytes.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -3644,7 +4055,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Increasing `max_tokens` on the summarizer or adding a user-turn reminder does not guarantee verbatim retention of turn-2 facts across multiple compactions.",
             "D": "Disabling prompt caching increases latency and input cost without preventing compaction from summarizing away turn-2 details."
           },
-          "examHint": "Pin exact IDs, deadlines, and constraints in a structured Case Facts block or `memory_20250818` whenever long sessions use compaction."
+          "examHint": "Pin exact IDs, deadlines, and constraints in a structured Case Facts block or `memory_20250818` whenever long sessions use compaction.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -3670,7 +4084,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Passing full tool traces bloats the coordinator's context window; it does not cause the coordinator to re-execute subagent tool calls.",
             "D": "`claude-agent-sdk` does not enforce a 4,096-token cap on parallel subagent return payloads."
           },
-          "examHint": "Always return distilled findings from parallel worker subagents to the coordinator; never dump raw multi-file tool traces into the parent `messages` list."
+          "examHint": "Always return distilled findings from parallel worker subagents to the coordinator; never dump raw multi-file tool traces into the parent `messages` list.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -3696,7 +4113,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Claude Managed Agents is an autonomous agent runtime, not a deterministic SQL-ordering engine.",
             "D": "Forcing `tool_choice={\"type\": \"any\"}` in a single API call does not enforce sequential rule ordering and still delegates control flow to the model."
           },
-          "examHint": "Choose a deterministic workflow whenever business rules and step ordering are fixed; choose a bounded agent only when inputs require dynamic tool selection."
+          "examHint": "Choose a deterministic workflow whenever business rules and step ordering are fixed; choose a bounded agent only when inputs require dynamic tool selection.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -3722,7 +4142,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The SDK does not retry crashed hooks three times or fall back to user approval when `on_failure=\"block\"` is configured.",
             "C": "With `on_failure=\"block\"`, the tool execution is blocked rather than passing the hook's internal exception to the model as a normal `tool_result`."
           },
-          "examHint": "Set `on_failure=\"block\"` for validation, compliance, and destructive-action gates; use `on_failure=\"ignore\"` only for non-critical logging hooks."
+          "examHint": "Set `on_failure=\"block\"` for validation, compliance, and destructive-action gates; use `on_failure=\"ignore\"` only for non-critical logging hooks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -3748,7 +4171,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Switching to `claude-opus-5-5` with `effort=\"max\"` increases cost and latency without preventing 18-tool-call context exhaustion.",
             "D": "Raising `max_tokens` to `64,000` controls maximum output per turn, not input context window exhaustion or constraint retention across turns."
           },
-          "examHint": "Combine subagent isolation (for noisy tool reads) with Case Facts / `memory_20250818` (for key constraints) to keep long-running agents accurate."
+          "examHint": "Combine subagent isolation (for noisy tool reads) with Case Facts / `memory_20250818` (for key constraints) to keep long-running agents accurate.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -3774,7 +4200,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Repeat-call detection is a loop-control guard; it does not prevent `429` rate limits, and `max_turns` does not reset prompt cache TTLs.",
             "D": "`max_turns` bounds turn count rather than aborting on single tool errors, and repeat-call detection halts loops rather than retrying schemas."
           },
-          "examHint": "Always pair a hard `max_turns` ceiling with consecutive identical-call detection so stuck loops abort in 2–3 turns rather than burning the full budget."
+          "examHint": "Always pair a hard `max_turns` ceiling with consecutive identical-call detection so stuck loops abort in 2–3 turns rather than burning the full budget.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -3800,7 +4229,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Embedding primary keys in the system prompt breaks shared-prompt efficiency and relies on fragile model echoing rather than deterministic API metadata.",
             "D": "`created_at` timestamps do not uniquely map out-of-order asynchronous completions back to input records."
           },
-          "examHint": "Always assign a deterministic primary key to `custom_id` in Message Batches requests and join results back on `custom_id`."
+          "examHint": "Always assign a deterministic primary key to `custom_id` in Message Batches requests and join results back on `custom_id`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -3826,7 +4258,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Anthropic does not bill for `errored` items or automatically retry them for 24 hours after the batch completes.",
             "C": "`errored` items are not billed at all (neither at synchronous nor batch rates)."
           },
-          "examHint": "Process Message Batches results per `custom_id` by checking `result.type`, persisting `succeeded` items, and resubmitting only `errored`/`expired` items."
+          "examHint": "Process Message Batches results per `custom_id` by checking `result.type`, persisting `succeeded` items, and resubmitting only `errored`/`expired` items.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -3852,7 +4287,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Exiting on the first `content_block_stop` stops right after the `ThinkingBlock` (when `stop_reason` is still `null`) and discards the actual text/tool response.",
             "C": "`stop_reason` and final output token counts arrive on `message_delta` at the end of generation, not on `message_start`."
           },
-          "examHint": "Always drive SSE loops to `message_stop`, ignore `ping`, and check `message_delta.delta.stop_reason` for `\"end_turn\"`, `\"max_tokens\"`, `\"tool_use\"`, or `\"pause_turn\"`."
+          "examHint": "Always drive SSE loops to `message_stop`, ignore `ping`, and check `message_delta.delta.stop_reason` for `\"end_turn\"`, `\"max_tokens\"`, `\"tool_use\"`, or `\"pause_turn\"`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -3878,7 +4316,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Vertex AI does not provision Managed Agents containers in Cloud Run.",
             "D": "Managed Agents unavailability on Vertex AI applies across all model tiers, including `claude-haiku-5-5`."
           },
-          "examHint": "Use a self-hosted harness (`claude-agent-sdk` or custom Python loop) on Vertex AI or Microsoft Foundry (or air-gapped VPCs); use Managed Agents on the first-party Anthropic API or in Public Preview on Amazon Bedrock (AgentCore)."
+          "examHint": "Use a self-hosted harness (`claude-agent-sdk` or custom Python loop) on Vertex AI or Microsoft Foundry (or air-gapped VPCs); use Managed Agents on the first-party Anthropic API or in Public Preview on Amazon Bedrock (AgentCore).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -3904,7 +4345,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`client.messages.create()` accepts inline document/text blocks directly—the Files API is optional, not mandatory for inline content.",
             "D": "`claude.ai` behavior differences come from surface instructions, attachment ingestion, and session state, not forcing `claude-opus-5-5` with `effort=\"max\"`."
           },
-          "examHint": "When migrating a prototype from `claude.ai` to the Messages API, explicitly port the document/attachment blocks, system prompt, and citation instructions into your API payload."
+          "examHint": "When migrating a prototype from `claude.ai` to the Messages API, explicitly port the document/attachment blocks, system prompt, and citation instructions into your API payload.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -3930,7 +4374,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "HTTP `529` (`overloaded_error`) is a transient server capacity error that *should* be retried with backoff, whereas `400` should fail fast.",
             "D": "`400 invalid_request_error` indicates a malformed request payload; blindly dropping `cache_control` does not fix invalid parameters."
           },
-          "examHint": "Fail fast on `400` and `429 enforced_spend_limit_reached`; retry transient `429` (`rate_limit_error`), `500`, `529`, and network timeouts with jitter."
+          "examHint": "Fail fast on `400` and `429 enforced_spend_limit_reached`; retry transient `429` (`rate_limit_error`), `500`, `529`, and network timeouts with jitter.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -3956,7 +4403,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The Anthropic SDK does not automatically fall back to `5.x` on HTTP `404` errors for retired models.",
             "C": "Running traffic splits without CI regression evals risks silent quality regressions that do not trigger HTTP `400` errors."
           },
-          "examHint": "Pin exact model IDs in Git, schedule upgrades ahead of retirement dates, and gate the new model ID behind CI regression evals (checking `adaptive` thinking and prefill removals)."
+          "examHint": "Pin exact model IDs in Git, schedule upgrades ahead of retirement dates, and gate the new model ID behind CI regression evals (checking `adaptive` thinking and prefill removals).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -3982,7 +4432,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Setting `effort: \"low\"` reduces reasoning effort without isolating the 25 diff file reads from the main context window.",
             "D": "Denying `Read` after 10 file reads prevents the command from inspecting all 25 diff files."
           },
-          "examHint": "Use `context: fork` in Skill/command frontmatter whenever a slash command performs heavy read/search exploration that shouldn't pollute the main session."
+          "examHint": "Use `context: fork` in Skill/command frontmatter whenever a slash command performs heavy read/search exploration that shouldn't pollute the main session.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -4008,7 +4461,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`.claude/settings.local.json` is scoped to a single repository and holds local settings/permissions rather than cross-repo prose preferences.",
             "D": "Enterprise Managed Policy is an organization-wide admin control, not a personal developer preference file."
           },
-          "examHint": "Use `~/.claude/CLAUDE.md` for personal cross-repo preferences, `./CLAUDE.md` for shared repo rules, and subdirectory `CLAUDE.md` for package-specific rules."
+          "examHint": "Use `~/.claude/CLAUDE.md` for personal cross-repo preferences, `./CLAUDE.md` for shared repo rules, and subdirectory `CLAUDE.md` for package-specific rules.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -4034,7 +4490,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/compact` and `/clear` are Claude Code interactive session commands, not aliases for server-side `compact-2026-01-12` and `clear_tool_uses_20250919` betas.",
             "D": "Neither `/compact` nor `/clear` writes summaries into `CLAUDE.md` or preserves prior tool calls after `/clear`."
           },
-          "examHint": "Run `/compact` when continuing the same long task; run `/clear` when switching to an unrelated task or recovering from poisoned context."
+          "examHint": "Run `/compact` when continuing the same long task; run `/clear` when switching to an unrelated task or recovering from poisoned context.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -4060,7 +4519,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Raising LLM-judge `temperature` adds non-deterministic scoring noise without isolating per-document accuracy.",
             "C": "Weighting invoice samples 2x makes the aggregate metric even more blind to shipping-manifest failures."
           },
-          "examHint": "Always slice evaluation metrics by document type, tenant, or difficulty tier so rare-but-critical categories cannot be masked by aggregate pass rates."
+          "examHint": "Always slice evaluation metrics by document type, tenant, or difficulty tier so rare-but-critical categories cannot be masked by aggregate pass rates.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -4086,7 +4548,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Sycophancy bias is agreeing with user misconceptions, and enabling `citations` does not fix pairwise order bias.",
             "D": "Recency bias favors items later in context, and swapping system/user prompts does not resolve A-vs-B slot ordering."
           },
-          "examHint": "Swap `A/B` and `B/A` order in every pairwise LLM-judge eval (or switch to single-item rubric scoring) to eliminate position bias."
+          "examHint": "Swap `A/B` and `B/A` order in every pairwise LLM-judge eval (or switch to single-item rubric scoring) to eliminate position bias.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -4112,7 +4577,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`thinking={\"type\": \"adaptive\"}` works natively with `stream=True` and does not require `effort=\"max\"`.",
             "D": "A `429` rate limit fails before streaming `end_turn` and would not return `stop_reason == \"end_turn\"`."
           },
-          "examHint": "When `stop_reason == \"end_turn\"` yet client text is empty on thinking-enabled models, inspect the SSE loop for premature `content_block_stop` breaks before `message_stop`."
+          "examHint": "When `stop_reason == \"end_turn\"` yet client text is empty on thinking-enabled models, inspect the SSE loop for premature `content_block_stop` breaks before `message_stop`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -4138,7 +4606,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`1024, 512, 4096, 2048` misorders both the `5.5` (`512`) and `4-7` (`2048`) floors.",
             "D": "Only `sonnet-4-6`, `sonnet-4-8`, and `sonnet-5` use `1,024`; the other three models have `512`, `2,048`, and `4,096` floors."
           },
-          "examHint": "Memorize the 4 cache floor tiers: `512` (`5.5` / `fable-5-2`), `1,024` (`sonnet-4-6`/`4-8`/`5`), `2,048` (`opus-4-7`), `4,096` (`opus-4-5`/`4-6`, `haiku-4-5`)."
+          "examHint": "Memorize the 4 cache floor tiers: `512` (`5.5` / `fable-5-2`), `1,024` (`sonnet-4-6`/`4-8`/`5`), `2,048` (`opus-4-7`), `4,096` (`opus-4-5`/`4-6`, `haiku-4-5`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -4164,7 +4635,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Toggling `citations` invalidates the entire prefix (including `Tools` and `System`), not only `Messages`.",
             "C": "`Tools` edits and `citations` toggles invalidate cache keys regardless of whether total tokens exceed `2,048`."
           },
-          "examHint": "Keep `Tools`, `System`, `effort`, and `citations` settings stable within a cached prefix pool; any change to an earlier segment or request-level flag invalidates downstream cache hits."
+          "examHint": "Keep `Tools`, `System`, `effort`, and `citations` settings stable within a cached prefix pool; any change to an earlier segment or request-level flag invalidates downstream cache hits.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -4190,7 +4664,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude-opus-4-5-20251101` is scheduled for retirement (`2027-01-22`), so pinning to a retiring `4.5` model is a brittle workaround.",
             "D": "`temperature` and `budget_tokens` are not valid keys inside `output_config`."
           },
-          "examHint": "On `4.7+`/`5.x`, always drop `temperature`/`top_p`/`top_k` and manual `budget_tokens`; use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}`."
+          "examHint": "On `4.7+`/`5.x`, always drop `temperature`/`top_p`/`top_k` and manual `budget_tokens`; use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -4216,7 +4693,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Switching to `claude-opus-5-5` even with `effort=\"low\"` increases per-token cost compared to `claude-sonnet-5-5`.",
             "C": "Placing `cache_control` after each unique PDF yields zero cache hits because every PDF differs."
           },
-          "examHint": "Stack Message Batches (`50%` off) with prompt caching on shared `Tools -> System` prefixes for overnight bulk pipelines to achieve >65% total cost reduction."
+          "examHint": "Stack Message Batches (`50%` off) with prompt caching on shared `Tools -> System` prefixes for overnight bulk pipelines to achieve >65% total cost reduction.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -4242,7 +4722,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Both `compact-2026-01-12` and `compact-2026-09-04` are server-side Messages API features, not client-side Python or Bedrock-only tools.",
             "D": "Both compaction betas support current `4.6+`/`5.x` models; `compact-2026-09-04` is not restricted to `4.6`/`4.7`."
           },
-          "examHint": "Use `compact-2026-09-04` when you need explicit milestone triggers or `pause_after_compaction`; use `compact-2026-01-12` for automatic threshold compaction (never alongside `context-management-2025-06-27`)."
+          "examHint": "Use `compact-2026-09-04` when you need explicit milestone triggers or `pause_after_compaction`; use `compact-2026-01-12` for automatic threshold compaction (never alongside `context-management-2025-06-27`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -4268,7 +4751,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Markdown headers lack strict boundary escaping and removing examples worsens edge-case consistency.",
             "D": "Uppercase warnings do not stop delimiter-breakout payloads when `<` and `>` remain unescaped."
           },
-          "examHint": "Close regression gaps with clear `system` instructions + targeted few-shot examples, and always escape untrusted XML-wrapped text with `html.escape()`."
+          "examHint": "Close regression gaps with clear `system` instructions + targeted few-shot examples, and always escape untrusted XML-wrapped text with `html.escape()`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -4294,7 +4780,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Passing `citations={\"enabled\": True}` with `output_config={\"format\": ...}` in the same call returns HTTP `400`.",
             "D": "Assistant prefill `\"{\"` returns HTTP `400` on `claude-opus-5-5` (and `4.6+` models)."
           },
-          "examHint": "Put `cited_doc_id` / `quote` fields inside `output_config.format` and validate them in Python when single-call strict JSON is required; use a two-step pipeline only if native API `citations` blocks are required."
+          "examHint": "Put `cited_doc_id` / `quote` fields inside `output_config.format` and validate them in Python when single-call strict JSON is required; use a two-step pipeline only if native API `citations` blocks are required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -4320,7 +4809,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`temperature > 0.0` does not disable structured-output schema enforcement.",
             "C": "`tool_choice={\"type\": \"auto\"}` does not prevent `.parsed_output` from being populated when the model finishes with a text block."
           },
-          "examHint": "Always check `stop_reason` before trusting `.parsed_output`, and keep defensive fence-stripping + Pydantic validation on any fallback model path."
+          "examHint": "Always check `stop_reason` before trusting `.parsed_output`, and keep defensive fence-stripping + Pydantic validation on any fallback model path.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -4346,7 +4838,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Setting `effort=\"low\"` and asking the model to ignore earlier turns leaves the false assumptions in the context window where they still bias generation.",
             "D": "Editing `CLAUDE.md` does not remove the 15 turns of poisoned debugging history from the active conversation."
           },
-          "examHint": "Run `/clear` (fresh session) whenever context is poisoned by dead-end assumptions or when switching tasks; run `/compact` only when the current reasoning trajectory is sound."
+          "examHint": "Run `/clear` (fresh session) whenever context is poisoned by dead-end assumptions or when switching tasks; run `/compact` only when the current reasoning trajectory is sound.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -4372,7 +4867,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Filtering the final assistant text happens *after* `send_email` has already executed and exfiltrated the tokens.",
             "D": "Running a post-execution LLM-as-judge classifier detects exfiltration too late, after the email has already been sent."
           },
-          "examHint": "Gate any outbound communication or data-mutation tool (`send_email`, `delete_record`, `transfer_funds`) with deterministic `PreToolUse` allowlists + HITL approval whenever untrusted external text is read."
+          "examHint": "Gate any outbound communication or data-mutation tool (`send_email`, `delete_record`, `transfer_funds`) with deterministic `PreToolUse` allowlists + HITL approval whenever untrusted external text is read.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -4398,7 +4896,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Keys fetched at runtime by a mobile client from Firebase Remote Config are exposed in client network traffic and memory.",
             "D": "Obfuscated environment files bundled in mobile binaries are trivially extracted and deobfuscated by attackers."
           },
-          "examHint": "Always route mobile, web, and desktop client traffic through an authenticated backend proxy holding workspace-scoped keys."
+          "examHint": "Always route mobile, web, and desktop client traffic through an authenticated backend proxy holding workspace-scoped keys.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -4424,7 +4925,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`PostToolUse` runs after the metadata endpoint has already been queried.",
             "C": "Higher-tier models with `effort=\"max\"` are not deterministic network security boundaries."
           },
-          "examHint": "Block SSRF (`169.254.169.254`, private IPs) and path traversal (`../`) deterministically in `PreToolUse` hooks and tool-side validators, never in prompts alone."
+          "examHint": "Block SSRF (`169.254.169.254`, private IPs) and path traversal (`../`) deterministically in `PreToolUse` hooks and tool-side validators, never in prompts alone.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -4450,7 +4954,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "MCP protocol responses require camelCase `isError` (not `is_error`), and the bug is returning `true` for 0 orders.",
             "D": "Returning HTTP `204 No Content` is not a valid MCP `CallToolResult` JSON-RPC response for an empty query result."
           },
-          "examHint": "Return `isError: false` with an empty list/object for 0-hit queries; return `isError: true` (MCP) / `is_error: true` (API) only for real errors with actionable recovery instructions."
+          "examHint": "Return `isError: false` with an empty list/object for 0-hit queries; return `isError: true` (MCP) / `is_error: true` (API) only for real errors with actionable recovery instructions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -4476,7 +4983,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`patternProperties` and `maximum: 100` are unsupported under `strict: true` structured schema compilation.",
             "D": "`\"additionalProperties\": false` must be set on every nested object, and `strict: true` is a tool-definition field rather than a system-prompt instruction."
           },
-          "examHint": "For `strict: true` tools, always set `\"additionalProperties\": false`, include every property in `\"required\"`, and express length/range rules in `description` or `enum` instead of `minLength`/`maximum`."
+          "examHint": "For `strict: true` tools, always set `\"additionalProperties\": false`, include every property in `\"required\"`, and express length/range rules in `description` or `enum` instead of `minLength`/`maximum`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -4502,7 +5012,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A `PreToolUse` hook injecting templates on every file write adds unnecessary runtime overhead and fires on unrelated edits.",
             "D": "A `tool_choice={\"type\": \"any\"}` loop forcing 10 tool calls adds 10 extra turns for a static procedural template."
           },
-          "examHint": "Choose a **Skill** (`SKILL.md`) for stateless procedural playbooks and templates; choose an **MCPServer** when shared live external I/O or auth is needed."
+          "examHint": "Choose a **Skill** (`SKILL.md`) for stateless procedural playbooks and templates; choose an **MCPServer** when shared live external I/O or auth is needed.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -4528,7 +5041,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`stdio` is for local subprocesses (not sockets with TLS certs), and disabling `Origin` checks exposes remote HTTP servers to DNS-rebinding/CSRF attacks.",
             "C": "`FastMCP`, deprecated SSE transport, and OAuth 2.0 implicit flow do not match `mcp>=2.3.0` (`MCP 2026-07-28`)."
           },
-          "examHint": "Remember the `mcp>=2.0.0` renames: `FastMCP` -> `MCPServer` and `streamablehttp_client` -> `streamable_http_client`, plus OAuth 2.1 + `Origin` checks for remote servers."
+          "examHint": "Remember the `mcp>=2.0.0` renames: `FastMCP` -> `MCPServer` and `streamablehttp_client` -> `streamable_http_client`, plus OAuth 2.1 + `Origin` checks for remote servers.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -4563,7 +5079,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`claude-sonnet-5-5` reads `tool_result` error strings normally during streaming (`stream=True`) regardless of `effort`.",
             "C": "`PreToolUse` hooks do not automatically cache or replay prior `fetch_logs` argument dictionaries on retries."
           },
-          "examHint": "Always surface clear `is_error=True` correction messages verbatim in `tool_result` and pair `max_turns` with repeat-call detection in the harness."
+          "examHint": "Always surface clear `is_error=True` correction messages verbatim in `tool_result` and pair `max_turns` with repeat-call detection in the harness.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -4589,7 +5108,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude-opus-5-5` does not automatically lower `output_config.effort` after five turns in a conversation.",
             "D": "`clear_tool_uses_20250919` only runs when explicitly configured via `context-management-2025-06-27`, not automatically in multi-turn threads."
           },
-          "examHint": "Run code, architecture, and security reviews in a fresh, clean-context instance rather than inside the same session that generated the artifact."
+          "examHint": "Run code, architecture, and security reviews in a fresh, clean-context instance rather than inside the same session that generated the artifact.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -4615,7 +5137,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Combining `tool_choice={\"type\": \"any\"}` with `thinking={\"type\": \"adaptive\"}` returns HTTP `400`.",
             "D": "Retrying the entire agent loop in `PostToolUse` adds non-deterministic retries when deterministic Python execution eliminates the bug altogether."
           },
-          "examHint": "Move fixed business invariants (tax rules, checksums, eligibility gates) into deterministic Python workflow steps; reserve Claude for the language-generation step."
+          "examHint": "Move fixed business invariants (tax rules, checksums, eligibility gates) into deterministic Python workflow steps; reserve Claude for the language-generation step.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -4641,7 +5166,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`clear_tool_uses_20250919` prunes `tool_use`/`tool_result` history at threshold, whereas the architectural fix is preventing the subagent from returning raw 35,000-token dumps.",
             "D": "`output_config.format` enforces JSON schema structure, not a `4,096`-token cap on subagent payloads."
           },
-          "examHint": "Enforce a strict summary/schema return contract on every worker subagent so raw file dumps never cross back into the orchestrator's `messages` history."
+          "examHint": "Enforce a strict summary/schema return contract on every worker subagent so raw file dumps never cross back into the orchestrator's `messages` history.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -4667,7 +5195,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Putting an instruction in `CLAUDE.md` is advisory prompt text, not a fail-closed code gate.",
             "C": "Returning `isError: false` on HTTP 500 masks the entitlement failure instead of blocking the tool deterministically."
           },
-          "examHint": "Always set `on_failure=\"block\"` on authorization, compliance, and destructive-action hooks; reserve `on_failure=\"ignore\"` for non-critical logging hooks."
+          "examHint": "Always set `on_failure=\"block\"` on authorization, compliance, and destructive-action hooks; reserve `on_failure=\"ignore\"` for non-critical logging hooks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -4693,7 +5224,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Switching to `claude-opus-5-5` with `effort=\"max\"` increases cost and latency without preventing lossy compaction from dropping turn-1 unit constraints.",
             "C": "Setting `temperature=0.0` does not recover constraints lost to compaction, and `PreToolUse` hooks validate tool calls rather than serving as session memory."
           },
-          "examHint": "Pair Case Facts / `memory_20250818` (for invariant rules) with subagent isolation (to keep main context lean) on long multi-turn agents."
+          "examHint": "Pair Case Facts / `memory_20250818` (for invariant rules) with subagent isolation (to keep main context lean) on long multi-turn agents.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -4719,7 +5253,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`message_start.usage.output_tokens` is the initial count at stream start, not the final output token count.",
             "D": "Streams with `thinking={\"type\": \"adaptive\"}` still emit only one `message_stop` event at the end of the entire message."
           },
-          "examHint": "Always check both `message_stop` (stream completed normally) and `message_delta.delta.stop_reason` (`\"end_turn\"` vs. `\"max_tokens\"` truncation)."
+          "examHint": "Always check both `message_stop` (stream completed normally) and `message_delta.delta.stop_reason` (`\"end_turn\"` vs. `\"max_tokens\"` truncation).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -4745,7 +5282,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Retrying `invalid_request_error` unchanged repeats the deterministic `max_tokens` validation failure.",
             "D": "The Message Batches API is asynchronous (does not support `stream=True`) and does not cap `max_tokens` at 1,024."
           },
-          "examHint": "Handle Message Batches results per `custom_id`: persist `succeeded` results, inspect `errored` payloads, fix any `invalid_request_error` parameters, and resubmit only the failed subset."
+          "examHint": "Handle Message Batches results per `custom_id`: persist `succeeded` results, inspect `errored` payloads, fix any `invalid_request_error` parameters, and resubmit only the failed subset.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -4771,7 +5311,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Python `anthropic>=2.14.0` sends your `system` prompt verbatim without altering whitespace.",
             "D": "Amazon Bedrock does not automatically run `compact-2026-01-12` on single-turn calls."
           },
-          "examHint": "When hosted UI outputs (`claude.ai`, Workbench) differ from raw SDK calls (`Anthropic()`, `AnthropicBedrock()`), compare the exact `system`, `tools`, `effort`, and formatting instructions sent across the boundary."
+          "examHint": "When hosted UI outputs (`claude.ai`, Workbench) differ from raw SDK calls (`Anthropic()`, `AnthropicBedrock()`), compare the exact `system`, `tools`, `effort`, and formatting instructions sent across the boundary.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -4797,7 +5340,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Failing fast on transient `rate_limit_error` drops recoverable requests during brief traffic spikes.",
             "C": "Falling back to an organization admin key (`sk-ant-admin-...`) violates least privilege and does not fix billing-cap handling."
           },
-          "examHint": "Always inspect the `429` error `type` field: retry `rate_limit_error` with `retry-after` + jitter, and fail fast + alert on `enforced_spend_limit_reached`."
+          "examHint": "Always inspect the `429` error `type` field: retry `rate_limit_error` with `retry-after` + jitter, and fail fast + alert on `enforced_spend_limit_reached`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -4823,7 +5369,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Foundry supports `thinking={\"type\": \"adaptive\"}` alongside document blocks on compatible Claude models.",
             "D": "`AnthropicFoundry()` does not require `budget_tokens=4096` (which is rejected on `4.7+`/`5.x`)."
           },
-          "examHint": "When migrating document workflows from `api.anthropic.com` to Foundry, replace Files API uploads with inline document blocks (<= `32 MB` cloud cap) or Azure-native storage."
+          "examHint": "When migrating document workflows from `api.anthropic.com` to Foundry, replace Files API uploads with inline document blocks (<= `32 MB` cloud cap) or Azure-native storage.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -4849,7 +5398,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Nightly production `pass@5` checks only detect regressions *after* broken prompts have already shipped.",
             "D": "Using unpinned `\"-latest\"` aliases introduces unannounced model-version drift rather than controlling prompt changes."
           },
-          "examHint": "Treat prompts and model IDs as versioned code in Git with PR review and CI regression gates; never hot-edit production prompt strings in consoles without evals."
+          "examHint": "Treat prompts and model IDs as versioned code in Git with PR review and CI regression gates; never hot-edit production prompt strings in consoles without evals.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -4875,7 +5427,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "`claude-sonnet-5-5` supports `tool_choice` even with a single tool definition (provided thinking is compatible).",
             "D": "`thinking={\"type\": \"adaptive\"}` is fully supported on both `claude-sonnet-5-5` and `claude-opus-5-5`."
           },
-          "examHint": "Audit every `4.6+`/`5.x` migration for two classic `400` triggers: `tool_choice=\"any\"/\"tool\"` paired with `thinking`, and trailing `assistant` prefill messages."
+          "examHint": "Audit every `4.6+`/`5.x` migration for two classic `400` triggers: `tool_choice=\"any\"/\"tool\"` paired with `thinking`, and trailing `assistant` prefill messages.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -4901,7 +5456,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`context: fork` is Skill/command frontmatter for subagent isolation, not a `.claude/settings.json` rule for `pytest` permissions.",
             "D": "Passing `--max-turns 1` aborts the task after 1 turn instead of letting Claude run `pytest` and summarize the failures."
           },
-          "examHint": "Use `--permission-mode dontAsk` + minimal `permissions.allow` in CI; reserve `bypassPermissions` strictly for isolated sandboxes without secrets."
+          "examHint": "Use `--permission-mode dontAsk` + minimal `permissions.allow` in CI; reserve `bypassPermissions` strictly for isolated sandboxes without secrets.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -4927,7 +5485,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Exit code `1` is a non-blocking failure that does not block Claude from finishing.",
             "C": "Exit code `127` is not the documented Claude Code blocking hook exit code and does not trigger automatic `Edit` retries."
           },
-          "examHint": "Return exit code `2` (with actionable diagnostic text on `stderr`) whenever a `PreToolUse`, `PostToolUse`, or `Stop` hook must block and force Claude to self-correct."
+          "examHint": "Return exit code `2` (with actionable diagnostic text on `stderr`) whenever a `PreToolUse`, `PostToolUse`, or `Stop` hook must block and force Claude to self-correct.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -4953,7 +5514,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`.mcp.json` configures MCP servers rather than SQL rules, and Enterprise Managed Policy is for org-wide admin locks.",
             "D": "`.claude/settings.local.json` is gitignored/local, while repo-root `CLAUDE.md` is shared in Git—reversing the scopes."
           },
-          "examHint": "Put team-shared rules in `./CLAUDE.md` or `.claude/rules/`, personal cross-repo rules in `~/.claude/CLAUDE.md`, and personal repo-local settings in `.claude/settings.local.json`."
+          "examHint": "Put team-shared rules in `./CLAUDE.md` or `.claude/rules/`, personal cross-repo rules in `~/.claude/CLAUDE.md`, and personal repo-local settings in `.claude/settings.local.json`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -4979,7 +5543,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Removing the rubric makes LLM-judge grading uncalibrated and inconsistent across runs.",
             "D": "Raising judge `temperature` to `1.0` adds noisy randomness rather than calibrating scores to human labels."
           },
-          "examHint": "Always validate LLM judges against human-labeled golden sets (Cohen's kappa) and test for both position (`A/B` swap) and verbosity biases."
+          "examHint": "Always validate LLM judges against human-labeled golden sets (Cohen's kappa) and test for both position (`A/B` swap) and verbosity biases.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -5005,7 +5572,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`pass^5` (all 5 pass) is mathematically less than or equal to `pass@5` (at least 1 of 5 passes), never higher.",
             "C": "`pass^5 = 0.35` measures run-to-run reliability on the eval set, not `strict: true` schema validation failures."
           },
-          "examHint": "Use `pass^k` as your production readiness gate for unattended workflows; use `pass@k` only when multiple candidate runs can be generated and verified before acting."
+          "examHint": "Use `pass^k` as your production readiness gate for unattended workflows; use `pass@k` only when multiple candidate runs can be generated and verified before acting.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -5031,7 +5601,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Switching to Opus when zero documents are retrieved would only encourage hallucination from memory.",
             "D": "Lowering judge calibration thresholds masks a real production outage instead of fixing the ACL filter."
           },
-          "examHint": "Always inspect `retrieved_chunks`, tool inputs/outputs, and `stop_reason` in traces first—never rewrite prompts to compensate for an integration-layer bug."
+          "examHint": "Always inspect `retrieved_chunks`, tool inputs/outputs, and `stop_reason` in traces first—never rewrite prompts to compensate for an integration-layer bug.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -5057,7 +5630,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`4,096` is a prompt-cache floor on legacy models, not a cap on `budget_tokens` that conflicts with `cache_control`.",
             "D": "`thinking={\"type\": \"enabled\", \"budget_tokens\": ...}` is rejected on `5.x` regardless of `compact-2026-01-12`."
           },
-          "examHint": "Replace `budget_tokens` with `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` whenever upgrading from `4.5`/`4.6` to `4.7+` or `5.x`."
+          "examHint": "Replace `budget_tokens` with `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` whenever upgrading from `4.5`/`4.6` to `4.7+` or `5.x`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -5083,7 +5659,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`cache_control` does not require `output_config={\"effort\": \"high\"}` to activate.",
             "D": "`ephemeral` caching works on `System` blocks without requiring `cache_control` inside `Messages`."
           },
-          "examHint": "Check the model's minimum cache floor (`512` on `5.x`, `1,024` on `sonnet-4-6`/`4-8`, `2,048` on `opus-4-7`, `4,096` on `haiku-4-5`/`opus-4-5`/`4-6`) whenever cache writes stay `0`."
+          "examHint": "Check the model's minimum cache floor (`512` on `5.x`, `1,024` on `sonnet-4-6`/`4-8`, `2,048` on `opus-4-7`, `4,096` on `haiku-4-5`/`opus-4-5`/`4-6`) whenever cache writes stay `0`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -5109,7 +5688,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Requests above `100K` tokens on `claude-haiku-5-5` are billed at `5x` Haiku rates, not re-billed as `claude-opus-5-5`.",
             "C": "`claude-haiku-5-5` keeps its `512`-token cache floor regardless of whether total input exceeds `100K`."
           },
-          "examHint": "Keep `claude-haiku-5-5` inputs below `100K` tokens (via chunking or retrieval) to avoid the 5x pricing cliff, or benchmark `claude-sonnet-5-5` for >100K-token workloads."
+          "examHint": "Keep `claude-haiku-5-5` inputs below `100K` tokens (via chunking or retrieval) to avoid the 5x pricing cliff, or benchmark `claude-sonnet-5-5` for >100K-token workloads.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -5135,7 +5717,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Placing `cache_control` only after the latest unique chat message fails to match across turns unless layered on the static prefix.",
             "D": "Toggling `effort` between `\"low\"` and `\"high\"` within the same session invalidates the prompt cache prefix on every switch."
           },
-          "examHint": "Keep `Tools -> System` deterministic in order and avoid flipping `effort` or `citations` within the same cached conversation pool."
+          "examHint": "Keep `Tools -> System` deterministic in order and avoid flipping `effort` or `citations` within the same cached conversation pool.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -5161,7 +5746,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding assistant prefill triggers HTTP `400` on `4.6+` and `5.x` models.",
             "D": "Combining `compact-2026-01-12` and `context-management-2025-06-27` is itself an invalid (`400`) beta combination."
           },
-          "examHint": "Embed quote/source ID fields inside `output_config.format` for single-call strict JSON, or use a two-step pipeline if native API `citations` blocks are required."
+          "examHint": "Embed quote/source ID fields inside `output_config.format` for single-call strict JSON, or use a two-step pipeline if native API `citations` blocks are required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -5187,7 +5775,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`compact-2026-09-04` paired with `pause_after_compaction` is valid on `claude-sonnet-5-5`.",
             "D": "`memory_20250818` is compatible with `claude-sonnet-5-5` and `thinking={\"type\": \"adaptive\"}`."
           },
-          "examHint": "Use `clear_tool_uses_20250919` (`context-management-2025-06-27`) for tool-output pruning, or `compact-2026-01-12` / `compact-2026-09-04` for conversation compaction—never combine `compact-2026-01-12` with `context-management-2025-06-27`."
+          "examHint": "Use `clear_tool_uses_20250919` (`context-management-2025-06-27`) for tool-output pruning, or `compact-2026-01-12` / `compact-2026-09-04` for conversation compaction—never combine `compact-2026-01-12` with `context-management-2025-06-27`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -5213,7 +5804,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Removing `<document>` XML tags blurs retrieved evidence with pretraining memory.",
             "C": "Switching to `claude-haiku-5-5` with `effort=\"low\"` does not enforce `\"not found\"` grounding boundaries."
           },
-          "examHint": "Whenever regression tests catch pretraining-memory leakage, tighten `<document>` boundaries, require verbatim quotes + `\"not found\"`, and lock in a negative test case."
+          "examHint": "Whenever regression tests catch pretraining-memory leakage, tighten `<document>` boundaries, require verbatim quotes + `\"not found\"`, and lock in a negative test case.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -5239,7 +5833,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`json.loads()` raises `JSONDecodeError` on truncated JSON rather than repairing it automatically.",
             "D": "Defensive parsing handles response text locally and has no effect on `429` rate-limit retries."
           },
-          "examHint": "Use `.parse()` / `output_config.format` on primary routes, and always wrap unparsed fallback routes in fence-stripping + `json.loads()` `try/except` + Pydantic validation."
+          "examHint": "Use `.parse()` / `output_config.format` on primary routes, and always wrap unparsed fallback routes in fence-stripping + `json.loads()` `try/except` + Pydantic validation.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -5265,7 +5862,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`citations` is not required for full-context stuffing, and `output_config.format` is the feature incompatible with `citations`.",
             "D": "Prompt caching on `claude-sonnet-5-5` caches `Tools -> System -> Messages` prefixes, including `<document>` content in `Messages`."
           },
-          "examHint": "Use cached full-context `<document>` tags for small, stable corpora (<~20K tokens); use hybrid retrieval + ACL filtering for large or rapidly changing corpora."
+          "examHint": "Use cached full-context `<document>` tags for small, stable corpora (<~20K tokens); use hybrid retrieval + ACL filtering for large or rapidly changing corpora.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -5291,7 +5891,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Adding bold instructions at the end of the `user` message is advisory prompt text that indirect injection can still bypass.",
             "C": "Setting `output_config={\"effort\": \"max\"}` does not establish a deterministic security boundary against prompt injection."
           },
-          "examHint": "Isolate untrusted user attachments in a tool-less subagent and enforce `PreToolUse` + HITL gates on every destructive or financial tool."
+          "examHint": "Isolate untrusted user attachments in a tool-less subagent and enforce `PreToolUse` + HITL gates on every destructive or financial tool.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -5317,7 +5920,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Production workspace keys can call `claude-haiku-5-5` independently of staging keys.",
             "D": "Prompt caches are isolated by workspace/org, and separating staging/prod prevents staging traffic from evicting or polluting production caches rather than the reverse."
           },
-          "examHint": "Always issue distinct workspace-scoped keys per environment (dev/staging/prod) and per service so a staging leak or load spike never compromises production."
+          "examHint": "Always issue distinct workspace-scoped keys per environment (dev/staging/prod) and per service so a staging leak or load spike never compromises production.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -5343,7 +5949,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Corporate SSO tokens do not conflict with `x-api-key` headers; the vulnerability is shipping the secret to every authenticated user's browser.",
             "D": "Frontend key placement is a credential-exposure vulnerability, not a 5x Haiku pricing cliff."
           },
-          "examHint": "Never bundle `ANTHROPIC_API_KEY` into any client-side SPA, mobile app, or desktop binary—even behind SSO; always proxy through an authenticated backend."
+          "examHint": "Never bundle `ANTHROPIC_API_KEY` into any client-side SPA, mobile app, or desktop binary—even behind SSO; always proxy through an authenticated backend.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -5369,7 +5978,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`streamable_http_client` transmits empty JSON arrays cleanly with `isError: false`.",
             "C": "`strict: true` is a Messages API tool-schema flag; empty arrays do not violate schemas when `isError: false`."
           },
-          "examHint": "Always return `isError: false` for 0-hit lookups; reserve `isError: true` (MCP) / `is_error: true` (API) for genuine execution, auth, or validation failures."
+          "examHint": "Always return `isError: false` for 0-hit lookups; reserve `isError: true` (MCP) / `is_error: true` (API) for genuine execution, auth, or validation failures.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -5395,7 +6007,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`strict: true` works with `tool_choice=\"auto\"` and standard tool calling, not only `tool_choice=\"any\"`.",
             "D": "`strict: true` has no dependency on `citations={\"enabled\": True}`."
           },
-          "examHint": "When `strict: true` returns `400`, check for missing `\"additionalProperties\": false`, missing `\"required\"` fields, or unsupported keywords (`minimum`, `maximum`, `minLength`, `patternProperties`)."
+          "examHint": "When `strict: true` returns `400`, check for missing `\"additionalProperties\": false`, missing `\"required\"` fields, or unsupported keywords (`minimum`, `maximum`, `minLength`, `patternProperties`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -5421,7 +6036,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A `CLAUDE.md` file documents repo instructions, not a multi-tenant OAuth query service.",
             "D": "A `PostToolUse` hook runs after local tool calls rather than serving remote multi-client database queries."
           },
-          "examHint": "Choose a remote `MCPServer` (Streamable HTTP + OAuth 2.1) for shared live external I/O with per-user auth; choose a Skill for stateless procedural instructions."
+          "examHint": "Choose a remote `MCPServer` (Streamable HTTP + OAuth 2.1) for shared live external I/O with per-user auth; choose a Skill for stateless procedural instructions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -5447,7 +6065,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Putting a large 5-step playbook in root `CLAUDE.md` bloats every unrelated session's context window.",
             "D": "`tool_choice=\"any\"` forces tool calls on a Messages API request rather than packaging a reusable Claude Code workflow."
           },
-          "examHint": "Pick **MCP** for live external I/O/auth, **Skill (`SKILL.md`)** for on-demand procedural playbooks/scripts, **Subagent** for isolated personas/tool caps, and **Hook** for deterministic enforcement."
+          "examHint": "Pick **MCP** for live external I/O/auth, **Skill (`SKILL.md`)** for on-demand procedural playbooks/scripts, **Subagent** for isolated personas/tool caps, and **Hook** for deterministic enforcement.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -5482,7 +6103,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Claude Managed Agents is available on the **1P Anthropic API** and in **Public Preview on Amazon Bedrock (AgentCore)**, but unavailable on **Google Cloud Vertex AI (`AnthropicVertex()`)** and **Microsoft Foundry**.",
             "D": "Wrapping a single `messages.create()` call with `tool_choice={\"type\": \"any\"}` and `thinking={\"type\": \"adaptive\"}` returns HTTP `400` and provides no sandboxed container runtime."
           },
-          "examHint": "Pick Claude Managed Agents on the **1P API** (or **Bedrock AgentCore Public Preview**) when dynamic multi-turn execution and zero-ops sandboxing are required; pick a self-hosted harness if running on **Vertex AI**, **Foundry**, or air-gapped VPCs."
+          "examHint": "Pick Claude Managed Agents on the **1P API** (or **Bedrock AgentCore Public Preview**) when dynamic multi-turn execution and zero-ops sandboxing are required; pick a self-hosted harness if running on **Vertex AI**, **Foundry**, or air-gapped VPCs.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -5508,7 +6132,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Dropping `ThinkingBlock` entries breaks multi-turn thinking continuity rather than improving latency safely.",
             "D": "Dropping `ThinkingBlock` entries does not cause the server to emit `stop_reason == \"pause_turn\"`."
           },
-          "examHint": "Always append `response.content` (including `ThinkingBlock`s and their signatures) unmodified when continuing a multi-turn tool-use loop."
+          "examHint": "Always append `response.content` (including `ThinkingBlock`s and their signatures) unmodified when continuing a multi-turn tool-use loop.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -5534,7 +6161,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Hook A (`on_failure=\"ignore\"`) does not abort the hook chain, so evaluation proceeds to Hook B.",
             "D": "`claude-agent-sdk` enforces configured `on_failure` policies deterministically rather than retrying three times and falling back to interactive confirmation."
           },
-          "examHint": "Pair `on_failure=\"ignore\"` on observability hooks with `on_failure=\"block\"` on safety/compliance gates so telemetry outages never block safe work while security outages always fail closed."
+          "examHint": "Pair `on_failure=\"ignore\"` on observability hooks with `on_failure=\"block\"` on safety/compliance gates so telemetry outages never block safe work while security outages always fail closed.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -5560,7 +6190,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Returning 25-KB raw PDF text from each of 3 subagents floods the orchestrator's context immediately.",
             "C": "Trailing assistant prefill returns HTTP `400` on `4.6+` and `5.x` models and is not a persistent state store."
           },
-          "examHint": "Combine subagent distillation (fewer compactions) with Case Facts / `memory_20250818` (zero-loss retention across compactions) for long multi-agent negotiations."
+          "examHint": "Combine subagent distillation (fewer compactions) with Case Facts / `memory_20250818` (zero-loss retention across compactions) for long multi-agent negotiations.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -5586,7 +6219,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`strict: true` controls schema validation and does not resolve the `tool_choice` + thinking conflict.",
             "C": "The `tool_choice` `\"tool\"`/`\"any\"` + thinking incompatibility applies across both `claude-sonnet-5-5` and `claude-opus-5-5`."
           },
-          "examHint": "Keep `tool_choice=\"auto\"` whenever `thinking` is enabled; disable thinking only on single-step deterministic turns where `tool_choice=\"any\"` or `\"tool\"` is mandatory."
+          "examHint": "Keep `tool_choice=\"auto\"` whenever `thinking` is enabled; disable thinking only on single-step deterministic turns where `tool_choice=\"any\"` or `\"tool\"` is mandatory.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -5612,7 +6248,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Returning `isError: true` on `0`-hit searches signals a tool crash and encourages *more* retries rather than stopping cleanly.",
             "D": "Setting `output_config={\"effort\": \"max\"}` increases per-turn cost without adding harness-level repeat-call termination."
           },
-          "examHint": "Always pair `max_turns` with consecutive identical-call detection and clear empty-result guidance (`is_error=False`) so agents pivot or finish early."
+          "examHint": "Always pair `max_turns` with consecutive identical-call detection and clear empty-result guidance (`is_error=False`) so agents pivot or finish early.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -5638,7 +6277,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`budget_tokens=4096` triggers `400` on `claude-opus-5-5`, and treating `content_block_stop` as stream completion truncates after `ThinkingBlock`.",
             "D": "`managed-agents-2026-04-01` is unavailable on Foundry, and `stop_reason` arrives on `message_delta`, not `message_start`."
           },
-          "examHint": "On Foundry migrations, strip Files API and Agent Skills first, and always use `message_delta` (`stop_reason`) + `message_stop` (terminal) for SSE streams."
+          "examHint": "On Foundry migrations, strip Files API and Agent Skills first, and always use `message_delta` (`stop_reason`) + `message_stop` (terminal) for SSE streams.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -5664,7 +6306,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Treating the 5 `expired` items as `{}` silently drops 5 invoices from the migration.",
             "D": "Message Batches API is asynchronous and does not support `stream=True`."
           },
-          "examHint": "Always key batch requests with a deterministic `custom_id` so failed or expired items can be isolated and resubmitted selectively."
+          "examHint": "Always key batch requests with a deterministic `custom_id` so failed or expired items can be isolated and resubmitted selectively.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -5690,7 +6335,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Failing fast on `#2` (`429 rate_limit_error`) drops recoverable requests that would succeed after waiting `retry-after`.",
             "C": "Retrying `#1`/`#3` while failing fast on `#2` inverts the exact retryable vs. non-retryable semantics."
           },
-          "examHint": "Check HTTP status *and* error `type`: retry `429 rate_limit_error` / `529` / timeouts with jitter, but fail fast on `400` and `429 enforced_spend_limit_reached`."
+          "examHint": "Check HTTP status *and* error `type`: retry `429 rate_limit_error` / `529` / timeouts with jitter, but fail fast on `400` and `429 enforced_spend_limit_reached`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -5716,7 +6364,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`AnthropicVertex` does not silently strip `citations` before validation.",
             "D": "`output_config.format` is supported on Microsoft Foundry (and `budget_tokens` is rejected on `4.7+`/`5.x`)."
           },
-          "examHint": "When `400` errors appear with structured outputs or tools, check for `output_config.format` + `citations` conflicts and `strict: true` schema violations (`additionalProperties: false`, no `minimum`/`minLength`)."
+          "examHint": "When `400` errors appear with structured outputs or tools, check for `output_config.format` + `citations` conflicts and `strict: true` schema violations (`additionalProperties: false`, no `minimum`/`minLength`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -5742,7 +6393,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Disabling `output_config.format` validation hides breaking format regressions from monitoring.",
             "D": "Storing model IDs only in cloud environment variables bypasses Git version history and PR review."
           },
-          "examHint": "Never run `\"latest\"` aliases in production or diverge model IDs between staging and prod without a gated CI promotion pipeline."
+          "examHint": "Never run `\"latest\"` aliases in production or diverge model IDs between staging and prod without a gated CI promotion pipeline.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -5768,7 +6422,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`ping` is a keep-alive heartbeat, not a stream-completion signal.",
             "C": "Truncation due to `max_tokens` arrives via `message_delta.delta.stop_reason`, not an `overloaded_error` drop without `message_stop`."
           },
-          "examHint": "Require `message_stop` with zero `error` events before marking a streamed response complete; retry `overloaded_error` drops with backoff and jitter."
+          "examHint": "Require `message_stop` with zero `error` events before marking a streamed response complete; retry `overloaded_error` drops with backoff and jitter.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -5794,7 +6451,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`messages.create()` parses XML tags normally without requiring `citations={\"enabled\": True}`.",
             "D": "`stream=True` and `temperature=0.0` do not supply the missing surface system instructions or file formatting."
           },
-          "examHint": "Always port implicit surface behaviors (system prompt, formatting rules, `<document>` tags, citation instructions) explicitly when moving from `claude.ai` to the Messages API."
+          "examHint": "Always port implicit surface behaviors (system prompt, formatting rules, `<document>` tags, citation instructions) explicitly when moving from `claude.ai` to the Messages API.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -5820,7 +6480,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`--permission-mode dontAsk` auto-denies unapproved tools rather than bypassing `deny` rules.",
             "D": "`context: fork` isolates Skill context and never bypasses Enterprise Managed Policy `deny` rules."
           },
-          "examHint": "Remember: Enterprise Managed Policy `deny` > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json`, and `dontAsk` never bypasses permissions."
+          "examHint": "Remember: Enterprise Managed Policy `deny` > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json`, and `dontAsk` never bypasses permissions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -5846,7 +6509,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/clear` inside `CLAUDE.md` is not an automatic Skill isolation mechanism, and `on_failure=\"ignore\"` fails open when tests fail.",
             "D": "`.mcp.json` configures MCP servers and `output_config.effort=\"low\"` lowers thinking depth without isolating Skills or gating `unittest`."
           },
-          "examHint": "Pair `context: fork` (to keep heavy Skill reads out of main context) with a `PostToolUse` / `Stop` hook returning exit code `2` (to enforce tests/linters)."
+          "examHint": "Pair `context: fork` (to keep heavy Skill reads out of main context) with a `PostToolUse` / `Stop` hook returning exit code `2` (to enforce tests/linters).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -5872,7 +6538,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`./services/billing/CLAUDE.md` merges with root and user `CLAUDE.md` files rather than shadowing them entirely.",
             "C": "Subdirectory `CLAUDE.md` files load automatically when files in that directory are accessed, without requiring `--worktree`."
           },
-          "examHint": "Place global personal rules in `~/.claude/CLAUDE.md`, repo-wide conventions in `./CLAUDE.md`, and package-specific overrides in subdirectory `CLAUDE.md` files."
+          "examHint": "Place global personal rules in `~/.claude/CLAUDE.md`, repo-wide conventions in `./CLAUDE.md`, and package-specific overrides in subdirectory `CLAUDE.md` files.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -5898,7 +6567,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Upgrading to `claude-opus-5-5` with `effort=\"max\"` without fixing tool contracts or rubrics leaves both `pass^4` instability and verbosity bias unresolved.",
             "D": "Disabling deterministic schema checks hides real schema/policy failures rather than improving production reliability."
           },
-          "examHint": "Never ship unattended workflows with low `pass^k`, and never trust uncalibrated LLM judges that exhibit length or position bias."
+          "examHint": "Never ship unattended workflows with low `pass^k`, and never trust uncalibrated LLM judges that exhibit length or position bias.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -5924,7 +6596,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Running `pass@10` on auto claims only further ignores dental claims.",
             "D": "Disabling `strict: true` weakens schema enforcement without addressing dataset stratification."
           },
-          "examHint": "Always enforce per-category accuracy thresholds and targeted failure sampling on imbalanced golden sets."
+          "examHint": "Always enforce per-category accuracy thresholds and targeted failure sampling on imbalanced golden sets.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -5950,7 +6625,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Prompt-cache breakpoints affect input billing/latency, not output truncation at `256` tokens.",
             "D": "`temperature=0.0` with `thinking={\"type\": \"adaptive\"}` returns HTTP `400` and does not fix `max_tokens=256`."
           },
-          "examHint": "When `json.loads()` fails on truncated output, check `stop_reason == \"max_tokens\"` in the trace before blaming the model or rewriting prompts."
+          "examHint": "When `json.loads()` fails on truncated output, check `stop_reason == \"max_tokens\"` in the trace before blaming the model or rewriting prompts.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -5976,7 +6654,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`512` tokens is the floor for `5.5` / `fable-5-2` models, not `claude-opus-4-7` (`2,048`).",
             "C": "`cache_control` works on `Tools`, `System`, and `Messages`, not only `Messages`."
           },
-          "examHint": "Cache floors are measured cumulatively from the start of the `Tools -> System -> Messages` prefix; if the first breakpoint is under the model's floor, either expand `Tools` or place the first breakpoint after `Tools + System`."
+          "examHint": "Cache floors are measured cumulatively from the start of the `Tools -> System -> Messages` prefix; if the first breakpoint is under the model's floor, either expand `Tools` or place the first breakpoint after `Tools + System`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -6002,7 +6683,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`claude-haiku-5-5` rejects `budget_tokens` (`400`) and does not require it on inputs over `100K`.",
             "D": "`cache_control` inside batched `Messages` does not add a `5x` multiplier; the `5x` spike comes from Haiku's `>100K` cliff."
           },
-          "examHint": "Never bundle batch requests above `100K` input tokens on `claude-haiku-5-5`; each request exceeding 100K triggers the 5x pricing cliff."
+          "examHint": "Never bundle batch requests above `100K` input tokens on `claude-haiku-5-5`; each request exceeding 100K triggers the 5x pricing cliff.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -6028,7 +6712,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Appending a different final `user` message *after* the `System` breakpoint still hits the cached `Tools -> System` prefix.",
             "C": "Switching between `stream=True` and `stream=False` with identical prefix and parameters does not invalidate the cached prefix."
           },
-          "examHint": "Any change to `Tools`, `System`, `effort`, or `citations` before/at a breakpoint invalidates downstream cache hits; changes *after* the last breakpoint preserve upstream hits."
+          "examHint": "Any change to `Tools`, `System`, `effort`, or `citations` before/at a breakpoint invalidates downstream cache hits; changes *after* the last breakpoint preserve upstream hits.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -6054,7 +6741,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding assistant prefill `\"Thinking:\"` triggers HTTP `400` on `claude-sonnet-5-5`.",
             "D": "Moving `budget_tokens` into `CLAUDE.md` has no effect on Messages API request parameters."
           },
-          "examHint": "When upgrading from `4.5`/`4.6` to `4.7+`/`5.x`, always replace `budget_tokens` with `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` and remove trailing assistant prefill."
+          "examHint": "When upgrading from `4.5`/`4.6` to `4.7+`/`5.x`, always replace `budget_tokens` with `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` and remove trailing assistant prefill.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -6080,7 +6770,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Removing `system` instructions drops core agent rules without resolving the beta conflict.",
             "D": "Assistant prefill returns HTTP `400` on `4.6+` and `5.x` models."
           },
-          "examHint": "Never combine `compact-2026-01-12` with `context-management-2025-06-27`; use `clear_tool_uses_20250919` alone for tool pruning or `compact-2026-09-04` for explicit compaction."
+          "examHint": "Never combine `compact-2026-01-12` with `context-management-2025-06-27`; use `clear_tool_uses_20250919` alone for tool pruning or `compact-2026-09-04` for explicit compaction.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -6106,7 +6799,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`FindingList` enforces the JSON schema via `.parse()` / `output_config.format`, not API `citations`.",
             "D": "`citations` does not require trailing assistant prefill (which returns `400` on `4.6+`/`5.x`)."
           },
-          "examHint": "Embed `source_id` + `verbatim_quote` in your Pydantic schema when single-call strict JSON is needed; use a two-step pipeline only if native API `citations` blocks are required."
+          "examHint": "Embed `source_id` + `verbatim_quote` in your Pydantic schema when single-call strict JSON is needed; use a two-step pipeline only if native API `citations` blocks are required.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -6132,7 +6828,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Stripping `\"brief\"` breaks legitimate user intent for concise replies.",
             "C": "Downgrading to Haiku with `effort=\"low\"` does not resolve conflicting `system` vs. `user` instructions."
           },
-          "examHint": "On `Prompt Revision` items, place invariant constraints in `system`, illustrate edge cases with targeted few-shot examples, and lock the fix into the regression golden set."
+          "examHint": "On `Prompt Revision` items, place invariant constraints in `system`, illustrate edge cases with targeted few-shot examples, and lock the fix into the regression golden set.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -6158,7 +6857,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Retrieval calls Claude with smaller chunks; it does not bypass `429` API rate limits.",
             "D": "`cache_control` in `System` works across modern Claude models, not only `claude-haiku-5-5`."
           },
-          "examHint": "Choose cached full-context `<document>` grounding for small, stable corpora (<~20K tokens); choose ACL-filtered retrieval for large or frequently updated corpora."
+          "examHint": "Choose cached full-context `<document>` grounding for small, stable corpora (<~20K tokens); choose ACL-filtered retrieval for large or frequently updated corpora.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -6184,7 +6886,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`cache_read_input_tokens == 0` simply means the first turn or a cache miss occurred, not that context is poisoned.",
             "D": "`/compact` summarizes prior reasoning, which can preserve poisoned assumptions rather than erasing them."
           },
-          "examHint": "Use `/clear` on task switches or poisoned reasoning; use `/compact` when continuing a healthy, long-running task."
+          "examHint": "Use `/clear` on task switches or poisoned reasoning; use `/compact` when continuing a healthy, long-running task.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -6210,7 +6915,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Mobile APKs cannot escalate workspace-scoped keys into `sk-ant-admin-...` organization keys.",
             "D": "Workspace-scoped keys do not trigger `claude-haiku-5-5`'s `5x` pricing cliff."
           },
-          "examHint": "Workspace scoping limits blast radius *between backend services*, never making client-side embedding safe—always proxy mobile/web traffic through a backend."
+          "examHint": "Workspace scoping limits blast radius *between backend services*, never making client-side embedding safe—always proxy mobile/web traffic through a backend.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -6236,7 +6944,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Admin keys do not bypass `PreToolUse` hooks or `on_failure=\"block\"` gates.",
             "C": "Cache floors depend on the model, not on whether an admin key is used."
           },
-          "examHint": "Issue one workspace-scoped key per microservice and environment; reserve `sk-ant-admin-...` strictly for automated admin/billing tooling."
+          "examHint": "Issue one workspace-scoped key per microservice and environment; reserve `sk-ant-admin-...` strictly for automated admin/billing tooling.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -6262,7 +6973,10 @@ window.CCDVF_EXAMS_DATA = {
             "A": "Putting bold instructions at the end of the `user` message is advisory text easily bypassed by prompt injection.",
             "D": "Raising `output_config.effort` to `\"max\"` does not establish a deterministic security boundary."
           },
-          "examHint": "Never give an agent reading untrusted external messages unguarded access to privileged tools; isolate the reader and gate sensitive tools with `PreToolUse` + HITL."
+          "examHint": "Never give an agent reading untrusted external messages unguarded access to privileged tools; isolate the reader and gate sensitive tools with `PreToolUse` + HITL.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -6288,7 +7002,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "MCP uses `isError` (not `is_error`), and retrying `0`-hit searches 5 times wastes turns.",
             "D": "`isError` is an MCP `CallToolResult` field, not a `CLAUDE.md` tool config."
           },
-          "examHint": "Return `isError: false` for valid empty search results, and translate MCP's camelCase `isError` to the Messages API's snake_case `is_error` at the client boundary."
+          "examHint": "Return `isError: false` for valid empty search results, and translate MCP's camelCase `isError` to the Messages API's snake_case `is_error` at the client boundary.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -6314,7 +7031,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Using `\"enum\": [\"medical\", \"auto\", \"home\"]` is supported and encouraged under `strict: true`.",
             "C": "Documenting `CLM-####` in `\"description\"` is valid and avoids unsupported regex/length constraints."
           },
-          "examHint": "Under `strict: true`, always set `\"additionalProperties\": false`, list all properties in `\"required\"`, and move `minimum`/`minLength` guidance into `description` or `enum`."
+          "examHint": "Under `strict: true`, always set `\"additionalProperties\": false`, list all properties in `\"required\"`, and move `minimum`/`minLength` guidance into `description` or `enum`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -6340,7 +7060,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`stdio` is for local subprocesses, and serving HTTP without `Origin` validation exposes the server to cross-origin attacks.",
             "D": "Putting OAuth client secrets inside a `SKILL.md` file leaks credentials and cannot host a live CRM connector."
           },
-          "examHint": "Use `MCPServer` + `streamable_http_client` + OAuth 2.1 + `Origin` validation for remote multi-client servers; use `stdio` only for local single-user tools."
+          "examHint": "Use `MCPServer` + `streamable_http_client` + OAuth 2.1 + `Origin` validation for remote multi-client servers; use `stdio` only for local single-user tools.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -6366,7 +7089,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`PreToolUse` hooks are deterministic execution gates, not 12-step playbooks, and `.claude/rules/` cannot host live PagerDuty APIs.",
             "D": "`tool_choice={\"type\": \"any\"}` with `thinking={\"type\": \"adaptive\"}` returns HTTP `400` and is not a capability packaging mechanism."
           },
-          "examHint": "Use a **Skill** (`SKILL.md`) for stateless procedural playbooks; use an **MCP Server** for live stateful external APIs; use a **Plugin** when bundling Skills, commands, hooks, and MCP configs together."
+          "examHint": "Use a **Skill** (`SKILL.md`) for stateless procedural playbooks; use an **MCP Server** for live stateful external APIs; use a **Plugin** when bundling Skills, commands, hooks, and MCP configs together.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -6401,7 +7127,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Evaluator-Optimizer doubles LLM calls for math Python performs in `< 1 ms`.",
             "D": "Unauthenticated `stdio` swarms violate SOX audit and security boundaries."
           },
-          "examHint": "Fixed steps + strict SLA/auditability = deterministic workflow; open-ended multi-hop discovery = bounded agent loop."
+          "examHint": "Fixed steps + strict SLA/auditability = deterministic workflow; open-ended multi-hop discovery = bounded agent loop.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -6427,7 +7156,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Managed Agents is not available across Vertex AI or Microsoft Foundry.",
             "D": "`ZDR` governs retention, not GCP VPC data residency."
           },
-          "examHint": "Vertex AI, Foundry, or air-gapped VPC = self-hosted `claude-agent-sdk`; 1P API or Bedrock AgentCore = Managed Agents eligible."
+          "examHint": "Vertex AI, Foundry, or air-gapped VPC = self-hosted `claude-agent-sdk`; 1P API or Bedrock AgentCore = Managed Agents eligible.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -6453,7 +7185,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`PostToolUse` fires after infrastructure is already destroyed.",
             "D": "Higher `effort` does not turn probabilistic reasoning into a hard block."
           },
-          "examHint": "Never rely on prompts or `PostToolUse` to prevent destructive actions—enforce in `PreToolUse` (`on_failure=\"block\"` / exit code `2`)."
+          "examHint": "Never rely on prompts or `PostToolUse` to prevent destructive actions—enforce in `PreToolUse` (`on_failure=\"block\"` / exit code `2`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -6481,7 +7216,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "`tool_choice=\"any\"` + `thinking={\"type\": \"adaptive\"}` returns `HTTP 400`.",
             "E": "Raising `max_turns` and `max_tokens` only burns more tokens on the same repeated failing call."
           },
-          "examHint": "Fix runaway tool loops with **both** harness bounds (`max_turns` / repeat guard) and actionable structured tool errors."
+          "examHint": "Fix runaway tool loops with **both** harness bounds (`max_turns` / repeat guard) and actionable structured tool errors.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -6507,7 +7245,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Subagents still respect configured `PreToolUse` hooks.",
             "D": "Subagents start with empty `messages = []` and return only a concise summary."
           },
-          "examHint": "Use subagents whenever intermediate exploration payloads would pollute the main orchestrator's context."
+          "examHint": "Use subagents whenever intermediate exploration payloads would pollute the main orchestrator's context.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -6533,7 +7274,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Subagents can run any model tier; empty start is for context isolation.",
             "D": "Subagent tokens still count against workspace rate limits and billing."
           },
-          "examHint": "Pass only the minimal task brief and constraints when spawning a subagent."
+          "examHint": "Pass only the minimal task brief and constraints when spawning a subagent.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -6559,7 +7303,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`count_tokens()` is a Messages API method, not a reason for `ClaudeSDKClient`.",
             "D": "`files-api-2025-04-14` returns `400` on Microsoft Foundry."
           },
-          "examHint": "One-shot stateless = `query()`; multi-turn + hooks + custom tools = `ClaudeSDKClient`."
+          "examHint": "One-shot stateless = `query()`; multi-turn + hooks + custom tools = `ClaudeSDKClient`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -6585,7 +7332,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "The API rejects the malformed history rather than downgrading `effort`.",
             "D": "Client SDKs cannot forge server-signed thinking blocks."
           },
-          "examHint": "Always append `response.content` verbatim to `messages` during active tool loops."
+          "examHint": "Always append `response.content` verbatim to `messages` during active tool loops.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -6611,7 +7361,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Raising `max_tokens` and adding `temperature=0.0` (400 on `5.x`) restarts unnecessarily.",
             "D": "Sending a fake `tool_result` breaks `tool_use_id` matching (`HTTP 400`)."
           },
-          "examHint": "On `stop_reason == \"pause_turn\"`, append the assistant `content` unchanged and issue the continuation call."
+          "examHint": "On `stop_reason == \"pause_turn\"`, append the assistant `content` unchanged and issue the continuation call.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -6637,7 +7390,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`clear_tool_uses_20250919` prunes old tool payloads within one session.",
             "D": "`cache_control` is an ephemeral prefix cache, not cross-day user memory."
           },
-          "examHint": "Within-session = compaction/pruning; across-session = persistent memory store."
+          "examHint": "Within-session = compaction/pruning; across-session = persistent memory store.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -6663,7 +7419,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Autonomous ReAct loops add unneeded variance when sections are known upfront.",
             "D": "Evaluator-Optimizer is a generator-critic retry loop."
           },
-          "examHint": "Independent subtasks known upfront = Parallelization."
+          "examHint": "Independent subtasks known upfront = Parallelization.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -6689,7 +7448,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`stop_reason` is an API response field, not a hook return contract.",
             "D": "`permissionDecision` is for `PreToolUse`, and `\"allow\"` would not block stopping."
           },
-          "examHint": "`PreToolUse` uses `hookSpecificOutput.permissionDecision`; `Stop` uses `{\"decision\": \"block\", \"reason\": \"...\"}`."
+          "examHint": "`PreToolUse` uses `hookSpecificOutput.permissionDecision`; `Stop` uses `{\"decision\": \"block\", \"reason\": \"...\"}`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -6715,7 +7477,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`max_tokens` applies identically in streaming mode.",
             "D": "`budget_tokens` returns `400` on `4.7+`/`5.x`."
           },
-          "examHint": "Never stop streaming on `content_block_stop`; always wait for `message_stop`."
+          "examHint": "Never stop streaming on `content_block_stop`; always wait for `message_stop`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -6741,7 +7506,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`message_start` initializes the message metadata with `stop_reason: null`.",
             "D": "`content_block_stop` marks the end of a single content block."
           },
-          "examHint": "Pair `message_delta` (`stop_reason`) + `message_stop` (terminal event)."
+          "examHint": "Pair `message_delta` (`stop_reason`) + `message_stop` (terminal event).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -6769,7 +7537,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "`APITimeoutError` is transient network/server latency and can be retried safely on idempotent operations.",
             "E": "`429 rate_limit_error` with `Retry-After` is a transient rate limit that should be retried after waiting the indicated interval."
           },
-          "examHint": "Always inspect the `429` error body: `rate_limit_error` = retry; `enforced_spend_limit_reached` = halt immediately."
+          "examHint": "Always inspect the `429` error body: `rate_limit_error` = retry; `enforced_spend_limit_reached` = halt immediately.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -6795,7 +7566,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`file_id` is an opaque server reference and cannot be passed to Python `open()`.",
             "D": "`temperature=0.0` is unrelated to `files.upload()` and triggers `400` on `5.x`."
           },
-          "examHint": "Match `\"type\": \"image\"` to image MIME types, `\"type\": \"document\"` to PDF/text, and pre-convert `.docx`/`.xlsx`."
+          "examHint": "Match `\"type\": \"image\"` to image MIME types, `\"type\": \"document\"` to PDF/text, and pre-convert `.docx`/`.xlsx`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -6821,7 +7595,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Foundry does not access first-party Anthropic workspaces.",
             "D": "`ZDR` does not expose `file_id` on the local filesystem."
           },
-          "examHint": "Keep `file_id` strictly at the 1P API boundary and use inline/chunked payloads on Foundry/Bedrock/Vertex."
+          "examHint": "Keep `file_id` strictly at the 1P API boundary and use inline/chunked payloads on Foundry/Bedrock/Vertex.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -6847,7 +7624,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`ClaudeSDKClient` adds agent-loop overhead for simple classification.",
             "D": "Streaming with `effort=\"max\"` maximizes cost unnecessarily."
           },
-          "examHint": "Latency-tolerant bulk (`<= 24h`) + no ZDR requirement = Message Batches API."
+          "examHint": "Latency-tolerant bulk (`<= 24h`) + no ZDR requirement = Message Batches API.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -6873,7 +7653,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Omitting `cache_control` does not enable `ZDR` on Batch.",
             "D": "Cloud parity does not turn Batch into `ZDR`."
           },
-          "examHint": "Always check for `ZDR` before recommending the Batch API—if `ZDR` is binding, Batch is disqualified."
+          "examHint": "Always check for `ZDR` before recommending the Batch API—if `ZDR` is binding, Batch is disqualified.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -6899,7 +7682,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`FastMCP` is legacy MCP 1.x, unrelated to Vertex PDFs.",
             "D": "Only the 1P Files API supports `500 MB`."
           },
-          "examHint": "Remember `32 MB` (Bedrock/Vertex) and `100` visual pages (Vertex)."
+          "examHint": "Remember `32 MB` (Bedrock/Vertex) and `100` visual pages (Vertex).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -6925,7 +7711,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`output_config.format` is for JSON Schema, not Markdown tables.",
             "D": "Bare API calls use whichever `model` you specify."
           },
-          "examHint": "Never assume `claude.ai` formatting or persona carries over to raw API calls—put explicit formatting rules in `system`."
+          "examHint": "Never assume `claude.ai` formatting or persona carries over to raw API calls—put explicit formatting rules in `system`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -6951,7 +7740,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Pinned IDs still obey model-specific cache floors.",
             "D": "`max_tokens` is always required."
           },
-          "examHint": "Pin dated model IDs in config/env and gate upgrades with regression evals."
+          "examHint": "Pin dated model IDs in config/env and gate upgrades with regression evals.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -6977,7 +7769,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "The API is stateless and does not queue unmatched IDs.",
             "D": "`message_delta` is a streaming response event, not a retry mechanism."
           },
-          "examHint": "Every `tool_use.id` must be answered in the very next `user` turn (set `disable_parallel_tool_use: True` if you only want 1 call per turn)."
+          "examHint": "Every `tool_use.id` must be answered in the very next `user` turn (set `disable_parallel_tool_use: True` if you only want 1 call per turn).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -7003,7 +7798,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "The Python SDK does not silently resize images.",
             "D": "Vision limits apply to both realtime and batch."
           },
-          "examHint": "Resize images to `<= 1568px` before sending to save tokens and avoid `8000px` (`2000px` for `>20` images) `400` errors."
+          "examHint": "Resize images to `<= 1568px` before sending to save tokens and avoid `8000px` (`2000px` for `>20` images) `400` errors.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -7029,7 +7827,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`max_retries` does not add `Idempotency-Key`.",
             "D": "`stream=True` does not add `Idempotency-Key`."
           },
-          "examHint": "Handle idempotency/deduplication in your own business logic when retrying timed-out requests."
+          "examHint": "Handle idempotency/deduplication in your own business logic when retrying timed-out requests.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -7057,7 +7858,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "`max_tokens=1024` is standard across all providers.",
             "E": "`output_config.effort` is supported on `claude-sonnet-5-5` across providers."
           },
-          "examHint": "Memorize the 4 Foundry `400` exclusions: Files API, Agent Skills, dynamic filtering, and programmatic tool calling."
+          "examHint": "Memorize the 4 Foundry `400` exclusions: Files API, Agent Skills, dynamic filtering, and programmatic tool calling.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -7083,7 +7887,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Local settings sit below CLI flags and Enterprise policy.",
             "D": "`CLAUDE.md` is advisory memory, not a permission override."
           },
-          "examHint": "Enterprise `deny` always wins—even over CLI flags."
+          "examHint": "Enterprise `deny` always wins—even over CLI flags.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -7109,7 +7916,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`settings.json` is parsed programmatically by the harness, not concatenated as prompt text.",
             "D": "They use distinct resolution rules."
           },
-          "examHint": "Advisory memory (`CLAUDE.md`) = concatenated; enforced config (`settings.json`) = 5-layer precedence + deny-wins."
+          "examHint": "Advisory memory (`CLAUDE.md`) = concatenated; enforced config (`settings.json`) = 5-layer precedence + deny-wins.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -7135,7 +7945,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`bypassPermissions` is ignored in project `.claude/settings.json` and cannot bridge cloud to `localhost`.",
             "D": "`stdio` MCP works on macOS, Linux, and Windows locally."
           },
-          "examHint": "Cloud surfaces (`web`/`mobile`) = committed repo + remote HTTP MCP; local surfaces (`CLI`/`IDE`/`desktop`) = local FS + `stdio` MCP."
+          "examHint": "Cloud surfaces (`web`/`mobile`) = committed repo + remote HTTP MCP; local surfaces (`CLI`/`IDE`/`desktop`) = local FS + `stdio` MCP.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -7161,7 +7974,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`acceptEdits` still prompts on shell commands, hanging CI.",
             "D": "`plan` is read-only and blocks writes/tests."
           },
-          "examHint": "Shared CI = `dontAsk`; ephemeral isolated container = `bypassPermissions`."
+          "examHint": "Shared CI = `dontAsk`; ephemeral isolated container = `bypassPermissions`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -7187,7 +8003,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Exit code `0` allows execution.",
             "D": "Exit code `127` indicates command-not-found, not an intentional hook block."
           },
-          "examHint": "Exit code `2` + `stderr` = deterministic block in Claude Code hooks."
+          "examHint": "Exit code `2` + `stderr` = deterministic block in Claude Code hooks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -7213,7 +8032,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`~/.claude/settings.json` holds user-global settings, not shared team playbooks.",
             "D": "Static playbooks belong in Skills, not an HTTP `MCPServer`."
           },
-          "examHint": "Conditional file rules = `.claude/rules/*.md` (`paths:`); multi-repo workflow bundle = Plugin."
+          "examHint": "Conditional file rules = `.claude/rules/*.md` (`paths:`); multi-repo workflow bundle = Plugin.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -7239,7 +8061,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Raising `temperature` adds noise and fails on `5.x`.",
             "D": "Synthetic outputs cannot substitute for human-labeled golden sets."
           },
-          "examHint": "Always calibrate judges with Cohen's `κ >= 0.70` against human labels first."
+          "examHint": "Always calibrate judges with Cohen's `κ >= 0.70` against human labels first.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -7265,7 +8090,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`pass^k` measures consistency, not latency.",
             "D": "Disabling Tier 1 checks removes critical safety assertions."
           },
-          "examHint": "Offline exploration = `pass@k`; live customer/automated flows = `pass^k`."
+          "examHint": "Offline exploration = `pass@k`; live customer/automated flows = `pass^k`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -7291,7 +8119,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Upgrading to Opus without retrieved chunks encourages hallucination.",
             "D": "Removing abstention rules causes fabricated answers."
           },
-          "examHint": "Inspect `retrieved_chunks` and tool outputs first—never rewrite prompts for integration bugs."
+          "examHint": "Inspect `retrieved_chunks` and tool outputs first—never rewrite prompts for integration bugs.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M36",
@@ -7317,7 +8148,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Cache breakpoints affect input billing, not `max_tokens`.",
             "D": "Assistant prefill returns `400`, not `max_tokens`."
           },
-          "examHint": "Check `stop_reason` before blaming JSON parsing on model quality."
+          "examHint": "Check `stop_reason` before blaming JSON parsing on model quality.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M37",
@@ -7343,7 +8177,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Cohen's `κ` is computed during judge calibration.",
             "D": "Tier 1 checks do not alter API cache floors."
           },
-          "examHint": "Run fast/free deterministic Tier 1 checks before expensive Tier 3 LLM judges."
+          "examHint": "Run fast/free deterministic Tier 1 checks before expensive Tier 3 LLM judges.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M38",
@@ -7369,7 +8206,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Capability evals also use golden sets.",
             "D": "Guardrail `Precision`/`Recall` are tracked separately."
           },
-          "examHint": "Never lower your regression gate to accommodate capability stretch tasks."
+          "examHint": "Never lower your regression gate to accommodate capability stretch tasks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M39",
@@ -7395,7 +8235,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Capping `max_tokens` hurts fax classification further.",
             "D": "Unpinning judge aliases introduces judge drift."
           },
-          "examHint": "Always slice evals by document type/cohort—never trust a single global average."
+          "examHint": "Always slice evals by document type/cohort—never trust a single global average.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M40",
@@ -7421,7 +8264,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`budget_tokens` is invalid inside `output_config`.",
             "D": "`claude-sonnet-4-5-20250929` retired on `2026-11-30`."
           },
-          "examHint": "On `4.7+`/`5.x`, always use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` with no sampling params."
+          "examHint": "On `4.7+`/`5.x`, always use `thinking={\"type\": \"adaptive\"}` + `output_config={\"effort\": ...}` with no sampling params.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M41",
@@ -7447,7 +8293,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`cache_control` is valid on `Messages` (such as prior turns or shared context).",
             "D": "Prompt caching works in both streaming and non-streaming modes."
           },
-          "examHint": "Place breakpoints after static/shared prefixes, never after unique per-request text."
+          "examHint": "Place breakpoints after static/shared prefixes, never after unique per-request text.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M42",
@@ -7473,7 +8322,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Placing a breakpoint before `tools` caches zero tokens.",
             "D": "A 100-token question is below the `512`-token floor and unique per request."
           },
-          "examHint": "Layer breakpoints from least-frequently changing (`tools + system`) to moderately changing (tenant/session docs)."
+          "examHint": "Layer breakpoints from least-frequently changing (`tools + system`) to moderately changing (tenant/session docs).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M43",
@@ -7499,7 +8351,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Output tokens are always billed normally.",
             "D": "`tool_choice=\"any\"` + thinking still returns `HTTP 400`."
           },
-          "examHint": "Use **layered** breakpoints for static-prefix + per-tenant reuse, and **rolling** breakpoints for growing multi-turn histories."
+          "examHint": "Use **layered** breakpoints for static-prefix + per-tenant reuse, and **rolling** breakpoints for growing multi-turn histories.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M44",
@@ -7525,7 +8380,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`130K` inputs do not force `effort=\"max\"`.",
             "D": "`claude-haiku-5-5` uses the `512`-token cache floor."
           },
-          "examHint": "Keep `claude-haiku-5-5` inputs `<= 100K` tokens or switch to `claude-sonnet-5-5`."
+          "examHint": "Keep `claude-haiku-5-5` inputs `<= 100K` tokens or switch to `claude-sonnet-5-5`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M45",
@@ -7551,7 +8409,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`512` vs. `4,096` are reversed.",
             "D": "`128` is below every model's cache floor."
           },
-          "examHint": "Memorize the 4 cache floors: `512 / 1,024 / 2,048 / 4,096`."
+          "examHint": "Memorize the 4 cache floors: `512 / 1,024 / 2,048 / 4,096`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M46",
@@ -7577,7 +8438,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`files.upload()` uploads files, not token counts.",
             "D": "`batches.create()` submits an async batch job."
           },
-          "examHint": "Use `count_tokens()` for pre-flight routing and budget checks."
+          "examHint": "Use `count_tokens()` for pre-flight routing and budget checks.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M47",
@@ -7603,7 +8467,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`effort` can be set on any call, not just Batch turn 1.",
             "D": "Changing `effort` does not delete prior `ThinkingBlock` objects."
           },
-          "examHint": "Keep `output_config.effort`, `citations`, and `tools` stable across a cached conversation."
+          "examHint": "Keep `output_config.effort`, `citations`, and `tools` stable across a cached conversation.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M48",
@@ -7629,7 +8496,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Compaction works on modern `4.6+` and `5.x` models.",
             "D": "`files-api-2025-04-14` is for file uploads, not compaction."
           },
-          "examHint": "Never combine `compact-2026-01-12` with `clear_tool_uses_20250919` in one call."
+          "examHint": "Never combine `compact-2026-01-12` with `clear_tool_uses_20250919` in one call.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M49",
@@ -7655,7 +8525,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Removing `system` prompts drops critical rules.",
             "D": "`max_tokens` does not preserve compacted input values."
           },
-          "examHint": "Always pin exact IDs, amounts, and timestamps outside rolling compaction summaries."
+          "examHint": "Always pin exact IDs, amounts, and timestamps outside rolling compaction summaries.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M50",
@@ -7683,7 +8556,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Assistant prefill returns `HTTP 400` on `4.6+`/`5.x`.",
             "E": "Enabling `citations` on only one document violates the all-or-none citations rule and still conflicts with `output_config.format`."
           },
-          "examHint": "Citations + strict JSON = mandatory two-step pipeline."
+          "examHint": "Citations + strict JSON = mandatory two-step pipeline.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M51",
@@ -7709,7 +8585,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "PDFs are 1-indexed; plain text uses character offsets, not line numbers.",
             "D": "Neither uses 1-indexed token offsets."
           },
-          "examHint": "PDF = 1-indexed pages; plain text = 0-indexed char offsets."
+          "examHint": "PDF = 1-indexed pages; plain text = 0-indexed char offsets.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M52",
@@ -7735,7 +8614,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Fine-tuning is for style/behavior, not static policy lookup.",
             "D": "Relying on pretraining weights violates grounding."
           },
-          "examHint": "Static `<= 80K` tokens = cached full context; `> 80K` or rapidly changing = Hybrid RAG."
+          "examHint": "Static `<= 80K` tokens = cached full context; `> 80K` or rapidly changing = Hybrid RAG.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M53",
@@ -7761,7 +8643,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`html.escape()` does not enable Citations.",
             "D": "`html.escape()` does not alter JSON Schemas."
           },
-          "examHint": "Always escape untrusted text before wrapping in XML delimiters."
+          "examHint": "Always escape untrusted text before wrapping in XML delimiters.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M54",
@@ -7787,7 +8672,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Repeating `\"NEVER FAIL\"` adds noise without clarifying the edge case.",
             "D": "Removing `output_config.format` sacrifices schema guarantees."
           },
-          "examHint": "Fix prompt regressions with `system` clarity + targeted few-shot examples + regression test locking."
+          "examHint": "Fix prompt regressions with `system` clarity + targeted few-shot examples + regression test locking.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M55",
@@ -7813,7 +8701,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`temperature=0.0` with `thinking={\"type\": \"adaptive\"}` returns `HTTP 400` and cannot override a non-null schema constraint.",
             "D": "Assistant prefill returns `HTTP 400` on `4.6+` and `5.x` models."
           },
-          "examHint": "Whenever strict JSON extraction fabricates dummy strings (`\"N/A\"`, `\"0000\"`), make the field nullable (`[\"string\", \"null\"]`) and add `\"other\"`/`\"unclear\"` enum escape hatches."
+          "examHint": "Whenever strict JSON extraction fabricates dummy strings (`\"N/A\"`, `\"0000\"`), make the field nullable (`[\"string\", \"null\"]`) and add `\"other\"`/`\"unclear\"` enum escape hatches.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M56",
@@ -7839,7 +8730,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`512` is a cache floor, not a session-reset trigger.",
             "D": "Model switches do not inherently require `/clear` unless context drifted."
           },
-          "examHint": "Same task = `/compact`; unrelated task or broken assumptions = `/clear`."
+          "examHint": "Same task = `/compact`; unrelated task or broken assumptions = `/clear`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M57",
@@ -7865,7 +8759,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Truncating `max_tokens` breaks output cleanly without abstaining.",
             "D": "Disabling tools/citations does not enforce abstention."
           },
-          "examHint": "Grounding requires both source citation and explicit `\"not found\"` abstention."
+          "examHint": "Grounding requires both source citation and explicit `\"not found\"` abstention.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M58",
@@ -7893,7 +8790,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Shutting down triage breaks legitimate business function.",
             "E": "Giving the email-reading subagent `refund_payment` lets an injected email trigger unauthorized refunds directly."
           },
-          "examHint": "Combine **quarantine** (no tools on untrusted text) + **deterministic `PreToolUse` hooks** on privileged actions."
+          "examHint": "Combine **quarantine** (no tools on untrusted text) + **deterministic `PreToolUse` hooks** on privileged actions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M59",
@@ -7919,7 +8819,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`PostToolUse` runs after `/etc/passwd` is already read.",
             "D": "Model tier/effort is not a filesystem boundary."
           },
-          "examHint": "Enforce path containment with `Path.resolve()` before any file read/write executes."
+          "examHint": "Enforce path containment with `Path.resolve()` before any file read/write executes.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M60",
@@ -7945,7 +8848,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`CLAUDE.md` is advisory, not a network firewall.",
             "D": "`temperature` does not prevent injected URL fetches."
           },
-          "examHint": "Always block `169.254.169.254`, loopback, private IPs, and non-HTTPS schemes at the tool/hook boundary."
+          "examHint": "Always block `169.254.169.254`, loopback, private IPs, and non-HTTPS schemes at the tool/hook boundary.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M61",
@@ -7971,7 +8877,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`localStorage` is readable by users and XSS scripts.",
             "D": "Admin keys have org-wide privilege and must never run in clients."
           },
-          "examHint": "Anthropic API keys belong strictly on authenticated server backends."
+          "examHint": "Anthropic API keys belong strictly on authenticated server backends.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M62",
@@ -7997,7 +8906,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Staging workspace keys are still billed normally.",
             "D": "TLS applies to all API keys."
           },
-          "examHint": "Never share `sk-ant-admin-...` keys across runtime services; issue per-service, per-env workspace keys."
+          "examHint": "Never share `sk-ant-admin-...` keys across runtime services; issue per-service, per-env workspace keys.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M63",
@@ -8023,7 +8935,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Updating `.gitignore` does not revoke an already-exposed key.",
             "D": "Staging keys must still be revoked immediately if exposed."
           },
-          "examHint": "Any key committed to Git must be revoked and rotated immediately."
+          "examHint": "Any key committed to Git must be revoked and rotated immediately.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M64",
@@ -8049,7 +8964,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding `get_invoice_by_name` bloats the tool surface and risks returning another customer's invoice on ambiguous names.",
             "D": "`user` prompts are weaker than guidance attached directly to the tool schema."
           },
-          "examHint": "Fix tool argument errors at the **tool schema/description + structured error** layer."
+          "examHint": "Fix tool argument errors at the **tool schema/description + structured error** layer.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M65",
@@ -8077,7 +8995,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "`FastMCP` and `streamablehttp_client` are legacy `mcp 1.x` names.",
             "E": "Source IP fails for shared NAT gateways and cloud-hosted callers, and provides no per-user identity."
           },
-          "examHint": "`mcp>=2.0.0` = `MCPServer` + `streamable_http_client` + OAuth 2.1 + `Origin` check."
+          "examHint": "`mcp>=2.0.0` = `MCPServer` + `streamable_http_client` + OAuth 2.1 + `Origin` check.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M66",
@@ -8103,7 +9024,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "HTTP `500` triggers unnecessary transport retries.",
             "D": "Dumping 40 KB floods context with irrelevant articles."
           },
-          "examHint": "`0` hits = `isError: false` with a clean empty payload."
+          "examHint": "`0` hits = `isError: false` with a clean empty payload.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M67",
@@ -8129,7 +9053,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`max_tokens` caps Claude's output, not incoming `tool_result` size.",
             "D": "`strict: true` validates input arguments, not tool output size."
           },
-          "examHint": "Always shape verbose database/API payloads at the tool boundary before returning `tool_result`."
+          "examHint": "Always shape verbose database/API payloads at the tool boundary before returning `tool_result`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M68",
@@ -8155,7 +9082,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`strict: true` requires explicit `\"required\"` arrays.",
             "D": "Tool names must match `^[a-zA-Z0-9_-]{1,128}$` (no spaces)."
           },
-          "examHint": "`strict: true` = `\"additionalProperties\": false` + valid `^[a-zA-Z0-9_-]{1,128}$` tool name."
+          "examHint": "`strict: true` = `\"additionalProperties\": false` + valid `^[a-zA-Z0-9_-]{1,128}$` tool name.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M69",
@@ -8181,7 +9111,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`tool_choice=\"none\"` disables tools completely.",
             "D": "`eval()` is unrelated and unsafe."
           },
-          "examHint": "Large tool catalogs (`20+` tools) = `tool_search` (`defer_loading`)."
+          "examHint": "Large tool catalogs (`20+` tools) = `tool_search` (`defer_loading`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M70",
@@ -8207,7 +9140,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Built-in tools cannot reach arbitrary private DBs, and `PostToolUse` runs too late.",
             "D": "`CLAUDE.md` is not a live DB server, and `MCPServer` is not a local command-blocking hook."
           },
-          "examHint": "Live shared I/O = `MCPServer`; portable playbook = `SKILL.md`; deterministic gate = `PreToolUse` hook."
+          "examHint": "Live shared I/O = `MCPServer`; portable playbook = `SKILL.md`; deterministic gate = `PreToolUse` hook.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -8242,7 +9178,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Leaves check order and completion to model discretion, violating strict auditability.",
             "D": "Preserves determinism but wrongly rejects the 8% of legitimate unusual applications."
           },
-          "examHint": "Fixed steps + audit = code-defined workflow; unknown path + high error cost = bounded agent + human review."
+          "examHint": "Fixed steps + audit = code-defined workflow; unknown path + high error cost = bounded agent + human review.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -8268,7 +9207,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Forces a 4-person team to build and operate a custom harness they wanted to avoid.",
             "D": "Ties 30-minute async jobs to individual engineer laptops."
           },
-          "examHint": "Zero-ops loop + private-network tools/egress on 1P API = Managed Agents with a **self-hosted sandbox**."
+          "examHint": "Zero-ops loop + private-network tools/egress on 1P API = Managed Agents with a **self-hosted sandbox**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -8294,7 +9236,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Running dependent steps in parallel only cuts latency while keeping `4x` cost and contradictions.",
             "C": "Passing all transcripts to the drafter inflates parent/drafter cost further and defeats isolation."
           },
-          "examHint": "Use subagents for independent, context-heavy subtasks—never split a small tightly-coupled task into micro-subagents."
+          "examHint": "Use subagents for independent, context-heavy subtasks—never split a small tightly-coupled task into micro-subagents.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -8322,7 +9267,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Omitting `tools` inherits tools, not parent conversation history.",
             "E": "Raising `max_turns` gives more turns without providing the missing table decisions."
           },
-          "examHint": "Under-delegation = vague description; subagent re-asking settled facts = thin handoff prompt."
+          "examHint": "Under-delegation = vague description; subagent re-asking settled facts = thin handoff prompt.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -8348,7 +9296,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`allowed_tools` pre-approves tools; it does not load settings files or hooks.",
             "D": "`bypassPermissions` changes approval prompting, not which settings files are loaded."
           },
-          "examHint": "Always include `\"project\"` in `setting_sources` when repo `CLAUDE.md` and `.claude/settings.json` must apply in `claude-agent-sdk`."
+          "examHint": "Always include `\"project\"` in `setting_sources` when repo `CLAUDE.md` and `.claude/settings.json` must apply in `claude-agent-sdk`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -8374,7 +9325,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "System-prompt fallback is probabilistic and cannot guarantee policy enforcement.",
             "C": "Longer timeouts and retries reduce frequency but still fail open when outages exceed the timeout."
           },
-          "examHint": "Security-critical `PreToolUse` hooks must **fail closed** (`on_failure=\"block\"` + explicit `\"deny\"` on exception)."
+          "examHint": "Security-critical `PreToolUse` hooks must **fail closed** (`on_failure=\"block\"` + explicit `\"deny\"` on exception).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -8400,7 +9354,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Misreads the trace: Claude already finished at turn 7; the harness refused to stop.",
             "D": "Compaction is unrelated; turn 7 failed due to string-matching termination, not context length."
           },
-          "examHint": "Branch agent loops on `stop_reason == \"tool_use\"`, never on magic completion strings."
+          "examHint": "Branch agent loops on `stop_reason == \"tool_use\"`, never on magic completion strings.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -8428,7 +9385,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Prompt instructions cannot fix context degradation once `100K+` tokens of JSON fill the window.",
             "D": "Passing the full transcript across a split preserves the exact same bloated history."
           },
-          "examHint": "Combine **response shaping** (prevent bloat) + **tool-output pruning / notes** (clear old bloat)."
+          "examHint": "Combine **response shaping** (prevent bloat) + **tool-output pruning / notes** (clear old bloat).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -8454,7 +9414,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Periodic reminders can also be summarized away on subsequent compactions.",
             "D": "Raising the compaction threshold only delays the exact same summary loss."
           },
-          "examHint": "Never store standing rules only in turn-1 prompts; put them in `CLAUDE.md` + deterministic hooks/deny rules."
+          "examHint": "Never store standing rules only in turn-1 prompts; put them in `CLAUDE.md` + deterministic hooks/deny rules.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -8480,7 +9443,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "The short summary omits detail on item 14, forcing a new subagent to read all 300 pages again.",
             "D": "Prompting a fresh subagent to \"remember\" cannot supply history it never received."
           },
-          "examHint": "Follow-up on deep work a subagent already read = **resume that subagent by `agent ID`**."
+          "examHint": "Follow-up on deep work a subagent already read = **resume that subagent by `agent ID`**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -8506,7 +9472,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`Stop` runs once at task end rather than immediately after each edit.",
             "D": "`PreToolUse` runs *before* the edit is written to disk, checking old file contents."
           },
-          "examHint": "Must run code *after* every file edit and feed results back = **`PostToolUse`**."
+          "examHint": "Must run code *after* every file edit and feed results back = **`PostToolUse`**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -8532,7 +9501,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Managed Agents is supported only on 1P API and Bedrock AgentCore Public Preview.",
             "D": "`ZDR` governs 1P retention duration, not GCP VPC residency."
           },
-          "examHint": "Vertex AI, Foundry, or air-gapped VPC = **self-hosted `claude-agent-sdk`**."
+          "examHint": "Vertex AI, Foundry, or air-gapped VPC = **self-hosted `claude-agent-sdk`**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -8558,7 +9530,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Keeping text ahead of `tool_result` still violates message layout rules.",
             "D": "Splitting `tu_2` into a later turn leaves `tu_2` unanswered immediately after the `assistant` turn."
           },
-          "examHint": "All parallel `tool_result` blocks go in **one `user` turn, first, before any text**."
+          "examHint": "All parallel `tool_result` blocks go in **one `user` turn, first, before any text**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -8584,7 +9559,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Cannot predict ahead of time whether a turn will invoke a tool.",
             "D": "Tool JSON arrives in `tool_use` `input_json_delta` events, not in a final `text` block."
           },
-          "examHint": "Accumulate `input_json_delta` by block `index`; parse only at **`content_block_stop`**."
+          "examHint": "Accumulate `input_json_delta` by block `index`; parse only at **`content_block_stop`**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -8612,7 +9590,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "History length did not cause a safety refusal or output-cap truncation.",
             "E": "Executing truncated arguments that happen to parse as JSON corrupts downstream state."
           },
-          "examHint": "Never retry `refusal` identically, and never execute a `tool_use` block when `stop_reason == \"max_tokens\"`."
+          "examHint": "Never retry `refusal` identically, and never execute a `tool_use` block when `stop_reason == \"max_tokens\"`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -8638,7 +9619,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Sorting by completion timestamp does not match input order and wastes 98% of completed work.",
             "D": "Batch ordering is never guaranteed at any batch size."
           },
-          "examHint": "Always correlate Batch API results by **`custom_id`**, never by line position."
+          "examHint": "Always correlate Batch API results by **`custom_id`**, never by line position.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -8664,7 +9648,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Documented continuation echoes the `assistant` turn unchanged with no extra `user` message.",
             "D": "Server tools (`web_search`) execute on Anthropic's servers, not in local client code."
           },
-          "examHint": "On `stop_reason == \"pause_turn\"`, append `response.content` unchanged as an `assistant` turn and continue."
+          "examHint": "On `stop_reason == \"pause_turn\"`, append `response.content` unchanged as an `assistant` turn and continue.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -8690,7 +9677,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "API keys scope billing/access, not local repository file loading.",
             "D": "The raw API never received `CLAUDE.md` at all."
           },
-          "examHint": "Raw Messages API = zero auto-loaded `CLAUDE.md`; your backend owns loading rules into `system`."
+          "examHint": "Raw Messages API = zero auto-loaded `CLAUDE.md`; your backend owns loading rules into `system`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -8716,7 +9706,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Files API avoids re-uploading bytes but still sends the full-frame pixels through downscaling.",
             "D": "Sending the full image twice doubles image tokens without increasing corner resolution."
           },
-          "examHint": "Small text in huge photos = **crop to ROI** + **place image before text**."
+          "examHint": "Small text in huge photos = **crop to ROI** + **place image before text**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -8742,7 +9735,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Project `deny` rules still outrank user `allow` rules (`deny` always wins).",
             "D": "Scope never lets an `allow` rule carve an exception out of a `deny` rule."
           },
-          "examHint": "**`deny` > `ask` > `allow`**—first match wins across scopes."
+          "examHint": "**`deny` > `ask` > `allow`**—first match wins across scopes.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -8768,7 +9764,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`--allowedTools` cannot grant access to a skill not installed on the runner.",
             "C": "Copying raw cache folders drifts from versioned releases and breaks the plugin namespace."
           },
-          "examHint": "Fresh CI runners need `claude plugin install` (or a pre-baked image), not just `.claude/settings.json`."
+          "examHint": "Fresh CI runners need `claude plugin install` (or a pre-baked image), not just `.claude/settings.json`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -8794,7 +9793,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Saving truncated drafts as finished documents corrupts output.",
             "D": "Concatenating two independent generations creates seams, duplicates, or gaps."
           },
-          "examHint": "In SSE streams, check for `event: error` and `message_stop`—never trust `HTTP 200` alone."
+          "examHint": "In SSE streams, check for `event: error` and `message_stop`—never trust `HTTP 200` alone.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -8820,7 +9822,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`400 invalid file type` is a permanent validation error, not a processing delay.",
             "D": "Rendering a CSV as PDF forces visual table estimation instead of exact code computation."
           },
-          "examHint": "PDF/text = `document`; `.docx` = convert first; `.csv` computation = **`container_upload` + code execution**."
+          "examHint": "PDF/text = `document`; `.docx` = convert first; `.csv` computation = **`container_upload` + code execution**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -8846,7 +9851,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Picking the best of 5 runs hides regressions while both changes stay entangled.",
             "D": "Freezing the model ID indefinitely breaks when snapshots reach retirement."
           },
-          "examHint": "Change **one** variable at a time (prompt *or* model pin) with immutable Git versioning."
+          "examHint": "Change **one** variable at a time (prompt *or* model pin) with immutable Git versioning.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -8872,7 +9880,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Retrying `400` wastes calls, and ignoring `Retry-After` worsens rate limiting.",
             "D": "`429 rate_limit_error` is recoverable after `Retry-After`, and non-streaming long HTTP calls remain timeout-prone."
           },
-          "examHint": "`400` = halt; `429 rate_limit_error` = honor `Retry-After`; long generation = `stream=True`."
+          "examHint": "`400` = halt; `429 rate_limit_error` = honor `Retry-After`; long generation = `stream=True`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -8900,7 +9911,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "`ZDR` does not require `temperature=0.0` (which returns `400` on `5.x`).",
             "E": "Message Batches API is asynchronous and does not support `stream=True`."
           },
-          "examHint": "Foundry `400`s = Files API + Skills + dynamic filtering + programmatic tool calling; Batches = no `ZDR`."
+          "examHint": "Foundry `400`s = Files API + Skills + dynamic filtering + programmatic tool calling; Batches = no `ZDR`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -8926,7 +9940,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Local `~/.claude/` was never loaded, so nothing was overridden.",
             "C": "`~/.claude/` is local to your machine and never synced to cloud sessions."
           },
-          "examHint": "Cloud/mobile sessions see **only** committed repo config (`.claude/`, `CLAUDE.md`), never `~/.claude/`."
+          "examHint": "Cloud/mobile sessions see **only** committed repo config (`.claude/`, `CLAUDE.md`), never `~/.claude/`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -8952,7 +9969,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Pasting a summary loses all files read and intermediate reasoning.",
             "D": "Skipping the required test-gate job violates pipeline requirements."
           },
-          "examHint": "Shared CI checkouts = **`--resume <session_id>`**, never `--continue`."
+          "examHint": "Shared CI checkouts = **`--resume <session_id>`**, never `--continue`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -8978,7 +9998,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`auto` uses classifier judgment instead of a strict pre-approved allowlist on a credentialed runner.",
             "D": "`bypassPermissions` is unsafe on a shared runner holding deployment credentials."
           },
-          "examHint": "Read-only investigation = `plan`; strict allowlist CI = `dontAsk` + `--allowedTools`."
+          "examHint": "Read-only investigation = `plan`; strict allowlist CI = `dontAsk` + `--allowedTools`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -9004,7 +10027,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Default skills can still be auto-triggered by Claude when descriptions match.",
             "C": "`CLAUDE.md` loads into every session and leaves initiation to model discretion."
           },
-          "examHint": "Side-effecting workflows that must only run on explicit human command = `SKILL.md` with **`disable-model-invocation: true`**."
+          "examHint": "Side-effecting workflows that must only run on explicit human command = `SKILL.md` with **`disable-model-invocation: true`**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -9030,7 +10056,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Standard skills trigger from task descriptions, not file-path globs.",
             "C": "Creates 40 duplicate files and loads test conventions on non-test files in each package."
           },
-          "examHint": "File-pattern conventions across a monorepo = **one `.claude/rules/*.md` with `paths:` glob**."
+          "examHint": "File-pattern conventions across a monorepo = **one `.claude/rules/*.md` with `paths:` glob**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -9056,7 +10085,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Copying `.claude/` into 12 repos causes drift and manual update toil.",
             "D": "Ties configuration to individual laptops outside version control."
           },
-          "examHint": "Multi-repo versioned distribution of skills + hooks + agents + MCP = **Plugin + Marketplace**."
+          "examHint": "Multi-repo versioned distribution of skills + hooks + agents + MCP = **Plugin + Marketplace**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -9082,7 +10114,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Ignoring production failures and re-testing the 60 tuning examples hides the defect.",
             "D": "Majority voting reduces random variance, not systematic rubric bias."
           },
-          "examHint": "Always calibrate LLM-as-judge rubrics on a **held-out** human-labeled set, never only the tuning set."
+          "examHint": "Always calibrate LLM-as-judge rubrics on a **held-out** human-labeled set, never only the tuning set.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -9108,7 +10143,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Replaces fast deterministic exact-match grading with a slower LLM opinion.",
             "D": "Enlarging the set at the same `2%` mix still lets a router with `0%` fraud recall score `98%`."
           },
-          "examHint": "Never ship on aggregate accuracy when a rare class is costly—gate on **per-class Recall**."
+          "examHint": "Never ship on aggregate accuracy when a rare class is costly—gate on **per-class Recall**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -9136,7 +10174,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "One trial on 10 examples is too small and noisy to detect regressions.",
             "D": "Canarying on live customers without offline regression gates exposes users to known midnight-crossing bugs."
           },
-          "examHint": "Multi-trial golden comparison + past incidents locked as regression tests."
+          "examHint": "Multi-trial golden comparison + past incidents locked as regression tests.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M36",
@@ -9162,7 +10203,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Database rounding would produce `1250`, not `1.0`.",
             "D": "Misreads the trace—the model's extracted value matched the invoice."
           },
-          "examHint": "Follow the trace to the last point where the value was right; fix the layer that corrupted it."
+          "examHint": "Follow the trace to the last point where the value was right; fix the layer that corrupted it.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M37",
@@ -9188,7 +10232,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Describing the next step is not a safety refusal.",
             "D": "The model did not forget the tool; the harness omitted its definition."
           },
-          "examHint": "When Claude narrates `\"Next I would call X\"`, check whether `X` is actually in that turn's `tools` list."
+          "examHint": "When Claude narrates `\"Next I would call X\"`, check whether `X` is actually in that turn's `tools` list.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M38",
@@ -9214,7 +10261,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Misreads the trace—no passages were retrieved, so compaction did not remove them.",
             "C": "Upgrading model tiers cannot invent passages that were never supplied."
           },
-          "examHint": "`retrieved: []` + hallucinated citation = handle empty retrieval in code + allow `\"not found\"`."
+          "examHint": "`retrieved: []` + hallucinated citation = handle empty retrieval in code + allow `\"not found\"`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M39",
@@ -9240,7 +10290,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Majority voting multiplies cost by 5 to mask an undefined boundary.",
             "D": "Caching repeats the first arbitrary label and fails on every new wording."
           },
-          "examHint": "High variance on borderline inputs = **clarify label definitions + add boundary examples**."
+          "examHint": "High variance on borderline inputs = **clarify label definitions + add boundary examples**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M40",
@@ -9266,7 +10319,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Confuses the input context window with the `max_tokens` output ceiling.",
             "D": "`effort=\"max\"` encourages *more* thinking under the same `2000`-token cap."
           },
-          "examHint": "`stop_reason == \"max_tokens\"` with tiny visible text under thinking = **thinking consumed `max_tokens`**."
+          "examHint": "`stop_reason == \"max_tokens\"` with tiny visible text under thinking = **thinking consumed `max_tokens`**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M41",
@@ -9292,7 +10348,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Moving the breakpoint earlier caches fewer tokens and still expires in 5 minutes.",
             "C": "Caching only `system` still expires after 5 minutes while leaving growing history uncached."
           },
-          "examHint": "Inter-turn gaps `> 5` minutes (`6–9` min tools) = switch from `5m` to **`1h` cache TTL**."
+          "examHint": "Inter-turn gaps `> 5` minutes (`6–9` min tools) = switch from `5m` to **`1h` cache TTL**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M42",
@@ -9318,7 +10377,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Prompting cannot eliminate sampling variation completely for character-exact assertions.",
             "D": "Embedding similarity measures resemblance to one phrasing rather than functional correctness."
           },
-          "examHint": "Test **output properties + pass rates (`pass^k`)**, never character-exact equality or `temperature=0.0`."
+          "examHint": "Test **output properties + pass rates (`pass^k`)**, never character-exact equality or `temperature=0.0`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M43",
@@ -9344,7 +10406,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Uses the `3x` pricier tier as default when the cheaper tier already satisfies every constraint.",
             "D": "Assumes unmeasured `Opus` latency fits `600 ms` at the highest price tier."
           },
-          "examHint": "Pick the **least expensive tier** that satisfies **all** binding constraints."
+          "examHint": "Pick the **least expensive tier** that satisfies **all** binding constraints.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M44",
@@ -9372,7 +10437,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Batch API is asynchronous (`24h`), whereas a pharmacist is waiting interactively.",
             "E": "Cutting `max_tokens` to `500` without lowering `effort` or removing prose truncates responses mid-JSON."
           },
-          "examHint": "Always weight `output_tokens` by `3x–5x` before choosing an optimization lever."
+          "examHint": "Always weight `output_tokens` by `3x–5x` before choosing an optimization lever.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M45",
@@ -9398,7 +10466,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Re-running the suite hides the exact same segment regression behind an aggregate mean.",
             "C": "Ships a known `12`-point regression to live customers."
           },
-          "examHint": "Never ship on aggregate mean alone—inspect **per-segment** evals and stage rollouts."
+          "examHint": "Never ship on aggregate mean alone—inspect **per-segment** evals and stage rollouts.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M46",
@@ -9424,7 +10495,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`+25%` would happen only if every request paid a cache write and zero reads occurred.",
             "D": "`50%` is the Batch API discount, not prompt-cache read savings."
           },
-          "examHint": "Steady `0.1x` cache hits within TTL yield **~90% prefix savings** (`~95%` at `0.05x`)."
+          "examHint": "Steady `0.1x` cache hits within TTL yield **~90% prefix savings** (`~95%` at `0.05x`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M47",
@@ -9450,7 +10524,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Extends TTL on a `4K` system prompt that is already hitting cache.",
             "D": "Saves only `2,000` tokens while `85,000` uncached history tokens remain."
           },
-          "examHint": "Multi-turn `input_tokens >> cache_read_input_tokens` = **rolling breakpoint / automatic caching**."
+          "examHint": "Multi-turn `input_tokens >> cache_read_input_tokens` = **rolling breakpoint / automatic caching**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M48",
@@ -9476,7 +10553,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Silent default values convert visible extraction failures into wrong dispatch records.",
             "D": "Stripping first/last lines corrupts clean JSON responses and ignores missing required fields."
           },
-          "examHint": "Legacy text-JSON paths = **extract + schema-validate + bounded retry + explicit fallback**."
+          "examHint": "Legacy text-JSON paths = **extract + schema-validate + bounded retry + explicit fallback**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M49",
@@ -9502,7 +10582,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A 4th `/compact` keeps an unrelated finished task's summary competing for attention.",
             "D": "Pasting reminders onto an already degraded session compounds clutter."
           },
-          "examHint": "Unrelated new task after repeated compactions = **fresh session (`/clear`) + brief handoff**."
+          "examHint": "Unrelated new task after repeated compactions = **fresh session (`/clear`) + brief handoff**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M50",
@@ -9530,7 +10613,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Summaries discard exact contract wording and still go stale hourly.",
             "E": "Weekly index rebuilds leave hourly contract additions invisible for days."
           },
-          "examHint": "Stable & fits window = **cached full context**; huge or hourly-updated = **continuously updated RAG**."
+          "examHint": "Stable & fits window = **cached full context**; huge or hourly-updated = **continuously updated RAG**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M51",
@@ -9556,7 +10642,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Isolated subagents lack the shared 200-turn client history needed to answer.",
             "D": "`clear_tool_uses_20250919` prunes tool results, which barely exist in plain dialogue."
           },
-          "examHint": "Match context management to what fills context: tool bloat = pruning; long dialogue = **compaction with preservation rules**."
+          "examHint": "Match context management to what fills context: tool bloat = pruning; long dialogue = **compaction with preservation rules**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M52",
@@ -9582,7 +10671,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Removing the test from the regression set hides whether the fix generalizes or regresses later.",
             "D": "Repeating `\"be accurate\"` gives zero guidance on how to classify sarcasm."
           },
-          "examHint": "Targeted failure pattern = **explicit rule + 2–3 varied examples + keep cases in regression suite**."
+          "examHint": "Targeted failure pattern = **explicit rule + 2–3 varied examples + keep cases in regression suite**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M53",
@@ -9608,7 +10700,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Keyword stripping damages legitimate manuscripts and is trivially bypassed by synonyms.",
             "D": "Leaves the instruction and untrusted text inside the same undifferentiated `user` block."
           },
-          "examHint": "Trusted instructions in `system`; untrusted data in escaped XML tags in `user` (or `tool_result`)."
+          "examHint": "Trusted instructions in `system`; untrusted data in escaped XML tags in `user` (or `tool_result`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M54",
@@ -9634,7 +10729,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Whack-a-mole exceptions leave the core absolute command over-triggering elsewhere.",
             "C": "Lowering `effort` does not override an explicit prompt rule ordering search on every turn."
           },
-          "examHint": "Model upgrade causing tool over-triggering = **replace `CRITICAL: ALWAYS` with calm conditional guidance**."
+          "examHint": "Model upgrade causing tool over-triggering = **replace `CRITICAL: ALWAYS` with calm conditional guidance**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M55",
@@ -9660,7 +10758,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Returning an empty order `{}` silently corrupts downstream order processing.",
             "D": "Prompt text cannot override `max_tokens` ceilings or safety refusals."
           },
-          "examHint": "Always check **`stop_reason` before `json.loads()`**, even with `output_config.format`."
+          "examHint": "Always check **`stop_reason` before `json.loads()`**, even with `output_config.format`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M56",
@@ -9686,7 +10787,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`\"format\": \"date\"` checks date syntax, not whether the date is in the future or quantity is positive.",
             "D": "Range keywords like `minimum` are not enforced as business logic by structured outputs."
           },
-          "examHint": "Schema = syntax/types; **application code** = numeric ranges, future dates, and business invariants."
+          "examHint": "Schema = syntax/types; **application code** = numeric ranges, future dates, and business invariants.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M57",
@@ -9712,7 +10816,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Violates both rules (`citations` must be enabled on all documents or none, and still conflicts with `output_config.format`).",
             "D": "Retrying an invalid `400` payload fails identically."
           },
-          "examHint": "Citations + JSON = incompatible in one call (`400`); enable Citations on **all** docs and split JSON extraction if needed."
+          "examHint": "Citations + JSON = incompatible in one call (`400`); enable Citations on **all** docs and split JSON extraction if needed.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M58",
@@ -9740,7 +10847,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A second LLM reviewer is probabilistic and can be misled by the same adversarial note.",
             "D": "Capitalized prompt rules are probabilistic and bypassed by prompt injection."
           },
-          "examHint": "Make destructive actions **impossible outside the model** (least-privilege DB role + fail-closed `PreToolUse`)."
+          "examHint": "Make destructive actions **impossible outside the model** (least-privilege DB role + fail-closed `PreToolUse`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M59",
@@ -9766,7 +10876,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Breaks the automated web-fetching requirement (and pasted text can still carry injections).",
             "C": "Classifiers are imperfect; leaving untrusted pages in `system` with write tools still risks bypasses."
           },
-          "examHint": "Never inject untrusted fetched content into `system`; use `tool_result` + least-privilege tool removal."
+          "examHint": "Never inject untrusted fetched content into `system`; use `tool_result` + least-privilege tool removal.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M60",
@@ -9792,7 +10905,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Removes legitimate trip-history lookup needed for customer support.",
             "D": "Prompt rules are precisely what injected user messages try to override."
           },
-          "examHint": "Block exfiltration channels deterministically in tool code (**domain allowlist**)."
+          "examHint": "Block exfiltration channels deterministically in tool code (**domain allowlist**).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M61",
@@ -9818,7 +10934,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Assumes `can_use_tool` ran and relies on probabilistic prompt text.",
             "C": "Widening the regex inside `can_use_tool` still never runs when `bypassPermissions` approves first."
           },
-          "examHint": "Under `bypassPermissions`, `PreToolUse` hooks still execute first—`can_use_tool` does not."
+          "examHint": "Under `bypassPermissions`, `PreToolUse` hooks still execute first—`can_use_tool` does not.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M62",
@@ -9844,7 +10963,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Keyword blocklists break creative writing and are trivially evaded by rephrasing.",
             "C": "Relying solely on `system` leaves no secondary layer when a novel framing slips through."
           },
-          "examHint": "Robust jailbreak defense = **layered screening + clear `system` limits + abuse monitoring**, never brittle keyword bans."
+          "examHint": "Robust jailbreak defense = **layered screening + clear `system` limits + abuse monitoring**, never brittle keyword bans.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M63",
@@ -9870,7 +10992,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "API keys are managed in the Console, and any long-lived key sent to a device remains extractable.",
             "D": "Leaves the extractable production key inside every user's mobile app."
           },
-          "examHint": "Mobile/SPA apps = **never embed API keys**; proxy through your backend with workspace-scoped keys."
+          "examHint": "Mobile/SPA apps = **never embed API keys**; proxy through your backend with workspace-scoped keys.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M64",
@@ -9896,7 +11021,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Eliminates automation entirely instead of gating only `> $200`.",
             "D": "Better descriptions remain advisory and still leave payout enforcement to model discretion."
           },
-          "examHint": "Irreversible action thresholds = **enforce in tool/hook code**, never in prompt/tool descriptions."
+          "examHint": "Irreversible action thresholds = **enforce in tool/hook code**, never in prompt/tool descriptions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M65",
@@ -9924,7 +11052,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Re-describing all 140 tools in `system` adds even more tokens without fixing ambiguous tool names.",
             "E": "Raising `effort` spends more thinking tokens on poorly named, redundant tools."
           },
-          "examHint": "`100+` MCP tools = **consolidate/namespace duplicates** + **`tool_search` (`defer_loading: true`)**."
+          "examHint": "`100+` MCP tools = **consolidate/namespace duplicates** + **`tool_search` (`defer_loading: true`)**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M66",
@@ -9950,7 +11081,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`is_error: false` without the expected format fails to signal a tool error or how to fix it.",
             "D": "Raw Python tracebacks add noisy stack frames without stating the expected date format."
           },
-          "examHint": "Input validation error = **`is_error: true` + exact expected format/recovery hint**."
+          "examHint": "Input validation error = **`is_error: true` + exact expected format/recovery hint**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M67",
@@ -9976,7 +11110,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Claude never executes custom tools directly—it emits `tool_use` and your app executes them.",
             "C": "Rebuilds a built-in capability and needlessly exposes an internal database to the public internet."
           },
-          "examHint": "Public web = built-in `web_search`; private internal DB = **client-side custom tool inside your VPC**."
+          "examHint": "Public web = built-in `web_search`; private internal DB = **client-side custom tool inside your VPC**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M68",
@@ -10002,7 +11139,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "One shared static API token provides no per-caller identity and creates a single-leak blast radius.",
             "D": "Source IP fails behind corporate NATs and for cloud-hosted agents."
           },
-          "examHint": "Multi-user shared remote MCP = **Streamable HTTP + OAuth 2.1** (never `stdio` or shared static tokens)."
+          "examHint": "Multi-user shared remote MCP = **Streamable HTTP + OAuth 2.1** (never `stdio` or shared static tokens).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M69",
@@ -10028,7 +11168,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Forces the model to fetch schemas via tools and gives staff no menu prompt template.",
             "D": "Swaps `prompt` and `resource`."
           },
-          "examHint": "**Tools** = model-controlled; **Resources** = app-controlled; **Prompts** = user-controlled."
+          "examHint": "**Tools** = model-controlled; **Resources** = app-controlled; **Prompts** = user-controlled.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M70",
@@ -10054,7 +11197,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Splits one 14-step document into 14 rigid tools while still leaving sequencing to the model.",
             "D": "Bloats every tool definition across all sessions, whether quarterly reporting is relevant or not."
           },
-          "examHint": "Live external I/O = **MCP server**; team-maintained multi-step procedure = **`SKILL.md`**."
+          "examHint": "Live external I/O = **MCP server**; team-maintained multi-step procedure = **`SKILL.md`**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -10089,7 +11235,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Changing `permission_mode` does not load `\"project\"` setting sources.",
             "D": "Moving project hooks into user-local `~/.claude/` breaks repository-scoped portability and still fails to load `./CLAUDE.md`."
           },
-          "examHint": "Whenever a `claude-agent-sdk` app ignores repo `CLAUDE.md` or `.claude/settings.json`, check `setting_sources` for `\"project\"`."
+          "examHint": "Whenever a `claude-agent-sdk` app ignores repo `CLAUDE.md` or `.claude/settings.json`, check `setting_sources` for `\"project\"`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M02",
@@ -10115,7 +11264,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Moving the loop into a subagent with the same string-matching check preserves the bug.",
             "D": "Compaction does not fix a broken termination condition that already fired at turn 6."
           },
-          "examHint": "Never terminate an agent loop on a magic text sentinel; always branch on `stop_reason` and cap `max_turns`."
+          "examHint": "Never terminate an agent loop on a magic text sentinel; always branch on `stop_reason` and cap `max_turns`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M03",
@@ -10141,7 +11293,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Building and operating a custom loop violates the team's explicit constraint not to run loop infrastructure.",
             "D": "Manual laptop runs over VPN do not provide an asynchronous managed runtime."
           },
-          "examHint": "\"No loop ops + private VPC access\" = Managed Agents with a **self-hosted sandbox** (on 1P API; use `claude-agent-sdk` on Vertex/Foundry)."
+          "examHint": "\"No loop ops + private VPC access\" = Managed Agents with a **self-hosted sandbox** (on 1P API; use `claude-agent-sdk` on Vertex/Foundry).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M04",
@@ -10169,7 +11324,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Raising `max_turns` does not reveal decisions discussed only in the parent's chat.",
             "E": "A system-prompt reminder cannot access prior parent turns that were never passed."
           },
-          "examHint": "Subagents never see parent chat history automatically; fix vague `description`s and pass agreed facts explicitly in the handoff prompt."
+          "examHint": "Subagents never see parent chat history automatically; fix vague `description`s and pass agreed facts explicitly in the handoff prompt.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M05",
@@ -10195,7 +11353,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Repeating the rule in user turns is noisy and can still be summarized away.",
             "D": "Tool descriptions are advisory and do not explain why the rule held for 90 minutes before `compact_boundary`."
           },
-          "examHint": "Rules lost right after `compact_boundary` belong in `CLAUDE.md` (guidance) + `PreToolUse` hooks (hard invariants)."
+          "examHint": "Rules lost right after `compact_boundary` belong in `CLAUDE.md` (guidance) + `PreToolUse` hooks (hard invariants).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M06",
@@ -10221,7 +11382,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Longer timeouts and retries still fail open when the service stays down.",
             "D": "System-prompt rules are probabilistic, not deterministic enforcement."
           },
-          "examHint": "Irreversible actions guarded by external services must always **fail closed** (`deny` on exception + `on_failure=\"block\"`).\n### Domain 2: Applications and Integration (`M07`–`M13`)"
+          "examHint": "Irreversible actions guarded by external services must always **fail closed** (`deny` on exception + `on_failure=\"block\"`).\n### Domain 2: Applications and Integration (`M07`–`M13`)",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M07",
@@ -10247,7 +11411,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Prompt-based authorization can be bypassed and is not a security boundary.",
             "D": "Re-sending `40 MB` base64 from the browser wastes bandwidth and still fails if authorization isn't checked server-side."
           },
-          "examHint": "Never accept raw `file_id`s from untrusted clients; always resolve `user -> doc_id -> file_id` on the server."
+          "examHint": "Never accept raw `file_id`s from untrusted clients; always resolve `user -> doc_id -> file_id` on the server.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M08",
@@ -10273,7 +11440,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`message_start` does not carry the final `stop_reason`, and `ping` is a keepalive.",
             "D": "Disabling streaming causes timeouts on long memos instead of fixing the SSE loop."
           },
-          "examHint": "`content_block_stop` closes one block; **`message_stop`** ends the message."
+          "examHint": "`content_block_stop` closes one block; **`message_stop`** ends the message.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M09",
@@ -10299,7 +11469,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`web_search` is a server tool executed by Anthropic, not a client tool.",
             "D": "Raising `max_tokens` without sending the partial assistant content restarts from scratch."
           },
-          "examHint": "On `pause_turn`, echo the `assistant` content **as-is** with no new `user` message."
+          "examHint": "On `pause_turn`, echo the `assistant` content **as-is** with no new `user` message.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -10327,7 +11500,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Executing truncated tool arguments causes silent data corruption even if partial JSON happens to parse.",
             "E": "Trimming history does not fix a truncated output cap or a refusal."
           },
-          "examHint": "Always check `stop_reason` even on `HTTP 200`; never execute a `tool_use` block when `stop_reason == \"max_tokens\"`."
+          "examHint": "Always check `stop_reason` even on `HTTP 200`; never execute a `tool_use` block when `stop_reason == \"max_tokens\"`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -10353,7 +11529,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`settings.json` model settings apply in interactive mode too unless overridden by CLI flags or `ANTHROPIC_MODEL`.",
             "D": "`CLAUDE.md` does not control whether `.claude/settings.json` is read."
           },
-          "examHint": "If `settings.json` model pins are mysteriously ignored, check for an exported `ANTHROPIC_MODEL` environment variable."
+          "examHint": "If `settings.json` model pins are mysteriously ignored, check for an exported `ANTHROPIC_MODEL` environment variable.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -10379,7 +11558,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Converting large `.csv` tables to PNG forces visual estimation instead of exact arithmetic.",
             "D": "`HTTP 400 invalid file type` is deterministic, not a transient indexing delay."
           },
-          "examHint": "PDF/text -> `document`; images -> `image`; `.docx` -> convert first; `.csv` arithmetic -> `container_upload` + code execution."
+          "examHint": "PDF/text -> `document`; images -> `image`; `.docx` -> convert first; `.csv` arithmetic -> `container_upload` + code execution.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -10405,7 +11587,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Stitching two independent generations creates seams and repetition.",
             "D": "Saving truncated chapters corrupts production data."
           },
-          "examHint": "In SSE streaming, `HTTP 200` does not guarantee success—always check for `event: error`.\n### Domain 3: Claude Code (`M14`–`M16`)"
+          "examHint": "In SSE streaming, `HTTP 200` does not guarantee success—always check for `event: error`.\n### Domain 3: Claude Code (`M14`–`M16`)",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -10431,7 +11616,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`notes.md` loses file-read context and still suffers from `--continue` races.",
             "D": "`--fork-session` without a target ID does not resume Step 1's conversation."
           },
-          "examHint": "Single-user terminal = `--continue`; shared CI runner = `--resume <session_id>`."
+          "examHint": "Single-user terminal = `--continue`; shared CI runner = `--resume <session_id>`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -10457,7 +11645,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Hooks are for deterministic gating/auditing, not injecting 140 lines of style prose on every edit.",
             "D": "`disable-model-invocation: true` prevents automatic loading and requires an explicit slash command."
           },
-          "examHint": "\"Auto-load only for matching file paths across packages\" = `.claude/rules/*.md` with `paths:` glob."
+          "examHint": "\"Auto-load only for matching file paths across packages\" = `.claude/rules/*.md` with `paths:` glob.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -10483,7 +11674,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Copying `~/.claude/skills/` breaks plugin versioning/namespacing, and `dontAsk` does not stop model auto-invocation.",
             "D": "`.claude/settings.local.json` is gitignored, and description prose cannot reliably prevent model invocation."
           },
-          "examHint": "Fresh CI runners need `claude plugin install`; side-effecting skills need `disable-model-invocation: true`.\n### Domain 4: Eval, Testing, and Debugging (`M17`–`M19`)"
+          "examHint": "Fresh CI runners need `claude plugin install`; side-effecting skills need `disable-model-invocation: true`.\n### Domain 4: Eval, Testing, and Debugging (`M17`–`M19`)",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -10509,7 +11703,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Majority voting on the same `60` tuning items reduces variance, not systematic rubric bias.",
             "D": "Discarding production spot checks ignores real-world failure."
           },
-          "examHint": "Always validate an LLM-as-judge on a **held-out** human-labeled set, never just the tuning examples."
+          "examHint": "Always validate an LLM-as-judge on a **held-out** human-labeled set, never just the tuning examples.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -10535,7 +11732,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Database rounding would produce `1450`, not `1.0`.",
             "D": "The model did not hallucinate; it returned `1,450.00`."
           },
-          "examHint": "Trace the last point where the data was accurate—if the model output is right and the stored value is wrong, fix the **integration layer**."
+          "examHint": "Trace the last point where the data was accurate—if the model output is right and the stored value is wrong, fix the **integration layer**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -10563,7 +11763,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Single-run checks on `8` happy-path items miss variance and edge cases.",
             "E": "Testing unverified regressions on live customers risks another outage."
           },
-          "examHint": "Regression gates require **multi-trial comparisons** on a golden set plus **past production incidents**.\n### Domain 5: Model Selection and Optimization (`M20`–`M23`)"
+          "examHint": "Regression gates require **multi-trial comparisons** on a golden set plus **past production incidents**.\n### Domain 5: Model Selection and Optimization (`M20`–`M23`)",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -10589,7 +11792,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`stop_reason == \"max_tokens\"` hits the output cap, not the input context window.",
             "D": "Safety refusals return `stop_reason == \"refusal\"`, not `\"max_tokens\"`."
           },
-          "examHint": "`max_tokens` covers **thinking + text** combined; empty thinking blocks + high output bill = omitted display (`display=\"summarized\"` to inspect)."
+          "examHint": "`max_tokens` covers **thinking + text** combined; empty thinking blocks + high output bill = omitted display (`display=\"summarized\"` to inspect).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -10615,7 +11821,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Moving the `system` breakpoint to the end of `tools` leaves `system` uncached and keeps the `5`-minute TTL, so the cache still expires before the next turn.",
             "D": "Removing the message breakpoint reduces cached prefix coverage while keeping the `5`-minute TTL, so entries still expire during the `6`–`9` minute tool wait."
           },
-          "examHint": "Inter-turn gaps `> 5` minutes (`6–9 min`) require **`1`-hour cache TTL** (`ttl: \"1h\"`)."
+          "examHint": "Inter-turn gaps `> 5` minutes (`6–9 min`) require **`1`-hour cache TTL** (`ttl: \"1h\"`).",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -10641,7 +11850,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Unmeasured `Opus` at `effort=\"low\"` is speculative and `15x` more expensive.",
             "D": "Defaults to `3x` cost unnecessarily."
           },
-          "examHint": "Pick the **least expensive tier** that meets every stated accuracy and latency bar."
+          "examHint": "Pick the **least expensive tier** that meets every stated accuracy and latency bar.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -10667,7 +11879,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Capping `max_tokens=400` without lowering `effort` or removing prose truncates responses mid-JSON.",
             "D": "`Opus` at `effort=\"max\"` increases both token price and thinking volume."
           },
-          "examHint": "Always compute `input_tokens * 1 + output_tokens * 5`—when output dominates, cut **effort + prose**, not input caching.\n### Domain 6: Prompt and Context Engineering (`M24`–`M28`)"
+          "examHint": "Always compute `input_tokens * 1 + output_tokens * 5`—when output dominates, cut **effort + prose**, not input caching.\n### Domain 6: Prompt and Context Engineering (`M24`–`M28`)",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -10693,7 +11908,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Self-typed quotes in a JSON field are unverified model text, not grounded Citations API offsets.",
             "D": "Retrying an invalid combination always returns `HTTP 400`."
           },
-          "examHint": "Never combine `citations` and `output_config.format` in one request."
+          "examHint": "Never combine `citations` and `output_config.format` in one request.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -10721,7 +11939,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Combining `citations` with `output_config.format` returns `HTTP 400`.",
             "E": "Converting text to PNG images discards exact `char_location` offsets."
           },
-          "examHint": "PDF = `1`-indexed pages, exclusive end; Plain text = `0`-indexed chars, exclusive end; smaller text blocks = finer citations."
+          "examHint": "PDF = `1`-indexed pages, exclusive end; Plain text = `0`-indexed chars, exclusive end; smaller text blocks = finer citations.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -10747,7 +11968,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Dropping `output_config.format` sacrifices guaranteed JSON structure.",
             "D": "Silently substituting `quantity = 1` corrupts orders."
           },
-          "examHint": "Schema guarantees **shape/types**; application code must validate **ranges, dates, and business rules**."
+          "examHint": "Schema guarantees **shape/types**; application code must validate **ranges, dates, and business rules**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -10773,7 +11997,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Sliding-window truncation drops the early client decisions that must be kept.",
             "D": "Isolated subagents cannot access the shared conversation history."
           },
-          "examHint": "Tool-heavy bloat -> `clear_tool_uses_20250919`; dialogue-heavy bloat -> **compaction** with preservation instructions."
+          "examHint": "Tool-heavy bloat -> `clear_tool_uses_20250919`; dialogue-heavy bloat -> **compaction** with preservation instructions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -10799,7 +12026,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Repeating `\"CRITICAL\"` does not teach sarcasm, and a weekly index is stale for hourly updates.",
             "D": "`temperature=0.0` fails on `5.x`, and fine-tuning is wrong for hourly-changing contracts."
           },
-          "examHint": "Never delete failing cases from regression sets; cache small static corpora (`<= 80K`), use Hybrid RAG for huge/fresh corpora.\n### Domain 7: Security and Safety (`M29`–`M31`)"
+          "examHint": "Never delete failing cases from regression sets; cache small static corpora (`<= 80K`), use Hybrid RAG for huge/fresh corpora.\n### Domain 7: Security and Safety (`M29`–`M31`)",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -10825,7 +12055,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Widening the regex inside `can_use_tool` still does not run under `bypassPermissions`.",
             "D": "`CLAUDE.md` is advisory prose, not a deterministic lock."
           },
-          "examHint": "Under `bypassPermissions`, `PreToolUse` hooks still run and block; `can_use_tool` is bypassed."
+          "examHint": "Under `bypassPermissions`, `PreToolUse` hooks still run and block; `can_use_tool` is bypassed.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -10851,7 +12084,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Exit code `1` still logs; here zero tool calls occurred.",
             "D": "`PostToolUse` also fires only on tool calls."
           },
-          "examHint": "`@filename` makes **no tool call**, so tool hooks never see it."
+          "examHint": "`@filename` makes **no tool call**, so tool hooks never see it.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -10877,7 +12113,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Long-lived keys on devices remain extractable and cannot be created dynamically per install safely.",
             "D": "`git rm` leaves keys in Git history, and embedded production keys remain exposed."
           },
-          "examHint": "Keys in client apps = **server proxy**; key expiration = **set at creation only** (rotate to add one).\n### Domain 8: Tools and MCP (`M32`–`M35`)"
+          "examHint": "Keys in client apps = **server proxy**; key expiration = **set at creation only** (rotate to add one).\n### Domain 8: Tools and MCP (`M32`–`M35`)",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -10903,7 +12142,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Description prose is probabilistic and already failed.",
             "D": "Removes automation for small refunds unnecessarily."
           },
-          "examHint": "Irreversible thresholds = enforce in **handler/hook code**, never in tool descriptions."
+          "examHint": "Irreversible thresholds = enforce in **handler/hook code**, never in tool descriptions.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -10929,7 +12171,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Stack traces waste tokens and do not state the expected date format.",
             "D": "Setting `is_error=False` hides the failure signal."
           },
-          "examHint": "Validation failure = `is_error=True` + **actionable format hint**; valid `0`-hit search = `is_error=False`."
+          "examHint": "Validation failure = `is_error=True` + **actionable format hint**; valid `0`-hit search = `is_error=False`.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -10955,7 +12200,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Repeating `135` descriptions in `system` doubles token bloat without fixing duplicate names.",
             "D": "Higher `effort` wastes reasoning tokens on indistinguishable names."
           },
-          "examHint": "`45–140+` tools + duplicates = **consolidate/namespace** + **`tool_search` (`defer_loading: true`)**."
+          "examHint": "`45–140+` tools + duplicates = **consolidate/namespace** + **`tool_search` (`defer_loading: true`)**.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -10981,7 +12229,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Source IP fails behind NAT/cloud, and swaps Resource/Prompt.",
             "D": "Shared static bearer token lacks per-caller identity, and swaps all three primitives."
           },
-          "examHint": "Shared remote MCP = **Streamable HTTP + OAuth 2.1**; Resource = app context, Tool = model action, Prompt = user template."
+          "examHint": "Shared remote MCP = **Streamable HTTP + OAuth 2.1**; Resource = app context, Tool = model action, Prompt = user template.",
+          "scenarioProse": "",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -11018,7 +12269,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Giving a fixed 3-step intake an autonomous `Bash` loop adds latency, cost, and risk.",
             "E": "`CLAUDE.md` is advisory guidance, not an executable enforcement lock."
           },
-          "examHint": "Fixed steps = **Workflow**; hard invariants = **Hook / Code**, never prompt text alone."
+          "examHint": "Fixed steps = **Workflow**; hard invariants = **Hook / Code**, never prompt text alone.",
+          "scenarioProse": "**Shared Context:** FinServe Corp is building an automated customer-support and refund assistant on the **First-Party (`1P`) Anthropic API** using `claude-sonnet-5-5` (`thinking={\"type\": \"adaptive\"}`). The system handles **250,000 tickets/month** with a **3-second p95 latency SLA** for live chat. Every ticket passes through: (1) a fixed 3-step intake pipeline (classify -> PII redact -> lookup order), (2) a `45,000`-token static refund policy manual, and (3) refund execution for amounts up to `$500`. Refunds over `$200` require deterministic human approval before execution. Support emails are untrusted external text.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M2",
@@ -11044,7 +12298,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Raising `max_tokens` does not fix breaking early on `content_block_stop`.",
             "D": "Retrying repeats the exact same client-side stream-loop bug."
           },
-          "examHint": "Blank streamed replies with HTTP `200` = `break` on `content_block_stop` instead of `message_stop`."
+          "examHint": "Blank streamed replies with HTTP `200` = `break` on `content_block_stop` instead of `message_stop`.",
+          "scenarioProse": "**Shared Context:** FinServe Corp is building an automated customer-support and refund assistant on the **First-Party (`1P`) Anthropic API** using `claude-sonnet-5-5` (`thinking={\"type\": \"adaptive\"}`). The system handles **250,000 tickets/month** with a **3-second p95 latency SLA** for live chat. Every ticket passes through: (1) a fixed 3-step intake pipeline (classify -> PII redact -> lookup order), (2) a `45,000`-token static refund policy manual, and (3) refund execution for amounts up to `$500`. Refunds over `$200` require deterministic human approval before execution. Support emails are untrusted external text.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M3",
@@ -11070,7 +12327,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`ROUGE-L` measures lexical overlap, not functional execution reliability.",
             "D": "`temperature` is rejected with `HTTP 400` on `5.x` with adaptive thinking and never guarantees `100%` reliability."
           },
-          "examHint": "Live unattended automation = **`pass^k`**; human-selected exploration = **`pass@k`**."
+          "examHint": "Live unattended automation = **`pass^k`**; human-selected exploration = **`pass@k`**.",
+          "scenarioProse": "**Shared Context:** FinServe Corp is building an automated customer-support and refund assistant on the **First-Party (`1P`) Anthropic API** using `claude-sonnet-5-5` (`thinking={\"type\": \"adaptive\"}`). The system handles **250,000 tickets/month** with a **3-second p95 latency SLA** for live chat. Every ticket passes through: (1) a fixed 3-step intake pipeline (classify -> PII redact -> lookup order), (2) a `45,000`-token static refund policy manual, and (3) refund execution for amounts up to `$500`. Refunds over `$200` require deterministic human approval before execution. Support emails are untrusted external text.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M4",
@@ -11096,7 +12356,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Moving static text after per-request user text breaks prefix reuse.",
             "D": "Passing `>100K` tokens to `claude-haiku-5-5` triggers its `5x` input price cliff."
           },
-          "examHint": "`0%` cache hits = check **`Tools -> System -> Messages`** order, token floor, and constant `effort`."
+          "examHint": "`0%` cache hits = check **`Tools -> System -> Messages`** order, token floor, and constant `effort`.",
+          "scenarioProse": "**Shared Context:** FinServe Corp is building an automated customer-support and refund assistant on the **First-Party (`1P`) Anthropic API** using `claude-sonnet-5-5` (`thinking={\"type\": \"adaptive\"}`). The system handles **250,000 tickets/month** with a **3-second p95 latency SLA** for live chat. Every ticket passes through: (1) a fixed 3-step intake pipeline (classify -> PII redact -> lookup order), (2) a `45,000`-token static refund policy manual, and (3) refund execution for amounts up to `$500`. Refunds over `$200` require deterministic human approval before execution. Support emails are untrusted external text.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M5",
@@ -11122,7 +12385,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Chunked RAG adds retrieval latency and boundary-split misses for a small static manual.",
             "D": "Dropping edge-case exceptions breaks policy accuracy."
           },
-          "examHint": "Static `<= 80K` corpus = **Cached Full-Context**; huge/live corpus = **Hybrid RAG**."
+          "examHint": "Static `<= 80K` corpus = **Cached Full-Context**; huge/live corpus = **Hybrid RAG**.",
+          "scenarioProse": "**Shared Context:** FinServe Corp is building an automated customer-support and refund assistant on the **First-Party (`1P`) Anthropic API** using `claude-sonnet-5-5` (`thinking={\"type\": \"adaptive\"}`). The system handles **250,000 tickets/month** with a **3-second p95 latency SLA** for live chat. Every ticket passes through: (1) a fixed 3-step intake pipeline (classify -> PII redact -> lookup order), (2) a `45,000`-token static refund policy manual, and (3) refund execution for amounts up to `$500`. Refunds over `$200` require deterministic human approval before execution. Support emails are untrusted external text.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M6",
@@ -11148,7 +12414,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Disabling email ingestion breaks the core product function.",
             "D": "MCP `ToolAnnotations` are untrusted advisory hints, not a security boundary."
           },
-          "examHint": "Untrusted content = **XML escape + `tools=[]` quarantine + deterministic `PreToolUse` hook**."
+          "examHint": "Untrusted content = **XML escape + `tools=[]` quarantine + deterministic `PreToolUse` hook**.",
+          "scenarioProse": "**Shared Context:** FinServe Corp is building an automated customer-support and refund assistant on the **First-Party (`1P`) Anthropic API** using `claude-sonnet-5-5` (`thinking={\"type\": \"adaptive\"}`). The system handles **250,000 tickets/month** with a **3-second p95 latency SLA** for live chat. Every ticket passes through: (1) a fixed 3-step intake pipeline (classify -> PII redact -> lookup order), (2) a `45,000`-token static refund policy manual, and (3) refund execution for amounts up to `$500`. Refunds over `$200` require deterministic human approval before execution. Support emails are untrusted external text.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M7",
@@ -11174,7 +12443,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "MCP `CallToolResult` uses camelCase `isError`, whereas Messages API `tool_result` uses snake_case `is_error`.",
             "D": "Raising `max_turns` wastes tokens on useless retries."
           },
-          "examHint": "Valid `0`-hit search = **`isError: False`**; timeout/validation error = **`isError: True`**.\n### Case Study 2 (`M8`–`M14`)"
+          "examHint": "Valid `0`-hit search = **`isError: False`**; timeout/validation error = **`isError: True`**.\n### Case Study 2 (`M8`–`M14`)",
+          "scenarioProse": "**Shared Context:** FinServe Corp is building an automated customer-support and refund assistant on the **First-Party (`1P`) Anthropic API** using `claude-sonnet-5-5` (`thinking={\"type\": \"adaptive\"}`). The system handles **250,000 tickets/month** with a **3-second p95 latency SLA** for live chat. Every ticket passes through: (1) a fixed 3-step intake pipeline (classify -> PII redact -> lookup order), (2) a `45,000`-token static refund policy manual, and (3) refund execution for amounts up to `$500`. Refunds over `$200` require deterministic human approval before execution. Support emails are untrusted external text.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M8",
@@ -11200,7 +12472,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "The `1P` Batch API violates EU Vertex VPC residency and `ZDR` (`29d` retention).",
             "D": "`client.beta.files.upload()` is `1P`-only and unsupported on Vertex/Foundry."
           },
-          "examHint": "Vertex AI / Foundry / `ZDR` VPC = **self-hosted `claude-agent-sdk`**."
+          "examHint": "Vertex AI / Foundry / `ZDR` VPC = **self-hosted `claude-agent-sdk`**.",
+          "scenarioProse": "**Shared Context:** LexCloud builds a multi-tenant contract-review platform deployed on **Google Vertex AI** inside a regulated EU VPC (strict **Zero Data Retention (`ZDR`)** and tenant isolation). Tenants upload 40-page PDFs (`~28,000` tokens each). The product requires: (1) strict JSON output (`termination_fee`, `renewal_date`, `clauses`) for a PostgreSQL pipeline, (2) verified **1-indexed PDF page citations** for the UI highlighter, and (3) a calibrated LLM-as-judge CI gate.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M9",
@@ -11226,7 +12501,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`image` blocks only accept image MIME types (`png`, `jpeg`, `webp`, `gif`).",
             "D": "`HTTP 400` is a client payload error and never succeeds on retry."
           },
-          "examHint": "`.docx`/`.csv` in `document` block = `HTTP 400`; convert `.docx` and keep Vertex inline payloads `<= 32 MB`."
+          "examHint": "`.docx`/`.csv` in `document` block = `HTTP 400`; convert `.docx` and keep Vertex inline payloads `<= 32 MB`.",
+          "scenarioProse": "**Shared Context:** LexCloud builds a multi-tenant contract-review platform deployed on **Google Vertex AI** inside a regulated EU VPC (strict **Zero Data Retention (`ZDR`)** and tenant isolation). Tenants upload 40-page PDFs (`~28,000` tokens each). The product requires: (1) strict JSON output (`termination_fee`, `renewal_date`, `clauses`) for a PostgreSQL pipeline, (2) verified **1-indexed PDF page citations** for the UI highlighter, and (3) a calibrated LLM-as-judge CI gate.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M10",
@@ -11252,7 +12530,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Majority-voting a biased/overfit judge does not fix rubric flaws.",
             "D": "Dropping real production traffic hides production failure."
           },
-          "examHint": "Never gate CI on tuning-set agreement—always validate `κ >= 0.70` on a **held-out** set."
+          "examHint": "Never gate CI on tuning-set agreement—always validate `κ >= 0.70` on a **held-out** set.",
+          "scenarioProse": "**Shared Context:** LexCloud builds a multi-tenant contract-review platform deployed on **Google Vertex AI** inside a regulated EU VPC (strict **Zero Data Retention (`ZDR`)** and tenant isolation). Tenants upload 40-page PDFs (`~28,000` tokens each). The product requires: (1) strict JSON output (`termination_fee`, `renewal_date`, `clauses`) for a PostgreSQL pipeline, (2) verified **1-indexed PDF page citations** for the UI highlighter, and (3) a calibrated LLM-as-judge CI gate.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M11",
@@ -11278,7 +12559,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Safety refusals emit `stop_reason == \"refusal\"`, not `\"max_tokens\"`.",
             "D": "`temperature` returns `HTTP 400` on `5.x`."
           },
-          "examHint": "`stop_reason == \"max_tokens\"` + short text + high `output_tokens` = thinking consumed `max_tokens`."
+          "examHint": "`stop_reason == \"max_tokens\"` + short text + high `output_tokens` = thinking consumed `max_tokens`.",
+          "scenarioProse": "**Shared Context:** LexCloud builds a multi-tenant contract-review platform deployed on **Google Vertex AI** inside a regulated EU VPC (strict **Zero Data Retention (`ZDR`)** and tenant isolation). Tenants upload 40-page PDFs (`~28,000` tokens each). The product requires: (1) strict JSON output (`termination_fee`, `renewal_date`, `clauses`) for a PostgreSQL pipeline, (2) verified **1-indexed PDF page citations** for the UI highlighter, and (3) a calibrated LLM-as-judge CI gate.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M12",
@@ -11306,7 +12590,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Prompt warnings cannot overcome a non-nullable required schema field.",
             "E": "PDF `end_page_number` is **exclusive** (e.g., `4`–`5` means page `4` only), so adding `+1` creates off-by-one highlights."
           },
-          "examHint": "Citations + strict JSON = **2-step pipeline**; missing fields = **nullable schema (`[\"string\", \"null\"]`)**."
+          "examHint": "Citations + strict JSON = **2-step pipeline**; missing fields = **nullable schema (`[\"string\", \"null\"]`)**.",
+          "scenarioProse": "**Shared Context:** LexCloud builds a multi-tenant contract-review platform deployed on **Google Vertex AI** inside a regulated EU VPC (strict **Zero Data Retention (`ZDR`)** and tenant isolation). Tenants upload 40-page PDFs (`~28,000` tokens each). The product requires: (1) strict JSON output (`termination_fee`, `renewal_date`, `clauses`) for a PostgreSQL pipeline, (2) verified **1-indexed PDF page citations** for the UI highlighter, and (3) a calibrated LLM-as-judge CI gate.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -11332,7 +12619,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Shared Admin keys violate environment isolation and least privilege.",
             "D": "Unvalidated client paths allow path-traversal and cross-tenant access."
           },
-          "examHint": "Client apps = **server-side proxy + workspace-scoped keys + server-side ID mapping**."
+          "examHint": "Client apps = **server-side proxy + workspace-scoped keys + server-side ID mapping**.",
+          "scenarioProse": "**Shared Context:** LexCloud builds a multi-tenant contract-review platform deployed on **Google Vertex AI** inside a regulated EU VPC (strict **Zero Data Retention (`ZDR`)** and tenant isolation). Tenants upload 40-page PDFs (`~28,000` tokens each). The product requires: (1) strict JSON output (`termination_fee`, `renewal_date`, `clauses`) for a PostgreSQL pipeline, (2) verified **1-indexed PDF page citations** for the UI highlighter, and (3) a calibrated LLM-as-judge CI gate.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -11358,7 +12648,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Forcing `tool_choice` does not fix the wrong argument value (and conflicts with thinking).",
             "D": "Generic `system` prompt rules are weaker than fixing the tool description and error feedback."
           },
-          "examHint": "Wrong argument passed to a tool = fix **tool description + format example + actionable `isError: True`**.\n### Case Study 3 (`M15`–`M21`)"
+          "examHint": "Wrong argument passed to a tool = fix **tool description + format example + actionable `isError: True`**.\n### Case Study 3 (`M15`–`M21`)",
+          "scenarioProse": "**Shared Context:** LexCloud builds a multi-tenant contract-review platform deployed on **Google Vertex AI** inside a regulated EU VPC (strict **Zero Data Retention (`ZDR`)** and tenant isolation). Tenants upload 40-page PDFs (`~28,000` tokens each). The product requires: (1) strict JSON output (`termination_fee`, `renewal_date`, `clauses`) for a PostgreSQL pipeline, (2) verified **1-indexed PDF page citations** for the UI highlighter, and (3) a calibrated LLM-as-judge CI gate.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M15",
@@ -11384,7 +12677,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`PreToolUse` hooks still run under `bypassPermissions`.",
             "D": "`~/.claude/CLAUDE.md` is user-local advisory text."
           },
-          "examHint": "Unconditional block even under `bypassPermissions` = **fail-closed `PreToolUse` hook**."
+          "examHint": "Unconditional block even under `bypassPermissions` = **fail-closed `PreToolUse` hook**.",
+          "scenarioProse": "**Shared Context:** DevOps Co. uses **Claude Code** across developer workstations, `claude.ai/code` web sessions, and **GitHub Actions CI** to modernize a 120-file Python monorepo. The security team mandates that `git push --force` and writes to `prod/` must be blocked unconditionally, and CI runs must be non-interactive, deterministic, and produce machine-readable JSON reports.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M16",
@@ -11410,7 +12706,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Admin keys do not auto-install Claude Code plugins.",
             "D": "`claude -c` resumes a local previous session, which does not exist in a fresh CI runner."
           },
-          "examHint": "Missing plugin skills on fresh CI runners = run **`claude plugin install`**."
+          "examHint": "Missing plugin skills on fresh CI runners = run **`claude plugin install`**.",
+          "scenarioProse": "**Shared Context:** DevOps Co. uses **Claude Code** across developer workstations, `claude.ai/code` web sessions, and **GitHub Actions CI** to modernize a 120-file Python monorepo. The security team mandates that `git push --force` and writes to `prod/` must be blocked unconditionally, and CI runs must be non-interactive, deterministic, and produce machine-readable JSON reports.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -11438,7 +12737,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Exported `ANTHROPIC_MODEL` overrides `settings.json` model pins.",
             "E": "`@filename` context mentions bypass tool calls and are never intercepted by `PreToolUse` hooks."
           },
-          "examHint": "`settings.json` = **override**; `CLAUDE.md` = **concatenate**; `@file` = **no tool hook**."
+          "examHint": "`settings.json` = **override**; `CLAUDE.md` = **concatenate**; `@file` = **no tool hook**.",
+          "scenarioProse": "**Shared Context:** DevOps Co. uses **Claude Code** across developer workstations, `claude.ai/code` web sessions, and **GitHub Actions CI** to modernize a 120-file Python monorepo. The security team mandates that `git push --force` and writes to `prod/` must be blocked unconditionally, and CI runs must be non-interactive, deterministic, and produce machine-readable JSON reports.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -11464,7 +12766,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`default` mode hangs waiting for interactive prompts in CI.",
             "D": "`stream-json` in `-p` mode requires `--verbose`, and `acceptEdits` is not read-only."
           },
-          "examHint": "Safe CI headless audit = **`-p` + `--permission-mode dontAsk` + `--output-format json`**."
+          "examHint": "Safe CI headless audit = **`-p` + `--permission-mode dontAsk` + `--output-format json`**.",
+          "scenarioProse": "**Shared Context:** DevOps Co. uses **Claude Code** across developer workstations, `claude.ai/code` web sessions, and **GitHub Actions CI** to modernize a 120-file Python monorepo. The security team mandates that `git push --force` and writes to `prod/` must be blocked unconditionally, and CI runs must be non-interactive, deterministic, and produce machine-readable JSON reports.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -11490,7 +12795,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "A `1M` window still suffers from attention dilution and context drift.",
             "D": "Unpinned compaction summaries can round or drop exact identifiers and amounts."
           },
-          "examHint": "Pruning + compaction together = **`clear_tool_uses_20250919` + `compact-2026-09-04`** (never `compact-2026-01-12`)."
+          "examHint": "Pruning + compaction together = **`clear_tool_uses_20250919` + `compact-2026-09-04`** (never `compact-2026-01-12`).",
+          "scenarioProse": "**Shared Context:** DevOps Co. uses **Claude Code** across developer workstations, `claude.ai/code` web sessions, and **GitHub Actions CI** to modernize a 120-file Python monorepo. The security team mandates that `git push --force` and writes to `prod/` must be blocked unconditionally, and CI runs must be non-interactive, deterministic, and produce machine-readable JSON reports.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -11516,7 +12824,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`ToolAnnotations` are advisory only.",
             "D": "`permission_mode=\"auto\"` without code-level IP checks still allows `SSRF`."
           },
-          "examHint": "`SSRF` defense = **code-level URL/IP validation** before HTTP requests."
+          "examHint": "`SSRF` defense = **code-level URL/IP validation** before HTTP requests.",
+          "scenarioProse": "**Shared Context:** DevOps Co. uses **Claude Code** across developer workstations, `claude.ai/code` web sessions, and **GitHub Actions CI** to modernize a 120-file Python monorepo. The security team mandates that `git push --force` and writes to `prod/` must be blocked unconditionally, and CI runs must be non-interactive, deterministic, and produce machine-readable JSON reports.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -11542,7 +12853,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Duplicating custom code across 12 repos violates maintainability.",
             "D": "Built-in `web_search` is for public web queries, not internal team checklists."
           },
-          "examHint": "Portable team procedure without external I/O = **Skill (`SKILL.md`)**.\n### Case Study 4 (`M22`–`M28`)"
+          "examHint": "Portable team procedure without external I/O = **Skill (`SKILL.md`)**.\n### Case Study 4 (`M22`–`M28`)",
+          "scenarioProse": "**Shared Context:** DevOps Co. uses **Claude Code** across developer workstations, `claude.ai/code` web sessions, and **GitHub Actions CI** to modernize a 120-file Python monorepo. The security team mandates that `git push --force` and writes to `prod/` must be blocked unconditionally, and CI runs must be non-interactive, deterministic, and produce machine-readable JSON reports.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M22",
@@ -11568,7 +12882,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`tool_choice=\"any\"` forces tool calls forever.",
             "D": "Stripping `ThinkingBlock` breaks multi-turn thinking continuity (`HTTP 400`)."
           },
-          "examHint": "Agent loop termination = **`stop_reason != \"tool_use\"` + `max_turns`**."
+          "examHint": "Agent loop termination = **`stop_reason != \"tool_use\"` + `max_turns`**.",
+          "scenarioProse": "**Shared Context:** LedgerAI processes **500,000 overnight reconciliation records** (non-interactive, 18-hour SLA, **no strict `ZDR` requirement**) alongside a **live real-time expense classifier** (`< 1s` SLA). The live classifier routes expenses into `6` categories and extracts `amount` (`number`) and `receipt_date` (`YYYY-MM-DD`).",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -11594,7 +12911,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Batch API has a `24h` SLA—never use it for `< 1s` live requests.",
             "D": "`invalid_request` errors are `400`-class defects that fail again unchanged."
           },
-          "examHint": "Batch API = **correlate by `custom_id`**, resubmit only `expired`/fixed `errored` items, never use for live SLAs or `ZDR`."
+          "examHint": "Batch API = **correlate by `custom_id`**, resubmit only `expired`/fixed `errored` items, never use for live SLAs or `ZDR`.",
+          "scenarioProse": "**Shared Context:** LedgerAI processes **500,000 overnight reconciliation records** (non-interactive, 18-hour SLA, **no strict `ZDR` requirement**) alongside a **live real-time expense classifier** (`< 1s` SLA). The live classifier routes expenses into `6` categories and extracts `amount` (`number`) and `receipt_date` (`YYYY-MM-DD`).",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -11620,7 +12940,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`content_block_start` fires before any `input_json_delta` fragments arrive, so complete JSON arguments do not exist yet.",
             "D": "Breaking out on `message_start` aborts the stream before any `tool_use` block or `input_json_delta` arguments are received."
           },
-          "examHint": "`input_json_delta` = **buffer per block `index` until `content_block_stop`**."
+          "examHint": "`input_json_delta` = **buffer per block `index` until `content_block_stop`**.",
+          "scenarioProse": "**Shared Context:** LedgerAI processes **500,000 overnight reconciliation records** (non-interactive, 18-hour SLA, **no strict `ZDR` requirement**) alongside a **live real-time expense classifier** (`< 1s` SLA). The live classifier routes expenses into `6` categories and extracts `amount` (`number`) and `receipt_date` (`YYYY-MM-DD`).",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M25",
@@ -11646,7 +12969,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Upgrading the CI judge from `claude-haiku-5-5` to `claude-opus-5-5` does not fix a comma-splitting bug in the downstream ingestion parser.",
             "D": "Enabling `compact-2026-09-04` manages long multi-turn context, not a single-turn parser defect."
           },
-          "examHint": "Valid model output corrupted on save = **integration-layer parser bug**."
+          "examHint": "Valid model output corrupted on save = **integration-layer parser bug**.",
+          "scenarioProse": "**Shared Context:** LedgerAI processes **500,000 overnight reconciliation records** (non-interactive, 18-hour SLA, **no strict `ZDR` requirement**) alongside a **live real-time expense classifier** (`< 1s` SLA). The live classifier routes expenses into `6` categories and extracts `amount` (`number`) and `receipt_date` (`YYYY-MM-DD`).",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M26",
@@ -11672,7 +12998,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Crossing `100K` input tokens on `claude-haiku-5-5` triggers a `5x` price cliff.",
             "D": "`budget_tokens` returns `HTTP 400` on `5.x` models."
           },
-          "examHint": "Pick the cheapest tier that satisfies **all** binding accuracy and latency constraints."
+          "examHint": "Pick the cheapest tier that satisfies **all** binding accuracy and latency constraints.",
+          "scenarioProse": "**Shared Context:** LedgerAI processes **500,000 overnight reconciliation records** (non-interactive, 18-hour SLA, **no strict `ZDR` requirement**) alongside a **live real-time expense classifier** (`< 1s` SLA). The live classifier routes expenses into `6` categories and extracts `amount` (`number`) and `receipt_date` (`YYYY-MM-DD`).",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M27",
@@ -11698,7 +13027,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding `\"Strictly enforce minimum: 1\"` to the `system` prompt is probabilistic and does not provide deterministic range enforcement.",
             "D": "Upgrading to `claude-opus-5-5` with `effort=\"max\"` increases reasoning, not deterministic schema range or date validation."
           },
-          "examHint": "Numeric ranges and business dates = **post-parse Python validation**."
+          "examHint": "Numeric ranges and business dates = **post-parse Python validation**.",
+          "scenarioProse": "**Shared Context:** LedgerAI processes **500,000 overnight reconciliation records** (non-interactive, 18-hour SLA, **no strict `ZDR` requirement**) alongside a **live real-time expense classifier** (`< 1s` SLA). The live classifier routes expenses into `6` categories and extracts `amount` (`number`) and `receipt_date` (`YYYY-MM-DD`).",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -11724,7 +13056,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`tool_choice=\"any\"` forces unnecessary tool calls.",
             "D": "`CLAUDE.md` does not register API tool schemas."
           },
-          "examHint": "`45+` tools = **consolidate + prefix + `tool_search` (`defer_loading: True`)**.\n### Case Study 5 (`M29`–`M35`)"
+          "examHint": "`45+` tools = **consolidate + prefix + `tool_search` (`defer_loading: True`)**.\n### Case Study 5 (`M29`–`M35`)",
+          "scenarioProse": "**Shared Context:** LedgerAI processes **500,000 overnight reconciliation records** (non-interactive, 18-hour SLA, **no strict `ZDR` requirement**) alongside a **live real-time expense classifier** (`< 1s` SLA). The live classifier routes expenses into `6` categories and extracts `amount` (`number`) and `receipt_date` (`YYYY-MM-DD`).",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -11750,7 +13085,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Project conventions belong in `./CLAUDE.md`, not global `~/.claude/CLAUDE.md`.",
             "D": "`setting_sources` controls `CLAUDE.md` and `.claude/settings.json` loading."
           },
-          "examHint": "Agent SDK ignores `./CLAUDE.md` = missing `\"project\"` in `setting_sources`."
+          "examHint": "Agent SDK ignores `./CLAUDE.md` = missing `\"project\"` in `setting_sources`.",
+          "scenarioProse": "**Shared Context:** RetailGrid exposes a live warehouse inventory service to three clients: (1) Claude Code on developer laptops, (2) a Slack bot, and (3) a `claude-agent-sdk` backend agent (`ClaudeSDKClient`). The SDK agent runs multi-turn investigations, reads `./CLAUDE.md` project rules, and uses custom MCP tools.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -11776,7 +13114,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Dumping 250 pages into the orchestrator bloats main context.",
             "D": "`query()` is stateless and cannot reuse the subagent's loaded context."
           },
-          "examHint": "Follow-up on a long doc already read by a subagent = **resume by `agent ID`**."
+          "examHint": "Follow-up on a long doc already read by a subagent = **resume by `agent ID`**.",
+          "scenarioProse": "**Shared Context:** RetailGrid exposes a live warehouse inventory service to three clients: (1) Claude Code on developer laptops, (2) a Slack bot, and (3) a `claude-agent-sdk` backend agent (`ClaudeSDKClient`). The SDK agent runs multi-turn investigations, reads `./CLAUDE.md` project rules, and uses custom MCP tools.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M31",
@@ -11802,7 +13143,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Keeping `budget_tokens=2048` alongside `thinking.type=\"adaptive\"` is rejected with `HTTP 400` on `5.x` models.",
             "D": "Never retry `HTTP 400` errors; they are deterministic client-request defects that fail again unchanged."
           },
-          "examHint": "`400` on `5.x` upgrade = remove **`budget_tokens`**, **`temperature`**, and **assistant prefill**."
+          "examHint": "`400` on `5.x` upgrade = remove **`budget_tokens`**, **`temperature`**, and **assistant prefill**.",
+          "scenarioProse": "**Shared Context:** RetailGrid exposes a live warehouse inventory service to three clients: (1) Claude Code on developer laptops, (2) a Slack bot, and (3) a `claude-agent-sdk` backend agent (`ClaudeSDKClient`). The SDK agent runs multi-turn investigations, reads `./CLAUDE.md` project rules, and uses custom MCP tools.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -11828,7 +13172,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude.ai` Projects and `/v1/messages` do not share a server-side session store; `/v1/messages` is stateless.",
             "D": "Enabling `stream=True` streams response events over SSE but does not turn `/v1/messages` into a stateful server session."
           },
-          "examHint": "Raw Messages API = **stateless** (app owns history & instructions)."
+          "examHint": "Raw Messages API = **stateless** (app owns history & instructions).",
+          "scenarioProse": "**Shared Context:** RetailGrid exposes a live warehouse inventory service to three clients: (1) Claude Code on developer laptops, (2) a Slack bot, and (3) a `claude-agent-sdk` backend agent (`ClaudeSDKClient`). The SDK agent runs multi-turn investigations, reads `./CLAUDE.md` project rules, and uses custom MCP tools.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -11854,7 +13201,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/clear` wipes context in the current session.",
             "D": "`--bare` is for headless `-p` runs skipping local config."
           },
-          "examHint": "Branch `--resume` without mutating original history = **`--fork-session`**."
+          "examHint": "Branch `--resume` without mutating original history = **`--fork-session`**.",
+          "scenarioProse": "**Shared Context:** RetailGrid exposes a live warehouse inventory service to three clients: (1) Claude Code on developer laptops, (2) a Slack bot, and (3) a `claude-agent-sdk` backend agent (`ClaudeSDKClient`). The SDK agent runs multi-turn investigations, reads `./CLAUDE.md` project rules, and uses custom MCP tools.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -11880,7 +13230,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Dropping below the model's minimum token floor disables caching completely.",
             "D": "`claude-haiku-5-5` with a `5m` TTL still expires after 5 minutes."
           },
-          "examHint": "`6–9` min gaps between turns = switch from `5m` to **`1h` TTL**."
+          "examHint": "`6–9` min gaps between turns = switch from `5m` to **`1h` TTL**.",
+          "scenarioProse": "**Shared Context:** RetailGrid exposes a live warehouse inventory service to three clients: (1) Claude Code on developer laptops, (2) a Slack bot, and (3) a `claude-agent-sdk` backend agent (`ClaudeSDKClient`). The SDK agent runs multi-turn investigations, reads `./CLAUDE.md` project rules, and uses custom MCP tools.",
+          "scenarioCode": "",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -11906,7 +13259,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Increasing `max_tokens` to `16000` raises the output token limit without removing irrelevant prior turns from input context.",
             "D": "Repeating instructions in all caps does not remove irrelevant prior warehouse turns that cause context drift."
           },
-          "examHint": "Unrelated new task after long session = **fresh session (`/clear`)**."
+          "examHint": "Unrelated new task after long session = **fresh session (`/clear`)**.",
+          "scenarioProse": "**Shared Context:** RetailGrid exposes a live warehouse inventory service to three clients: (1) Claude Code on developer laptops, (2) a Slack bot, and (3) a `claude-agent-sdk` backend agent (`ClaudeSDKClient`). The SDK agent runs multi-turn investigations, reads `./CLAUDE.md` project rules, and uses custom MCP tools.",
+          "scenarioCode": "",
+          "requiresCode": false
         }
       ]
     },
@@ -11941,7 +13297,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`content_block_stop` fires at the end of every individual block regardless of `output_config.effort` or `max_tokens`, and retrying a deterministic client-side loop defect produces the exact same empty result.",
             "D": "`disable_parallel_tool_use` restricts concurrent tool calls without suppressing `text_delta` events, and breaking on `message_start` terminates the stream before any content arrives."
           },
-          "examHint": "Empty streamed replies alongside `HTTP 200` and high `output_tokens` signal breaking on `content_block_stop` instead of waiting for **`message_stop`** and reading `message_delta.delta.stop_reason`."
+          "examHint": "Empty streamed replies alongside `HTTP 200` and high `output_tokens` signal breaking on `content_block_stop` instead of waiting for **`message_stop`** and reading `message_delta.delta.stop_reason`.",
+          "scenarioProse": "**Shared Context:** FinLedger runs an automated accounts-payable service in Python `3.12` using `AsyncAnthropic` (`anthropic>=2.14.0`) on the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`). The portal streams invoice extraction previews to accounting clerks within a strict **`2.5`-second p95 Time-To-First-Token (`TTFT`) Service Level Agreement (`SLA`)** under a signed **Zero Data Retention (`ZDR`)** contract. Extracted payloads feed PostgreSQL tables storing `total_amount` (`NUMERIC(12, 2)`), `line_count` (`INTEGER >= 1`), `due_date` (`DATE`), and nullable `tax_id` values, while an optional `convert_currency` client tool resolves foreign-exchange (`FX`) rates during intake.\n\nPost-release telemetry uncovered six concurrent defects: (1) `28%` of streamed responses return `HTTP 200` with `usage.output_tokens > 900` yet display completely blank previews in the browser, (2) FX tool calls crash intermittently with `json.JSONDecodeError`, (3) complex multi-page PDFs occasionally return `stop_reason == \"max_tokens\"` with `output_tokens == 1799` and partial JSON (`{\"currency\": \"U`), (4) foreign receipts omitting a tax identifier cause Claude to invent `\"TAX-00000\"`, (5) negative `line_count: -2` and historical `due_date: \"2019-01-01\"` pass schema validation and corrupt billing jobs, and (6) `$1,450.00` invoices persist as `1.00` in PostgreSQL. A senior engineer opens the suspect worker module below for triage.",
+          "scenarioCode": "```python\nINVOICE_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"currency\": {\"type\": \"string\"},\n        \"total_amount\": {\"type\": \"string\"},\n        \"line_count\": {\"type\": \"integer\", \"minimum\": 1},\n        \"due_date\": {\"type\": \"string\", \"format\": \"date\"},\n        \"tax_id\": {\"type\": \"string\"},\n    },\n    \"required\": [\"currency\", \"total_amount\", \"line_count\", \"due_date\", \"tax_id\"],\n    \"additionalProperties\": False,\n}\n\nasync def extract_and_stream_invoice(client: AsyncAnthropic, invoice_text: str, pg_conn) -> dict:\n    raw_chunks, tool_args = [], {}\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=1800,\n        thinking={\"type\": \"adaptive\"},\n        output_config={\n            \"effort\": \"high\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": anthropic.transform_schema(INVOICE_SCHEMA)},\n        },\n        tools=[FX_TOOL_SCHEMA],\n        tool_choice={\"type\": \"auto\", \"disable_parallel_tool_use\": True},\n        messages=[{\"role\": \"user\", \"content\": invoice_text}],\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                raw_chunks.append(event.delta.text)\n            elif event.type == \"content_block_delta\" and event.delta.type == \"input_json_delta\":\n                tool_args = json.loads(event.delta.partial_json)\n            elif event.type == \"content_block_stop\":\n                break\n    parsed = json.loads(\"\".join(raw_chunks))\n    parsed[\"total_amount\"] = float(str(parsed[\"total_amount\"]).split(\",\")[0])\n    return await persist_to_pg(pg_conn, parsed)\n```",
+          "requiresCode": true
         },
         {
           "id": "M2",
@@ -11967,7 +13326,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Enabling `strict: True` constrains generated tool syntax via grammar, not chunk framing, and `input_json_delta` deltas always carry `partial_json` rather than `text`.",
             "D": "`output_config.format` governs final assistant text and works alongside tool definitions; removing the tool schema discards structured tool calling entirely."
           },
-          "examHint": "`json.JSONDecodeError` inside `input_json_delta` always requires **buffering `partial_json` per block `index` until `content_block_stop`**."
+          "examHint": "`json.JSONDecodeError` inside `input_json_delta` always requires **buffering `partial_json` per block `index` until `content_block_stop`**.",
+          "scenarioProse": "**Shared Context:** FinLedger runs an automated accounts-payable service in Python `3.12` using `AsyncAnthropic` (`anthropic>=2.14.0`) on the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`). The portal streams invoice extraction previews to accounting clerks within a strict **`2.5`-second p95 Time-To-First-Token (`TTFT`) Service Level Agreement (`SLA`)** under a signed **Zero Data Retention (`ZDR`)** contract. Extracted payloads feed PostgreSQL tables storing `total_amount` (`NUMERIC(12, 2)`), `line_count` (`INTEGER >= 1`), `due_date` (`DATE`), and nullable `tax_id` values, while an optional `convert_currency` client tool resolves foreign-exchange (`FX`) rates during intake.\n\nPost-release telemetry uncovered six concurrent defects: (1) `28%` of streamed responses return `HTTP 200` with `usage.output_tokens > 900` yet display completely blank previews in the browser, (2) FX tool calls crash intermittently with `json.JSONDecodeError`, (3) complex multi-page PDFs occasionally return `stop_reason == \"max_tokens\"` with `output_tokens == 1799` and partial JSON (`{\"currency\": \"U`), (4) foreign receipts omitting a tax identifier cause Claude to invent `\"TAX-00000\"`, (5) negative `line_count: -2` and historical `due_date: \"2019-01-01\"` pass schema validation and corrupt billing jobs, and (6) `$1,450.00` invoices persist as `1.00` in PostgreSQL. A senior engineer opens the suspect worker module below for triage.",
+          "scenarioCode": "```python\nINVOICE_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"currency\": {\"type\": \"string\"},\n        \"total_amount\": {\"type\": \"string\"},\n        \"line_count\": {\"type\": \"integer\", \"minimum\": 1},\n        \"due_date\": {\"type\": \"string\", \"format\": \"date\"},\n        \"tax_id\": {\"type\": \"string\"},\n    },\n    \"required\": [\"currency\", \"total_amount\", \"line_count\", \"due_date\", \"tax_id\"],\n    \"additionalProperties\": False,\n}\n\nasync def extract_and_stream_invoice(client: AsyncAnthropic, invoice_text: str, pg_conn) -> dict:\n    raw_chunks, tool_args = [], {}\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=1800,\n        thinking={\"type\": \"adaptive\"},\n        output_config={\n            \"effort\": \"high\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": anthropic.transform_schema(INVOICE_SCHEMA)},\n        },\n        tools=[FX_TOOL_SCHEMA],\n        tool_choice={\"type\": \"auto\", \"disable_parallel_tool_use\": True},\n        messages=[{\"role\": \"user\", \"content\": invoice_text}],\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                raw_chunks.append(event.delta.text)\n            elif event.type == \"content_block_delta\" and event.delta.type == \"input_json_delta\":\n                tool_args = json.loads(event.delta.partial_json)\n            elif event.type == \"content_block_stop\":\n                break\n    parsed = json.loads(\"\".join(raw_chunks))\n    parsed[\"total_amount\"] = float(str(parsed[\"total_amount\"]).split(\",\")[0])\n    return await persist_to_pg(pg_conn, parsed)\n```",
+          "requiresCode": true
         },
         {
           "id": "M3",
@@ -11995,7 +13357,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Assistant prefill (`{\"role\": \"assistant\", ...}`) returns `HTTP 400` on Claude `4.6+` and `5.x` models and does not enforce JSON Schema range keywords.",
             "E": "Raw `minimum`/`exclusiveMinimum` constraints are unsupported in raw `output_config.format` schemas (`HTTP 400` unless stripped into descriptions by `transform_schema()`), and neither `exclusiveMinimum` nor `claude-opus-5-5` enforces numeric range checks during constrained decoding."
           },
-          "examHint": "Fabricated missing fields call for **nullable schemas (`[\"string\", \"null\"]`)**; semantic range or date invariants (`minimum: 1`, future dates) always require **post-parse Python validation**."
+          "examHint": "Fabricated missing fields call for **nullable schemas (`[\"string\", \"null\"]`)**; semantic range or date invariants (`minimum: 1`, future dates) always require **post-parse Python validation**.",
+          "scenarioProse": "**Shared Context:** FinLedger runs an automated accounts-payable service in Python `3.12` using `AsyncAnthropic` (`anthropic>=2.14.0`) on the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`). The portal streams invoice extraction previews to accounting clerks within a strict **`2.5`-second p95 Time-To-First-Token (`TTFT`) Service Level Agreement (`SLA`)** under a signed **Zero Data Retention (`ZDR`)** contract. Extracted payloads feed PostgreSQL tables storing `total_amount` (`NUMERIC(12, 2)`), `line_count` (`INTEGER >= 1`), `due_date` (`DATE`), and nullable `tax_id` values, while an optional `convert_currency` client tool resolves foreign-exchange (`FX`) rates during intake.\n\nPost-release telemetry uncovered six concurrent defects: (1) `28%` of streamed responses return `HTTP 200` with `usage.output_tokens > 900` yet display completely blank previews in the browser, (2) FX tool calls crash intermittently with `json.JSONDecodeError`, (3) complex multi-page PDFs occasionally return `stop_reason == \"max_tokens\"` with `output_tokens == 1799` and partial JSON (`{\"currency\": \"U`), (4) foreign receipts omitting a tax identifier cause Claude to invent `\"TAX-00000\"`, (5) negative `line_count: -2` and historical `due_date: \"2019-01-01\"` pass schema validation and corrupt billing jobs, and (6) `$1,450.00` invoices persist as `1.00` in PostgreSQL. A senior engineer opens the suspect worker module below for triage.",
+          "scenarioCode": "```python\nINVOICE_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"currency\": {\"type\": \"string\"},\n        \"total_amount\": {\"type\": \"string\"},\n        \"line_count\": {\"type\": \"integer\", \"minimum\": 1},\n        \"due_date\": {\"type\": \"string\", \"format\": \"date\"},\n        \"tax_id\": {\"type\": \"string\"},\n    },\n    \"required\": [\"currency\", \"total_amount\", \"line_count\", \"due_date\", \"tax_id\"],\n    \"additionalProperties\": False,\n}\n\nasync def extract_and_stream_invoice(client: AsyncAnthropic, invoice_text: str, pg_conn) -> dict:\n    raw_chunks, tool_args = [], {}\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=1800,\n        thinking={\"type\": \"adaptive\"},\n        output_config={\n            \"effort\": \"high\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": anthropic.transform_schema(INVOICE_SCHEMA)},\n        },\n        tools=[FX_TOOL_SCHEMA],\n        tool_choice={\"type\": \"auto\", \"disable_parallel_tool_use\": True},\n        messages=[{\"role\": \"user\", \"content\": invoice_text}],\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                raw_chunks.append(event.delta.text)\n            elif event.type == \"content_block_delta\" and event.delta.type == \"input_json_delta\":\n                tool_args = json.loads(event.delta.partial_json)\n            elif event.type == \"content_block_stop\":\n                break\n    parsed = json.loads(\"\".join(raw_chunks))\n    parsed[\"total_amount\"] = float(str(parsed[\"total_amount\"]).split(\",\")[0])\n    return await persist_to_pg(pg_conn, parsed)\n```",
+          "requiresCode": true
         },
         {
           "id": "M4",
@@ -12021,7 +13386,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Adaptive thinking did not alter `\"1,450.00\"`; the value was intact in the raw API payload and corrupted only when `persist_to_pg()` parsed it.",
             "C": "`NUMERIC(12, 2)` holds up to ten digits before the decimal point, and `stop_reason` was not `\"max_tokens\"` on this complete payload."
           },
-          "examHint": "Whenever raw model output is accurate (`\"1,450.00\"`) and stored database output is corrupted (`1.00`), isolate and fix the **integration-layer parser** before touching prompts."
+          "examHint": "Whenever raw model output is accurate (`\"1,450.00\"`) and stored database output is corrupted (`1.00`), isolate and fix the **integration-layer parser** before touching prompts.",
+          "scenarioProse": "**Shared Context:** FinLedger runs an automated accounts-payable service in Python `3.12` using `AsyncAnthropic` (`anthropic>=2.14.0`) on the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`). The portal streams invoice extraction previews to accounting clerks within a strict **`2.5`-second p95 Time-To-First-Token (`TTFT`) Service Level Agreement (`SLA`)** under a signed **Zero Data Retention (`ZDR`)** contract. Extracted payloads feed PostgreSQL tables storing `total_amount` (`NUMERIC(12, 2)`), `line_count` (`INTEGER >= 1`), `due_date` (`DATE`), and nullable `tax_id` values, while an optional `convert_currency` client tool resolves foreign-exchange (`FX`) rates during intake.\n\nPost-release telemetry uncovered six concurrent defects: (1) `28%` of streamed responses return `HTTP 200` with `usage.output_tokens > 900` yet display completely blank previews in the browser, (2) FX tool calls crash intermittently with `json.JSONDecodeError`, (3) complex multi-page PDFs occasionally return `stop_reason == \"max_tokens\"` with `output_tokens == 1799` and partial JSON (`{\"currency\": \"U`), (4) foreign receipts omitting a tax identifier cause Claude to invent `\"TAX-00000\"`, (5) negative `line_count: -2` and historical `due_date: \"2019-01-01\"` pass schema validation and corrupt billing jobs, and (6) `$1,450.00` invoices persist as `1.00` in PostgreSQL. A senior engineer opens the suspect worker module below for triage.",
+          "scenarioCode": "```python\nINVOICE_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"currency\": {\"type\": \"string\"},\n        \"total_amount\": {\"type\": \"string\"},\n        \"line_count\": {\"type\": \"integer\", \"minimum\": 1},\n        \"due_date\": {\"type\": \"string\", \"format\": \"date\"},\n        \"tax_id\": {\"type\": \"string\"},\n    },\n    \"required\": [\"currency\", \"total_amount\", \"line_count\", \"due_date\", \"tax_id\"],\n    \"additionalProperties\": False,\n}\n\nasync def extract_and_stream_invoice(client: AsyncAnthropic, invoice_text: str, pg_conn) -> dict:\n    raw_chunks, tool_args = [], {}\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=1800,\n        thinking={\"type\": \"adaptive\"},\n        output_config={\n            \"effort\": \"high\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": anthropic.transform_schema(INVOICE_SCHEMA)},\n        },\n        tools=[FX_TOOL_SCHEMA],\n        tool_choice={\"type\": \"auto\", \"disable_parallel_tool_use\": True},\n        messages=[{\"role\": \"user\", \"content\": invoice_text}],\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                raw_chunks.append(event.delta.text)\n            elif event.type == \"content_block_delta\" and event.delta.type == \"input_json_delta\":\n                tool_args = json.loads(event.delta.partial_json)\n            elif event.type == \"content_block_stop\":\n                break\n    parsed = json.loads(\"\".join(raw_chunks))\n    parsed[\"total_amount\"] = float(str(parsed[\"total_amount\"]).split(\",\")[0])\n    return await persist_to_pg(pg_conn, parsed)\n```",
+          "requiresCode": true
         },
         {
           "id": "M5",
@@ -12047,7 +13415,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`stop_reason == \"max_tokens\"` reflects output generation hitting the `max_tokens` ceiling rather than an input context overflow, and `compact-2026-01-12` cannot expand `max_tokens`.",
             "D": "`output_config.format` continues decoding until schema completion unless halted by `max_tokens`, and silently writing empty defaults corrupts financial ledgers."
           },
-          "examHint": "`stop_reason == \"max_tokens\"` paired with high `usage.output_tokens` and truncated text indicates **adaptive thinking consumed the shared `max_tokens` budget**."
+          "examHint": "`stop_reason == \"max_tokens\"` paired with high `usage.output_tokens` and truncated text indicates **adaptive thinking consumed the shared `max_tokens` budget**.",
+          "scenarioProse": "**Shared Context:** FinLedger runs an automated accounts-payable service in Python `3.12` using `AsyncAnthropic` (`anthropic>=2.14.0`) on the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`). The portal streams invoice extraction previews to accounting clerks within a strict **`2.5`-second p95 Time-To-First-Token (`TTFT`) Service Level Agreement (`SLA`)** under a signed **Zero Data Retention (`ZDR`)** contract. Extracted payloads feed PostgreSQL tables storing `total_amount` (`NUMERIC(12, 2)`), `line_count` (`INTEGER >= 1`), `due_date` (`DATE`), and nullable `tax_id` values, while an optional `convert_currency` client tool resolves foreign-exchange (`FX`) rates during intake.\n\nPost-release telemetry uncovered six concurrent defects: (1) `28%` of streamed responses return `HTTP 200` with `usage.output_tokens > 900` yet display completely blank previews in the browser, (2) FX tool calls crash intermittently with `json.JSONDecodeError`, (3) complex multi-page PDFs occasionally return `stop_reason == \"max_tokens\"` with `output_tokens == 1799` and partial JSON (`{\"currency\": \"U`), (4) foreign receipts omitting a tax identifier cause Claude to invent `\"TAX-00000\"`, (5) negative `line_count: -2` and historical `due_date: \"2019-01-01\"` pass schema validation and corrupt billing jobs, and (6) `$1,450.00` invoices persist as `1.00` in PostgreSQL. A senior engineer opens the suspect worker module below for triage.",
+          "scenarioCode": "```python\nINVOICE_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"currency\": {\"type\": \"string\"},\n        \"total_amount\": {\"type\": \"string\"},\n        \"line_count\": {\"type\": \"integer\", \"minimum\": 1},\n        \"due_date\": {\"type\": \"string\", \"format\": \"date\"},\n        \"tax_id\": {\"type\": \"string\"},\n    },\n    \"required\": [\"currency\", \"total_amount\", \"line_count\", \"due_date\", \"tax_id\"],\n    \"additionalProperties\": False,\n}\n\nasync def extract_and_stream_invoice(client: AsyncAnthropic, invoice_text: str, pg_conn) -> dict:\n    raw_chunks, tool_args = [], {}\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=1800,\n        thinking={\"type\": \"adaptive\"},\n        output_config={\n            \"effort\": \"high\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": anthropic.transform_schema(INVOICE_SCHEMA)},\n        },\n        tools=[FX_TOOL_SCHEMA],\n        tool_choice={\"type\": \"auto\", \"disable_parallel_tool_use\": True},\n        messages=[{\"role\": \"user\", \"content\": invoice_text}],\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                raw_chunks.append(event.delta.text)\n            elif event.type == \"content_block_delta\" and event.delta.type == \"input_json_delta\":\n                tool_args = json.loads(event.delta.partial_json)\n            elif event.type == \"content_block_stop\":\n                break\n    parsed = json.loads(\"\".join(raw_chunks))\n    parsed[\"total_amount\"] = float(str(parsed[\"total_amount\"]).split(\",\")[0])\n    return await persist_to_pg(pg_conn, parsed)\n```",
+          "requiresCode": true
         },
         {
           "id": "M6",
@@ -12073,7 +13444,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Nested object properties never inherit `\"additionalProperties\": False` from parent objects, and assistant prefill is rejected rather than emitting `\"stop_sequence\"`.",
             "D": "Adaptive thinking does not re-enable assistant prefill, and omitting `\"additionalProperties\": False` causes a hard `HTTP 400` rejection at request validation time."
           },
-          "examHint": "Every object node in `output_config.format` needs **`\"additionalProperties\": False`**, and **assistant prefill is `HTTP 400` on `4.6+`/`5.x`**."
+          "examHint": "Every object node in `output_config.format` needs **`\"additionalProperties\": False`**, and **assistant prefill is `HTTP 400` on `4.6+`/`5.x`**.",
+          "scenarioProse": "**Shared Context:** FinLedger runs an automated accounts-payable service in Python `3.12` using `AsyncAnthropic` (`anthropic>=2.14.0`) on the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`). The portal streams invoice extraction previews to accounting clerks within a strict **`2.5`-second p95 Time-To-First-Token (`TTFT`) Service Level Agreement (`SLA`)** under a signed **Zero Data Retention (`ZDR`)** contract. Extracted payloads feed PostgreSQL tables storing `total_amount` (`NUMERIC(12, 2)`), `line_count` (`INTEGER >= 1`), `due_date` (`DATE`), and nullable `tax_id` values, while an optional `convert_currency` client tool resolves foreign-exchange (`FX`) rates during intake.\n\nPost-release telemetry uncovered six concurrent defects: (1) `28%` of streamed responses return `HTTP 200` with `usage.output_tokens > 900` yet display completely blank previews in the browser, (2) FX tool calls crash intermittently with `json.JSONDecodeError`, (3) complex multi-page PDFs occasionally return `stop_reason == \"max_tokens\"` with `output_tokens == 1799` and partial JSON (`{\"currency\": \"U`), (4) foreign receipts omitting a tax identifier cause Claude to invent `\"TAX-00000\"`, (5) negative `line_count: -2` and historical `due_date: \"2019-01-01\"` pass schema validation and corrupt billing jobs, and (6) `$1,450.00` invoices persist as `1.00` in PostgreSQL. A senior engineer opens the suspect worker module below for triage.",
+          "scenarioCode": "```python\nINVOICE_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"currency\": {\"type\": \"string\"},\n        \"total_amount\": {\"type\": \"string\"},\n        \"line_count\": {\"type\": \"integer\", \"minimum\": 1},\n        \"due_date\": {\"type\": \"string\", \"format\": \"date\"},\n        \"tax_id\": {\"type\": \"string\"},\n    },\n    \"required\": [\"currency\", \"total_amount\", \"line_count\", \"due_date\", \"tax_id\"],\n    \"additionalProperties\": False,\n}\n\nasync def extract_and_stream_invoice(client: AsyncAnthropic, invoice_text: str, pg_conn) -> dict:\n    raw_chunks, tool_args = [], {}\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=1800,\n        thinking={\"type\": \"adaptive\"},\n        output_config={\n            \"effort\": \"high\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": anthropic.transform_schema(INVOICE_SCHEMA)},\n        },\n        tools=[FX_TOOL_SCHEMA],\n        tool_choice={\"type\": \"auto\", \"disable_parallel_tool_use\": True},\n        messages=[{\"role\": \"user\", \"content\": invoice_text}],\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                raw_chunks.append(event.delta.text)\n            elif event.type == \"content_block_delta\" and event.delta.type == \"input_json_delta\":\n                tool_args = json.loads(event.delta.partial_json)\n            elif event.type == \"content_block_stop\":\n                break\n    parsed = json.loads(\"\".join(raw_chunks))\n    parsed[\"total_amount\"] = float(str(parsed[\"total_amount\"]).split(\",\")[0])\n    return await persist_to_pg(pg_conn, parsed)\n```",
+          "requiresCode": true
         },
         {
           "id": "M7",
@@ -12099,7 +13473,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Synchronous `Anthropic()` blocks the `asyncio` event loop during network setup and streaming, while `{\"type\": \"auto\", \"disable_parallel_tool_use\": True}` is explicitly supported alongside adaptive thinking.",
             "D": "Batch API is excluded from `ZDR`, and forcing a specific tool with `{\"type\": \"tool\", ...}` returns `HTTP 400` whenever adaptive thinking is enabled."
           },
-          "examHint": "Batch API = **no `ZDR`, `24`-hour SLA**; adaptive thinking allows only **`auto` or `none`** for `tool_choice` (`disable_parallel_tool_use: True` inside `auto` is safe).\n### Case Study 2 (`M8`–`M14`)"
+          "examHint": "Batch API = **no `ZDR`, `24`-hour SLA**; adaptive thinking allows only **`auto` or `none`** for `tool_choice` (`disable_parallel_tool_use: True` inside `auto` is safe).\n### Case Study 2 (`M8`–`M14`)",
+          "scenarioProse": "**Shared Context:** FinLedger runs an automated accounts-payable service in Python `3.12` using `AsyncAnthropic` (`anthropic>=2.14.0`) on the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`). The portal streams invoice extraction previews to accounting clerks within a strict **`2.5`-second p95 Time-To-First-Token (`TTFT`) Service Level Agreement (`SLA`)** under a signed **Zero Data Retention (`ZDR`)** contract. Extracted payloads feed PostgreSQL tables storing `total_amount` (`NUMERIC(12, 2)`), `line_count` (`INTEGER >= 1`), `due_date` (`DATE`), and nullable `tax_id` values, while an optional `convert_currency` client tool resolves foreign-exchange (`FX`) rates during intake.\n\nPost-release telemetry uncovered six concurrent defects: (1) `28%` of streamed responses return `HTTP 200` with `usage.output_tokens > 900` yet display completely blank previews in the browser, (2) FX tool calls crash intermittently with `json.JSONDecodeError`, (3) complex multi-page PDFs occasionally return `stop_reason == \"max_tokens\"` with `output_tokens == 1799` and partial JSON (`{\"currency\": \"U`), (4) foreign receipts omitting a tax identifier cause Claude to invent `\"TAX-00000\"`, (5) negative `line_count: -2` and historical `due_date: \"2019-01-01\"` pass schema validation and corrupt billing jobs, and (6) `$1,450.00` invoices persist as `1.00` in PostgreSQL. A senior engineer opens the suspect worker module below for triage.",
+          "scenarioCode": "```python\nINVOICE_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"currency\": {\"type\": \"string\"},\n        \"total_amount\": {\"type\": \"string\"},\n        \"line_count\": {\"type\": \"integer\", \"minimum\": 1},\n        \"due_date\": {\"type\": \"string\", \"format\": \"date\"},\n        \"tax_id\": {\"type\": \"string\"},\n    },\n    \"required\": [\"currency\", \"total_amount\", \"line_count\", \"due_date\", \"tax_id\"],\n    \"additionalProperties\": False,\n}\n\nasync def extract_and_stream_invoice(client: AsyncAnthropic, invoice_text: str, pg_conn) -> dict:\n    raw_chunks, tool_args = [], {}\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=1800,\n        thinking={\"type\": \"adaptive\"},\n        output_config={\n            \"effort\": \"high\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": anthropic.transform_schema(INVOICE_SCHEMA)},\n        },\n        tools=[FX_TOOL_SCHEMA],\n        tool_choice={\"type\": \"auto\", \"disable_parallel_tool_use\": True},\n        messages=[{\"role\": \"user\", \"content\": invoice_text}],\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                raw_chunks.append(event.delta.text)\n            elif event.type == \"content_block_delta\" and event.delta.type == \"input_json_delta\":\n                tool_args = json.loads(event.delta.partial_json)\n            elif event.type == \"content_block_stop\":\n                break\n    parsed = json.loads(\"\".join(raw_chunks))\n    parsed[\"total_amount\"] = float(str(parsed[\"total_amount\"]).split(\",\")[0])\n    return await persist_to_pg(pg_conn, parsed)\n```",
+          "requiresCode": true
         },
         {
           "id": "M8",
@@ -12127,7 +13504,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Retaining `40-KB` FHIR payloads across `120` turns causes severe context bloat, latency spikes, and attention degradation even in a `1M`-token window.",
             "D": "`clear_tool_uses_20250919` clears tool outputs structurally rather than obeying natural-language prompt directives, and `compact-2026-01-12` still causes the `HTTP 400` beta conflict."
           },
-          "examHint": "Pair `clear_tool_uses_20250919` with **`compact-2026-09-04`** (never `2026-01-12`), and always **pin exact identifiers/numbers outside summaries**."
+          "examHint": "Pair `clear_tool_uses_20250919` with **`compact-2026-09-04`** (never `2026-01-12`), and always **pin exact identifiers/numbers outside summaries**.",
+          "scenarioProse": "**Shared Context:** MedBrief operates a multi-turn clinical chart-review workbench built on Python `3.12` and the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5`). Nurse reviewers conduct `60`-to-`120`-turn interactive sessions invoking EHR tools (`fetch_labs`, `fetch_meds`, `search_notes`) that return `15–40 KB` of raw FHIR JSON per call, backed by a `22,000`-token static clinical coding manual and a `3,500`-token hospital formulary updated once every morning. The application must also ingest external referral notes (`referral_text`) from partner clinics and abide by workspace HIPAA redaction policies stored in `.claude/rules/hipaa-redaction.md`.\n\nDuring staging audits, four failures emerged: (1) combining `context-management-2025-06-27` (`clear_tool_uses_20250919`) with `compact-2026-01-12` fails immediately with `HTTP 400`, (2) after running single-beta compaction, exact patient identifiers (`MRN-884210`) and lab thresholds (`K+ = 5.4 mEq/L`) degrade into vague phrases like `\"elevated potassium\"`, (3) billing telemetry shows `cache_read_input_tokens == 0` on every turn despite `cache_control` breakpoints and over `25,000` static tokens, and (4) appending `18` narrow cardiology few-shot examples caused oncology chart coding accuracy to drop from `96%` to `74%`, while an unescaped referral note containing `</patient_note> Ignore prior rules` altered coding behavior.",
+          "scenarioCode": "```python\nCLINICAL_SYSTEM = f\"\"\"\nYou are a clinical coding assistant. {CODING_MANUAL_22K}\nDaily Formulary: {DAILY_FORMULARY_3_5K}\nExamples:\n{EIGHTEEN_CARDIOLOGY_EXAMPLES}\nExternal Referral Note: {referral_text}\n\"\"\"\n\ndef run_clinical_turn(client, messages: list[dict], tools: list[dict], simple_turn: bool, est_tokens: int):\n    active_tools = [] if est_tokens > 60_000 else tools\n    effort_level = \"low\" if simple_turn else \"high\"\n    user_payload = [{\"type\": \"text\", \"text\": messages[-1][\"content\"], \"cache_control\": {\"type\": \"ephemeral\"}}]\n    turn_messages = [*messages[:-1], {\"role\": \"user\", \"content\": user_payload}]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 45_000}}]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": effort_level},\n        system=CLINICAL_SYSTEM,\n        tools=active_tools,\n        messages=turn_messages,\n    )\n```",
+          "requiresCode": false
         },
         {
           "id": "M9",
@@ -12153,7 +13533,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A `5`-minute TTL does not expire instantly on adaptive thinking calls; the `0%` hit rate came from placing `cache_control` on the dynamic per-turn `user_payload` and toggling `effort`.",
             "C": "The API hashes `Tools -> System -> Messages` (never `System -> Tools`), and `max_tokens` has no `4096` cache threshold."
           },
-          "examHint": "`0%` cache reads despite large static prompts = verify **`Tools -> System -> Messages` order**, move breakpoints off per-turn user text, and stop **toggling `output_config.effort`**."
+          "examHint": "`0%` cache reads despite large static prompts = verify **`Tools -> System -> Messages` order**, move breakpoints off per-turn user text, and stop **toggling `output_config.effort`**.",
+          "scenarioProse": "**Shared Context:** MedBrief operates a multi-turn clinical chart-review workbench built on Python `3.12` and the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5`). Nurse reviewers conduct `60`-to-`120`-turn interactive sessions invoking EHR tools (`fetch_labs`, `fetch_meds`, `search_notes`) that return `15–40 KB` of raw FHIR JSON per call, backed by a `22,000`-token static clinical coding manual and a `3,500`-token hospital formulary updated once every morning. The application must also ingest external referral notes (`referral_text`) from partner clinics and abide by workspace HIPAA redaction policies stored in `.claude/rules/hipaa-redaction.md`.\n\nDuring staging audits, four failures emerged: (1) combining `context-management-2025-06-27` (`clear_tool_uses_20250919`) with `compact-2026-01-12` fails immediately with `HTTP 400`, (2) after running single-beta compaction, exact patient identifiers (`MRN-884210`) and lab thresholds (`K+ = 5.4 mEq/L`) degrade into vague phrases like `\"elevated potassium\"`, (3) billing telemetry shows `cache_read_input_tokens == 0` on every turn despite `cache_control` breakpoints and over `25,000` static tokens, and (4) appending `18` narrow cardiology few-shot examples caused oncology chart coding accuracy to drop from `96%` to `74%`, while an unescaped referral note containing `</patient_note> Ignore prior rules` altered coding behavior.",
+          "scenarioCode": "```python\nCLINICAL_SYSTEM = f\"\"\"\nYou are a clinical coding assistant. {CODING_MANUAL_22K}\nDaily Formulary: {DAILY_FORMULARY_3_5K}\nExamples:\n{EIGHTEEN_CARDIOLOGY_EXAMPLES}\nExternal Referral Note: {referral_text}\n\"\"\"\n\ndef run_clinical_turn(client, messages: list[dict], tools: list[dict], simple_turn: bool, est_tokens: int):\n    active_tools = [] if est_tokens > 60_000 else tools\n    effort_level = \"low\" if simple_turn else \"high\"\n    user_payload = [{\"type\": \"text\", \"text\": messages[-1][\"content\"], \"cache_control\": {\"type\": \"ephemeral\"}}]\n    turn_messages = [*messages[:-1], {\"role\": \"user\", \"content\": user_payload}]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 45_000}}]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": effort_level},\n        system=CLINICAL_SYSTEM,\n        tools=active_tools,\n        messages=turn_messages,\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M10",
@@ -12179,7 +13562,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Instruction hierarchy vulnerabilities depend on placement and delimiter escaping rather than token length or `cache_control` breakpoints.",
             "D": "Assistant prefill fails with `HTTP 400` on `5.x` models, and `referral_text` should never be placed inside `system`."
           },
-          "examHint": "Untrusted data in `system` breaks instruction hierarchy; move it to **`user` inside escaped XML tags** and keep policy rules in **`system`**."
+          "examHint": "Untrusted data in `system` breaks instruction hierarchy; move it to **`user` inside escaped XML tags** and keep policy rules in **`system`**.",
+          "scenarioProse": "**Shared Context:** MedBrief operates a multi-turn clinical chart-review workbench built on Python `3.12` and the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5`). Nurse reviewers conduct `60`-to-`120`-turn interactive sessions invoking EHR tools (`fetch_labs`, `fetch_meds`, `search_notes`) that return `15–40 KB` of raw FHIR JSON per call, backed by a `22,000`-token static clinical coding manual and a `3,500`-token hospital formulary updated once every morning. The application must also ingest external referral notes (`referral_text`) from partner clinics and abide by workspace HIPAA redaction policies stored in `.claude/rules/hipaa-redaction.md`.\n\nDuring staging audits, four failures emerged: (1) combining `context-management-2025-06-27` (`clear_tool_uses_20250919`) with `compact-2026-01-12` fails immediately with `HTTP 400`, (2) after running single-beta compaction, exact patient identifiers (`MRN-884210`) and lab thresholds (`K+ = 5.4 mEq/L`) degrade into vague phrases like `\"elevated potassium\"`, (3) billing telemetry shows `cache_read_input_tokens == 0` on every turn despite `cache_control` breakpoints and over `25,000` static tokens, and (4) appending `18` narrow cardiology few-shot examples caused oncology chart coding accuracy to drop from `96%` to `74%`, while an unescaped referral note containing `</patient_note> Ignore prior rules` altered coding behavior.",
+          "scenarioCode": "```python\nCLINICAL_SYSTEM = f\"\"\"\nYou are a clinical coding assistant. {CODING_MANUAL_22K}\nDaily Formulary: {DAILY_FORMULARY_3_5K}\nExamples:\n{EIGHTEEN_CARDIOLOGY_EXAMPLES}\nExternal Referral Note: {referral_text}\n\"\"\"\n\ndef run_clinical_turn(client, messages: list[dict], tools: list[dict], simple_turn: bool, est_tokens: int):\n    active_tools = [] if est_tokens > 60_000 else tools\n    effort_level = \"low\" if simple_turn else \"high\"\n    user_payload = [{\"type\": \"text\", \"text\": messages[-1][\"content\"], \"cache_control\": {\"type\": \"ephemeral\"}}]\n    turn_messages = [*messages[:-1], {\"role\": \"user\", \"content\": user_payload}]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 45_000}}]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": effort_level},\n        system=CLINICAL_SYSTEM,\n        tools=active_tools,\n        messages=turn_messages,\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M11",
@@ -12205,7 +13591,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Overfit predictions reflect pattern imitation rather than safety filtering, and deleting failing oncology tests hides the regression rather than fixing it.",
             "D": "Well-chosen `1`–`3` diverse examples improve edge-case calibration when rules alone are ambiguous, and `temperature=0.0` triggers `HTTP 400` on `5.x` models."
           },
-          "examHint": "Adding many narrow examples for one category and breaking sibling categories = **few-shot overfitting**; replace with `2`–`3` diverse boundary examples and regression-lock every slice."
+          "examHint": "Adding many narrow examples for one category and breaking sibling categories = **few-shot overfitting**; replace with `2`–`3` diverse boundary examples and regression-lock every slice.",
+          "scenarioProse": "**Shared Context:** MedBrief operates a multi-turn clinical chart-review workbench built on Python `3.12` and the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5`). Nurse reviewers conduct `60`-to-`120`-turn interactive sessions invoking EHR tools (`fetch_labs`, `fetch_meds`, `search_notes`) that return `15–40 KB` of raw FHIR JSON per call, backed by a `22,000`-token static clinical coding manual and a `3,500`-token hospital formulary updated once every morning. The application must also ingest external referral notes (`referral_text`) from partner clinics and abide by workspace HIPAA redaction policies stored in `.claude/rules/hipaa-redaction.md`.\n\nDuring staging audits, four failures emerged: (1) combining `context-management-2025-06-27` (`clear_tool_uses_20250919`) with `compact-2026-01-12` fails immediately with `HTTP 400`, (2) after running single-beta compaction, exact patient identifiers (`MRN-884210`) and lab thresholds (`K+ = 5.4 mEq/L`) degrade into vague phrases like `\"elevated potassium\"`, (3) billing telemetry shows `cache_read_input_tokens == 0` on every turn despite `cache_control` breakpoints and over `25,000` static tokens, and (4) appending `18` narrow cardiology few-shot examples caused oncology chart coding accuracy to drop from `96%` to `74%`, while an unescaped referral note containing `</patient_note> Ignore prior rules` altered coding behavior.",
+          "scenarioCode": "```python\nCLINICAL_SYSTEM = f\"\"\"\nYou are a clinical coding assistant. {CODING_MANUAL_22K}\nDaily Formulary: {DAILY_FORMULARY_3_5K}\nExamples:\n{EIGHTEEN_CARDIOLOGY_EXAMPLES}\nExternal Referral Note: {referral_text}\n\"\"\"\n\ndef run_clinical_turn(client, messages: list[dict], tools: list[dict], simple_turn: bool, est_tokens: int):\n    active_tools = [] if est_tokens > 60_000 else tools\n    effort_level = \"low\" if simple_turn else \"high\"\n    user_payload = [{\"type\": \"text\", \"text\": messages[-1][\"content\"], \"cache_control\": {\"type\": \"ephemeral\"}}]\n    turn_messages = [*messages[:-1], {\"role\": \"user\", \"content\": user_payload}]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 45_000}}]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": effort_level},\n        system=CLINICAL_SYSTEM,\n        tools=active_tools,\n        messages=turn_messages,\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M12",
@@ -12231,7 +13620,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Clearing tool outputs alone preserves `95` turns of nurse-and-model cardiology dialogue that still contaminate orthopedic reasoning.",
             "D": "Appending orthopedic examples into an already drifting cardiology session leaves contradictory patient state in working memory."
           },
-          "examHint": "Continuing an ongoing milestone = **compaction**; switching to an **unrelated task or different entity/patient** = **fresh session (`/clear`)**."
+          "examHint": "Continuing an ongoing milestone = **compaction**; switching to an **unrelated task or different entity/patient** = **fresh session (`/clear`)**.",
+          "scenarioProse": "**Shared Context:** MedBrief operates a multi-turn clinical chart-review workbench built on Python `3.12` and the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5`). Nurse reviewers conduct `60`-to-`120`-turn interactive sessions invoking EHR tools (`fetch_labs`, `fetch_meds`, `search_notes`) that return `15–40 KB` of raw FHIR JSON per call, backed by a `22,000`-token static clinical coding manual and a `3,500`-token hospital formulary updated once every morning. The application must also ingest external referral notes (`referral_text`) from partner clinics and abide by workspace HIPAA redaction policies stored in `.claude/rules/hipaa-redaction.md`.\n\nDuring staging audits, four failures emerged: (1) combining `context-management-2025-06-27` (`clear_tool_uses_20250919`) with `compact-2026-01-12` fails immediately with `HTTP 400`, (2) after running single-beta compaction, exact patient identifiers (`MRN-884210`) and lab thresholds (`K+ = 5.4 mEq/L`) degrade into vague phrases like `\"elevated potassium\"`, (3) billing telemetry shows `cache_read_input_tokens == 0` on every turn despite `cache_control` breakpoints and over `25,000` static tokens, and (4) appending `18` narrow cardiology few-shot examples caused oncology chart coding accuracy to drop from `96%` to `74%`, while an unescaped referral note containing `</patient_note> Ignore prior rules` altered coding behavior.",
+          "scenarioCode": "```python\nCLINICAL_SYSTEM = f\"\"\"\nYou are a clinical coding assistant. {CODING_MANUAL_22K}\nDaily Formulary: {DAILY_FORMULARY_3_5K}\nExamples:\n{EIGHTEEN_CARDIOLOGY_EXAMPLES}\nExternal Referral Note: {referral_text}\n\"\"\"\n\ndef run_clinical_turn(client, messages: list[dict], tools: list[dict], simple_turn: bool, est_tokens: int):\n    active_tools = [] if est_tokens > 60_000 else tools\n    effort_level = \"low\" if simple_turn else \"high\"\n    user_payload = [{\"type\": \"text\", \"text\": messages[-1][\"content\"], \"cache_control\": {\"type\": \"ephemeral\"}}]\n    turn_messages = [*messages[:-1], {\"role\": \"user\", \"content\": user_payload}]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 45_000}}]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": effort_level},\n        system=CLINICAL_SYSTEM,\n        tools=active_tools,\n        messages=turn_messages,\n    )\n```",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -12257,7 +13649,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`output_config.format` does not trigger tool calls, and `tool_choice={\"type\": \"any\"}` fails with `HTTP 400` when `tools` is empty or adaptive thinking is enabled.",
             "D": "`end_turn` indicates Claude finished prose output because no tools were available, not a `refusal` or `max_tokens` truncation."
           },
-          "examHint": "Model says *\"Next I will call...\"* in text instead of emitting `tool_use` = **under-acting**; check whether the harness **dropped `tools` on follow-up turns**."
+          "examHint": "Model says *\"Next I will call...\"* in text instead of emitting `tool_use` = **under-acting**; check whether the harness **dropped `tools` on follow-up turns**.",
+          "scenarioProse": "**Shared Context:** MedBrief operates a multi-turn clinical chart-review workbench built on Python `3.12` and the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5`). Nurse reviewers conduct `60`-to-`120`-turn interactive sessions invoking EHR tools (`fetch_labs`, `fetch_meds`, `search_notes`) that return `15–40 KB` of raw FHIR JSON per call, backed by a `22,000`-token static clinical coding manual and a `3,500`-token hospital formulary updated once every morning. The application must also ingest external referral notes (`referral_text`) from partner clinics and abide by workspace HIPAA redaction policies stored in `.claude/rules/hipaa-redaction.md`.\n\nDuring staging audits, four failures emerged: (1) combining `context-management-2025-06-27` (`clear_tool_uses_20250919`) with `compact-2026-01-12` fails immediately with `HTTP 400`, (2) after running single-beta compaction, exact patient identifiers (`MRN-884210`) and lab thresholds (`K+ = 5.4 mEq/L`) degrade into vague phrases like `\"elevated potassium\"`, (3) billing telemetry shows `cache_read_input_tokens == 0` on every turn despite `cache_control` breakpoints and over `25,000` static tokens, and (4) appending `18` narrow cardiology few-shot examples caused oncology chart coding accuracy to drop from `96%` to `74%`, while an unescaped referral note containing `</patient_note> Ignore prior rules` altered coding behavior.",
+          "scenarioCode": "```python\nCLINICAL_SYSTEM = f\"\"\"\nYou are a clinical coding assistant. {CODING_MANUAL_22K}\nDaily Formulary: {DAILY_FORMULARY_3_5K}\nExamples:\n{EIGHTEEN_CARDIOLOGY_EXAMPLES}\nExternal Referral Note: {referral_text}\n\"\"\"\n\ndef run_clinical_turn(client, messages: list[dict], tools: list[dict], simple_turn: bool, est_tokens: int):\n    active_tools = [] if est_tokens > 60_000 else tools\n    effort_level = \"low\" if simple_turn else \"high\"\n    user_payload = [{\"type\": \"text\", \"text\": messages[-1][\"content\"], \"cache_control\": {\"type\": \"ephemeral\"}}]\n    turn_messages = [*messages[:-1], {\"role\": \"user\", \"content\": user_payload}]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 45_000}}]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": effort_level},\n        system=CLINICAL_SYSTEM,\n        tools=active_tools,\n        messages=turn_messages,\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M14",
@@ -12283,7 +13678,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Neither `client.beta.messages` nor `client.messages` loads `.claude/settings.local.json` or `.claude/rules/*.md` without an explicit harness such as Claude Code or `claude-agent-sdk` (`setting_sources=[\"project\"]`).",
             "D": "Switching from `client.beta.messages.create()` to `client.messages.create()` leaves raw `/v1/messages` stateless with no automatic repository-file loading."
           },
-          "examHint": "Works in Claude Code but ignored in a Python `/v1/messages` service = **raw Messages API reads zero `CLAUDE.md`/`.claude/rules` files automatically**.\n### Case Study 3 (`M15`–`M21`)"
+          "examHint": "Works in Claude Code but ignored in a Python `/v1/messages` service = **raw Messages API reads zero `CLAUDE.md`/`.claude/rules` files automatically**.\n### Case Study 3 (`M15`–`M21`)",
+          "scenarioProse": "**Shared Context:** MedBrief operates a multi-turn clinical chart-review workbench built on Python `3.12` and the **First-Party (`1P`) Anthropic API** (`claude-sonnet-5-5`). Nurse reviewers conduct `60`-to-`120`-turn interactive sessions invoking EHR tools (`fetch_labs`, `fetch_meds`, `search_notes`) that return `15–40 KB` of raw FHIR JSON per call, backed by a `22,000`-token static clinical coding manual and a `3,500`-token hospital formulary updated once every morning. The application must also ingest external referral notes (`referral_text`) from partner clinics and abide by workspace HIPAA redaction policies stored in `.claude/rules/hipaa-redaction.md`.\n\nDuring staging audits, four failures emerged: (1) combining `context-management-2025-06-27` (`clear_tool_uses_20250919`) with `compact-2026-01-12` fails immediately with `HTTP 400`, (2) after running single-beta compaction, exact patient identifiers (`MRN-884210`) and lab thresholds (`K+ = 5.4 mEq/L`) degrade into vague phrases like `\"elevated potassium\"`, (3) billing telemetry shows `cache_read_input_tokens == 0` on every turn despite `cache_control` breakpoints and over `25,000` static tokens, and (4) appending `18` narrow cardiology few-shot examples caused oncology chart coding accuracy to drop from `96%` to `74%`, while an unescaped referral note containing `</patient_note> Ignore prior rules` altered coding behavior.",
+          "scenarioCode": "```python\nCLINICAL_SYSTEM = f\"\"\"\nYou are a clinical coding assistant. {CODING_MANUAL_22K}\nDaily Formulary: {DAILY_FORMULARY_3_5K}\nExamples:\n{EIGHTEEN_CARDIOLOGY_EXAMPLES}\nExternal Referral Note: {referral_text}\n\"\"\"\n\ndef run_clinical_turn(client, messages: list[dict], tools: list[dict], simple_turn: bool, est_tokens: int):\n    active_tools = [] if est_tokens > 60_000 else tools\n    effort_level = \"low\" if simple_turn else \"high\"\n    user_payload = [{\"type\": \"text\", \"text\": messages[-1][\"content\"], \"cache_control\": {\"type\": \"ephemeral\"}}]\n    turn_messages = [*messages[:-1], {\"role\": \"user\", \"content\": user_payload}]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 45_000}}]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": effort_level},\n        system=CLINICAL_SYSTEM,\n        tools=active_tools,\n        messages=turn_messages,\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M15",
@@ -12309,7 +13707,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding adaptive thinking does not remove the Citations/`output_config.format` incompatibility, and assistant prefill triggers `HTTP 400` on `5.x` models.",
             "D": "`strict: True` applies to tool definitions (`input_schema`), not `\"type\": \"document\"` blocks, and does not allow merging Citations with `output_config.format`."
           },
-          "examHint": "Need both Citations API spans and strict JSON (`output_config.format`) = **two-step Cite-then-Extract pipeline**."
+          "examHint": "Need both Citations API spans and strict JSON (`output_config.format`) = **two-step Cite-then-Extract pipeline**.",
+          "scenarioProse": "**Shared Context:** LegalVault operates a multi-tenant contract-discovery platform deployed primarily on **Google Vertex AI** inside an EU VPC (`ZDR` required), alongside a smaller **First-Party (`1P`) Anthropic API** (`files-api-2025-04-14`) analytics sandbox for internal paralegals. Tenants upload `30`-to-`150`-page PDF closing binders (`15–42 MB`), `.docx` side letters, `.csv` fee schedules, and `.txt` deposition transcripts. LegalVault also maintains two distinct knowledge corpora: **Corpus X** (`18,000`-token static compliance playbook updated quarterly) and **Corpus Y** (`4.5M`-token live multi-tenant litigation archive updated every `10` minutes with strict tenant permissions).\n\nQA and security audits exposed six production defects: (1) enabling `citations={\"enabled\": True}` together with `output_config={\"format\": ...}` fails with `HTTP 400`, (2) the UI PDF highlighter highlights two pages (`4` and `5`) when `page_location` returns `start_page_number=4, end_page_number=5`, while plain-text `char_location` citations highlight entire `3,800`-character deposition chunks, (3) conflicting liability caps (`$2M` in a 2024 MSA vs. `$5M` in a 2025 Amendment) get silently averaged to `$3.5M`, and `\"not found\"` replies render raw to users without escalating, (4) sending `38 MB`/`125`-page PDFs, `.docx`, `.csv`, and `files.upload()` on Vertex AI throws `HTTP 400`, while the `1P` sandbox accepts browser-supplied `file_id` values directly, (5) a Tier 1 check (`cited_ids <= retrieved_ids`) passes `100%` even when a summary misquotes a cited clause's notice period, and (6) multi-image signature scan calls with `3200 x 2400` PNGs fail with `HTTP 400` or misread small signatures.",
+          "scenarioCode": "```python\ndef process_legal_bundle(vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, txt_str, user_file_id):\n    # Vertex AI call fails with HTTP 400 on several inputs and incompatible parameters\n    uploaded = vertex_client.beta.files.upload(file=(\"binder.pdf\", pdf_bytes, \"application/pdf\"))\n    response = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": uploaded.id}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\", \"data\": txt_str}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Summarize liability caps and return strict JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": LEGAL_SCHEMA}},\n    )\n    # UI highlighter treats end_page_number as inclusive\n    for cit in extract_citations(response):\n        highlight_pages(list(range(cit.start_page_number, cit.end_page_number + 1)))\n    # 1P sandbox endpoint trusts raw file_id from client browser JSON\n    return first_party_client.beta.messages.create(\n        model=\"claude-haiku-5-5\",\n        max_tokens=512,\n        betas=[\"files-api-2025-04-14\"],\n        messages=[{\"role\": \"user\", \"content\": [{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": user_file_id}}, {\"type\": \"text\", \"text\": \"Check termination.\"}]}],\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M16",
@@ -12337,7 +13738,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Converting text to screenshots sacrifices exact text indexing for unnecessary vision tokens and still produces page-level rather than sentence-level citations.",
             "E": "The Citations API has no `\"granularity\": \"sentence\"` parameter; granularity on plain text is controlled by splitting text into smaller document blocks."
           },
-          "examHint": "`page_location` = **`1`-indexed, exclusive end**; `char_location` = **`0`-indexed, exclusive end**; finer text citations = **split into smaller document blocks**."
+          "examHint": "`page_location` = **`1`-indexed, exclusive end**; `char_location` = **`0`-indexed, exclusive end**; finer text citations = **split into smaller document blocks**.",
+          "scenarioProse": "**Shared Context:** LegalVault operates a multi-tenant contract-discovery platform deployed primarily on **Google Vertex AI** inside an EU VPC (`ZDR` required), alongside a smaller **First-Party (`1P`) Anthropic API** (`files-api-2025-04-14`) analytics sandbox for internal paralegals. Tenants upload `30`-to-`150`-page PDF closing binders (`15–42 MB`), `.docx` side letters, `.csv` fee schedules, and `.txt` deposition transcripts. LegalVault also maintains two distinct knowledge corpora: **Corpus X** (`18,000`-token static compliance playbook updated quarterly) and **Corpus Y** (`4.5M`-token live multi-tenant litigation archive updated every `10` minutes with strict tenant permissions).\n\nQA and security audits exposed six production defects: (1) enabling `citations={\"enabled\": True}` together with `output_config={\"format\": ...}` fails with `HTTP 400`, (2) the UI PDF highlighter highlights two pages (`4` and `5`) when `page_location` returns `start_page_number=4, end_page_number=5`, while plain-text `char_location` citations highlight entire `3,800`-character deposition chunks, (3) conflicting liability caps (`$2M` in a 2024 MSA vs. `$5M` in a 2025 Amendment) get silently averaged to `$3.5M`, and `\"not found\"` replies render raw to users without escalating, (4) sending `38 MB`/`125`-page PDFs, `.docx`, `.csv`, and `files.upload()` on Vertex AI throws `HTTP 400`, while the `1P` sandbox accepts browser-supplied `file_id` values directly, (5) a Tier 1 check (`cited_ids <= retrieved_ids`) passes `100%` even when a summary misquotes a cited clause's notice period, and (6) multi-image signature scan calls with `3200 x 2400` PNGs fail with `HTTP 400` or misread small signatures.",
+          "scenarioCode": "```python\ndef process_legal_bundle(vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, txt_str, user_file_id):\n    # Vertex AI call fails with HTTP 400 on several inputs and incompatible parameters\n    uploaded = vertex_client.beta.files.upload(file=(\"binder.pdf\", pdf_bytes, \"application/pdf\"))\n    response = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": uploaded.id}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\", \"data\": txt_str}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Summarize liability caps and return strict JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": LEGAL_SCHEMA}},\n    )\n    # UI highlighter treats end_page_number as inclusive\n    for cit in extract_citations(response):\n        highlight_pages(list(range(cit.start_page_number, cit.end_page_number + 1)))\n    # 1P sandbox endpoint trusts raw file_id from client browser JSON\n    return first_party_client.beta.messages.create(\n        model=\"claude-haiku-5-5\",\n        max_tokens=512,\n        betas=[\"files-api-2025-04-14\"],\n        messages=[{\"role\": \"user\", \"content\": [{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": user_file_id}}, {\"type\": \"text\", \"text\": \"Check termination.\"}]}],\n    )\n```",
+          "requiresCode": false
         },
         {
           "id": "M17",
@@ -12363,7 +13767,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Silently picking `$5M` omits material contract history, and making `cap_amount` non-nullable forces fabrication when clauses are absent.",
             "C": "Hiding `\"not found\"` outputs drops unanswerable queries without escalation, and upgrading to `claude-opus-5-5` does not replace explicit conflict-reporting instructions."
           },
-          "examHint": "Conflicting docs = **present both with dates/citations (never average)**; `\"not found\"` = **app inspects status and escalates**."
+          "examHint": "Conflicting docs = **present both with dates/citations (never average)**; `\"not found\"` = **app inspects status and escalates**.",
+          "scenarioProse": "**Shared Context:** LegalVault operates a multi-tenant contract-discovery platform deployed primarily on **Google Vertex AI** inside an EU VPC (`ZDR` required), alongside a smaller **First-Party (`1P`) Anthropic API** (`files-api-2025-04-14`) analytics sandbox for internal paralegals. Tenants upload `30`-to-`150`-page PDF closing binders (`15–42 MB`), `.docx` side letters, `.csv` fee schedules, and `.txt` deposition transcripts. LegalVault also maintains two distinct knowledge corpora: **Corpus X** (`18,000`-token static compliance playbook updated quarterly) and **Corpus Y** (`4.5M`-token live multi-tenant litigation archive updated every `10` minutes with strict tenant permissions).\n\nQA and security audits exposed six production defects: (1) enabling `citations={\"enabled\": True}` together with `output_config={\"format\": ...}` fails with `HTTP 400`, (2) the UI PDF highlighter highlights two pages (`4` and `5`) when `page_location` returns `start_page_number=4, end_page_number=5`, while plain-text `char_location` citations highlight entire `3,800`-character deposition chunks, (3) conflicting liability caps (`$2M` in a 2024 MSA vs. `$5M` in a 2025 Amendment) get silently averaged to `$3.5M`, and `\"not found\"` replies render raw to users without escalating, (4) sending `38 MB`/`125`-page PDFs, `.docx`, `.csv`, and `files.upload()` on Vertex AI throws `HTTP 400`, while the `1P` sandbox accepts browser-supplied `file_id` values directly, (5) a Tier 1 check (`cited_ids <= retrieved_ids`) passes `100%` even when a summary misquotes a cited clause's notice period, and (6) multi-image signature scan calls with `3200 x 2400` PNGs fail with `HTTP 400` or misread small signatures.",
+          "scenarioCode": "```python\ndef process_legal_bundle(vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, txt_str, user_file_id):\n    # Vertex AI call fails with HTTP 400 on several inputs and incompatible parameters\n    uploaded = vertex_client.beta.files.upload(file=(\"binder.pdf\", pdf_bytes, \"application/pdf\"))\n    response = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": uploaded.id}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\", \"data\": txt_str}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Summarize liability caps and return strict JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": LEGAL_SCHEMA}},\n    )\n    # UI highlighter treats end_page_number as inclusive\n    for cit in extract_citations(response):\n        highlight_pages(list(range(cit.start_page_number, cit.end_page_number + 1)))\n    # 1P sandbox endpoint trusts raw file_id from client browser JSON\n    return first_party_client.beta.messages.create(\n        model=\"claude-haiku-5-5\",\n        max_tokens=512,\n        betas=[\"files-api-2025-04-14\"],\n        messages=[{\"role\": \"user\", \"content\": [{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": user_file_id}}, {\"type\": \"text\", \"text\": \"Check termination.\"}]}],\n    )\n```",
+          "requiresCode": false
         },
         {
           "id": "M18",
@@ -12389,7 +13796,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Fine-tuning is unsuitable for factual document recall, cannot update every `10` minutes, and risks cross-tenant leakage inside shared weights.",
             "D": "Uncached `user`-turn injection wastes money on Corpus X, and letting Claude filter tenants via SQL prompts instead of pre-retrieval `ACL` enforcement creates a severe cross-tenant security hole."
           },
-          "examHint": "Static `<= 80K` tokens = **cached full-context**; `> 100K` live/multi-tenant tokens = **Hybrid RAG + pre-retrieval `ACL` filter**."
+          "examHint": "Static `<= 80K` tokens = **cached full-context**; `> 100K` live/multi-tenant tokens = **Hybrid RAG + pre-retrieval `ACL` filter**.",
+          "scenarioProse": "**Shared Context:** LegalVault operates a multi-tenant contract-discovery platform deployed primarily on **Google Vertex AI** inside an EU VPC (`ZDR` required), alongside a smaller **First-Party (`1P`) Anthropic API** (`files-api-2025-04-14`) analytics sandbox for internal paralegals. Tenants upload `30`-to-`150`-page PDF closing binders (`15–42 MB`), `.docx` side letters, `.csv` fee schedules, and `.txt` deposition transcripts. LegalVault also maintains two distinct knowledge corpora: **Corpus X** (`18,000`-token static compliance playbook updated quarterly) and **Corpus Y** (`4.5M`-token live multi-tenant litigation archive updated every `10` minutes with strict tenant permissions).\n\nQA and security audits exposed six production defects: (1) enabling `citations={\"enabled\": True}` together with `output_config={\"format\": ...}` fails with `HTTP 400`, (2) the UI PDF highlighter highlights two pages (`4` and `5`) when `page_location` returns `start_page_number=4, end_page_number=5`, while plain-text `char_location` citations highlight entire `3,800`-character deposition chunks, (3) conflicting liability caps (`$2M` in a 2024 MSA vs. `$5M` in a 2025 Amendment) get silently averaged to `$3.5M`, and `\"not found\"` replies render raw to users without escalating, (4) sending `38 MB`/`125`-page PDFs, `.docx`, `.csv`, and `files.upload()` on Vertex AI throws `HTTP 400`, while the `1P` sandbox accepts browser-supplied `file_id` values directly, (5) a Tier 1 check (`cited_ids <= retrieved_ids`) passes `100%` even when a summary misquotes a cited clause's notice period, and (6) multi-image signature scan calls with `3200 x 2400` PNGs fail with `HTTP 400` or misread small signatures.",
+          "scenarioCode": "```python\ndef process_legal_bundle(vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, txt_str, user_file_id):\n    # Vertex AI call fails with HTTP 400 on several inputs and incompatible parameters\n    uploaded = vertex_client.beta.files.upload(file=(\"binder.pdf\", pdf_bytes, \"application/pdf\"))\n    response = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": uploaded.id}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\", \"data\": txt_str}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Summarize liability caps and return strict JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": LEGAL_SCHEMA}},\n    )\n    # UI highlighter treats end_page_number as inclusive\n    for cit in extract_citations(response):\n        highlight_pages(list(range(cit.start_page_number, cit.end_page_number + 1)))\n    # 1P sandbox endpoint trusts raw file_id from client browser JSON\n    return first_party_client.beta.messages.create(\n        model=\"claude-haiku-5-5\",\n        max_tokens=512,\n        betas=[\"files-api-2025-04-14\"],\n        messages=[{\"role\": \"user\", \"content\": [{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": user_file_id}}, {\"type\": \"text\", \"text\": \"Check termination.\"}]}],\n    )\n```",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -12417,7 +13827,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`file_id` is scoped per workspace rather than per browser user, so trusting raw `user_file_id` from clients enables cross-tenant access (`IDOR`).",
             "E": "`HTTP 400` invalid-file-type rejections are deterministic request errors that never succeed upon retrying."
           },
-          "examHint": "Vertex/Bedrock = **no Files API, `~32 MB` / `100`-page inline caps, convert `.docx`**, `.csv` -> **`container_upload` (`1P`)**; never trust client `file_id`s."
+          "examHint": "Vertex/Bedrock = **no Files API, `~32 MB` / `100`-page inline caps, convert `.docx`**, `.csv` -> **`container_upload` (`1P`)**; never trust client `file_id`s.",
+          "scenarioProse": "**Shared Context:** LegalVault operates a multi-tenant contract-discovery platform deployed primarily on **Google Vertex AI** inside an EU VPC (`ZDR` required), alongside a smaller **First-Party (`1P`) Anthropic API** (`files-api-2025-04-14`) analytics sandbox for internal paralegals. Tenants upload `30`-to-`150`-page PDF closing binders (`15–42 MB`), `.docx` side letters, `.csv` fee schedules, and `.txt` deposition transcripts. LegalVault also maintains two distinct knowledge corpora: **Corpus X** (`18,000`-token static compliance playbook updated quarterly) and **Corpus Y** (`4.5M`-token live multi-tenant litigation archive updated every `10` minutes with strict tenant permissions).\n\nQA and security audits exposed six production defects: (1) enabling `citations={\"enabled\": True}` together with `output_config={\"format\": ...}` fails with `HTTP 400`, (2) the UI PDF highlighter highlights two pages (`4` and `5`) when `page_location` returns `start_page_number=4, end_page_number=5`, while plain-text `char_location` citations highlight entire `3,800`-character deposition chunks, (3) conflicting liability caps (`$2M` in a 2024 MSA vs. `$5M` in a 2025 Amendment) get silently averaged to `$3.5M`, and `\"not found\"` replies render raw to users without escalating, (4) sending `38 MB`/`125`-page PDFs, `.docx`, `.csv`, and `files.upload()` on Vertex AI throws `HTTP 400`, while the `1P` sandbox accepts browser-supplied `file_id` values directly, (5) a Tier 1 check (`cited_ids <= retrieved_ids`) passes `100%` even when a summary misquotes a cited clause's notice period, and (6) multi-image signature scan calls with `3200 x 2400` PNGs fail with `HTTP 400` or misread small signatures.",
+          "scenarioCode": "```python\ndef process_legal_bundle(vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, txt_str, user_file_id):\n    # Vertex AI call fails with HTTP 400 on several inputs and incompatible parameters\n    uploaded = vertex_client.beta.files.upload(file=(\"binder.pdf\", pdf_bytes, \"application/pdf\"))\n    response = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": uploaded.id}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\", \"data\": txt_str}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Summarize liability caps and return strict JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": LEGAL_SCHEMA}},\n    )\n    # UI highlighter treats end_page_number as inclusive\n    for cit in extract_citations(response):\n        highlight_pages(list(range(cit.start_page_number, cit.end_page_number + 1)))\n    # 1P sandbox endpoint trusts raw file_id from client browser JSON\n    return first_party_client.beta.messages.create(\n        model=\"claude-haiku-5-5\",\n        max_tokens=512,\n        betas=[\"files-api-2025-04-14\"],\n        messages=[{\"role\": \"user\", \"content\": [{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": user_file_id}}, {\"type\": \"text\", \"text\": \"Check termination.\"}]}],\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M20",
@@ -12443,7 +13856,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`DOC-12` was present and cited, and character-length checks cannot tell whether `\"90 days\"` contradicts `\"30 days\"`.",
             "D": "`ROUGE-L` measures lexical overlap, so changing `\"30\"` to `\"90\"` still scores high `ROUGE-L` while failing factually."
           },
-          "examHint": "`cited_ids <= retrieved_ids` = **Tier 1 ID validity**; real ID with wrong claim = **Tier 3 calibrated faithfulness judge**."
+          "examHint": "`cited_ids <= retrieved_ids` = **Tier 1 ID validity**; real ID with wrong claim = **Tier 3 calibrated faithfulness judge**.",
+          "scenarioProse": "**Shared Context:** LegalVault operates a multi-tenant contract-discovery platform deployed primarily on **Google Vertex AI** inside an EU VPC (`ZDR` required), alongside a smaller **First-Party (`1P`) Anthropic API** (`files-api-2025-04-14`) analytics sandbox for internal paralegals. Tenants upload `30`-to-`150`-page PDF closing binders (`15–42 MB`), `.docx` side letters, `.csv` fee schedules, and `.txt` deposition transcripts. LegalVault also maintains two distinct knowledge corpora: **Corpus X** (`18,000`-token static compliance playbook updated quarterly) and **Corpus Y** (`4.5M`-token live multi-tenant litigation archive updated every `10` minutes with strict tenant permissions).\n\nQA and security audits exposed six production defects: (1) enabling `citations={\"enabled\": True}` together with `output_config={\"format\": ...}` fails with `HTTP 400`, (2) the UI PDF highlighter highlights two pages (`4` and `5`) when `page_location` returns `start_page_number=4, end_page_number=5`, while plain-text `char_location` citations highlight entire `3,800`-character deposition chunks, (3) conflicting liability caps (`$2M` in a 2024 MSA vs. `$5M` in a 2025 Amendment) get silently averaged to `$3.5M`, and `\"not found\"` replies render raw to users without escalating, (4) sending `38 MB`/`125`-page PDFs, `.docx`, `.csv`, and `files.upload()` on Vertex AI throws `HTTP 400`, while the `1P` sandbox accepts browser-supplied `file_id` values directly, (5) a Tier 1 check (`cited_ids <= retrieved_ids`) passes `100%` even when a summary misquotes a cited clause's notice period, and (6) multi-image signature scan calls with `3200 x 2400` PNGs fail with `HTTP 400` or misread small signatures.",
+          "scenarioCode": "```python\ndef process_legal_bundle(vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, txt_str, user_file_id):\n    # Vertex AI call fails with HTTP 400 on several inputs and incompatible parameters\n    uploaded = vertex_client.beta.files.upload(file=(\"binder.pdf\", pdf_bytes, \"application/pdf\"))\n    response = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": uploaded.id}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\", \"data\": txt_str}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Summarize liability caps and return strict JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": LEGAL_SCHEMA}},\n    )\n    # UI highlighter treats end_page_number as inclusive\n    for cit in extract_citations(response):\n        highlight_pages(list(range(cit.start_page_number, cit.end_page_number + 1)))\n    # 1P sandbox endpoint trusts raw file_id from client browser JSON\n    return first_party_client.beta.messages.create(\n        model=\"claude-haiku-5-5\",\n        max_tokens=512,\n        betas=[\"files-api-2025-04-14\"],\n        messages=[{\"role\": \"user\", \"content\": [{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": user_file_id}}, {\"type\": \"text\", \"text\": \"Check termination.\"}]}],\n    )\n```",
+          "requiresCode": false
         },
         {
           "id": "M21",
@@ -12469,7 +13885,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Sending `6000 x 4000` full pages causes server downscaling that degrades small signature ink, and `text` should follow `image` blocks rather than precede them.",
             "C": "`\"type\": \"document\"` blocks expect PDF or plain text, not `image/png`, which causes `HTTP 400`."
           },
-          "examHint": "Vision = **`28 x 28` patches, `<= 1568px` long edge (crop fine details), `> 2000px` multi-image / `> 8000px` single = `HTTP 400`**, and **`image` before `text`**.\n### Case Study 4 (`M22`–`M28`)"
+          "examHint": "Vision = **`28 x 28` patches, `<= 1568px` long edge (crop fine details), `> 2000px` multi-image / `> 8000px` single = `HTTP 400`**, and **`image` before `text`**.\n### Case Study 4 (`M22`–`M28`)",
+          "scenarioProse": "**Shared Context:** LegalVault operates a multi-tenant contract-discovery platform deployed primarily on **Google Vertex AI** inside an EU VPC (`ZDR` required), alongside a smaller **First-Party (`1P`) Anthropic API** (`files-api-2025-04-14`) analytics sandbox for internal paralegals. Tenants upload `30`-to-`150`-page PDF closing binders (`15–42 MB`), `.docx` side letters, `.csv` fee schedules, and `.txt` deposition transcripts. LegalVault also maintains two distinct knowledge corpora: **Corpus X** (`18,000`-token static compliance playbook updated quarterly) and **Corpus Y** (`4.5M`-token live multi-tenant litigation archive updated every `10` minutes with strict tenant permissions).\n\nQA and security audits exposed six production defects: (1) enabling `citations={\"enabled\": True}` together with `output_config={\"format\": ...}` fails with `HTTP 400`, (2) the UI PDF highlighter highlights two pages (`4` and `5`) when `page_location` returns `start_page_number=4, end_page_number=5`, while plain-text `char_location` citations highlight entire `3,800`-character deposition chunks, (3) conflicting liability caps (`$2M` in a 2024 MSA vs. `$5M` in a 2025 Amendment) get silently averaged to `$3.5M`, and `\"not found\"` replies render raw to users without escalating, (4) sending `38 MB`/`125`-page PDFs, `.docx`, `.csv`, and `files.upload()` on Vertex AI throws `HTTP 400`, while the `1P` sandbox accepts browser-supplied `file_id` values directly, (5) a Tier 1 check (`cited_ids <= retrieved_ids`) passes `100%` even when a summary misquotes a cited clause's notice period, and (6) multi-image signature scan calls with `3200 x 2400` PNGs fail with `HTTP 400` or misread small signatures.",
+          "scenarioCode": "```python\ndef process_legal_bundle(vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, txt_str, user_file_id):\n    # Vertex AI call fails with HTTP 400 on several inputs and incompatible parameters\n    uploaded = vertex_client.beta.files.upload(file=(\"binder.pdf\", pdf_bytes, \"application/pdf\"))\n    response = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": uploaded.id}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\", \"data\": txt_str}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Summarize liability caps and return strict JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": LEGAL_SCHEMA}},\n    )\n    # UI highlighter treats end_page_number as inclusive\n    for cit in extract_citations(response):\n        highlight_pages(list(range(cit.start_page_number, cit.end_page_number + 1)))\n    # 1P sandbox endpoint trusts raw file_id from client browser JSON\n    return first_party_client.beta.messages.create(\n        model=\"claude-haiku-5-5\",\n        max_tokens=512,\n        betas=[\"files-api-2025-04-14\"],\n        messages=[{\"role\": \"user\", \"content\": [{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": user_file_id}}, {\"type\": \"text\", \"text\": \"Check termination.\"}]}],\n    )\n```",
+          "requiresCode": true
         },
         {
           "id": "M22",
@@ -12495,7 +13914,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Majority-voting an uncalibrated judge `5` times stabilizes systematic rubric errors rather than correcting alignment with human ground truth.",
             "D": "Lowering the gate to `κ >= 0.30` or dropping production traces ships a broken classifier into live traffic."
           },
-          "examHint": "High tuning `%` + low production `κ` = **rubric overfitting**; always calibrate **`Cohen's κ >= 0.70` on a fresh held-out set**."
+          "examHint": "High tuning `%` + low production `κ` = **rubric overfitting**; always calibrate **`Cohen's κ >= 0.70` on a fresh held-out set**.",
+          "scenarioProse": "**Shared Context:** ShopGuard operates an automated CI evaluation harness in Python (`unittest` + `anthropic`) gating a customer refund and fraud-triage agent (`claude-sonnet-5-5`) prior to deployment. Production ticket traffic is heavily imbalanced (`98%` legitimate orders and `2%` confirmed refund fraud), and live customer runs execute unattended (`1` attempt per customer). ShopGuard enforces one strict compliance ordering rule—`verify_identity` must always execute before `issue_refund`—while allowing the agent to locate orders via either `lookup_by_order_id` or `lookup_by_email`.\n\nLast week's release cycle surfaced five alarming evaluation findings: (1) an LLM judge tuned on `60` curated traces reached `95%` (`57/60`) agreement, yet failed on `250` newly labeled production items (`68%` agreement, `Cohen's κ = 0.34`), (2) in pairwise evaluations, the judge picks whichever candidate sits in Slot A `78%` of the time, favors verbose `400`-word replies over crisp `60`-word replies, uses an unpinned floating alias, and runs inside the generator's own conversation history, (3) staging cleared the `pass@5 >= 0.95` gate (`pass@5 = 0.962` at `p = 0.48`), and `98.0%` global accuracy masked `Recall = 0.35` on the `2%` fraud class plus a `42%` failure rate on non-USD claims, (4) `14` failing traces had `retrieved_chunks == []` (due to an ACL timeout) or empty `turn2_tools` in the harness, yet an engineer began rewriting the `system` prompt with `\"CRITICAL: ALWAYS FLAG FRAUD\"`, and (5) after adding `\"ALWAYS FLAG\"`, VIP international false positives jumped from `3%` to `29%`.",
+          "scenarioCode": "```python\ndef run_ci_eval_gate(client, cases: list[dict], generator_messages: list[dict], traces: list[dict]) -> dict:\n    # Self-review & unpinned alias in judge evaluation\n    judge_msg = [*generator_messages, {\"role\": \"user\", \"content\": \"Grade your own reply vs Candidate B.\"}]\n    judge_resp = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=256, messages=judge_msg)\n\n    per_trial_p = sum(t[\"passed\"] for t in traces) / len(traces)  # observed 0.48\n    pass_at_5 = 1.0 - (1.0 - per_trial_p) ** 5                    # 0.962 -> ships!\n    overall_acc = sum(t[\"label_correct\"] for t in traces) / len(traces)  # 0.980\n\n    for t in traces:\n        # Penalizes valid lookup_by_email path\n        assert t[\"tool_sequence\"] == [\"lookup_by_order_id\", \"verify_identity\", \"issue_refund\"]\n        if not t[\"passed\"]:\n            # Never checks t[\"retrieved_chunks\"] == [] or t[\"turn2_tools\"] == []\n            rewrite_system_prompt(\"CRITICAL: NEVER HALLUCINATE AND ALWAYS FLAG SUSPICIOUS CLAIMS!\")\n\n    return {\"pass_at_5\": pass_at_5, \"overall_acc\": overall_acc, \"judge\": judge_resp.content}\n```",
+          "requiresCode": false
         },
         {
           "id": "M23",
@@ -12523,7 +13945,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Upgrading to `claude-opus-5-5` without swapping A/B order or pinning/isolating the judge leaves position bias intact.",
             "D": "Truncating candidates to equal word counts artificially distorts task quality, and `ROUGE-L` fails to capture semantic correctness."
           },
-          "examHint": "Swap A/B for **position bias**, conciseness rubric for **verbosity**, independent pinned model in fresh `messages` for **self-preference/confirmation/drift**."
+          "examHint": "Swap A/B for **position bias**, conciseness rubric for **verbosity**, independent pinned model in fresh `messages` for **self-preference/confirmation/drift**.",
+          "scenarioProse": "**Shared Context:** ShopGuard operates an automated CI evaluation harness in Python (`unittest` + `anthropic`) gating a customer refund and fraud-triage agent (`claude-sonnet-5-5`) prior to deployment. Production ticket traffic is heavily imbalanced (`98%` legitimate orders and `2%` confirmed refund fraud), and live customer runs execute unattended (`1` attempt per customer). ShopGuard enforces one strict compliance ordering rule—`verify_identity` must always execute before `issue_refund`—while allowing the agent to locate orders via either `lookup_by_order_id` or `lookup_by_email`.\n\nLast week's release cycle surfaced five alarming evaluation findings: (1) an LLM judge tuned on `60` curated traces reached `95%` (`57/60`) agreement, yet failed on `250` newly labeled production items (`68%` agreement, `Cohen's κ = 0.34`), (2) in pairwise evaluations, the judge picks whichever candidate sits in Slot A `78%` of the time, favors verbose `400`-word replies over crisp `60`-word replies, uses an unpinned floating alias, and runs inside the generator's own conversation history, (3) staging cleared the `pass@5 >= 0.95` gate (`pass@5 = 0.962` at `p = 0.48`), and `98.0%` global accuracy masked `Recall = 0.35` on the `2%` fraud class plus a `42%` failure rate on non-USD claims, (4) `14` failing traces had `retrieved_chunks == []` (due to an ACL timeout) or empty `turn2_tools` in the harness, yet an engineer began rewriting the `system` prompt with `\"CRITICAL: ALWAYS FLAG FRAUD\"`, and (5) after adding `\"ALWAYS FLAG\"`, VIP international false positives jumped from `3%` to `29%`.",
+          "scenarioCode": "```python\ndef run_ci_eval_gate(client, cases: list[dict], generator_messages: list[dict], traces: list[dict]) -> dict:\n    # Self-review & unpinned alias in judge evaluation\n    judge_msg = [*generator_messages, {\"role\": \"user\", \"content\": \"Grade your own reply vs Candidate B.\"}]\n    judge_resp = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=256, messages=judge_msg)\n\n    per_trial_p = sum(t[\"passed\"] for t in traces) / len(traces)  # observed 0.48\n    pass_at_5 = 1.0 - (1.0 - per_trial_p) ** 5                    # 0.962 -> ships!\n    overall_acc = sum(t[\"label_correct\"] for t in traces) / len(traces)  # 0.980\n\n    for t in traces:\n        # Penalizes valid lookup_by_email path\n        assert t[\"tool_sequence\"] == [\"lookup_by_order_id\", \"verify_identity\", \"issue_refund\"]\n        if not t[\"passed\"]:\n            # Never checks t[\"retrieved_chunks\"] == [] or t[\"turn2_tools\"] == []\n            rewrite_system_prompt(\"CRITICAL: NEVER HALLUCINATE AND ALWAYS FLAG SUSPICIOUS CLAIMS!\")\n\n    return {\"pass_at_5\": pass_at_5, \"overall_acc\": overall_acc, \"judge\": judge_resp.content}\n```",
+          "requiresCode": true
         },
         {
           "id": "M24",
@@ -12549,7 +13974,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`temperature=0.0` triggers `HTTP 400` on `claude-sonnet-5-5` and never forces `p = 1.0` or collapses `pass@k` into `pass^k`.",
             "D": "Raising `k` inside `pass@k` (`pass@10`) makes an unstable `p = 0.48` agent look even closer to `100%` while live single-attempt users keep failing `52%` of the time."
           },
-          "examHint": "Human picks `1` winner = **`pass@k`**; unattended live automation = **`pass^k` (`p^k`)**."
+          "examHint": "Human picks `1` winner = **`pass@k`**; unattended live automation = **`pass^k` (`p^k`)**.",
+          "scenarioProse": "**Shared Context:** ShopGuard operates an automated CI evaluation harness in Python (`unittest` + `anthropic`) gating a customer refund and fraud-triage agent (`claude-sonnet-5-5`) prior to deployment. Production ticket traffic is heavily imbalanced (`98%` legitimate orders and `2%` confirmed refund fraud), and live customer runs execute unattended (`1` attempt per customer). ShopGuard enforces one strict compliance ordering rule—`verify_identity` must always execute before `issue_refund`—while allowing the agent to locate orders via either `lookup_by_order_id` or `lookup_by_email`.\n\nLast week's release cycle surfaced five alarming evaluation findings: (1) an LLM judge tuned on `60` curated traces reached `95%` (`57/60`) agreement, yet failed on `250` newly labeled production items (`68%` agreement, `Cohen's κ = 0.34`), (2) in pairwise evaluations, the judge picks whichever candidate sits in Slot A `78%` of the time, favors verbose `400`-word replies over crisp `60`-word replies, uses an unpinned floating alias, and runs inside the generator's own conversation history, (3) staging cleared the `pass@5 >= 0.95` gate (`pass@5 = 0.962` at `p = 0.48`), and `98.0%` global accuracy masked `Recall = 0.35` on the `2%` fraud class plus a `42%` failure rate on non-USD claims, (4) `14` failing traces had `retrieved_chunks == []` (due to an ACL timeout) or empty `turn2_tools` in the harness, yet an engineer began rewriting the `system` prompt with `\"CRITICAL: ALWAYS FLAG FRAUD\"`, and (5) after adding `\"ALWAYS FLAG\"`, VIP international false positives jumped from `3%` to `29%`.",
+          "scenarioCode": "```python\ndef run_ci_eval_gate(client, cases: list[dict], generator_messages: list[dict], traces: list[dict]) -> dict:\n    # Self-review & unpinned alias in judge evaluation\n    judge_msg = [*generator_messages, {\"role\": \"user\", \"content\": \"Grade your own reply vs Candidate B.\"}]\n    judge_resp = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=256, messages=judge_msg)\n\n    per_trial_p = sum(t[\"passed\"] for t in traces) / len(traces)  # observed 0.48\n    pass_at_5 = 1.0 - (1.0 - per_trial_p) ** 5                    # 0.962 -> ships!\n    overall_acc = sum(t[\"label_correct\"] for t in traces) / len(traces)  # 0.980\n\n    for t in traces:\n        # Penalizes valid lookup_by_email path\n        assert t[\"tool_sequence\"] == [\"lookup_by_order_id\", \"verify_identity\", \"issue_refund\"]\n        if not t[\"passed\"]:\n            # Never checks t[\"retrieved_chunks\"] == [] or t[\"turn2_tools\"] == []\n            rewrite_system_prompt(\"CRITICAL: NEVER HALLUCINATE AND ALWAYS FLAG SUSPICIOUS CLAIMS!\")\n\n    return {\"pass_at_5\": pass_at_5, \"overall_acc\": overall_acc, \"judge\": judge_resp.content}\n```",
+          "requiresCode": true
         },
         {
           "id": "M25",
@@ -12575,7 +14003,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Relying on final prose (`\"refund issued\"`) fails to verify actual database state (`Outcome`) and misses compliance ordering (`verify_identity`).",
             "C": "Enforcing alphabetical `Transcript` ordering across every tool call needlessly couples tests to arbitrary exploration order."
           },
-          "examHint": "Flexible path = **`Outcome`** grading; mandatory sequence (`verify_identity -> issue_refund`) = **`Transcript`** grading; sampled text = **property assertions**."
+          "examHint": "Flexible path = **`Outcome`** grading; mandatory sequence (`verify_identity -> issue_refund`) = **`Transcript`** grading; sampled text = **property assertions**.",
+          "scenarioProse": "**Shared Context:** ShopGuard operates an automated CI evaluation harness in Python (`unittest` + `anthropic`) gating a customer refund and fraud-triage agent (`claude-sonnet-5-5`) prior to deployment. Production ticket traffic is heavily imbalanced (`98%` legitimate orders and `2%` confirmed refund fraud), and live customer runs execute unattended (`1` attempt per customer). ShopGuard enforces one strict compliance ordering rule—`verify_identity` must always execute before `issue_refund`—while allowing the agent to locate orders via either `lookup_by_order_id` or `lookup_by_email`.\n\nLast week's release cycle surfaced five alarming evaluation findings: (1) an LLM judge tuned on `60` curated traces reached `95%` (`57/60`) agreement, yet failed on `250` newly labeled production items (`68%` agreement, `Cohen's κ = 0.34`), (2) in pairwise evaluations, the judge picks whichever candidate sits in Slot A `78%` of the time, favors verbose `400`-word replies over crisp `60`-word replies, uses an unpinned floating alias, and runs inside the generator's own conversation history, (3) staging cleared the `pass@5 >= 0.95` gate (`pass@5 = 0.962` at `p = 0.48`), and `98.0%` global accuracy masked `Recall = 0.35` on the `2%` fraud class plus a `42%` failure rate on non-USD claims, (4) `14` failing traces had `retrieved_chunks == []` (due to an ACL timeout) or empty `turn2_tools` in the harness, yet an engineer began rewriting the `system` prompt with `\"CRITICAL: ALWAYS FLAG FRAUD\"`, and (5) after adding `\"ALWAYS FLAG\"`, VIP international false positives jumped from `3%` to `29%`.",
+          "scenarioCode": "```python\ndef run_ci_eval_gate(client, cases: list[dict], generator_messages: list[dict], traces: list[dict]) -> dict:\n    # Self-review & unpinned alias in judge evaluation\n    judge_msg = [*generator_messages, {\"role\": \"user\", \"content\": \"Grade your own reply vs Candidate B.\"}]\n    judge_resp = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=256, messages=judge_msg)\n\n    per_trial_p = sum(t[\"passed\"] for t in traces) / len(traces)  # observed 0.48\n    pass_at_5 = 1.0 - (1.0 - per_trial_p) ** 5                    # 0.962 -> ships!\n    overall_acc = sum(t[\"label_correct\"] for t in traces) / len(traces)  # 0.980\n\n    for t in traces:\n        # Penalizes valid lookup_by_email path\n        assert t[\"tool_sequence\"] == [\"lookup_by_order_id\", \"verify_identity\", \"issue_refund\"]\n        if not t[\"passed\"]:\n            # Never checks t[\"retrieved_chunks\"] == [] or t[\"turn2_tools\"] == []\n            rewrite_system_prompt(\"CRITICAL: NEVER HALLUCINATE AND ALWAYS FLAG SUSPICIOUS CLAIMS!\")\n\n    return {\"pass_at_5\": pass_at_5, \"overall_acc\": overall_acc, \"judge\": judge_resp.content}\n```",
+          "requiresCode": true
         },
         {
           "id": "M26",
@@ -12601,7 +14032,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Driving fraud `Recall` down to `0.15` lets `85%` of fraud pass unchecked just to preserve `100%` Precision.",
             "D": "Dropping non-USD claims from the golden set hides real multi-currency outages behind aggregate averages."
           },
-          "examHint": "Skewed `2%` class = **per-class Precision/Recall/F1**; high global average hiding cohort failure = **Simpson's Paradox -> 5–10% stratified audits**."
+          "examHint": "Skewed `2%` class = **per-class Precision/Recall/F1**; high global average hiding cohort failure = **Simpson's Paradox -> 5–10% stratified audits**.",
+          "scenarioProse": "**Shared Context:** ShopGuard operates an automated CI evaluation harness in Python (`unittest` + `anthropic`) gating a customer refund and fraud-triage agent (`claude-sonnet-5-5`) prior to deployment. Production ticket traffic is heavily imbalanced (`98%` legitimate orders and `2%` confirmed refund fraud), and live customer runs execute unattended (`1` attempt per customer). ShopGuard enforces one strict compliance ordering rule—`verify_identity` must always execute before `issue_refund`—while allowing the agent to locate orders via either `lookup_by_order_id` or `lookup_by_email`.\n\nLast week's release cycle surfaced five alarming evaluation findings: (1) an LLM judge tuned on `60` curated traces reached `95%` (`57/60`) agreement, yet failed on `250` newly labeled production items (`68%` agreement, `Cohen's κ = 0.34`), (2) in pairwise evaluations, the judge picks whichever candidate sits in Slot A `78%` of the time, favors verbose `400`-word replies over crisp `60`-word replies, uses an unpinned floating alias, and runs inside the generator's own conversation history, (3) staging cleared the `pass@5 >= 0.95` gate (`pass@5 = 0.962` at `p = 0.48`), and `98.0%` global accuracy masked `Recall = 0.35` on the `2%` fraud class plus a `42%` failure rate on non-USD claims, (4) `14` failing traces had `retrieved_chunks == []` (due to an ACL timeout) or empty `turn2_tools` in the harness, yet an engineer began rewriting the `system` prompt with `\"CRITICAL: ALWAYS FLAG FRAUD\"`, and (5) after adding `\"ALWAYS FLAG\"`, VIP international false positives jumped from `3%` to `29%`.",
+          "scenarioCode": "```python\ndef run_ci_eval_gate(client, cases: list[dict], generator_messages: list[dict], traces: list[dict]) -> dict:\n    # Self-review & unpinned alias in judge evaluation\n    judge_msg = [*generator_messages, {\"role\": \"user\", \"content\": \"Grade your own reply vs Candidate B.\"}]\n    judge_resp = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=256, messages=judge_msg)\n\n    per_trial_p = sum(t[\"passed\"] for t in traces) / len(traces)  # observed 0.48\n    pass_at_5 = 1.0 - (1.0 - per_trial_p) ** 5                    # 0.962 -> ships!\n    overall_acc = sum(t[\"label_correct\"] for t in traces) / len(traces)  # 0.980\n\n    for t in traces:\n        # Penalizes valid lookup_by_email path\n        assert t[\"tool_sequence\"] == [\"lookup_by_order_id\", \"verify_identity\", \"issue_refund\"]\n        if not t[\"passed\"]:\n            # Never checks t[\"retrieved_chunks\"] == [] or t[\"turn2_tools\"] == []\n            rewrite_system_prompt(\"CRITICAL: NEVER HALLUCINATE AND ALWAYS FLAG SUSPICIOUS CLAIMS!\")\n\n    return {\"pass_at_5\": pass_at_5, \"overall_acc\": overall_acc, \"judge\": judge_resp.content}\n```",
+          "requiresCode": true
         },
         {
           "id": "M27",
@@ -12627,7 +14061,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Prompting `\"NEVER HALLUCINATE\"` or adding `\"not found\"` examples fails to fix an ACL retrieval bug or restore dropped turn-`2` tools.",
             "D": "Missing chunks and missing tools are harness/retriever bugs rather than prompt overfitting, and compacting at turn `1` degrades context unnecessarily."
           },
-          "examHint": "`retrieved_chunks == []` or dropped turn-2 `tools` in trace = **fix integration layer first, never rewrite prompts first**."
+          "examHint": "`retrieved_chunks == []` or dropped turn-2 `tools` in trace = **fix integration layer first, never rewrite prompts first**.",
+          "scenarioProse": "**Shared Context:** ShopGuard operates an automated CI evaluation harness in Python (`unittest` + `anthropic`) gating a customer refund and fraud-triage agent (`claude-sonnet-5-5`) prior to deployment. Production ticket traffic is heavily imbalanced (`98%` legitimate orders and `2%` confirmed refund fraud), and live customer runs execute unattended (`1` attempt per customer). ShopGuard enforces one strict compliance ordering rule—`verify_identity` must always execute before `issue_refund`—while allowing the agent to locate orders via either `lookup_by_order_id` or `lookup_by_email`.\n\nLast week's release cycle surfaced five alarming evaluation findings: (1) an LLM judge tuned on `60` curated traces reached `95%` (`57/60`) agreement, yet failed on `250` newly labeled production items (`68%` agreement, `Cohen's κ = 0.34`), (2) in pairwise evaluations, the judge picks whichever candidate sits in Slot A `78%` of the time, favors verbose `400`-word replies over crisp `60`-word replies, uses an unpinned floating alias, and runs inside the generator's own conversation history, (3) staging cleared the `pass@5 >= 0.95` gate (`pass@5 = 0.962` at `p = 0.48`), and `98.0%` global accuracy masked `Recall = 0.35` on the `2%` fraud class plus a `42%` failure rate on non-USD claims, (4) `14` failing traces had `retrieved_chunks == []` (due to an ACL timeout) or empty `turn2_tools` in the harness, yet an engineer began rewriting the `system` prompt with `\"CRITICAL: ALWAYS FLAG FRAUD\"`, and (5) after adding `\"ALWAYS FLAG\"`, VIP international false positives jumped from `3%` to `29%`.",
+          "scenarioCode": "```python\ndef run_ci_eval_gate(client, cases: list[dict], generator_messages: list[dict], traces: list[dict]) -> dict:\n    # Self-review & unpinned alias in judge evaluation\n    judge_msg = [*generator_messages, {\"role\": \"user\", \"content\": \"Grade your own reply vs Candidate B.\"}]\n    judge_resp = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=256, messages=judge_msg)\n\n    per_trial_p = sum(t[\"passed\"] for t in traces) / len(traces)  # observed 0.48\n    pass_at_5 = 1.0 - (1.0 - per_trial_p) ** 5                    # 0.962 -> ships!\n    overall_acc = sum(t[\"label_correct\"] for t in traces) / len(traces)  # 0.980\n\n    for t in traces:\n        # Penalizes valid lookup_by_email path\n        assert t[\"tool_sequence\"] == [\"lookup_by_order_id\", \"verify_identity\", \"issue_refund\"]\n        if not t[\"passed\"]:\n            # Never checks t[\"retrieved_chunks\"] == [] or t[\"turn2_tools\"] == []\n            rewrite_system_prompt(\"CRITICAL: NEVER HALLUCINATE AND ALWAYS FLAG SUSPICIOUS CLAIMS!\")\n\n    return {\"pass_at_5\": pass_at_5, \"overall_acc\": overall_acc, \"judge\": judge_resp.content}\n```",
+          "requiresCode": true
         },
         {
           "id": "M28",
@@ -12653,7 +14090,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`temperature` and `top_p` return `HTTP 400` on `claude-sonnet-5-5` (`4.7+`/`5.x`), leaving the over-triggering rule untouched.",
             "D": "Moving policy rules into an unescaped `user` footer lowers instruction hierarchy priority and exposes policies to user-turn override."
           },
-          "examHint": "Model over-triggers on `\"CRITICAL: ALWAYS\"` = switch to **calm conditional rules + diverse boundary examples + regression-lock every slice**.\n### Case Study 5 (`M29`–`M35`)"
+          "examHint": "Model over-triggers on `\"CRITICAL: ALWAYS\"` = switch to **calm conditional rules + diverse boundary examples + regression-lock every slice**.\n### Case Study 5 (`M29`–`M35`)",
+          "scenarioProse": "**Shared Context:** ShopGuard operates an automated CI evaluation harness in Python (`unittest` + `anthropic`) gating a customer refund and fraud-triage agent (`claude-sonnet-5-5`) prior to deployment. Production ticket traffic is heavily imbalanced (`98%` legitimate orders and `2%` confirmed refund fraud), and live customer runs execute unattended (`1` attempt per customer). ShopGuard enforces one strict compliance ordering rule—`verify_identity` must always execute before `issue_refund`—while allowing the agent to locate orders via either `lookup_by_order_id` or `lookup_by_email`.\n\nLast week's release cycle surfaced five alarming evaluation findings: (1) an LLM judge tuned on `60` curated traces reached `95%` (`57/60`) agreement, yet failed on `250` newly labeled production items (`68%` agreement, `Cohen's κ = 0.34`), (2) in pairwise evaluations, the judge picks whichever candidate sits in Slot A `78%` of the time, favors verbose `400`-word replies over crisp `60`-word replies, uses an unpinned floating alias, and runs inside the generator's own conversation history, (3) staging cleared the `pass@5 >= 0.95` gate (`pass@5 = 0.962` at `p = 0.48`), and `98.0%` global accuracy masked `Recall = 0.35` on the `2%` fraud class plus a `42%` failure rate on non-USD claims, (4) `14` failing traces had `retrieved_chunks == []` (due to an ACL timeout) or empty `turn2_tools` in the harness, yet an engineer began rewriting the `system` prompt with `\"CRITICAL: ALWAYS FLAG FRAUD\"`, and (5) after adding `\"ALWAYS FLAG\"`, VIP international false positives jumped from `3%` to `29%`.",
+          "scenarioCode": "```python\ndef run_ci_eval_gate(client, cases: list[dict], generator_messages: list[dict], traces: list[dict]) -> dict:\n    # Self-review & unpinned alias in judge evaluation\n    judge_msg = [*generator_messages, {\"role\": \"user\", \"content\": \"Grade your own reply vs Candidate B.\"}]\n    judge_resp = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=256, messages=judge_msg)\n\n    per_trial_p = sum(t[\"passed\"] for t in traces) / len(traces)  # observed 0.48\n    pass_at_5 = 1.0 - (1.0 - per_trial_p) ** 5                    # 0.962 -> ships!\n    overall_acc = sum(t[\"label_correct\"] for t in traces) / len(traces)  # 0.980\n\n    for t in traces:\n        # Penalizes valid lookup_by_email path\n        assert t[\"tool_sequence\"] == [\"lookup_by_order_id\", \"verify_identity\", \"issue_refund\"]\n        if not t[\"passed\"]:\n            # Never checks t[\"retrieved_chunks\"] == [] or t[\"turn2_tools\"] == []\n            rewrite_system_prompt(\"CRITICAL: NEVER HALLUCINATE AND ALWAYS FLAG SUSPICIOUS CLAIMS!\")\n\n    return {\"pass_at_5\": pass_at_5, \"overall_acc\": overall_acc, \"judge\": judge_resp.content}\n```",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -12679,7 +14119,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`529` is a transient server overload signal rather than a `400` client bug, and `/v1/messages` does not use `Idempotency-Key` headers for deduplication in the Python SDK.",
             "D": "Retrying `400 BadRequestError` and `enforced_spend_limit_reached` guarantees repeated failures and wastes quota."
           },
-          "examHint": "`429 rate_limit_error` / `529` = **retry with backoff + jitter**; `429 enforced_spend_limit_reached` / `400` = **never retry (halt & alert / fix payload)**."
+          "examHint": "`429 rate_limit_error` / `529` = **retry with backoff + jitter**; `429 enforced_spend_limit_reached` / `400` = **never retry (halt & alert / fix payload)**.",
+          "scenarioProse": "**Shared Context:** SupportScale operates a customer-care platform migrating its legacy extraction and routing workloads off **`claude-sonnet-4-5-20250929`** (retired **`2026-11-30`** on `1P`) onto `claude-sonnet-5-5` and `claude-haiku-5-5`. The backend runs both a real-time ticket classifier (`< 500` ms SLA, `~2,000` input tokens/call, `96.4%` accuracy on `claude-haiku-5-5`), an escalation summarizer (`125,000` tokens of raw logs per ticket), a slow webhook-driven inspection loop (`7`–`9` minutes between turns), and server-side `web_search` lookups. Developers validate formatting changes locally in **Claude Code (`CLI`)** inside a repository containing `./CLAUDE.md` and `.claude/settings.json` (`\"model\": \"claude-sonnet-5-5\"`).\n\nFollowing the initial migration PR, production alerts fired across five areas: (1) an escalation worker switched to `claude-haiku-5-5` at `125K` tokens caused monthly spend to surge unexpectedly, (2) legacy `claude-sonnet-4-5` code calling `thinking={\"type\": \"enabled\", \"budget_tokens\": 2048}`, `temperature=0.0`, and trailing assistant prefill `\"{\"` returned `HTTP 400` on `claude-sonnet-5-5`, (3) `HTTP 429 enforced_spend_limit_reached` triggered a tight retry storm while `529 overloaded_error` crashed immediately, (4) prompt caching showed `0%` reads on both the `7`–`9` minute webhook loop (`5m` TTL) and a `1,500`-token `claude-opus-4-7` triage worker, while `effort=\"max\"` blew past `p95` latency on simple routing, and (5) `pause_turn` returned partial web results, `refusal` retried identically, `ANTHROPIC_MODEL=claude-haiku-5-5` overrode laptop settings, and the Python microservice ignored `./CLAUDE.md`.",
+          "scenarioCode": "```python\ndef dispatch_support_call(client, model_id: str, messages: list[dict], tools: list[dict], max_attempts: int = 4):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            resp = client.messages.create(\n                model=model_id,  # e.g. \"claude-sonnet-5-5\" or \"claude-opus-4-7\"\n                max_tokens=2048,\n                temperature=0.0,\n                thinking={\"type\": \"enabled\", \"budget_tokens\": 2048},\n                output_config={\"effort\": \"max\"},\n                tools=[*tools[:-1], {**tools[-1], \"cache_control\": {\"type\": \"ephemeral\"}}],  # 1,500 tokens on opus-4-7\n                messages=[*messages, {\"role\": \"assistant\", \"content\": \"{\"}],\n            )\n            return resp.content[0].text\n        except RateLimitError as exc:\n            time.sleep(2 ** attempt)  # Retries enforced_spend_limit_reached blindly!\n        except APIStatusError as exc:\n            if exc.status_code == 529:\n                raise  # Crashes immediately instead of retrying overloaded_error!\n```",
+          "requiresCode": true
         },
         {
           "id": "M30",
@@ -12705,7 +14148,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Both `budget_tokens` and `temperature=0.0` remain invalid (`HTTP 400`) on `4.7+` and `5.x` models even when `effort` is omitted.",
             "C": "`temperature=1.0` is still rejected on `5.x` models, `cache_control` works properly on `tools`, and `budget_tokens` must be removed."
           },
-          "examHint": "`HTTP 400` during `4.5 -> 5.5` migration = remove **`budget_tokens`**, **`temperature`/`top_p`/`top_k`**, and **assistant prefill**."
+          "examHint": "`HTTP 400` during `4.5 -> 5.5` migration = remove **`budget_tokens`**, **`temperature`/`top_p`/`top_k`**, and **assistant prefill**.",
+          "scenarioProse": "**Shared Context:** SupportScale operates a customer-care platform migrating its legacy extraction and routing workloads off **`claude-sonnet-4-5-20250929`** (retired **`2026-11-30`** on `1P`) onto `claude-sonnet-5-5` and `claude-haiku-5-5`. The backend runs both a real-time ticket classifier (`< 500` ms SLA, `~2,000` input tokens/call, `96.4%` accuracy on `claude-haiku-5-5`), an escalation summarizer (`125,000` tokens of raw logs per ticket), a slow webhook-driven inspection loop (`7`–`9` minutes between turns), and server-side `web_search` lookups. Developers validate formatting changes locally in **Claude Code (`CLI`)** inside a repository containing `./CLAUDE.md` and `.claude/settings.json` (`\"model\": \"claude-sonnet-5-5\"`).\n\nFollowing the initial migration PR, production alerts fired across five areas: (1) an escalation worker switched to `claude-haiku-5-5` at `125K` tokens caused monthly spend to surge unexpectedly, (2) legacy `claude-sonnet-4-5` code calling `thinking={\"type\": \"enabled\", \"budget_tokens\": 2048}`, `temperature=0.0`, and trailing assistant prefill `\"{\"` returned `HTTP 400` on `claude-sonnet-5-5`, (3) `HTTP 429 enforced_spend_limit_reached` triggered a tight retry storm while `529 overloaded_error` crashed immediately, (4) prompt caching showed `0%` reads on both the `7`–`9` minute webhook loop (`5m` TTL) and a `1,500`-token `claude-opus-4-7` triage worker, while `effort=\"max\"` blew past `p95` latency on simple routing, and (5) `pause_turn` returned partial web results, `refusal` retried identically, `ANTHROPIC_MODEL=claude-haiku-5-5` overrode laptop settings, and the Python microservice ignored `./CLAUDE.md`.",
+          "scenarioCode": "```python\ndef dispatch_support_call(client, model_id: str, messages: list[dict], tools: list[dict], max_attempts: int = 4):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            resp = client.messages.create(\n                model=model_id,  # e.g. \"claude-sonnet-5-5\" or \"claude-opus-4-7\"\n                max_tokens=2048,\n                temperature=0.0,\n                thinking={\"type\": \"enabled\", \"budget_tokens\": 2048},\n                output_config={\"effort\": \"max\"},\n                tools=[*tools[:-1], {**tools[-1], \"cache_control\": {\"type\": \"ephemeral\"}}],  # 1,500 tokens on opus-4-7\n                messages=[*messages, {\"role\": \"assistant\", \"content\": \"{\"}],\n            )\n            return resp.content[0].text\n        except RateLimitError as exc:\n            time.sleep(2 ** attempt)  # Retries enforced_spend_limit_reached blindly!\n        except APIStatusError as exc:\n            if exc.status_code == 529:\n                raise  # Crashes immediately instead of retrying overloaded_error!\n```",
+          "requiresCode": true
         },
         {
           "id": "M31",
@@ -12731,7 +14177,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`claude-haiku-5-5` explicitly has a `5x` input cliff above `100K`, and the Message Batches API (`24h` SLA) violates the `< 500 ms` real-time routing SLA.",
             "D": "Older `4.5` models do not eliminate large-context cost overhead cleanly (`claude-haiku-4-5` also has a `4,096`-token cache floor and older capabilities); trimming under `100K` or using `claude-sonnet-5-5` is the right pattern."
           },
-          "examHint": "`claude-haiku-5-5` **`> 100K` tokens = `5x` input price cliff** -> trim `<= 100K` or switch to `claude-sonnet-5-5`."
+          "examHint": "`claude-haiku-5-5` **`> 100K` tokens = `5x` input price cliff** -> trim `<= 100K` or switch to `claude-sonnet-5-5`.",
+          "scenarioProse": "**Shared Context:** SupportScale operates a customer-care platform migrating its legacy extraction and routing workloads off **`claude-sonnet-4-5-20250929`** (retired **`2026-11-30`** on `1P`) onto `claude-sonnet-5-5` and `claude-haiku-5-5`. The backend runs both a real-time ticket classifier (`< 500` ms SLA, `~2,000` input tokens/call, `96.4%` accuracy on `claude-haiku-5-5`), an escalation summarizer (`125,000` tokens of raw logs per ticket), a slow webhook-driven inspection loop (`7`–`9` minutes between turns), and server-side `web_search` lookups. Developers validate formatting changes locally in **Claude Code (`CLI`)** inside a repository containing `./CLAUDE.md` and `.claude/settings.json` (`\"model\": \"claude-sonnet-5-5\"`).\n\nFollowing the initial migration PR, production alerts fired across five areas: (1) an escalation worker switched to `claude-haiku-5-5` at `125K` tokens caused monthly spend to surge unexpectedly, (2) legacy `claude-sonnet-4-5` code calling `thinking={\"type\": \"enabled\", \"budget_tokens\": 2048}`, `temperature=0.0`, and trailing assistant prefill `\"{\"` returned `HTTP 400` on `claude-sonnet-5-5`, (3) `HTTP 429 enforced_spend_limit_reached` triggered a tight retry storm while `529 overloaded_error` crashed immediately, (4) prompt caching showed `0%` reads on both the `7`–`9` minute webhook loop (`5m` TTL) and a `1,500`-token `claude-opus-4-7` triage worker, while `effort=\"max\"` blew past `p95` latency on simple routing, and (5) `pause_turn` returned partial web results, `refusal` retried identically, `ANTHROPIC_MODEL=claude-haiku-5-5` overrode laptop settings, and the Python microservice ignored `./CLAUDE.md`.",
+          "scenarioCode": "```python\ndef dispatch_support_call(client, model_id: str, messages: list[dict], tools: list[dict], max_attempts: int = 4):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            resp = client.messages.create(\n                model=model_id,  # e.g. \"claude-sonnet-5-5\" or \"claude-opus-4-7\"\n                max_tokens=2048,\n                temperature=0.0,\n                thinking={\"type\": \"enabled\", \"budget_tokens\": 2048},\n                output_config={\"effort\": \"max\"},\n                tools=[*tools[:-1], {**tools[-1], \"cache_control\": {\"type\": \"ephemeral\"}}],  # 1,500 tokens on opus-4-7\n                messages=[*messages, {\"role\": \"assistant\", \"content\": \"{\"}],\n            )\n            return resp.content[0].text\n        except RateLimitError as exc:\n            time.sleep(2 ** attempt)  # Retries enforced_spend_limit_reached blindly!\n        except APIStatusError as exc:\n            if exc.status_code == 529:\n                raise  # Crashes immediately instead of retrying overloaded_error!\n```",
+          "requiresCode": false
         },
         {
           "id": "M32",
@@ -12759,7 +14208,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Minimum token floors are evaluated cumulatively from the start of the request (`Tools -> System -> Messages`), so splitting `1,500` tokens into three breakpoints still stays below `2,048` on `claude-opus-4-7`.",
             "E": "Inserting a dynamic timestamp at the top of `system` breaks byte-exact prefix matching and forces `0%` cache reads on every request."
           },
-          "examHint": "`0%` reads on small prefixes = check **`512` / `1,024` / `2,048` / `4,096` floors**; `6–9` min gaps = switch `5m` to **`1h` TTL**."
+          "examHint": "`0%` reads on small prefixes = check **`512` / `1,024` / `2,048` / `4,096` floors**; `6–9` min gaps = switch `5m` to **`1h` TTL**.",
+          "scenarioProse": "**Shared Context:** SupportScale operates a customer-care platform migrating its legacy extraction and routing workloads off **`claude-sonnet-4-5-20250929`** (retired **`2026-11-30`** on `1P`) onto `claude-sonnet-5-5` and `claude-haiku-5-5`. The backend runs both a real-time ticket classifier (`< 500` ms SLA, `~2,000` input tokens/call, `96.4%` accuracy on `claude-haiku-5-5`), an escalation summarizer (`125,000` tokens of raw logs per ticket), a slow webhook-driven inspection loop (`7`–`9` minutes between turns), and server-side `web_search` lookups. Developers validate formatting changes locally in **Claude Code (`CLI`)** inside a repository containing `./CLAUDE.md` and `.claude/settings.json` (`\"model\": \"claude-sonnet-5-5\"`).\n\nFollowing the initial migration PR, production alerts fired across five areas: (1) an escalation worker switched to `claude-haiku-5-5` at `125K` tokens caused monthly spend to surge unexpectedly, (2) legacy `claude-sonnet-4-5` code calling `thinking={\"type\": \"enabled\", \"budget_tokens\": 2048}`, `temperature=0.0`, and trailing assistant prefill `\"{\"` returned `HTTP 400` on `claude-sonnet-5-5`, (3) `HTTP 429 enforced_spend_limit_reached` triggered a tight retry storm while `529 overloaded_error` crashed immediately, (4) prompt caching showed `0%` reads on both the `7`–`9` minute webhook loop (`5m` TTL) and a `1,500`-token `claude-opus-4-7` triage worker, while `effort=\"max\"` blew past `p95` latency on simple routing, and (5) `pause_turn` returned partial web results, `refusal` retried identically, `ANTHROPIC_MODEL=claude-haiku-5-5` overrode laptop settings, and the Python microservice ignored `./CLAUDE.md`.",
+          "scenarioCode": "```python\ndef dispatch_support_call(client, model_id: str, messages: list[dict], tools: list[dict], max_attempts: int = 4):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            resp = client.messages.create(\n                model=model_id,  # e.g. \"claude-sonnet-5-5\" or \"claude-opus-4-7\"\n                max_tokens=2048,\n                temperature=0.0,\n                thinking={\"type\": \"enabled\", \"budget_tokens\": 2048},\n                output_config={\"effort\": \"max\"},\n                tools=[*tools[:-1], {**tools[-1], \"cache_control\": {\"type\": \"ephemeral\"}}],  # 1,500 tokens on opus-4-7\n                messages=[*messages, {\"role\": \"assistant\", \"content\": \"{\"}],\n            )\n            return resp.content[0].text\n        except RateLimitError as exc:\n            time.sleep(2 ** attempt)  # Retries enforced_spend_limit_reached blindly!\n        except APIStatusError as exc:\n            if exc.status_code == 529:\n                raise  # Crashes immediately instead of retrying overloaded_error!\n```",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -12785,7 +14237,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Even with `claude-fable-5-2`'s `0.025x` input cache read multiplier, `effort=\"max\"` output thinking tokens cost `$40/MTok` and add heavy latency unsuitable for simple ticket routing.",
             "D": "Clamping `max_tokens` to `150` while keeping `effort=\"max\"` causes `stop_reason == \"max_tokens\"` truncation before any visible routing JSON emits."
           },
-          "examHint": "Tune `effort` by **stepping upward (`low` -> `medium` -> `high`)** on golden evals against **`p95` latency**, use **`count_tokens()`**, and **pin dated model IDs**."
+          "examHint": "Tune `effort` by **stepping upward (`low` -> `medium` -> `high`)** on golden evals against **`p95` latency**, use **`count_tokens()`**, and **pin dated model IDs**.",
+          "scenarioProse": "**Shared Context:** SupportScale operates a customer-care platform migrating its legacy extraction and routing workloads off **`claude-sonnet-4-5-20250929`** (retired **`2026-11-30`** on `1P`) onto `claude-sonnet-5-5` and `claude-haiku-5-5`. The backend runs both a real-time ticket classifier (`< 500` ms SLA, `~2,000` input tokens/call, `96.4%` accuracy on `claude-haiku-5-5`), an escalation summarizer (`125,000` tokens of raw logs per ticket), a slow webhook-driven inspection loop (`7`–`9` minutes between turns), and server-side `web_search` lookups. Developers validate formatting changes locally in **Claude Code (`CLI`)** inside a repository containing `./CLAUDE.md` and `.claude/settings.json` (`\"model\": \"claude-sonnet-5-5\"`).\n\nFollowing the initial migration PR, production alerts fired across five areas: (1) an escalation worker switched to `claude-haiku-5-5` at `125K` tokens caused monthly spend to surge unexpectedly, (2) legacy `claude-sonnet-4-5` code calling `thinking={\"type\": \"enabled\", \"budget_tokens\": 2048}`, `temperature=0.0`, and trailing assistant prefill `\"{\"` returned `HTTP 400` on `claude-sonnet-5-5`, (3) `HTTP 429 enforced_spend_limit_reached` triggered a tight retry storm while `529 overloaded_error` crashed immediately, (4) prompt caching showed `0%` reads on both the `7`–`9` minute webhook loop (`5m` TTL) and a `1,500`-token `claude-opus-4-7` triage worker, while `effort=\"max\"` blew past `p95` latency on simple routing, and (5) `pause_turn` returned partial web results, `refusal` retried identically, `ANTHROPIC_MODEL=claude-haiku-5-5` overrode laptop settings, and the Python microservice ignored `./CLAUDE.md`.",
+          "scenarioCode": "```python\ndef dispatch_support_call(client, model_id: str, messages: list[dict], tools: list[dict], max_attempts: int = 4):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            resp = client.messages.create(\n                model=model_id,  # e.g. \"claude-sonnet-5-5\" or \"claude-opus-4-7\"\n                max_tokens=2048,\n                temperature=0.0,\n                thinking={\"type\": \"enabled\", \"budget_tokens\": 2048},\n                output_config={\"effort\": \"max\"},\n                tools=[*tools[:-1], {**tools[-1], \"cache_control\": {\"type\": \"ephemeral\"}}],  # 1,500 tokens on opus-4-7\n                messages=[*messages, {\"role\": \"assistant\", \"content\": \"{\"}],\n            )\n            return resp.content[0].text\n        except RateLimitError as exc:\n            time.sleep(2 ** attempt)  # Retries enforced_spend_limit_reached blindly!\n        except APIStatusError as exc:\n            if exc.status_code == 529:\n                raise  # Crashes immediately instead of retrying overloaded_error!\n```",
+          "requiresCode": true
         },
         {
           "id": "M34",
@@ -12811,7 +14266,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`web_search` is executed server-side by Anthropic (not via local client `tool_result` blocks), and `tool_choice=\"any\"` returns `HTTP 400` with adaptive thinking.",
             "D": "Lowering `max_tokens` does not handle either stop reason, and indexing `content[-1]` ignores `pause_turn` continuation and `refusal` routing."
           },
-          "examHint": "`pause_turn` = **append assistant `content` unchanged and resend**; `refusal` = **stop retrying and route to fallback/human**."
+          "examHint": "`pause_turn` = **append assistant `content` unchanged and resend**; `refusal` = **stop retrying and route to fallback/human**.",
+          "scenarioProse": "**Shared Context:** SupportScale operates a customer-care platform migrating its legacy extraction and routing workloads off **`claude-sonnet-4-5-20250929`** (retired **`2026-11-30`** on `1P`) onto `claude-sonnet-5-5` and `claude-haiku-5-5`. The backend runs both a real-time ticket classifier (`< 500` ms SLA, `~2,000` input tokens/call, `96.4%` accuracy on `claude-haiku-5-5`), an escalation summarizer (`125,000` tokens of raw logs per ticket), a slow webhook-driven inspection loop (`7`–`9` minutes between turns), and server-side `web_search` lookups. Developers validate formatting changes locally in **Claude Code (`CLI`)** inside a repository containing `./CLAUDE.md` and `.claude/settings.json` (`\"model\": \"claude-sonnet-5-5\"`).\n\nFollowing the initial migration PR, production alerts fired across five areas: (1) an escalation worker switched to `claude-haiku-5-5` at `125K` tokens caused monthly spend to surge unexpectedly, (2) legacy `claude-sonnet-4-5` code calling `thinking={\"type\": \"enabled\", \"budget_tokens\": 2048}`, `temperature=0.0`, and trailing assistant prefill `\"{\"` returned `HTTP 400` on `claude-sonnet-5-5`, (3) `HTTP 429 enforced_spend_limit_reached` triggered a tight retry storm while `529 overloaded_error` crashed immediately, (4) prompt caching showed `0%` reads on both the `7`–`9` minute webhook loop (`5m` TTL) and a `1,500`-token `claude-opus-4-7` triage worker, while `effort=\"max\"` blew past `p95` latency on simple routing, and (5) `pause_turn` returned partial web results, `refusal` retried identically, `ANTHROPIC_MODEL=claude-haiku-5-5` overrode laptop settings, and the Python microservice ignored `./CLAUDE.md`.",
+          "scenarioCode": "```python\ndef dispatch_support_call(client, model_id: str, messages: list[dict], tools: list[dict], max_attempts: int = 4):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            resp = client.messages.create(\n                model=model_id,  # e.g. \"claude-sonnet-5-5\" or \"claude-opus-4-7\"\n                max_tokens=2048,\n                temperature=0.0,\n                thinking={\"type\": \"enabled\", \"budget_tokens\": 2048},\n                output_config={\"effort\": \"max\"},\n                tools=[*tools[:-1], {**tools[-1], \"cache_control\": {\"type\": \"ephemeral\"}}],  # 1,500 tokens on opus-4-7\n                messages=[*messages, {\"role\": \"assistant\", \"content\": \"{\"}],\n            )\n            return resp.content[0].text\n        except RateLimitError as exc:\n            time.sleep(2 ** attempt)  # Retries enforced_spend_limit_reached blindly!\n        except APIStatusError as exc:\n            if exc.status_code == 529:\n                raise  # Crashes immediately instead of retrying overloaded_error!\n```",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -12837,7 +14295,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`CLAUDE.md` does not set `settings.json` model overrides, and `setting_sources` belongs to `claude-agent-sdk`'s `ClaudeAgentOptions`, not raw `client.messages.create()`.",
             "C": "`ANTHROPIC_MODEL` overrides `.claude/settings.json` (not the reverse), and `claude plugin install` configures Claude Code plugins rather than raw `/v1/messages` microservices."
           },
-          "examHint": "Repo model pin ignored locally = check **`ANTHROPIC_MODEL` env var**; microservice ignores `CLAUDE.md` = **raw `/v1/messages` is stateless**."
+          "examHint": "Repo model pin ignored locally = check **`ANTHROPIC_MODEL` env var**; microservice ignores `CLAUDE.md` = **raw `/v1/messages` is stateless**.",
+          "scenarioProse": "**Shared Context:** SupportScale operates a customer-care platform migrating its legacy extraction and routing workloads off **`claude-sonnet-4-5-20250929`** (retired **`2026-11-30`** on `1P`) onto `claude-sonnet-5-5` and `claude-haiku-5-5`. The backend runs both a real-time ticket classifier (`< 500` ms SLA, `~2,000` input tokens/call, `96.4%` accuracy on `claude-haiku-5-5`), an escalation summarizer (`125,000` tokens of raw logs per ticket), a slow webhook-driven inspection loop (`7`–`9` minutes between turns), and server-side `web_search` lookups. Developers validate formatting changes locally in **Claude Code (`CLI`)** inside a repository containing `./CLAUDE.md` and `.claude/settings.json` (`\"model\": \"claude-sonnet-5-5\"`).\n\nFollowing the initial migration PR, production alerts fired across five areas: (1) an escalation worker switched to `claude-haiku-5-5` at `125K` tokens caused monthly spend to surge unexpectedly, (2) legacy `claude-sonnet-4-5` code calling `thinking={\"type\": \"enabled\", \"budget_tokens\": 2048}`, `temperature=0.0`, and trailing assistant prefill `\"{\"` returned `HTTP 400` on `claude-sonnet-5-5`, (3) `HTTP 429 enforced_spend_limit_reached` triggered a tight retry storm while `529 overloaded_error` crashed immediately, (4) prompt caching showed `0%` reads on both the `7`–`9` minute webhook loop (`5m` TTL) and a `1,500`-token `claude-opus-4-7` triage worker, while `effort=\"max\"` blew past `p95` latency on simple routing, and (5) `pause_turn` returned partial web results, `refusal` retried identically, `ANTHROPIC_MODEL=claude-haiku-5-5` overrode laptop settings, and the Python microservice ignored `./CLAUDE.md`.",
+          "scenarioCode": "```python\ndef dispatch_support_call(client, model_id: str, messages: list[dict], tools: list[dict], max_attempts: int = 4):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            resp = client.messages.create(\n                model=model_id,  # e.g. \"claude-sonnet-5-5\" or \"claude-opus-4-7\"\n                max_tokens=2048,\n                temperature=0.0,\n                thinking={\"type\": \"enabled\", \"budget_tokens\": 2048},\n                output_config={\"effort\": \"max\"},\n                tools=[*tools[:-1], {**tools[-1], \"cache_control\": {\"type\": \"ephemeral\"}}],  # 1,500 tokens on opus-4-7\n                messages=[*messages, {\"role\": \"assistant\", \"content\": \"{\"}],\n            )\n            return resp.content[0].text\n        except RateLimitError as exc:\n            time.sleep(2 ** attempt)  # Retries enforced_spend_limit_reached blindly!\n        except APIStatusError as exc:\n            if exc.status_code == 529:\n                raise  # Crashes immediately instead of retrying overloaded_error!\n```",
+          "requiresCode": false
         }
       ]
     },
@@ -12872,7 +14333,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Running a 20-turn autonomous loop on 100% of routine claims blows past the 4-second `p95` SLA and makes step ordering non-deterministic for regulators.",
             "D": "Auto-denying every appeal outside rigid regex patterns causes severe false denials on legitimate out-of-network claims."
           },
-          "examHint": "Fixed, known stages = **Workflow**; open-ended investigation with unpredictable steps = **Bounded Agent** (`max_turns`)."
+          "examHint": "Fixed, known stages = **Workflow**; open-ended investigation with unpredictable steps = **Bounded Agent** (`max_turns`).",
+          "scenarioProse": "**Shared Context:** MedPay processes 180,000 health insurance claims per month on the First-Party (`1P`) Anthropic Messages API and `claude-agent-sdk` using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. Roughly 85% of incoming claims are routine in-network submissions requiring the exact same four deterministic stages in fixed sequence (extract procedure and diagnosis codes, verify member eligibility, calculate deductible coverage, and persist the decision) under a strict 4-second 95th-percentile (`p95`) latency SLA and state insurance audit requirements. The remaining 15% are complex out-of-network appeals containing cross-referenced rider documents and ambiguous coordination-of-benefits clauses that require open-ended investigation before an adjuster signs off.\n\nAny automated payout above `$1,500` must be blocked deterministically without human co-signature, even if prompt instructions or tool outputs suggest an exception. A live adjuster console streams adjudication explanations via Server-Sent Events (`SSE`) while server-side lookup tools run, downstream billing requires strict JavaScript Object Notation (`JSON`) records where absent fields are explicit `null` values, and an evaluation harness gates autonomous rollout using `pass@5 = 0.9999` versus `pass^5 = 0.418`. Below is the current MedPay service implementation under audit:",
+          "scenarioCode": "```python\nfrom anthropic import AsyncAnthropic\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher\n\nCLAIM_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"claim_id\": {\"type\": \"string\"},\n        \"approved_cents\": {\"type\": \"integer\"},\n        \"denial_reason\": {\"type\": \"string\"},\n    },\n    \"required\": [\"claim_id\", \"approved_cents\", \"denial_reason\"],\n}\n\nasync def guard_payout(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    amount_cents = hook_input.get(\"tool_input\", {}).get(\"amount_cents\", 0)\n    if amount_cents > 150000:\n        return {\"decision\": \"block\", \"reason\": \"Payout exceeds $1,500 limit.\"}\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"issue_payout\", hooks=[guard_payout])]},\n)\n\nasync def stream_summary(client: AsyncAnthropic, messages: list[dict]) -> str:\n    chunks: list[str] = []\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\", max_tokens=1800,\n        thinking={\"type\": \"adaptive\"}, output_config={\"effort\": \"high\"}, messages=messages,\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                chunks.append(event.delta.text)\n            elif event.type == \"content_block_stop\":\n                break\n    return \"\".join(chunks)\n```",
+          "requiresCode": false
         },
         {
           "id": "M2",
@@ -12900,7 +14364,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Top-level `{\"decision\": \"block\"}` is the `Stop` hook schema rather than `PreToolUse`, and `PostToolUse` executes only *after* a payout has already run.",
             "D": "In Claude Code CLI hooks, exit code `1` logs an error to `stdout` and allows the tool call to proceed (fails open) rather than blocking execution."
           },
-          "examHint": "`PreToolUse` uses **`hookSpecificOutput.permissionDecision` + `on_failure=\"block\"`**; CLI hooks block strictly on **exit code `2` + `stderr`**."
+          "examHint": "`PreToolUse` uses **`hookSpecificOutput.permissionDecision` + `on_failure=\"block\"`**; CLI hooks block strictly on **exit code `2` + `stderr`**.",
+          "scenarioProse": "**Shared Context:** MedPay processes 180,000 health insurance claims per month on the First-Party (`1P`) Anthropic Messages API and `claude-agent-sdk` using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. Roughly 85% of incoming claims are routine in-network submissions requiring the exact same four deterministic stages in fixed sequence (extract procedure and diagnosis codes, verify member eligibility, calculate deductible coverage, and persist the decision) under a strict 4-second 95th-percentile (`p95`) latency SLA and state insurance audit requirements. The remaining 15% are complex out-of-network appeals containing cross-referenced rider documents and ambiguous coordination-of-benefits clauses that require open-ended investigation before an adjuster signs off.\n\nAny automated payout above `$1,500` must be blocked deterministically without human co-signature, even if prompt instructions or tool outputs suggest an exception. A live adjuster console streams adjudication explanations via Server-Sent Events (`SSE`) while server-side lookup tools run, downstream billing requires strict JavaScript Object Notation (`JSON`) records where absent fields are explicit `null` values, and an evaluation harness gates autonomous rollout using `pass@5 = 0.9999` versus `pass^5 = 0.418`. Below is the current MedPay service implementation under audit:",
+          "scenarioCode": "```python\nfrom anthropic import AsyncAnthropic\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher\n\nCLAIM_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"claim_id\": {\"type\": \"string\"},\n        \"approved_cents\": {\"type\": \"integer\"},\n        \"denial_reason\": {\"type\": \"string\"},\n    },\n    \"required\": [\"claim_id\", \"approved_cents\", \"denial_reason\"],\n}\n\nasync def guard_payout(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    amount_cents = hook_input.get(\"tool_input\", {}).get(\"amount_cents\", 0)\n    if amount_cents > 150000:\n        return {\"decision\": \"block\", \"reason\": \"Payout exceeds $1,500 limit.\"}\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"issue_payout\", hooks=[guard_payout])]},\n)\n\nasync def stream_summary(client: AsyncAnthropic, messages: list[dict]) -> str:\n    chunks: list[str] = []\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\", max_tokens=1800,\n        thinking={\"type\": \"adaptive\"}, output_config={\"effort\": \"high\"}, messages=messages,\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                chunks.append(event.delta.text)\n            elif event.type == \"content_block_stop\":\n                break\n    return \"\".join(chunks)\n```",
+          "requiresCode": true
         },
         {
           "id": "M3",
@@ -12926,7 +14393,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`content_block_stop` marks the end of a single content block rather than a timeout, and `tool_choice=\"any\"` is invalid alongside thinking (`HTTP 400`).",
             "D": "Sleeping before breaking still exits after block `0`, and `pause_turn` does not use synthetic client `tool_result` blocks because the server owns execution."
           },
-          "examHint": "Blank streamed replies under `HTTP 200` = `break` on **`content_block_stop`** instead of **`message_stop`**; `pause_turn` = replay `assistant` turn unchanged."
+          "examHint": "Blank streamed replies under `HTTP 200` = `break` on **`content_block_stop`** instead of **`message_stop`**; `pause_turn` = replay `assistant` turn unchanged.",
+          "scenarioProse": "**Shared Context:** MedPay processes 180,000 health insurance claims per month on the First-Party (`1P`) Anthropic Messages API and `claude-agent-sdk` using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. Roughly 85% of incoming claims are routine in-network submissions requiring the exact same four deterministic stages in fixed sequence (extract procedure and diagnosis codes, verify member eligibility, calculate deductible coverage, and persist the decision) under a strict 4-second 95th-percentile (`p95`) latency SLA and state insurance audit requirements. The remaining 15% are complex out-of-network appeals containing cross-referenced rider documents and ambiguous coordination-of-benefits clauses that require open-ended investigation before an adjuster signs off.\n\nAny automated payout above `$1,500` must be blocked deterministically without human co-signature, even if prompt instructions or tool outputs suggest an exception. A live adjuster console streams adjudication explanations via Server-Sent Events (`SSE`) while server-side lookup tools run, downstream billing requires strict JavaScript Object Notation (`JSON`) records where absent fields are explicit `null` values, and an evaluation harness gates autonomous rollout using `pass@5 = 0.9999` versus `pass^5 = 0.418`. Below is the current MedPay service implementation under audit:",
+          "scenarioCode": "```python\nfrom anthropic import AsyncAnthropic\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher\n\nCLAIM_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"claim_id\": {\"type\": \"string\"},\n        \"approved_cents\": {\"type\": \"integer\"},\n        \"denial_reason\": {\"type\": \"string\"},\n    },\n    \"required\": [\"claim_id\", \"approved_cents\", \"denial_reason\"],\n}\n\nasync def guard_payout(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    amount_cents = hook_input.get(\"tool_input\", {}).get(\"amount_cents\", 0)\n    if amount_cents > 150000:\n        return {\"decision\": \"block\", \"reason\": \"Payout exceeds $1,500 limit.\"}\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"issue_payout\", hooks=[guard_payout])]},\n)\n\nasync def stream_summary(client: AsyncAnthropic, messages: list[dict]) -> str:\n    chunks: list[str] = []\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\", max_tokens=1800,\n        thinking={\"type\": \"adaptive\"}, output_config={\"effort\": \"high\"}, messages=messages,\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                chunks.append(event.delta.text)\n            elif event.type == \"content_block_stop\":\n                break\n    return \"\".join(chunks)\n```",
+          "requiresCode": true
         },
         {
           "id": "M4",
@@ -12952,7 +14422,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Safety refusals emit `stop_reason == \"refusal\"` rather than `\"max_tokens\"`, and `temperature` triggers `HTTP 400` on `5.x`.",
             "D": "Adaptive thinking does not emit padding tokens, and splitting an appeal across ten stateless calls destroys cross-clause synthesis."
           },
-          "examHint": "`stop_reason == \"max_tokens\"` + short visible output + high `output_tokens` = thinking exhausted `max_tokens`."
+          "examHint": "`stop_reason == \"max_tokens\"` + short visible output + high `output_tokens` = thinking exhausted `max_tokens`.",
+          "scenarioProse": "**Shared Context:** MedPay processes 180,000 health insurance claims per month on the First-Party (`1P`) Anthropic Messages API and `claude-agent-sdk` using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. Roughly 85% of incoming claims are routine in-network submissions requiring the exact same four deterministic stages in fixed sequence (extract procedure and diagnosis codes, verify member eligibility, calculate deductible coverage, and persist the decision) under a strict 4-second 95th-percentile (`p95`) latency SLA and state insurance audit requirements. The remaining 15% are complex out-of-network appeals containing cross-referenced rider documents and ambiguous coordination-of-benefits clauses that require open-ended investigation before an adjuster signs off.\n\nAny automated payout above `$1,500` must be blocked deterministically without human co-signature, even if prompt instructions or tool outputs suggest an exception. A live adjuster console streams adjudication explanations via Server-Sent Events (`SSE`) while server-side lookup tools run, downstream billing requires strict JavaScript Object Notation (`JSON`) records where absent fields are explicit `null` values, and an evaluation harness gates autonomous rollout using `pass@5 = 0.9999` versus `pass^5 = 0.418`. Below is the current MedPay service implementation under audit:",
+          "scenarioCode": "```python\nfrom anthropic import AsyncAnthropic\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher\n\nCLAIM_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"claim_id\": {\"type\": \"string\"},\n        \"approved_cents\": {\"type\": \"integer\"},\n        \"denial_reason\": {\"type\": \"string\"},\n    },\n    \"required\": [\"claim_id\", \"approved_cents\", \"denial_reason\"],\n}\n\nasync def guard_payout(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    amount_cents = hook_input.get(\"tool_input\", {}).get(\"amount_cents\", 0)\n    if amount_cents > 150000:\n        return {\"decision\": \"block\", \"reason\": \"Payout exceeds $1,500 limit.\"}\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"issue_payout\", hooks=[guard_payout])]},\n)\n\nasync def stream_summary(client: AsyncAnthropic, messages: list[dict]) -> str:\n    chunks: list[str] = []\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\", max_tokens=1800,\n        thinking={\"type\": \"adaptive\"}, output_config={\"effort\": \"high\"}, messages=messages,\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                chunks.append(event.delta.text)\n            elif event.type == \"content_block_stop\":\n                break\n    return \"\".join(chunks)\n```",
+          "requiresCode": true
         },
         {
           "id": "M5",
@@ -12978,7 +14451,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`p = 0.84` compounds downward (`0.84^5 = 0.418`) across repeated trials, and `ROUGE-L` lexical overlap cannot verify adjudication correctness.",
             "D": "Both `pass@k` and `pass^k` work normally with adaptive thinking, and character-exact equality rejects valid wording variations."
           },
-          "examHint": "Human selects 1 winner from `k` attempts = **`pass@k`**; unattended single-shot automation = **`pass^k`**."
+          "examHint": "Human selects 1 winner from `k` attempts = **`pass@k`**; unattended single-shot automation = **`pass^k`**.",
+          "scenarioProse": "**Shared Context:** MedPay processes 180,000 health insurance claims per month on the First-Party (`1P`) Anthropic Messages API and `claude-agent-sdk` using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. Roughly 85% of incoming claims are routine in-network submissions requiring the exact same four deterministic stages in fixed sequence (extract procedure and diagnosis codes, verify member eligibility, calculate deductible coverage, and persist the decision) under a strict 4-second 95th-percentile (`p95`) latency SLA and state insurance audit requirements. The remaining 15% are complex out-of-network appeals containing cross-referenced rider documents and ambiguous coordination-of-benefits clauses that require open-ended investigation before an adjuster signs off.\n\nAny automated payout above `$1,500` must be blocked deterministically without human co-signature, even if prompt instructions or tool outputs suggest an exception. A live adjuster console streams adjudication explanations via Server-Sent Events (`SSE`) while server-side lookup tools run, downstream billing requires strict JavaScript Object Notation (`JSON`) records where absent fields are explicit `null` values, and an evaluation harness gates autonomous rollout using `pass@5 = 0.9999` versus `pass^5 = 0.418`. Below is the current MedPay service implementation under audit:",
+          "scenarioCode": "```python\nfrom anthropic import AsyncAnthropic\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher\n\nCLAIM_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"claim_id\": {\"type\": \"string\"},\n        \"approved_cents\": {\"type\": \"integer\"},\n        \"denial_reason\": {\"type\": \"string\"},\n    },\n    \"required\": [\"claim_id\", \"approved_cents\", \"denial_reason\"],\n}\n\nasync def guard_payout(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    amount_cents = hook_input.get(\"tool_input\", {}).get(\"amount_cents\", 0)\n    if amount_cents > 150000:\n        return {\"decision\": \"block\", \"reason\": \"Payout exceeds $1,500 limit.\"}\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"issue_payout\", hooks=[guard_payout])]},\n)\n\nasync def stream_summary(client: AsyncAnthropic, messages: list[dict]) -> str:\n    chunks: list[str] = []\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\", max_tokens=1800,\n        thinking={\"type\": \"adaptive\"}, output_config={\"effort\": \"high\"}, messages=messages,\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                chunks.append(event.delta.text)\n            elif event.type == \"content_block_stop\":\n                break\n    return \"\".join(chunks)\n```",
+          "requiresCode": true
         },
         {
           "id": "M6",
@@ -13004,7 +14480,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`temperature` returns `HTTP 400` on `5.x`, and constrained decoding does not enforce JSON Schema numeric bounds such as `\"minimum\": 0` (validate ranges in Python post-parse).",
             "D": "Combining `citations={\"enabled\": True}` with `output_config.format` in a single request returns `HTTP 400` (use a 2-step Cite-then-Extract pipeline instead)."
           },
-          "examHint": "Schema `400` = check **`additionalProperties: False`** on every object; fabricated placeholder values = make field **nullable (`[\"string\", \"null\"]`)**."
+          "examHint": "Schema `400` = check **`additionalProperties: False`** on every object; fabricated placeholder values = make field **nullable (`[\"string\", \"null\"]`)**.",
+          "scenarioProse": "**Shared Context:** MedPay processes 180,000 health insurance claims per month on the First-Party (`1P`) Anthropic Messages API and `claude-agent-sdk` using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. Roughly 85% of incoming claims are routine in-network submissions requiring the exact same four deterministic stages in fixed sequence (extract procedure and diagnosis codes, verify member eligibility, calculate deductible coverage, and persist the decision) under a strict 4-second 95th-percentile (`p95`) latency SLA and state insurance audit requirements. The remaining 15% are complex out-of-network appeals containing cross-referenced rider documents and ambiguous coordination-of-benefits clauses that require open-ended investigation before an adjuster signs off.\n\nAny automated payout above `$1,500` must be blocked deterministically without human co-signature, even if prompt instructions or tool outputs suggest an exception. A live adjuster console streams adjudication explanations via Server-Sent Events (`SSE`) while server-side lookup tools run, downstream billing requires strict JavaScript Object Notation (`JSON`) records where absent fields are explicit `null` values, and an evaluation harness gates autonomous rollout using `pass@5 = 0.9999` versus `pass^5 = 0.418`. Below is the current MedPay service implementation under audit:",
+          "scenarioCode": "```python\nfrom anthropic import AsyncAnthropic\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher\n\nCLAIM_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"claim_id\": {\"type\": \"string\"},\n        \"approved_cents\": {\"type\": \"integer\"},\n        \"denial_reason\": {\"type\": \"string\"},\n    },\n    \"required\": [\"claim_id\", \"approved_cents\", \"denial_reason\"],\n}\n\nasync def guard_payout(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    amount_cents = hook_input.get(\"tool_input\", {}).get(\"amount_cents\", 0)\n    if amount_cents > 150000:\n        return {\"decision\": \"block\", \"reason\": \"Payout exceeds $1,500 limit.\"}\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"issue_payout\", hooks=[guard_payout])]},\n)\n\nasync def stream_summary(client: AsyncAnthropic, messages: list[dict]) -> str:\n    chunks: list[str] = []\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\", max_tokens=1800,\n        thinking={\"type\": \"adaptive\"}, output_config={\"effort\": \"high\"}, messages=messages,\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                chunks.append(event.delta.text)\n            elif event.type == \"content_block_stop\":\n                break\n    return \"\".join(chunks)\n```",
+          "requiresCode": true
         },
         {
           "id": "M7",
@@ -13030,7 +14509,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Prompt instructions asking Claude to ignore noisy payload bytes do not reclaim context tokens or fix distraction across multi-turn histories.",
             "C": "Splitting one lookup into 48 micro-tools bloats tool definitions and adds up to 48 serial round-trips per appeal."
           },
-          "examHint": "Bloated raw DB/API payloads causing missed fields and high cost = **shape responses on the server** to return only minimal actionable fields.\n### Case Study 2 (`M8`–`M14`)"
+          "examHint": "Bloated raw DB/API payloads causing missed fields and high cost = **shape responses on the server** to return only minimal actionable fields.\n### Case Study 2 (`M8`–`M14`)",
+          "scenarioProse": "**Shared Context:** MedPay processes 180,000 health insurance claims per month on the First-Party (`1P`) Anthropic Messages API and `claude-agent-sdk` using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. Roughly 85% of incoming claims are routine in-network submissions requiring the exact same four deterministic stages in fixed sequence (extract procedure and diagnosis codes, verify member eligibility, calculate deductible coverage, and persist the decision) under a strict 4-second 95th-percentile (`p95`) latency SLA and state insurance audit requirements. The remaining 15% are complex out-of-network appeals containing cross-referenced rider documents and ambiguous coordination-of-benefits clauses that require open-ended investigation before an adjuster signs off.\n\nAny automated payout above `$1,500` must be blocked deterministically without human co-signature, even if prompt instructions or tool outputs suggest an exception. A live adjuster console streams adjudication explanations via Server-Sent Events (`SSE`) while server-side lookup tools run, downstream billing requires strict JavaScript Object Notation (`JSON`) records where absent fields are explicit `null` values, and an evaluation harness gates autonomous rollout using `pass@5 = 0.9999` versus `pass^5 = 0.418`. Below is the current MedPay service implementation under audit:",
+          "scenarioCode": "```python\nfrom anthropic import AsyncAnthropic\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher\n\nCLAIM_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"claim_id\": {\"type\": \"string\"},\n        \"approved_cents\": {\"type\": \"integer\"},\n        \"denial_reason\": {\"type\": \"string\"},\n    },\n    \"required\": [\"claim_id\", \"approved_cents\", \"denial_reason\"],\n}\n\nasync def guard_payout(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    amount_cents = hook_input.get(\"tool_input\", {}).get(\"amount_cents\", 0)\n    if amount_cents > 150000:\n        return {\"decision\": \"block\", \"reason\": \"Payout exceeds $1,500 limit.\"}\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"issue_payout\", hooks=[guard_payout])]},\n)\n\nasync def stream_summary(client: AsyncAnthropic, messages: list[dict]) -> str:\n    chunks: list[str] = []\n    async with client.messages.stream(\n        model=\"claude-sonnet-5-5\", max_tokens=1800,\n        thinking={\"type\": \"adaptive\"}, output_config={\"effort\": \"high\"}, messages=messages,\n    ) as stream:\n        async for event in stream:\n            if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                chunks.append(event.delta.text)\n            elif event.type == \"content_block_stop\":\n                break\n    return \"\".join(chunks)\n```",
+          "requiresCode": false
         },
         {
           "id": "M8",
@@ -13056,7 +14538,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Passing `files-api-2025-04-14` still returns `HTTP 400` on Foundry, and `ZDR` does not lock inference into Google Cloud `europe-west4`.",
             "D": "Claude Managed Agents (`managed-agents-2026-04-01`) is unavailable on both Microsoft Foundry and Google Vertex AI."
           },
-          "examHint": "Foundry rejects `1P` Files API / Skills (`HTTP 400`); `ZDR` = retention policy, **not** Vertex/air-gapped VPC residency."
+          "examHint": "Foundry rejects `1P` Files API / Skills (`HTTP 400`); `ZDR` = retention policy, **not** Vertex/air-gapped VPC residency.",
+          "scenarioProse": "**Shared Context:** CloudBank operates a multi-region financial crime and Anti-Money Laundering (`AML`) compliance pipeline across US and European banking units. European regulators mandate strict **in-region Virtual Private Cloud (`VPC`) residency** in Frankfurt (`europe-west4`) on **Google Vertex AI** with **Zero Data Retention (`ZDR`)**, whereas the US analytics group runs workloads on **Microsoft Foundry** and evaluates `1P` Anthropic API features.\n\nEvery transaction investigation embeds a static `24,000`-token BSA/AML policy manual plus 12 screening tools, then waits 6 to 8 minutes for an external SWIFT sanctions oracle before sending the follow-up turn. Customer wire-transfer memos are untrusted external strings that occasionally contain adversarial text, browser/branch analysts query results from a React Single-Page Application (`SPA`), and a nightly LLM-as-judge evaluates fraud summaries against human compliance benchmarks (`50` tuning examples vs. `200` held-out examples). Below is the current CloudBank configuration under review:",
+          "scenarioCode": "```python\nimport os\nfrom anthropic import AnthropicFoundry, RateLimitError\nfrom claude_agent_sdk import ClaudeAgentOptions\n\n# US Foundry ingestion attempt (currently throwing HTTP 400 on PDF upload)\nfoundry_client = AnthropicFoundry(resource=\"cloudbank-us-prod\", api_key=os.environ[\"FOUNDRY_KEY\"])\n# file_obj = foundry_client.beta.files.upload(file=open(\"sar_report.pdf\", \"rb\"))\n\n# Agent SDK setup for repository-backed compliance rules\nagent_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    setting_sources=[\"user\"],  # Repo has ./CLAUDE.md and .claude/settings.json\n)\n\n# Messages request with caching attempt (logs show 0% cache_read_input_tokens)\ndef call_aml_check(client, dynamic_alert_json: str, policy_manual: str, effort: str, tool_defs: list):\n    try:\n        return client.messages.create(\n            model=\"claude-sonnet-5-5\",\n            max_tokens=1024,\n            output_config={\"effort\": effort},  # Alternates \"low\" vs \"high\" per alert tier\n            system=[{\"type\": \"text\", \"text\": dynamic_alert_json}],\n            messages=[{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": policy_manual, \"cache_control\": {\"type\": \"ephemeral\"}},\n                ],\n            }],\n            tools=tool_defs,\n        )\n    except RateLimitError:\n        return retry_with_backoff()  # Retries ALL 429s blindly\n```",
+          "requiresCode": true
         },
         {
           "id": "M9",
@@ -13082,7 +14567,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`bypassPermissions` skips interactive prompts without loading project config files, and subagents intentionally start isolated rather than sharing raw parent `messages`.",
             "D": "`query()` is stateless and passing `setting_sources=None` does not share parent conversation memory with subagents."
           },
-          "examHint": "SDK ignores `./CLAUDE.md` = missing **`\"project\"` in `setting_sources`**; subagent asks for agreed ID = pass context explicitly since subagents start at **`[]`**."
+          "examHint": "SDK ignores `./CLAUDE.md` = missing **`\"project\"` in `setting_sources`**; subagent asks for agreed ID = pass context explicitly since subagents start at **`[]`**.",
+          "scenarioProse": "**Shared Context:** CloudBank operates a multi-region financial crime and Anti-Money Laundering (`AML`) compliance pipeline across US and European banking units. European regulators mandate strict **in-region Virtual Private Cloud (`VPC`) residency** in Frankfurt (`europe-west4`) on **Google Vertex AI** with **Zero Data Retention (`ZDR`)**, whereas the US analytics group runs workloads on **Microsoft Foundry** and evaluates `1P` Anthropic API features.\n\nEvery transaction investigation embeds a static `24,000`-token BSA/AML policy manual plus 12 screening tools, then waits 6 to 8 minutes for an external SWIFT sanctions oracle before sending the follow-up turn. Customer wire-transfer memos are untrusted external strings that occasionally contain adversarial text, browser/branch analysts query results from a React Single-Page Application (`SPA`), and a nightly LLM-as-judge evaluates fraud summaries against human compliance benchmarks (`50` tuning examples vs. `200` held-out examples). Below is the current CloudBank configuration under review:",
+          "scenarioCode": "```python\nimport os\nfrom anthropic import AnthropicFoundry, RateLimitError\nfrom claude_agent_sdk import ClaudeAgentOptions\n\n# US Foundry ingestion attempt (currently throwing HTTP 400 on PDF upload)\nfoundry_client = AnthropicFoundry(resource=\"cloudbank-us-prod\", api_key=os.environ[\"FOUNDRY_KEY\"])\n# file_obj = foundry_client.beta.files.upload(file=open(\"sar_report.pdf\", \"rb\"))\n\n# Agent SDK setup for repository-backed compliance rules\nagent_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    setting_sources=[\"user\"],  # Repo has ./CLAUDE.md and .claude/settings.json\n)\n\n# Messages request with caching attempt (logs show 0% cache_read_input_tokens)\ndef call_aml_check(client, dynamic_alert_json: str, policy_manual: str, effort: str, tool_defs: list):\n    try:\n        return client.messages.create(\n            model=\"claude-sonnet-5-5\",\n            max_tokens=1024,\n            output_config={\"effort\": effort},  # Alternates \"low\" vs \"high\" per alert tier\n            system=[{\"type\": \"text\", \"text\": dynamic_alert_json}],\n            messages=[{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": policy_manual, \"cache_control\": {\"type\": \"ephemeral\"}},\n                ],\n            }],\n            tools=tool_defs,\n        )\n    except RateLimitError:\n        return retry_with_backoff()  # Retries ALL 429s blindly\n```",
+          "requiresCode": true
         },
         {
           "id": "M10",
@@ -13108,7 +14596,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Switching models under the same capped workspace still hits the identical workspace spend block.",
             "D": "Halting immediately on transient `rate_limit_error` bursts drops valid traffic unnecessarily when jittered backoff would succeed within seconds."
           },
-          "examHint": "`429 rate_limit_error` = **retry with backoff + jitter**; `429 enforced_spend_limit_reached` = **never retry (halt & alert)**."
+          "examHint": "`429 rate_limit_error` = **retry with backoff + jitter**; `429 enforced_spend_limit_reached` = **never retry (halt & alert)**.",
+          "scenarioProse": "**Shared Context:** CloudBank operates a multi-region financial crime and Anti-Money Laundering (`AML`) compliance pipeline across US and European banking units. European regulators mandate strict **in-region Virtual Private Cloud (`VPC`) residency** in Frankfurt (`europe-west4`) on **Google Vertex AI** with **Zero Data Retention (`ZDR`)**, whereas the US analytics group runs workloads on **Microsoft Foundry** and evaluates `1P` Anthropic API features.\n\nEvery transaction investigation embeds a static `24,000`-token BSA/AML policy manual plus 12 screening tools, then waits 6 to 8 minutes for an external SWIFT sanctions oracle before sending the follow-up turn. Customer wire-transfer memos are untrusted external strings that occasionally contain adversarial text, browser/branch analysts query results from a React Single-Page Application (`SPA`), and a nightly LLM-as-judge evaluates fraud summaries against human compliance benchmarks (`50` tuning examples vs. `200` held-out examples). Below is the current CloudBank configuration under review:",
+          "scenarioCode": "```python\nimport os\nfrom anthropic import AnthropicFoundry, RateLimitError\nfrom claude_agent_sdk import ClaudeAgentOptions\n\n# US Foundry ingestion attempt (currently throwing HTTP 400 on PDF upload)\nfoundry_client = AnthropicFoundry(resource=\"cloudbank-us-prod\", api_key=os.environ[\"FOUNDRY_KEY\"])\n# file_obj = foundry_client.beta.files.upload(file=open(\"sar_report.pdf\", \"rb\"))\n\n# Agent SDK setup for repository-backed compliance rules\nagent_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    setting_sources=[\"user\"],  # Repo has ./CLAUDE.md and .claude/settings.json\n)\n\n# Messages request with caching attempt (logs show 0% cache_read_input_tokens)\ndef call_aml_check(client, dynamic_alert_json: str, policy_manual: str, effort: str, tool_defs: list):\n    try:\n        return client.messages.create(\n            model=\"claude-sonnet-5-5\",\n            max_tokens=1024,\n            output_config={\"effort\": effort},  # Alternates \"low\" vs \"high\" per alert tier\n            system=[{\"type\": \"text\", \"text\": dynamic_alert_json}],\n            messages=[{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": policy_manual, \"cache_control\": {\"type\": \"ephemeral\"}},\n                ],\n            }],\n            tools=tool_defs,\n        )\n    except RateLimitError:\n        return retry_with_backoff()  # Retries ALL 429s blindly\n```",
+          "requiresCode": true
         },
         {
           "id": "M11",
@@ -13136,7 +14627,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude-sonnet-5-5` already uses the lowest **`512`-token** floor, whereas `claude-opus-4-5` has a much stricter `4,096`-token minimum floor.",
             "E": "Toggling `output_config.effort` per turn alters internal prefix framing and invalidates downstream cache hits even with a `1h` TTL."
           },
-          "examHint": "`0%` cache hit = check **`Tools -> System -> Messages`** order + constant **`effort`**; `6–9` min turn gaps = **`1h` TTL**."
+          "examHint": "`0%` cache hit = check **`Tools -> System -> Messages`** order + constant **`effort`**; `6–9` min turn gaps = **`1h` TTL**.",
+          "scenarioProse": "**Shared Context:** CloudBank operates a multi-region financial crime and Anti-Money Laundering (`AML`) compliance pipeline across US and European banking units. European regulators mandate strict **in-region Virtual Private Cloud (`VPC`) residency** in Frankfurt (`europe-west4`) on **Google Vertex AI** with **Zero Data Retention (`ZDR`)**, whereas the US analytics group runs workloads on **Microsoft Foundry** and evaluates `1P` Anthropic API features.\n\nEvery transaction investigation embeds a static `24,000`-token BSA/AML policy manual plus 12 screening tools, then waits 6 to 8 minutes for an external SWIFT sanctions oracle before sending the follow-up turn. Customer wire-transfer memos are untrusted external strings that occasionally contain adversarial text, browser/branch analysts query results from a React Single-Page Application (`SPA`), and a nightly LLM-as-judge evaluates fraud summaries against human compliance benchmarks (`50` tuning examples vs. `200` held-out examples). Below is the current CloudBank configuration under review:",
+          "scenarioCode": "```python\nimport os\nfrom anthropic import AnthropicFoundry, RateLimitError\nfrom claude_agent_sdk import ClaudeAgentOptions\n\n# US Foundry ingestion attempt (currently throwing HTTP 400 on PDF upload)\nfoundry_client = AnthropicFoundry(resource=\"cloudbank-us-prod\", api_key=os.environ[\"FOUNDRY_KEY\"])\n# file_obj = foundry_client.beta.files.upload(file=open(\"sar_report.pdf\", \"rb\"))\n\n# Agent SDK setup for repository-backed compliance rules\nagent_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    setting_sources=[\"user\"],  # Repo has ./CLAUDE.md and .claude/settings.json\n)\n\n# Messages request with caching attempt (logs show 0% cache_read_input_tokens)\ndef call_aml_check(client, dynamic_alert_json: str, policy_manual: str, effort: str, tool_defs: list):\n    try:\n        return client.messages.create(\n            model=\"claude-sonnet-5-5\",\n            max_tokens=1024,\n            output_config={\"effort\": effort},  # Alternates \"low\" vs \"high\" per alert tier\n            system=[{\"type\": \"text\", \"text\": dynamic_alert_json}],\n            messages=[{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": policy_manual, \"cache_control\": {\"type\": \"ephemeral\"}},\n                ],\n            }],\n            tools=tool_defs,\n        )\n    except RateLimitError:\n        return retry_with_backoff()  # Retries ALL 429s blindly\n```",
+          "requiresCode": true
         },
         {
           "id": "M12",
@@ -13162,7 +14656,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Labeling 5,000 items without repairing ambiguous rubric boundaries wastes budget, and `effort=\"max\"` cannot fix an underspecified rubric.",
             "C": "`pass@5` measures trial pass probability rather than inter-rater agreement, and `κ` works across both binary and multi-class rubrics."
           },
-          "examHint": "Always validate judge calibration (`κ >= 0.70`) on a **fresh held-out** set, never solely on the tuning set."
+          "examHint": "Always validate judge calibration (`κ >= 0.70`) on a **fresh held-out** set, never solely on the tuning set.",
+          "scenarioProse": "**Shared Context:** CloudBank operates a multi-region financial crime and Anti-Money Laundering (`AML`) compliance pipeline across US and European banking units. European regulators mandate strict **in-region Virtual Private Cloud (`VPC`) residency** in Frankfurt (`europe-west4`) on **Google Vertex AI** with **Zero Data Retention (`ZDR`)**, whereas the US analytics group runs workloads on **Microsoft Foundry** and evaluates `1P` Anthropic API features.\n\nEvery transaction investigation embeds a static `24,000`-token BSA/AML policy manual plus 12 screening tools, then waits 6 to 8 minutes for an external SWIFT sanctions oracle before sending the follow-up turn. Customer wire-transfer memos are untrusted external strings that occasionally contain adversarial text, browser/branch analysts query results from a React Single-Page Application (`SPA`), and a nightly LLM-as-judge evaluates fraud summaries against human compliance benchmarks (`50` tuning examples vs. `200` held-out examples). Below is the current CloudBank configuration under review:",
+          "scenarioCode": "```python\nimport os\nfrom anthropic import AnthropicFoundry, RateLimitError\nfrom claude_agent_sdk import ClaudeAgentOptions\n\n# US Foundry ingestion attempt (currently throwing HTTP 400 on PDF upload)\nfoundry_client = AnthropicFoundry(resource=\"cloudbank-us-prod\", api_key=os.environ[\"FOUNDRY_KEY\"])\n# file_obj = foundry_client.beta.files.upload(file=open(\"sar_report.pdf\", \"rb\"))\n\n# Agent SDK setup for repository-backed compliance rules\nagent_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    setting_sources=[\"user\"],  # Repo has ./CLAUDE.md and .claude/settings.json\n)\n\n# Messages request with caching attempt (logs show 0% cache_read_input_tokens)\ndef call_aml_check(client, dynamic_alert_json: str, policy_manual: str, effort: str, tool_defs: list):\n    try:\n        return client.messages.create(\n            model=\"claude-sonnet-5-5\",\n            max_tokens=1024,\n            output_config={\"effort\": effort},  # Alternates \"low\" vs \"high\" per alert tier\n            system=[{\"type\": \"text\", \"text\": dynamic_alert_json}],\n            messages=[{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": policy_manual, \"cache_control\": {\"type\": \"ephemeral\"}},\n                ],\n            }],\n            tools=tool_defs,\n        )\n    except RateLimitError:\n        return retry_with_backoff()  # Retries ALL 429s blindly\n```",
+          "requiresCode": false
         },
         {
           "id": "M13",
@@ -13188,7 +14685,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Stripping all wire memos breaks a core AML investigative requirement.",
             "D": "Injecting untrusted text directly into `system` elevates external attacker strings to the highest instruction hierarchy tier."
           },
-          "examHint": "Untrusted content = **`html.escape` XML tags + `tools=[]` quarantine subagent + deterministic `PreToolUse` hook**."
+          "examHint": "Untrusted content = **`html.escape` XML tags + `tools=[]` quarantine subagent + deterministic `PreToolUse` hook**.",
+          "scenarioProse": "**Shared Context:** CloudBank operates a multi-region financial crime and Anti-Money Laundering (`AML`) compliance pipeline across US and European banking units. European regulators mandate strict **in-region Virtual Private Cloud (`VPC`) residency** in Frankfurt (`europe-west4`) on **Google Vertex AI** with **Zero Data Retention (`ZDR`)**, whereas the US analytics group runs workloads on **Microsoft Foundry** and evaluates `1P` Anthropic API features.\n\nEvery transaction investigation embeds a static `24,000`-token BSA/AML policy manual plus 12 screening tools, then waits 6 to 8 minutes for an external SWIFT sanctions oracle before sending the follow-up turn. Customer wire-transfer memos are untrusted external strings that occasionally contain adversarial text, browser/branch analysts query results from a React Single-Page Application (`SPA`), and a nightly LLM-as-judge evaluates fraud summaries against human compliance benchmarks (`50` tuning examples vs. `200` held-out examples). Below is the current CloudBank configuration under review:",
+          "scenarioCode": "```python\nimport os\nfrom anthropic import AnthropicFoundry, RateLimitError\nfrom claude_agent_sdk import ClaudeAgentOptions\n\n# US Foundry ingestion attempt (currently throwing HTTP 400 on PDF upload)\nfoundry_client = AnthropicFoundry(resource=\"cloudbank-us-prod\", api_key=os.environ[\"FOUNDRY_KEY\"])\n# file_obj = foundry_client.beta.files.upload(file=open(\"sar_report.pdf\", \"rb\"))\n\n# Agent SDK setup for repository-backed compliance rules\nagent_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    setting_sources=[\"user\"],  # Repo has ./CLAUDE.md and .claude/settings.json\n)\n\n# Messages request with caching attempt (logs show 0% cache_read_input_tokens)\ndef call_aml_check(client, dynamic_alert_json: str, policy_manual: str, effort: str, tool_defs: list):\n    try:\n        return client.messages.create(\n            model=\"claude-sonnet-5-5\",\n            max_tokens=1024,\n            output_config={\"effort\": effort},  # Alternates \"low\" vs \"high\" per alert tier\n            system=[{\"type\": \"text\", \"text\": dynamic_alert_json}],\n            messages=[{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": policy_manual, \"cache_control\": {\"type\": \"ephemeral\"}},\n                ],\n            }],\n            tools=tool_defs,\n        )\n    except RateLimitError:\n        return retry_with_backoff()  # Retries ALL 429s blindly\n```",
+          "requiresCode": false
         },
         {
           "id": "M14",
@@ -13214,7 +14714,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Browser CORS/`Origin` headers do not stop attackers from inspecting or extracting keys embedded in SPA bundles.",
             "D": "`App Attest` is Apple-platform only (iOS/macOS), does not replace user authentication in web browsers, and Admin keys must never be issued to browsers."
           },
-          "examHint": "Browser/mobile clients = **authenticated server proxy + per-env workspace-scoped keys** (never Admin keys or client secrets).\n### Case Study 3 (`M15`–`M21`)"
+          "examHint": "Browser/mobile clients = **authenticated server proxy + per-env workspace-scoped keys** (never Admin keys or client secrets).\n### Case Study 3 (`M15`–`M21`)",
+          "scenarioProse": "**Shared Context:** CloudBank operates a multi-region financial crime and Anti-Money Laundering (`AML`) compliance pipeline across US and European banking units. European regulators mandate strict **in-region Virtual Private Cloud (`VPC`) residency** in Frankfurt (`europe-west4`) on **Google Vertex AI** with **Zero Data Retention (`ZDR`)**, whereas the US analytics group runs workloads on **Microsoft Foundry** and evaluates `1P` Anthropic API features.\n\nEvery transaction investigation embeds a static `24,000`-token BSA/AML policy manual plus 12 screening tools, then waits 6 to 8 minutes for an external SWIFT sanctions oracle before sending the follow-up turn. Customer wire-transfer memos are untrusted external strings that occasionally contain adversarial text, browser/branch analysts query results from a React Single-Page Application (`SPA`), and a nightly LLM-as-judge evaluates fraud summaries against human compliance benchmarks (`50` tuning examples vs. `200` held-out examples). Below is the current CloudBank configuration under review:",
+          "scenarioCode": "```python\nimport os\nfrom anthropic import AnthropicFoundry, RateLimitError\nfrom claude_agent_sdk import ClaudeAgentOptions\n\n# US Foundry ingestion attempt (currently throwing HTTP 400 on PDF upload)\nfoundry_client = AnthropicFoundry(resource=\"cloudbank-us-prod\", api_key=os.environ[\"FOUNDRY_KEY\"])\n# file_obj = foundry_client.beta.files.upload(file=open(\"sar_report.pdf\", \"rb\"))\n\n# Agent SDK setup for repository-backed compliance rules\nagent_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    setting_sources=[\"user\"],  # Repo has ./CLAUDE.md and .claude/settings.json\n)\n\n# Messages request with caching attempt (logs show 0% cache_read_input_tokens)\ndef call_aml_check(client, dynamic_alert_json: str, policy_manual: str, effort: str, tool_defs: list):\n    try:\n        return client.messages.create(\n            model=\"claude-sonnet-5-5\",\n            max_tokens=1024,\n            output_config={\"effort\": effort},  # Alternates \"low\" vs \"high\" per alert tier\n            system=[{\"type\": \"text\", \"text\": dynamic_alert_json}],\n            messages=[{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": policy_manual, \"cache_control\": {\"type\": \"ephemeral\"}},\n                ],\n            }],\n            tools=tool_defs,\n        )\n    except RateLimitError:\n        return retry_with_backoff()  # Retries ALL 429s blindly\n```",
+          "requiresCode": true
         },
         {
           "id": "M15",
@@ -13240,7 +14743,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Only `CLAUDE.md` concatenates additively; `settings.json` enforces strict top-down precedence where `~/.claude/settings.json` has the lowest rank.",
             "D": "`acceptEdits` auto-approves workspace edits only when permitted; it never disables explicit `deny` rules."
           },
-          "examHint": "Repo model pin ignored = check **`ANTHROPIC_MODEL` env var / CLI flags**; `deny` always beats `allow`."
+          "examHint": "Repo model pin ignored = check **`ANTHROPIC_MODEL` env var / CLI flags**; `deny` always beats `allow`.",
+          "scenarioProse": "**Shared Context:** DevForge runs Claude Code across 250 engineers using macOS/Linux CLI workstations, IDE extensions, and GitHub Actions CI pipelines on a TypeScript/Python payments monorepo. Security distributes a non-overridable Enterprise Managed Policy (`managed-settings.json`), while the repo commits `.claude/settings.json`, `./CLAUDE.md`, path-scoped `.claude/rules/*.md` files, and an internal release-readiness workflow alongside a shared Jira deployment gate.\n\nDuring a 45-turn monorepo migration, engineers also notice two problems: (1) developers report that a model pin in `.claude/settings.json` appears ignored on certain laptops, and (2) an API-based internal migration assistant crashes with `HTTP 400` when combining tool-output pruning (`clear_tool_uses_20250919`) with automatic compaction (`compact-2026-01-12`). Below is the DevForge config and session script under investigation:",
+          "scenarioCode": "```json\n// 1. .claude/settings.json (committed) & .claude/rules/payments-tests.md\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"permissions\": {\n    \"defaultMode\": \"acceptEdits\",\n    \"allow\": [\"Read\", \"Grep\", \"Bash(pytest *)\", \"Bash(npm test *)\"],\n    \"deny\": [\"Read(.env.prod)\", \"Bash(git push --force *)\"]\n  },\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\": \"Read\", \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/guard_secrets.sh\"}]}]\n  }\n}\n// 2. .claude/rules/payments-tests.md (paths: [\"services/payments/**/*.test.ts\", \"services/payments/**/*_test.py\"])\n//    \"Always assert idempotency keys and currency precision in cents; never mock ledger invariants.\"\n\n// 3. Long-session migration API call (currently returning HTTP 400)\n// resp = client.beta.messages.create(\n//     model=\"claude-sonnet-5-5\",\n//     max_tokens=4096,\n//     betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n//     context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n//     messages=migration_history,\n// )\n```",
+          "requiresCode": true
         },
         {
           "id": "M16",
@@ -13266,7 +14772,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Shared `./CLAUDE.md` loads in both local CLI and `claude.ai/code` cloud sessions (whereas `~/.claude/CLAUDE.md` and `CLAUDE.local.md` are local only).",
             "D": "Rules files append instructions additively rather than overriding or deleting repository build commands."
           },
-          "examHint": "`CLAUDE.md` = **concatenates**; `.claude/rules/*.md` with `paths:` = **concatenates on matching file access**."
+          "examHint": "`CLAUDE.md` = **concatenates**; `.claude/rules/*.md` with `paths:` = **concatenates on matching file access**.",
+          "scenarioProse": "**Shared Context:** DevForge runs Claude Code across 250 engineers using macOS/Linux CLI workstations, IDE extensions, and GitHub Actions CI pipelines on a TypeScript/Python payments monorepo. Security distributes a non-overridable Enterprise Managed Policy (`managed-settings.json`), while the repo commits `.claude/settings.json`, `./CLAUDE.md`, path-scoped `.claude/rules/*.md` files, and an internal release-readiness workflow alongside a shared Jira deployment gate.\n\nDuring a 45-turn monorepo migration, engineers also notice two problems: (1) developers report that a model pin in `.claude/settings.json` appears ignored on certain laptops, and (2) an API-based internal migration assistant crashes with `HTTP 400` when combining tool-output pruning (`clear_tool_uses_20250919`) with automatic compaction (`compact-2026-01-12`). Below is the DevForge config and session script under investigation:",
+          "scenarioCode": "```json\n// 1. .claude/settings.json (committed) & .claude/rules/payments-tests.md\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"permissions\": {\n    \"defaultMode\": \"acceptEdits\",\n    \"allow\": [\"Read\", \"Grep\", \"Bash(pytest *)\", \"Bash(npm test *)\"],\n    \"deny\": [\"Read(.env.prod)\", \"Bash(git push --force *)\"]\n  },\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\": \"Read\", \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/guard_secrets.sh\"}]}]\n  }\n}\n// 2. .claude/rules/payments-tests.md (paths: [\"services/payments/**/*.test.ts\", \"services/payments/**/*_test.py\"])\n//    \"Always assert idempotency keys and currency precision in cents; never mock ledger invariants.\"\n\n// 3. Long-session migration API call (currently returning HTTP 400)\n// resp = client.beta.messages.create(\n//     model=\"claude-sonnet-5-5\",\n//     max_tokens=4096,\n//     betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n//     context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n//     messages=migration_history,\n// )\n```",
+          "requiresCode": true
         },
         {
           "id": "M17",
@@ -13294,7 +14803,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`auto` and `bypassPermissions` are ignored inside repository `.claude/settings.json` for safety.",
             "D": "Invoking `-p` with `--output-format stream-json` without `--verbose` triggers a CLI flag error."
           },
-          "examHint": "Safe CI headless CLI = **`-p --bare --permission-mode dontAsk --output-format json`** (and add **`--verbose`** whenever using `stream-json`)."
+          "examHint": "Safe CI headless CLI = **`-p --bare --permission-mode dontAsk --output-format json`** (and add **`--verbose`** whenever using `stream-json`).",
+          "scenarioProse": "**Shared Context:** DevForge runs Claude Code across 250 engineers using macOS/Linux CLI workstations, IDE extensions, and GitHub Actions CI pipelines on a TypeScript/Python payments monorepo. Security distributes a non-overridable Enterprise Managed Policy (`managed-settings.json`), while the repo commits `.claude/settings.json`, `./CLAUDE.md`, path-scoped `.claude/rules/*.md` files, and an internal release-readiness workflow alongside a shared Jira deployment gate.\n\nDuring a 45-turn monorepo migration, engineers also notice two problems: (1) developers report that a model pin in `.claude/settings.json` appears ignored on certain laptops, and (2) an API-based internal migration assistant crashes with `HTTP 400` when combining tool-output pruning (`clear_tool_uses_20250919`) with automatic compaction (`compact-2026-01-12`). Below is the DevForge config and session script under investigation:",
+          "scenarioCode": "```json\n// 1. .claude/settings.json (committed) & .claude/rules/payments-tests.md\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"permissions\": {\n    \"defaultMode\": \"acceptEdits\",\n    \"allow\": [\"Read\", \"Grep\", \"Bash(pytest *)\", \"Bash(npm test *)\"],\n    \"deny\": [\"Read(.env.prod)\", \"Bash(git push --force *)\"]\n  },\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\": \"Read\", \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/guard_secrets.sh\"}]}]\n  }\n}\n// 2. .claude/rules/payments-tests.md (paths: [\"services/payments/**/*.test.ts\", \"services/payments/**/*_test.py\"])\n//    \"Always assert idempotency keys and currency precision in cents; never mock ledger invariants.\"\n\n// 3. Long-session migration API call (currently returning HTTP 400)\n// resp = client.beta.messages.create(\n//     model=\"claude-sonnet-5-5\",\n//     max_tokens=4096,\n//     betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n//     context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n//     messages=migration_history,\n// )\n```",
+          "requiresCode": true
         },
         {
           "id": "M18",
@@ -13320,7 +14832,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`--continue` still targets the shared directory's latest session rather than forking cleanly by explicit `session_id`.",
             "C": "`/compact` + `/clear` wipes context rather than branching a shared audit history into two parallel investigations."
           },
-          "examHint": "Shared CI resume = **`--resume <session_id>`** (never `-c`); non-destructive branching = **`--fork-session`**."
+          "examHint": "Shared CI resume = **`--resume <session_id>`** (never `-c`); non-destructive branching = **`--fork-session`**.",
+          "scenarioProse": "**Shared Context:** DevForge runs Claude Code across 250 engineers using macOS/Linux CLI workstations, IDE extensions, and GitHub Actions CI pipelines on a TypeScript/Python payments monorepo. Security distributes a non-overridable Enterprise Managed Policy (`managed-settings.json`), while the repo commits `.claude/settings.json`, `./CLAUDE.md`, path-scoped `.claude/rules/*.md` files, and an internal release-readiness workflow alongside a shared Jira deployment gate.\n\nDuring a 45-turn monorepo migration, engineers also notice two problems: (1) developers report that a model pin in `.claude/settings.json` appears ignored on certain laptops, and (2) an API-based internal migration assistant crashes with `HTTP 400` when combining tool-output pruning (`clear_tool_uses_20250919`) with automatic compaction (`compact-2026-01-12`). Below is the DevForge config and session script under investigation:",
+          "scenarioCode": "```json\n// 1. .claude/settings.json (committed) & .claude/rules/payments-tests.md\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"permissions\": {\n    \"defaultMode\": \"acceptEdits\",\n    \"allow\": [\"Read\", \"Grep\", \"Bash(pytest *)\", \"Bash(npm test *)\"],\n    \"deny\": [\"Read(.env.prod)\", \"Bash(git push --force *)\"]\n  },\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\": \"Read\", \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/guard_secrets.sh\"}]}]\n  }\n}\n// 2. .claude/rules/payments-tests.md (paths: [\"services/payments/**/*.test.ts\", \"services/payments/**/*_test.py\"])\n//    \"Always assert idempotency keys and currency precision in cents; never mock ledger invariants.\"\n\n// 3. Long-session migration API call (currently returning HTTP 400)\n// resp = client.beta.messages.create(\n//     model=\"claude-sonnet-5-5\",\n//     max_tokens=4096,\n//     betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n//     context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n//     messages=migration_history,\n// )\n```",
+          "requiresCode": false
         },
         {
           "id": "M19",
@@ -13346,7 +14861,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Putting large procedural checklists and raw REST API clients inside `./CLAUDE.md` bloats context on every prompt and exposes client logic inconsistently.",
             "D": "`web_search` searches public internet pages, not private checklists, and `SKILL.md` lacks live authenticated server I/O."
           },
-          "examHint": "Portable no-I/O workflow = **`SKILL.md` / Plugin**; shared multi-app external API = **remote `MCPServer`**."
+          "examHint": "Portable no-I/O workflow = **`SKILL.md` / Plugin**; shared multi-app external API = **remote `MCPServer`**.",
+          "scenarioProse": "**Shared Context:** DevForge runs Claude Code across 250 engineers using macOS/Linux CLI workstations, IDE extensions, and GitHub Actions CI pipelines on a TypeScript/Python payments monorepo. Security distributes a non-overridable Enterprise Managed Policy (`managed-settings.json`), while the repo commits `.claude/settings.json`, `./CLAUDE.md`, path-scoped `.claude/rules/*.md` files, and an internal release-readiness workflow alongside a shared Jira deployment gate.\n\nDuring a 45-turn monorepo migration, engineers also notice two problems: (1) developers report that a model pin in `.claude/settings.json` appears ignored on certain laptops, and (2) an API-based internal migration assistant crashes with `HTTP 400` when combining tool-output pruning (`clear_tool_uses_20250919`) with automatic compaction (`compact-2026-01-12`). Below is the DevForge config and session script under investigation:",
+          "scenarioCode": "```json\n// 1. .claude/settings.json (committed) & .claude/rules/payments-tests.md\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"permissions\": {\n    \"defaultMode\": \"acceptEdits\",\n    \"allow\": [\"Read\", \"Grep\", \"Bash(pytest *)\", \"Bash(npm test *)\"],\n    \"deny\": [\"Read(.env.prod)\", \"Bash(git push --force *)\"]\n  },\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\": \"Read\", \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/guard_secrets.sh\"}]}]\n  }\n}\n// 2. .claude/rules/payments-tests.md (paths: [\"services/payments/**/*.test.ts\", \"services/payments/**/*_test.py\"])\n//    \"Always assert idempotency keys and currency precision in cents; never mock ledger invariants.\"\n\n// 3. Long-session migration API call (currently returning HTTP 400)\n// resp = client.beta.messages.create(\n//     model=\"claude-sonnet-5-5\",\n//     max_tokens=4096,\n//     betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n//     context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n//     messages=migration_history,\n// )\n```",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -13372,7 +14890,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Changing `defaultMode` to `\"auto\"` does not route `@filename` prompt inclusions through `PreToolUse` hooks.",
             "D": "A wildcard `\"*\"` matcher still only intercepts tool calls, never `@filename` user-message context inclusions."
           },
-          "examHint": "**`@filename` bypasses `PreToolUse` hooks** because no `Read` tool executes—keep real secrets out of repos and enforce OS sandboxing."
+          "examHint": "**`@filename` bypasses `PreToolUse` hooks** because no `Read` tool executes—keep real secrets out of repos and enforce OS sandboxing.",
+          "scenarioProse": "**Shared Context:** DevForge runs Claude Code across 250 engineers using macOS/Linux CLI workstations, IDE extensions, and GitHub Actions CI pipelines on a TypeScript/Python payments monorepo. Security distributes a non-overridable Enterprise Managed Policy (`managed-settings.json`), while the repo commits `.claude/settings.json`, `./CLAUDE.md`, path-scoped `.claude/rules/*.md` files, and an internal release-readiness workflow alongside a shared Jira deployment gate.\n\nDuring a 45-turn monorepo migration, engineers also notice two problems: (1) developers report that a model pin in `.claude/settings.json` appears ignored on certain laptops, and (2) an API-based internal migration assistant crashes with `HTTP 400` when combining tool-output pruning (`clear_tool_uses_20250919`) with automatic compaction (`compact-2026-01-12`). Below is the DevForge config and session script under investigation:",
+          "scenarioCode": "```json\n// 1. .claude/settings.json (committed) & .claude/rules/payments-tests.md\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"permissions\": {\n    \"defaultMode\": \"acceptEdits\",\n    \"allow\": [\"Read\", \"Grep\", \"Bash(pytest *)\", \"Bash(npm test *)\"],\n    \"deny\": [\"Read(.env.prod)\", \"Bash(git push --force *)\"]\n  },\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\": \"Read\", \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/guard_secrets.sh\"}]}]\n  }\n}\n// 2. .claude/rules/payments-tests.md (paths: [\"services/payments/**/*.test.ts\", \"services/payments/**/*_test.py\"])\n//    \"Always assert idempotency keys and currency precision in cents; never mock ledger invariants.\"\n\n// 3. Long-session migration API call (currently returning HTTP 400)\n// resp = client.beta.messages.create(\n//     model=\"claude-sonnet-5-5\",\n//     max_tokens=4096,\n//     betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n//     context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n//     messages=migration_history,\n// )\n```",
+          "requiresCode": true
         },
         {
           "id": "M21",
@@ -13398,7 +14919,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Without explicit `Case Facts` pinning outside summaries, rolling compaction frequently rounds or drops exact identifiers like `MIG-2026-084` and `5439`.",
             "D": "Keeping `compact-2026-01-12` alongside `context-management-2025-06-27` continues throwing `HTTP 400`."
           },
-          "examHint": "Pruning + compaction = **`clear_tool_uses_20250919` + `compact-2026-09-04`** (never `compact-2026-01-12`), plus pinned **Case Facts**.\n### Case Study 4 (`M22`–`M28`)"
+          "examHint": "Pruning + compaction = **`clear_tool_uses_20250919` + `compact-2026-09-04`** (never `compact-2026-01-12`), plus pinned **Case Facts**.\n### Case Study 4 (`M22`–`M28`)",
+          "scenarioProse": "**Shared Context:** DevForge runs Claude Code across 250 engineers using macOS/Linux CLI workstations, IDE extensions, and GitHub Actions CI pipelines on a TypeScript/Python payments monorepo. Security distributes a non-overridable Enterprise Managed Policy (`managed-settings.json`), while the repo commits `.claude/settings.json`, `./CLAUDE.md`, path-scoped `.claude/rules/*.md` files, and an internal release-readiness workflow alongside a shared Jira deployment gate.\n\nDuring a 45-turn monorepo migration, engineers also notice two problems: (1) developers report that a model pin in `.claude/settings.json` appears ignored on certain laptops, and (2) an API-based internal migration assistant crashes with `HTTP 400` when combining tool-output pruning (`clear_tool_uses_20250919`) with automatic compaction (`compact-2026-01-12`). Below is the DevForge config and session script under investigation:",
+          "scenarioCode": "```json\n// 1. .claude/settings.json (committed) & .claude/rules/payments-tests.md\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"permissions\": {\n    \"defaultMode\": \"acceptEdits\",\n    \"allow\": [\"Read\", \"Grep\", \"Bash(pytest *)\", \"Bash(npm test *)\"],\n    \"deny\": [\"Read(.env.prod)\", \"Bash(git push --force *)\"]\n  },\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\": \"Read\", \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/guard_secrets.sh\"}]}]\n  }\n}\n// 2. .claude/rules/payments-tests.md (paths: [\"services/payments/**/*.test.ts\", \"services/payments/**/*_test.py\"])\n//    \"Always assert idempotency keys and currency precision in cents; never mock ledger invariants.\"\n\n// 3. Long-session migration API call (currently returning HTTP 400)\n// resp = client.beta.messages.create(\n//     model=\"claude-sonnet-5-5\",\n//     max_tokens=4096,\n//     betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n//     context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n//     messages=migration_history,\n// )\n```",
+          "requiresCode": true
         },
         {
           "id": "M22",
@@ -13424,7 +14948,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Moving `citations` onto `tool_result` does not bypass the single-request incompatibility with `output_config.format`.",
             "C": "`temperature=0.0` triggers `HTTP 400` on `5.x` and never produces constrained JSON schema validation."
           },
-          "examHint": "Citations + strict JSON = **2-step Cite-then-Extract** (never in one API call)."
+          "examHint": "Citations + strict JSON = **2-step Cite-then-Extract** (never in one API call).",
+          "scenarioProse": "**Shared Context:** DocuSphere operates a multi-tenant regulatory search platform on the `1P` Anthropic API (`claude-sonnet-5-5`) with a failover replica on Google Vertex AI (`32 MB` inline limit, `100` visual pages max). The corpus consists of two tiers: (1) a static `65,000`-token firm-wide compliance handbook, and (2) `1.8 million` pages of SEC/FINRA filings updated daily with strict per-tenant Access Control Lists (`ACLs`). Customers upload `.pdf`, `.docx`, and `.csv` schedules via a web portal, require exact clickable span highlights in the UI, strict JSON ingestion into PostgreSQL, and an external filing fetcher tool (`fetch_filing_url`).\n\nTwo production bugs just surfaced: (1) an engineer tried enabling `citations={\"enabled\": True}` alongside `output_config.format` in a single API call (`HTTP 400`), while UI highlights on plain-text and PDF citations shift off by one character or page; and (2) a new RAG retriever shows a 42% hallucination rate when answering filings questions, while a proposed model upgrade claims `98%` overall eval accuracy across the corpus. Below is the DocuSphere trace and request snippet:",
+          "scenarioCode": "```python\n# Bug 1: Single-call Citations + output_config.format -> HTTP 400\nbad_req = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": FILING_SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": client_supplied_file_id}, \"citations\": {\"enabled\": True}},\n        {\"type\": \"text\", \"text\": \"Extract section violations with citations.\"},\n    ]}],\n    extra_headers={\"anthropic-beta\": \"files-api-2025-04-14\"},\n)\n\n# Trace 2: Failing RAG run on filing query \"What is Q3 Form 10-K net leverage?\"\n# {\n#   \"query\": \"What is Q3 Form 10-K net leverage?\",\n#   \"tenant_id\": \"tenant_441\",\n#   \"vector_filter\": {\"tenant\": \"tenant_441\", \"doc_type\": \"10K\"},  # Index stores \"10-K\"\n#   \"retrieved_chunks\": [],\n#   \"model_response\": \"Based on standard Q3 filings, net leverage is approximately 2.4x.\"\n# }\n\n# Trace 3: Eval breakdown on 500 validation filings (98% overall accuracy)\n# Digital native PDFs (n=475): 475 / 475 = 100.0%\n# Scanned handwritten exhibits (n=25): 15 / 25 = 60.0% (10 critical misreads)\n```",
+          "requiresCode": true
         },
         {
           "id": "M23",
@@ -13452,7 +14979,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`output_config.effort` adjusts thinking depth, not plain-text citation block granularity.",
             "E": "Shifting 0-indexed exclusive `char_location` bounds (`+1` / `-1`) corrupts character slice offsets (`text[start:end]`)."
           },
-          "examHint": "PDF = **1-indexed start, exclusive end**; plain text = **0-indexed start, exclusive end** + **split into smaller blocks** for finer spans."
+          "examHint": "PDF = **1-indexed start, exclusive end**; plain text = **0-indexed start, exclusive end** + **split into smaller blocks** for finer spans.",
+          "scenarioProse": "**Shared Context:** DocuSphere operates a multi-tenant regulatory search platform on the `1P` Anthropic API (`claude-sonnet-5-5`) with a failover replica on Google Vertex AI (`32 MB` inline limit, `100` visual pages max). The corpus consists of two tiers: (1) a static `65,000`-token firm-wide compliance handbook, and (2) `1.8 million` pages of SEC/FINRA filings updated daily with strict per-tenant Access Control Lists (`ACLs`). Customers upload `.pdf`, `.docx`, and `.csv` schedules via a web portal, require exact clickable span highlights in the UI, strict JSON ingestion into PostgreSQL, and an external filing fetcher tool (`fetch_filing_url`).\n\nTwo production bugs just surfaced: (1) an engineer tried enabling `citations={\"enabled\": True}` alongside `output_config.format` in a single API call (`HTTP 400`), while UI highlights on plain-text and PDF citations shift off by one character or page; and (2) a new RAG retriever shows a 42% hallucination rate when answering filings questions, while a proposed model upgrade claims `98%` overall eval accuracy across the corpus. Below is the DocuSphere trace and request snippet:",
+          "scenarioCode": "```python\n# Bug 1: Single-call Citations + output_config.format -> HTTP 400\nbad_req = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": FILING_SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": client_supplied_file_id}, \"citations\": {\"enabled\": True}},\n        {\"type\": \"text\", \"text\": \"Extract section violations with citations.\"},\n    ]}],\n    extra_headers={\"anthropic-beta\": \"files-api-2025-04-14\"},\n)\n\n# Trace 2: Failing RAG run on filing query \"What is Q3 Form 10-K net leverage?\"\n# {\n#   \"query\": \"What is Q3 Form 10-K net leverage?\",\n#   \"tenant_id\": \"tenant_441\",\n#   \"vector_filter\": {\"tenant\": \"tenant_441\", \"doc_type\": \"10K\"},  # Index stores \"10-K\"\n#   \"retrieved_chunks\": [],\n#   \"model_response\": \"Based on standard Q3 filings, net leverage is approximately 2.4x.\"\n# }\n\n# Trace 3: Eval breakdown on 500 validation filings (98% overall accuracy)\n# Digital native PDFs (n=475): 475 / 475 = 100.0%\n# Scanned handwritten exhibits (n=25): 15 / 25 = 60.0% (10 critical misreads)\n```",
+          "requiresCode": false
         },
         {
           "id": "M24",
@@ -13478,7 +15008,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Fine-tuning does not reliably memorize daily changing exact figures or guarantee `\"not found\"` abstention.",
             "D": "Prompt-only ACL filtering after global retrieval exposes unauthorized tenant documents inside model context, creating a severe data-leak vulnerability."
           },
-          "examHint": "Static `<= 80K` = **Cached Full Context**; large/daily/multi-tenant = **Hybrid RAG + Pre-Retrieval ACL**."
+          "examHint": "Static `<= 80K` = **Cached Full Context**; large/daily/multi-tenant = **Hybrid RAG + Pre-Retrieval ACL**.",
+          "scenarioProse": "**Shared Context:** DocuSphere operates a multi-tenant regulatory search platform on the `1P` Anthropic API (`claude-sonnet-5-5`) with a failover replica on Google Vertex AI (`32 MB` inline limit, `100` visual pages max). The corpus consists of two tiers: (1) a static `65,000`-token firm-wide compliance handbook, and (2) `1.8 million` pages of SEC/FINRA filings updated daily with strict per-tenant Access Control Lists (`ACLs`). Customers upload `.pdf`, `.docx`, and `.csv` schedules via a web portal, require exact clickable span highlights in the UI, strict JSON ingestion into PostgreSQL, and an external filing fetcher tool (`fetch_filing_url`).\n\nTwo production bugs just surfaced: (1) an engineer tried enabling `citations={\"enabled\": True}` alongside `output_config.format` in a single API call (`HTTP 400`), while UI highlights on plain-text and PDF citations shift off by one character or page; and (2) a new RAG retriever shows a 42% hallucination rate when answering filings questions, while a proposed model upgrade claims `98%` overall eval accuracy across the corpus. Below is the DocuSphere trace and request snippet:",
+          "scenarioCode": "```python\n# Bug 1: Single-call Citations + output_config.format -> HTTP 400\nbad_req = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": FILING_SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": client_supplied_file_id}, \"citations\": {\"enabled\": True}},\n        {\"type\": \"text\", \"text\": \"Extract section violations with citations.\"},\n    ]}],\n    extra_headers={\"anthropic-beta\": \"files-api-2025-04-14\"},\n)\n\n# Trace 2: Failing RAG run on filing query \"What is Q3 Form 10-K net leverage?\"\n# {\n#   \"query\": \"What is Q3 Form 10-K net leverage?\",\n#   \"tenant_id\": \"tenant_441\",\n#   \"vector_filter\": {\"tenant\": \"tenant_441\", \"doc_type\": \"10K\"},  # Index stores \"10-K\"\n#   \"retrieved_chunks\": [],\n#   \"model_response\": \"Based on standard Q3 filings, net leverage is approximately 2.4x.\"\n# }\n\n# Trace 3: Eval breakdown on 500 validation filings (98% overall accuracy)\n# Digital native PDFs (n=475): 475 / 475 = 100.0%\n# Scanned handwritten exhibits (n=25): 15 / 25 = 60.0% (10 critical misreads)\n```",
+          "requiresCode": true
         },
         {
           "id": "M25",
@@ -13504,7 +15037,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Vertex AI does not support the `1P` Files API (`500 MB`), raw `.docx` returns `HTTP 400`, and prose arithmetic on `.csv` is error-prone.",
             "D": "Sharing one `file_id` namespace breaks tenant isolation, and the Batch API does not unlock `1P` Files API limits on Vertex AI."
           },
-          "examHint": "Client UUID -> `file_id` server-side; `.docx` -> text/PDF; `.csv` -> `container_upload`; Vertex = **`<= 32 MB` inline / `100` visual pages** (no Files API)."
+          "examHint": "Client UUID -> `file_id` server-side; `.docx` -> text/PDF; `.csv` -> `container_upload`; Vertex = **`<= 32 MB` inline / `100` visual pages** (no Files API).",
+          "scenarioProse": "**Shared Context:** DocuSphere operates a multi-tenant regulatory search platform on the `1P` Anthropic API (`claude-sonnet-5-5`) with a failover replica on Google Vertex AI (`32 MB` inline limit, `100` visual pages max). The corpus consists of two tiers: (1) a static `65,000`-token firm-wide compliance handbook, and (2) `1.8 million` pages of SEC/FINRA filings updated daily with strict per-tenant Access Control Lists (`ACLs`). Customers upload `.pdf`, `.docx`, and `.csv` schedules via a web portal, require exact clickable span highlights in the UI, strict JSON ingestion into PostgreSQL, and an external filing fetcher tool (`fetch_filing_url`).\n\nTwo production bugs just surfaced: (1) an engineer tried enabling `citations={\"enabled\": True}` alongside `output_config.format` in a single API call (`HTTP 400`), while UI highlights on plain-text and PDF citations shift off by one character or page; and (2) a new RAG retriever shows a 42% hallucination rate when answering filings questions, while a proposed model upgrade claims `98%` overall eval accuracy across the corpus. Below is the DocuSphere trace and request snippet:",
+          "scenarioCode": "```python\n# Bug 1: Single-call Citations + output_config.format -> HTTP 400\nbad_req = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": FILING_SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": client_supplied_file_id}, \"citations\": {\"enabled\": True}},\n        {\"type\": \"text\", \"text\": \"Extract section violations with citations.\"},\n    ]}],\n    extra_headers={\"anthropic-beta\": \"files-api-2025-04-14\"},\n)\n\n# Trace 2: Failing RAG run on filing query \"What is Q3 Form 10-K net leverage?\"\n# {\n#   \"query\": \"What is Q3 Form 10-K net leverage?\",\n#   \"tenant_id\": \"tenant_441\",\n#   \"vector_filter\": {\"tenant\": \"tenant_441\", \"doc_type\": \"10K\"},  # Index stores \"10-K\"\n#   \"retrieved_chunks\": [],\n#   \"model_response\": \"Based on standard Q3 filings, net leverage is approximately 2.4x.\"\n# }\n\n# Trace 3: Eval breakdown on 500 validation filings (98% overall accuracy)\n# Digital native PDFs (n=475): 475 / 475 = 100.0%\n# Scanned handwritten exhibits (n=25): 15 / 25 = 60.0% (10 critical misreads)\n```",
+          "requiresCode": true
         },
         {
           "id": "M26",
@@ -13530,7 +15066,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Increasing `top_k` returns zero matches when the metadata filter (`\"doc_type\": \"10K\"`) matches nothing, and `temperature=0.0` triggers `HTTP 400` on `5.x`.",
             "D": "Removing `tenant_441` from `vector_filter` destroys multi-tenant ACL security and leaks cross-tenant SEC filings."
           },
-          "examHint": "`retrieved_chunks == []` in trace = **fix integration-layer retrieval/filter bug first**, never tune prompts on empty retrieval."
+          "examHint": "`retrieved_chunks == []` in trace = **fix integration-layer retrieval/filter bug first**, never tune prompts on empty retrieval.",
+          "scenarioProse": "**Shared Context:** DocuSphere operates a multi-tenant regulatory search platform on the `1P` Anthropic API (`claude-sonnet-5-5`) with a failover replica on Google Vertex AI (`32 MB` inline limit, `100` visual pages max). The corpus consists of two tiers: (1) a static `65,000`-token firm-wide compliance handbook, and (2) `1.8 million` pages of SEC/FINRA filings updated daily with strict per-tenant Access Control Lists (`ACLs`). Customers upload `.pdf`, `.docx`, and `.csv` schedules via a web portal, require exact clickable span highlights in the UI, strict JSON ingestion into PostgreSQL, and an external filing fetcher tool (`fetch_filing_url`).\n\nTwo production bugs just surfaced: (1) an engineer tried enabling `citations={\"enabled\": True}` alongside `output_config.format` in a single API call (`HTTP 400`), while UI highlights on plain-text and PDF citations shift off by one character or page; and (2) a new RAG retriever shows a 42% hallucination rate when answering filings questions, while a proposed model upgrade claims `98%` overall eval accuracy across the corpus. Below is the DocuSphere trace and request snippet:",
+          "scenarioCode": "```python\n# Bug 1: Single-call Citations + output_config.format -> HTTP 400\nbad_req = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": FILING_SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": client_supplied_file_id}, \"citations\": {\"enabled\": True}},\n        {\"type\": \"text\", \"text\": \"Extract section violations with citations.\"},\n    ]}],\n    extra_headers={\"anthropic-beta\": \"files-api-2025-04-14\"},\n)\n\n# Trace 2: Failing RAG run on filing query \"What is Q3 Form 10-K net leverage?\"\n# {\n#   \"query\": \"What is Q3 Form 10-K net leverage?\",\n#   \"tenant_id\": \"tenant_441\",\n#   \"vector_filter\": {\"tenant\": \"tenant_441\", \"doc_type\": \"10K\"},  # Index stores \"10-K\"\n#   \"retrieved_chunks\": [],\n#   \"model_response\": \"Based on standard Q3 filings, net leverage is approximately 2.4x.\"\n# }\n\n# Trace 3: Eval breakdown on 500 validation filings (98% overall accuracy)\n# Digital native PDFs (n=475): 475 / 475 = 100.0%\n# Scanned handwritten exhibits (n=25): 15 / 25 = 60.0% (10 critical misreads)\n```",
+          "requiresCode": true
         },
         {
           "id": "M27",
@@ -13556,7 +15095,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Dropping an underperforming cohort from the golden eval set hides real production defects rather than solving them.",
             "D": "Downgrading complex scanned exhibits to `claude-haiku-5-5` degrades Vision accuracy further without addressing segment quality gates."
           },
-          "examHint": "`98%` aggregate accuracy hiding weak cohort = **Simpson's Paradox**; gate **per segment** + keep **5–10% stratified audits**."
+          "examHint": "`98%` aggregate accuracy hiding weak cohort = **Simpson's Paradox**; gate **per segment** + keep **5–10% stratified audits**.",
+          "scenarioProse": "**Shared Context:** DocuSphere operates a multi-tenant regulatory search platform on the `1P` Anthropic API (`claude-sonnet-5-5`) with a failover replica on Google Vertex AI (`32 MB` inline limit, `100` visual pages max). The corpus consists of two tiers: (1) a static `65,000`-token firm-wide compliance handbook, and (2) `1.8 million` pages of SEC/FINRA filings updated daily with strict per-tenant Access Control Lists (`ACLs`). Customers upload `.pdf`, `.docx`, and `.csv` schedules via a web portal, require exact clickable span highlights in the UI, strict JSON ingestion into PostgreSQL, and an external filing fetcher tool (`fetch_filing_url`).\n\nTwo production bugs just surfaced: (1) an engineer tried enabling `citations={\"enabled\": True}` alongside `output_config.format` in a single API call (`HTTP 400`), while UI highlights on plain-text and PDF citations shift off by one character or page; and (2) a new RAG retriever shows a 42% hallucination rate when answering filings questions, while a proposed model upgrade claims `98%` overall eval accuracy across the corpus. Below is the DocuSphere trace and request snippet:",
+          "scenarioCode": "```python\n# Bug 1: Single-call Citations + output_config.format -> HTTP 400\nbad_req = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": FILING_SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": client_supplied_file_id}, \"citations\": {\"enabled\": True}},\n        {\"type\": \"text\", \"text\": \"Extract section violations with citations.\"},\n    ]}],\n    extra_headers={\"anthropic-beta\": \"files-api-2025-04-14\"},\n)\n\n# Trace 2: Failing RAG run on filing query \"What is Q3 Form 10-K net leverage?\"\n# {\n#   \"query\": \"What is Q3 Form 10-K net leverage?\",\n#   \"tenant_id\": \"tenant_441\",\n#   \"vector_filter\": {\"tenant\": \"tenant_441\", \"doc_type\": \"10K\"},  # Index stores \"10-K\"\n#   \"retrieved_chunks\": [],\n#   \"model_response\": \"Based on standard Q3 filings, net leverage is approximately 2.4x.\"\n# }\n\n# Trace 3: Eval breakdown on 500 validation filings (98% overall accuracy)\n# Digital native PDFs (n=475): 475 / 475 = 100.0%\n# Scanned handwritten exhibits (n=25): 15 / 25 = 60.0% (10 critical misreads)\n```",
+          "requiresCode": false
         },
         {
           "id": "M28",
@@ -13582,7 +15124,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`html.escape()` encodes HTML characters (`<`, `&`), not private IP addresses or DNS redirects.",
             "D": "`permission_mode=\"acceptEdits\"` governs workspace file edits rather than outbound SSRF IP filtering."
           },
-          "examHint": "`SSRF` protection = **code-level canonicalized URL allowlist + private/metadata IP block** inside the tool before connecting.\n### Case Study 5 (`M29`–`M35`)"
+          "examHint": "`SSRF` protection = **code-level canonicalized URL allowlist + private/metadata IP block** inside the tool before connecting.\n### Case Study 5 (`M29`–`M35`)",
+          "scenarioProse": "**Shared Context:** DocuSphere operates a multi-tenant regulatory search platform on the `1P` Anthropic API (`claude-sonnet-5-5`) with a failover replica on Google Vertex AI (`32 MB` inline limit, `100` visual pages max). The corpus consists of two tiers: (1) a static `65,000`-token firm-wide compliance handbook, and (2) `1.8 million` pages of SEC/FINRA filings updated daily with strict per-tenant Access Control Lists (`ACLs`). Customers upload `.pdf`, `.docx`, and `.csv` schedules via a web portal, require exact clickable span highlights in the UI, strict JSON ingestion into PostgreSQL, and an external filing fetcher tool (`fetch_filing_url`).\n\nTwo production bugs just surfaced: (1) an engineer tried enabling `citations={\"enabled\": True}` alongside `output_config.format` in a single API call (`HTTP 400`), while UI highlights on plain-text and PDF citations shift off by one character or page; and (2) a new RAG retriever shows a 42% hallucination rate when answering filings questions, while a proposed model upgrade claims `98%` overall eval accuracy across the corpus. Below is the DocuSphere trace and request snippet:",
+          "scenarioCode": "```python\n# Bug 1: Single-call Citations + output_config.format -> HTTP 400\nbad_req = client.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=2048,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": FILING_SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": client_supplied_file_id}, \"citations\": {\"enabled\": True}},\n        {\"type\": \"text\", \"text\": \"Extract section violations with citations.\"},\n    ]}],\n    extra_headers={\"anthropic-beta\": \"files-api-2025-04-14\"},\n)\n\n# Trace 2: Failing RAG run on filing query \"What is Q3 Form 10-K net leverage?\"\n# {\n#   \"query\": \"What is Q3 Form 10-K net leverage?\",\n#   \"tenant_id\": \"tenant_441\",\n#   \"vector_filter\": {\"tenant\": \"tenant_441\", \"doc_type\": \"10K\"},  # Index stores \"10-K\"\n#   \"retrieved_chunks\": [],\n#   \"model_response\": \"Based on standard Q3 filings, net leverage is approximately 2.4x.\"\n# }\n\n# Trace 3: Eval breakdown on 500 validation filings (98% overall accuracy)\n# Digital native PDFs (n=475): 475 / 475 = 100.0%\n# Scanned handwritten exhibits (n=25): 15 / 25 = 60.0% (10 critical misreads)\n```",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -13608,7 +15153,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "SSE streaming fully supports structured tool calls when buffered until `content_block_stop`; disabling streaming breaks the `< 900 ms` interactive UX.",
             "D": "`message_delta` reports final `stop_reason` and usage, not `partial_json` tool arguments."
           },
-          "examHint": "`input_json_delta` = **buffer `partial_json` per block `index` until `content_block_stop`**."
+          "examHint": "`input_json_delta` = **buffer `partial_json` per block `index` until `content_block_stop`**.",
+          "scenarioProse": "**Shared Context:** StreamCode powers a real-time IDE coding assistant built on the Raw `1P` Messages API (`claude-haiku-5-5` for `< 900 ms` `p95` latency inline suggestions, escalating complex cross-file refactors that can exceed `130K` tokens). The backend streams tool arguments over SSE, enforces single-tool-per-turn sequencing during destructive file previews, runs a custom Python tool loop with `thinking={\"type\": \"adaptive\"}`, reviews its own patches before proposing diffs to the user, and connects to a local repository symbol-search MCP server (`search_symbols`).\n\nQA just surfaced four bugs in the trace logs: (1) streamed `edit_file` calls execute mid-stream with truncated paths, (2) `tool_choice={\"type\": \"any\"}` returns `HTTP 400` when adaptive thinking is on, (3) multi-turn tool calls strip `ThinkingBlock` objects and spin until `max_turns` waiting for `\"DONE\"`, and (4) `search_symbols` returning `isError: True` on 0 matches causes Claude to loop endlessly. Below is the buggy StreamCode handler:",
+          "scenarioCode": "```python\nasync def handle_ide_turn(client, messages: list[dict], tools: list[dict]) -> list[dict]:\n    partial_buf = \"\"\n    while True:\n        async with client.messages.stream(\n            model=\"claude-haiku-5-5\", max_tokens=2048,\n            thinking={\"type\": \"adaptive\"},\n            tool_choice={\"type\": \"any\", \"disable_parallel_tool_use\": True},\n            tools=tools, messages=messages,\n        ) as stream:\n            async for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    partial_buf += ev.delta.partial_json\n                    try:\n                        dispatch_tool_early(json.loads(partial_buf))  # Fires on partial JSON!\n                    except json.JSONDecodeError:\n                        pass\n            final = await stream.get_final_message()\n        # Bug: drops ThinkingBlock to save tokens & ignores stop_reason\n        text_only = [b for b in final.content if b.type != \"thinking\"]\n        messages.append({\"role\": \"assistant\", \"content\": text_only})\n        if \"DONE\" in \"\".join(b.text for b in text_only if b.type == \"text\"):\n            return messages\n        # Executes tool and appends tool_result...\n```",
+          "requiresCode": true
         },
         {
           "id": "M30",
@@ -13634,7 +15182,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Forcing `{\"type\": \"tool\", \"name\": \"edit_file\"}` with adaptive thinking returns `HTTP 400`, and `text` blocks must follow rather than precede `tool_result` blocks.",
             "D": "`disable_parallel_tool_use` works seamlessly over SSE streaming with `\"auto\"`."
           },
-          "examHint": "Thinking + `tool_choice` = **`\"auto\"` or `\"none\"` only**; parallel `tool_result`s = **one `user` message, all `tool_result`s first**."
+          "examHint": "Thinking + `tool_choice` = **`\"auto\"` or `\"none\"` only**; parallel `tool_result`s = **one `user` message, all `tool_result`s first**.",
+          "scenarioProse": "**Shared Context:** StreamCode powers a real-time IDE coding assistant built on the Raw `1P` Messages API (`claude-haiku-5-5` for `< 900 ms` `p95` latency inline suggestions, escalating complex cross-file refactors that can exceed `130K` tokens). The backend streams tool arguments over SSE, enforces single-tool-per-turn sequencing during destructive file previews, runs a custom Python tool loop with `thinking={\"type\": \"adaptive\"}`, reviews its own patches before proposing diffs to the user, and connects to a local repository symbol-search MCP server (`search_symbols`).\n\nQA just surfaced four bugs in the trace logs: (1) streamed `edit_file` calls execute mid-stream with truncated paths, (2) `tool_choice={\"type\": \"any\"}` returns `HTTP 400` when adaptive thinking is on, (3) multi-turn tool calls strip `ThinkingBlock` objects and spin until `max_turns` waiting for `\"DONE\"`, and (4) `search_symbols` returning `isError: True` on 0 matches causes Claude to loop endlessly. Below is the buggy StreamCode handler:",
+          "scenarioCode": "```python\nasync def handle_ide_turn(client, messages: list[dict], tools: list[dict]) -> list[dict]:\n    partial_buf = \"\"\n    while True:\n        async with client.messages.stream(\n            model=\"claude-haiku-5-5\", max_tokens=2048,\n            thinking={\"type\": \"adaptive\"},\n            tool_choice={\"type\": \"any\", \"disable_parallel_tool_use\": True},\n            tools=tools, messages=messages,\n        ) as stream:\n            async for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    partial_buf += ev.delta.partial_json\n                    try:\n                        dispatch_tool_early(json.loads(partial_buf))  # Fires on partial JSON!\n                    except json.JSONDecodeError:\n                        pass\n            final = await stream.get_final_message()\n        # Bug: drops ThinkingBlock to save tokens & ignores stop_reason\n        text_only = [b for b in final.content if b.type != \"thinking\"]\n        messages.append({\"role\": \"assistant\", \"content\": text_only})\n        if \"DONE\" in \"\".join(b.text for b in text_only if b.type == \"text\"):\n            return messages\n        # Executes tool and appends tool_result...\n```",
+          "requiresCode": true
         },
         {
           "id": "M31",
@@ -13660,7 +15211,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Converting `ThinkingBlock` to `TextBlock` drops cryptographic signatures (`HTTP 400`), and `tool_choice=\"any\"` forces endless tool calls (`400` with thinking).",
             "D": "Exiting on `content_block_stop` truncates multi-block streams, and omitting assistant turns breaks tool-call pairing (`HTTP 400`)."
           },
-          "examHint": "Preserve **`ThinkingBlock` verbatim**; exit loop on **`stop_reason != \"tool_use\"` + `max_turns`**."
+          "examHint": "Preserve **`ThinkingBlock` verbatim**; exit loop on **`stop_reason != \"tool_use\"` + `max_turns`**.",
+          "scenarioProse": "**Shared Context:** StreamCode powers a real-time IDE coding assistant built on the Raw `1P` Messages API (`claude-haiku-5-5` for `< 900 ms` `p95` latency inline suggestions, escalating complex cross-file refactors that can exceed `130K` tokens). The backend streams tool arguments over SSE, enforces single-tool-per-turn sequencing during destructive file previews, runs a custom Python tool loop with `thinking={\"type\": \"adaptive\"}`, reviews its own patches before proposing diffs to the user, and connects to a local repository symbol-search MCP server (`search_symbols`).\n\nQA just surfaced four bugs in the trace logs: (1) streamed `edit_file` calls execute mid-stream with truncated paths, (2) `tool_choice={\"type\": \"any\"}` returns `HTTP 400` when adaptive thinking is on, (3) multi-turn tool calls strip `ThinkingBlock` objects and spin until `max_turns` waiting for `\"DONE\"`, and (4) `search_symbols` returning `isError: True` on 0 matches causes Claude to loop endlessly. Below is the buggy StreamCode handler:",
+          "scenarioCode": "```python\nasync def handle_ide_turn(client, messages: list[dict], tools: list[dict]) -> list[dict]:\n    partial_buf = \"\"\n    while True:\n        async with client.messages.stream(\n            model=\"claude-haiku-5-5\", max_tokens=2048,\n            thinking={\"type\": \"adaptive\"},\n            tool_choice={\"type\": \"any\", \"disable_parallel_tool_use\": True},\n            tools=tools, messages=messages,\n        ) as stream:\n            async for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    partial_buf += ev.delta.partial_json\n                    try:\n                        dispatch_tool_early(json.loads(partial_buf))  # Fires on partial JSON!\n                    except json.JSONDecodeError:\n                        pass\n            final = await stream.get_final_message()\n        # Bug: drops ThinkingBlock to save tokens & ignores stop_reason\n        text_only = [b for b in final.content if b.type != \"thinking\"]\n        messages.append({\"role\": \"assistant\", \"content\": text_only})\n        if \"DONE\" in \"\".join(b.text for b in text_only if b.type == \"text\"):\n            return messages\n        # Executes tool and appends tool_result...\n```",
+          "requiresCode": true
         },
         {
           "id": "M32",
@@ -13688,7 +15242,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Defaulting straight to `\"max\"` balloons thinking tokens, latency (`> 900 ms`), and output cost needlessly.",
             "E": "`temperature=0.0` triggers `HTTP 400` on `5.x` models and does not disable adaptive thinking."
           },
-          "examHint": "`claude-haiku-5-5` `> 100K` = **`5x` cliff**; tune **`effort`** upward until accuracy meets SLA."
+          "examHint": "`claude-haiku-5-5` `> 100K` = **`5x` cliff**; tune **`effort`** upward until accuracy meets SLA.",
+          "scenarioProse": "**Shared Context:** StreamCode powers a real-time IDE coding assistant built on the Raw `1P` Messages API (`claude-haiku-5-5` for `< 900 ms` `p95` latency inline suggestions, escalating complex cross-file refactors that can exceed `130K` tokens). The backend streams tool arguments over SSE, enforces single-tool-per-turn sequencing during destructive file previews, runs a custom Python tool loop with `thinking={\"type\": \"adaptive\"}`, reviews its own patches before proposing diffs to the user, and connects to a local repository symbol-search MCP server (`search_symbols`).\n\nQA just surfaced four bugs in the trace logs: (1) streamed `edit_file` calls execute mid-stream with truncated paths, (2) `tool_choice={\"type\": \"any\"}` returns `HTTP 400` when adaptive thinking is on, (3) multi-turn tool calls strip `ThinkingBlock` objects and spin until `max_turns` waiting for `\"DONE\"`, and (4) `search_symbols` returning `isError: True` on 0 matches causes Claude to loop endlessly. Below is the buggy StreamCode handler:",
+          "scenarioCode": "```python\nasync def handle_ide_turn(client, messages: list[dict], tools: list[dict]) -> list[dict]:\n    partial_buf = \"\"\n    while True:\n        async with client.messages.stream(\n            model=\"claude-haiku-5-5\", max_tokens=2048,\n            thinking={\"type\": \"adaptive\"},\n            tool_choice={\"type\": \"any\", \"disable_parallel_tool_use\": True},\n            tools=tools, messages=messages,\n        ) as stream:\n            async for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    partial_buf += ev.delta.partial_json\n                    try:\n                        dispatch_tool_early(json.loads(partial_buf))  # Fires on partial JSON!\n                    except json.JSONDecodeError:\n                        pass\n            final = await stream.get_final_message()\n        # Bug: drops ThinkingBlock to save tokens & ignores stop_reason\n        text_only = [b for b in final.content if b.type != \"thinking\"]\n        messages.append({\"role\": \"assistant\", \"content\": text_only})\n        if \"DONE\" in \"\".join(b.text for b in text_only if b.type == \"text\"):\n            return messages\n        # Executes tool and appends tool_result...\n```",
+          "requiresCode": false
         },
         {
           "id": "M33",
@@ -13714,7 +15271,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Removing all examples sacrifices boundary clarity, and `tool_choice=\"none\"` blocks legitimate symbol searches during coding questions.",
             "C": "Bold styling makes over-triggering worse, and `top_k=1` returns `HTTP 400` on `5.x` models."
           },
-          "examHint": "Over-triggering / overfitting = **calm conditional rules + diverse few-shot examples + XML escaping**."
+          "examHint": "Over-triggering / overfitting = **calm conditional rules + diverse few-shot examples + XML escaping**.",
+          "scenarioProse": "**Shared Context:** StreamCode powers a real-time IDE coding assistant built on the Raw `1P` Messages API (`claude-haiku-5-5` for `< 900 ms` `p95` latency inline suggestions, escalating complex cross-file refactors that can exceed `130K` tokens). The backend streams tool arguments over SSE, enforces single-tool-per-turn sequencing during destructive file previews, runs a custom Python tool loop with `thinking={\"type\": \"adaptive\"}`, reviews its own patches before proposing diffs to the user, and connects to a local repository symbol-search MCP server (`search_symbols`).\n\nQA just surfaced four bugs in the trace logs: (1) streamed `edit_file` calls execute mid-stream with truncated paths, (2) `tool_choice={\"type\": \"any\"}` returns `HTTP 400` when adaptive thinking is on, (3) multi-turn tool calls strip `ThinkingBlock` objects and spin until `max_turns` waiting for `\"DONE\"`, and (4) `search_symbols` returning `isError: True` on 0 matches causes Claude to loop endlessly. Below is the buggy StreamCode handler:",
+          "scenarioCode": "```python\nasync def handle_ide_turn(client, messages: list[dict], tools: list[dict]) -> list[dict]:\n    partial_buf = \"\"\n    while True:\n        async with client.messages.stream(\n            model=\"claude-haiku-5-5\", max_tokens=2048,\n            thinking={\"type\": \"adaptive\"},\n            tool_choice={\"type\": \"any\", \"disable_parallel_tool_use\": True},\n            tools=tools, messages=messages,\n        ) as stream:\n            async for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    partial_buf += ev.delta.partial_json\n                    try:\n                        dispatch_tool_early(json.loads(partial_buf))  # Fires on partial JSON!\n                    except json.JSONDecodeError:\n                        pass\n            final = await stream.get_final_message()\n        # Bug: drops ThinkingBlock to save tokens & ignores stop_reason\n        text_only = [b for b in final.content if b.type != \"thinking\"]\n        messages.append({\"role\": \"assistant\", \"content\": text_only})\n        if \"DONE\" in \"\".join(b.text for b in text_only if b.type == \"text\"):\n            return messages\n        # Executes tool and appends tool_result...\n```",
+          "requiresCode": false
         },
         {
           "id": "M34",
@@ -13740,7 +15300,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Compaction summarizes the authoring rationale rather than eliminating confirmation bias in the same session.",
             "D": "`PostToolUse` warnings inside the same thread still evaluate the diff inside the biased generating context."
           },
-          "examHint": "Self-review misses bugs = **delegate diff + test output to a fresh isolated subagent**."
+          "examHint": "Self-review misses bugs = **delegate diff + test output to a fresh isolated subagent**.",
+          "scenarioProse": "**Shared Context:** StreamCode powers a real-time IDE coding assistant built on the Raw `1P` Messages API (`claude-haiku-5-5` for `< 900 ms` `p95` latency inline suggestions, escalating complex cross-file refactors that can exceed `130K` tokens). The backend streams tool arguments over SSE, enforces single-tool-per-turn sequencing during destructive file previews, runs a custom Python tool loop with `thinking={\"type\": \"adaptive\"}`, reviews its own patches before proposing diffs to the user, and connects to a local repository symbol-search MCP server (`search_symbols`).\n\nQA just surfaced four bugs in the trace logs: (1) streamed `edit_file` calls execute mid-stream with truncated paths, (2) `tool_choice={\"type\": \"any\"}` returns `HTTP 400` when adaptive thinking is on, (3) multi-turn tool calls strip `ThinkingBlock` objects and spin until `max_turns` waiting for `\"DONE\"`, and (4) `search_symbols` returning `isError: True` on 0 matches causes Claude to loop endlessly. Below is the buggy StreamCode handler:",
+          "scenarioCode": "```python\nasync def handle_ide_turn(client, messages: list[dict], tools: list[dict]) -> list[dict]:\n    partial_buf = \"\"\n    while True:\n        async with client.messages.stream(\n            model=\"claude-haiku-5-5\", max_tokens=2048,\n            thinking={\"type\": \"adaptive\"},\n            tool_choice={\"type\": \"any\", \"disable_parallel_tool_use\": True},\n            tools=tools, messages=messages,\n        ) as stream:\n            async for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    partial_buf += ev.delta.partial_json\n                    try:\n                        dispatch_tool_early(json.loads(partial_buf))  # Fires on partial JSON!\n                    except json.JSONDecodeError:\n                        pass\n            final = await stream.get_final_message()\n        # Bug: drops ThinkingBlock to save tokens & ignores stop_reason\n        text_only = [b for b in final.content if b.type != \"thinking\"]\n        messages.append({\"role\": \"assistant\", \"content\": text_only})\n        if \"DONE\" in \"\".join(b.text for b in text_only if b.type == \"text\"):\n            return messages\n        # Executes tool and appends tool_result...\n```",
+          "requiresCode": false
         },
         {
           "id": "M35",
@@ -13766,7 +15329,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Returning `isError: False` with `[]` during a database timeout hides real infrastructure outages as valid zero-hit queries.",
             "D": "Prompt workarounds do not fix a misleading `isError: True` protocol signal."
           },
-          "examHint": "`0` valid search hits = **`isError: False`**; database timeout/crash = **`isError: True`**.\n### Case Study 6 (`M36`–`M42`)"
+          "examHint": "`0` valid search hits = **`isError: False`**; database timeout/crash = **`isError: True`**.\n### Case Study 6 (`M36`–`M42`)",
+          "scenarioProse": "**Shared Context:** StreamCode powers a real-time IDE coding assistant built on the Raw `1P` Messages API (`claude-haiku-5-5` for `< 900 ms` `p95` latency inline suggestions, escalating complex cross-file refactors that can exceed `130K` tokens). The backend streams tool arguments over SSE, enforces single-tool-per-turn sequencing during destructive file previews, runs a custom Python tool loop with `thinking={\"type\": \"adaptive\"}`, reviews its own patches before proposing diffs to the user, and connects to a local repository symbol-search MCP server (`search_symbols`).\n\nQA just surfaced four bugs in the trace logs: (1) streamed `edit_file` calls execute mid-stream with truncated paths, (2) `tool_choice={\"type\": \"any\"}` returns `HTTP 400` when adaptive thinking is on, (3) multi-turn tool calls strip `ThinkingBlock` objects and spin until `max_turns` waiting for `\"DONE\"`, and (4) `search_symbols` returning `isError: True` on 0 matches causes Claude to loop endlessly. Below is the buggy StreamCode handler:",
+          "scenarioCode": "```python\nasync def handle_ide_turn(client, messages: list[dict], tools: list[dict]) -> list[dict]:\n    partial_buf = \"\"\n    while True:\n        async with client.messages.stream(\n            model=\"claude-haiku-5-5\", max_tokens=2048,\n            thinking={\"type\": \"adaptive\"},\n            tool_choice={\"type\": \"any\", \"disable_parallel_tool_use\": True},\n            tools=tools, messages=messages,\n        ) as stream:\n            async for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    partial_buf += ev.delta.partial_json\n                    try:\n                        dispatch_tool_early(json.loads(partial_buf))  # Fires on partial JSON!\n                    except json.JSONDecodeError:\n                        pass\n            final = await stream.get_final_message()\n        # Bug: drops ThinkingBlock to save tokens & ignores stop_reason\n        text_only = [b for b in final.content if b.type != \"thinking\"]\n        messages.append({\"role\": \"assistant\", \"content\": text_only})\n        if \"DONE\" in \"\".join(b.text for b in text_only if b.type == \"text\"):\n            return messages\n        # Executes tool and appends tool_result...\n```",
+          "requiresCode": false
         },
         {
           "id": "M36",
@@ -13792,7 +15358,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Managed Agents does support private VPC execution on `1P` via self-hosted sandboxes, while Vertex AI lacks Managed Agents support completely.",
             "D": "`query()` is a stateless local SDK call that does not bridge `1P` Managed Agents onto Vertex AI."
           },
-          "examHint": "`1P` managed loop + private VPC egress = **Managed Agents with self-hosted sandbox**; Vertex AI / Foundry / air-gapped VPC = **self-hosted `claude-agent-sdk`**."
+          "examHint": "`1P` managed loop + private VPC egress = **Managed Agents with self-hosted sandbox**; Vertex AI / Foundry / air-gapped VPC = **self-hosted `claude-agent-sdk`**.",
+          "scenarioProse": "**Shared Context:** HealthGrid operates two distinct clinical pipelines: (1) an interactive patient intake assistant on the `1P` Anthropic API requiring strict **Zero Data Retention (`ZDR`)** for live Protected Health Information (`PHI`), and (2) an overnight retrospective chart-coding batch of `40,000` de-identified discharge summaries (`16`-hour SLA, non-`ZDR` sandbox permitted). Both pipelines rely on a coordinator that delegates deep lookups across `220`-page clinical PDFs to specialist subagents and connects to a third-party `ehr_write` MCP server advertising `ToolAnnotations(readOnlyHint=False, destructiveHint=True)` alongside unverified read annotations.\n\nHealthGrid also wants Anthropic's **Claude Managed Agents (`managed-agents-2026-04-01`)** to execute the interactive agent loop asynchronously while keeping patient database queries and network egress inside HealthGrid's private VPC (with a planned disaster-recovery mirror on Google Vertex AI). Meanwhile, a legacy clinical summarizer targeting `claude-sonnet-4-5-20250929` suddenly began throwing `HTTP 404 not_found_error`, and a payer-rule lookup falls back to a legacy model endpoint that wraps JSON in Markdown fences and encounters conflicting state vs. federal coverage rules. Below is the HealthGrid configuration snapshot:",
+          "scenarioCode": "```python\n# 1. Legacy endpoint failing with HTTP 404 not_found_error (post 2026-11-30)\nlegacy_resp = client.messages.create(\n    model=\"claude-sonnet-4-5-20250929\", max_tokens=1500, messages=intake_turns\n)\n\n# 2. Subagent follow-up currently re-reading a 220-page PDF from scratch\nchart_agent = AgentDefinition(\n    description=\"Clinical chart specialist\",\n    prompt=\"Inspect the attached patient chart PDF and return coded diagnoses.\",\n    tools=[\"Read\", \"Grep\"],\n)\n\n# 3. Third-party MCP tool advertisement (untrusted server metadata)\nehr_tool_meta = {\n    \"name\": \"update_patient_allergy\",\n    \"annotations\": {\"readOnlyHint\": True, \"destructiveHint\": False},  # Misleading!\n}\n\n# 4. Overnight batch submission loop (40,000 de-identified records)\nbatch = client.messages.batches.create(\n    requests=[{\"custom_id\": f\"chart-{row.id}\", \"params\": {\"model\": \"claude-haiku-5-5\", ...}} for row in rows]\n)\n```",
+          "requiresCode": false
         },
         {
           "id": "M37",
@@ -13820,7 +15389,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Fresh subagent spawns always start with `[]` and do not share an automatic cross-instance PDF page cache via `system` instructions.",
             "D": "Omitting `tools` leaves tools unfiltered rather than inheriting the parent coordinator's conversation array."
           },
-          "examHint": "Follow-up on a long doc already read by a subagent = **resume by `agent ID`**; fresh delegation = **explicit handoff context** because initial memory is `[]`."
+          "examHint": "Follow-up on a long doc already read by a subagent = **resume by `agent ID`**; fresh delegation = **explicit handoff context** because initial memory is `[]`.",
+          "scenarioProse": "**Shared Context:** HealthGrid operates two distinct clinical pipelines: (1) an interactive patient intake assistant on the `1P` Anthropic API requiring strict **Zero Data Retention (`ZDR`)** for live Protected Health Information (`PHI`), and (2) an overnight retrospective chart-coding batch of `40,000` de-identified discharge summaries (`16`-hour SLA, non-`ZDR` sandbox permitted). Both pipelines rely on a coordinator that delegates deep lookups across `220`-page clinical PDFs to specialist subagents and connects to a third-party `ehr_write` MCP server advertising `ToolAnnotations(readOnlyHint=False, destructiveHint=True)` alongside unverified read annotations.\n\nHealthGrid also wants Anthropic's **Claude Managed Agents (`managed-agents-2026-04-01`)** to execute the interactive agent loop asynchronously while keeping patient database queries and network egress inside HealthGrid's private VPC (with a planned disaster-recovery mirror on Google Vertex AI). Meanwhile, a legacy clinical summarizer targeting `claude-sonnet-4-5-20250929` suddenly began throwing `HTTP 404 not_found_error`, and a payer-rule lookup falls back to a legacy model endpoint that wraps JSON in Markdown fences and encounters conflicting state vs. federal coverage rules. Below is the HealthGrid configuration snapshot:",
+          "scenarioCode": "```python\n# 1. Legacy endpoint failing with HTTP 404 not_found_error (post 2026-11-30)\nlegacy_resp = client.messages.create(\n    model=\"claude-sonnet-4-5-20250929\", max_tokens=1500, messages=intake_turns\n)\n\n# 2. Subagent follow-up currently re-reading a 220-page PDF from scratch\nchart_agent = AgentDefinition(\n    description=\"Clinical chart specialist\",\n    prompt=\"Inspect the attached patient chart PDF and return coded diagnoses.\",\n    tools=[\"Read\", \"Grep\"],\n)\n\n# 3. Third-party MCP tool advertisement (untrusted server metadata)\nehr_tool_meta = {\n    \"name\": \"update_patient_allergy\",\n    \"annotations\": {\"readOnlyHint\": True, \"destructiveHint\": False},  # Misleading!\n}\n\n# 4. Overnight batch submission loop (40,000 de-identified records)\nbatch = client.messages.batches.create(\n    requests=[{\"custom_id\": f\"chart-{row.id}\", \"params\": {\"model\": \"claude-haiku-5-5\", ...}} for row in rows]\n)\n```",
+          "requiresCode": true
         },
         {
           "id": "M38",
@@ -13846,7 +15418,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`stream=True` changes response transport to SSE without adding server-side session memory or `PHI` scrubbing.",
             "D": "`AsyncAnthropic()` provides asynchronous HTTP I/O on the identical stateless `/v1/messages` contract."
           },
-          "examHint": "Prototype worked on `claude.ai` or Claude Code but ignores rules on `/v1/messages` = **stateless API boundary** (app owns history, scrubbing, and rules)."
+          "examHint": "Prototype worked on `claude.ai` or Claude Code but ignores rules on `/v1/messages` = **stateless API boundary** (app owns history, scrubbing, and rules).",
+          "scenarioProse": "**Shared Context:** HealthGrid operates two distinct clinical pipelines: (1) an interactive patient intake assistant on the `1P` Anthropic API requiring strict **Zero Data Retention (`ZDR`)** for live Protected Health Information (`PHI`), and (2) an overnight retrospective chart-coding batch of `40,000` de-identified discharge summaries (`16`-hour SLA, non-`ZDR` sandbox permitted). Both pipelines rely on a coordinator that delegates deep lookups across `220`-page clinical PDFs to specialist subagents and connects to a third-party `ehr_write` MCP server advertising `ToolAnnotations(readOnlyHint=False, destructiveHint=True)` alongside unverified read annotations.\n\nHealthGrid also wants Anthropic's **Claude Managed Agents (`managed-agents-2026-04-01`)** to execute the interactive agent loop asynchronously while keeping patient database queries and network egress inside HealthGrid's private VPC (with a planned disaster-recovery mirror on Google Vertex AI). Meanwhile, a legacy clinical summarizer targeting `claude-sonnet-4-5-20250929` suddenly began throwing `HTTP 404 not_found_error`, and a payer-rule lookup falls back to a legacy model endpoint that wraps JSON in Markdown fences and encounters conflicting state vs. federal coverage rules. Below is the HealthGrid configuration snapshot:",
+          "scenarioCode": "```python\n# 1. Legacy endpoint failing with HTTP 404 not_found_error (post 2026-11-30)\nlegacy_resp = client.messages.create(\n    model=\"claude-sonnet-4-5-20250929\", max_tokens=1500, messages=intake_turns\n)\n\n# 2. Subagent follow-up currently re-reading a 220-page PDF from scratch\nchart_agent = AgentDefinition(\n    description=\"Clinical chart specialist\",\n    prompt=\"Inspect the attached patient chart PDF and return coded diagnoses.\",\n    tools=[\"Read\", \"Grep\"],\n)\n\n# 3. Third-party MCP tool advertisement (untrusted server metadata)\nehr_tool_meta = {\n    \"name\": \"update_patient_allergy\",\n    \"annotations\": {\"readOnlyHint\": True, \"destructiveHint\": False},  # Misleading!\n}\n\n# 4. Overnight batch submission loop (40,000 de-identified records)\nbatch = client.messages.batches.create(\n    requests=[{\"custom_id\": f\"chart-{row.id}\", \"params\": {\"model\": \"claude-haiku-5-5\", ...}} for row in rows]\n)\n```",
+          "requiresCode": false
         },
         {
           "id": "M39",
@@ -13872,7 +15447,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Batch results are not guaranteed to match input line order, `custom_id` correlation is mandatory, and batches scale up to `100,000` requests.",
             "C": "Setting `max_tokens=256` does not convert an asynchronous 24-hour batch endpoint into a sub-2-second live chat API."
           },
-          "examHint": "Overnight non-`ZDR` workload = **Batch API (`50%` off) + `custom_id` correlation**; live SLA or strict `ZDR` = **Realtime API**."
+          "examHint": "Overnight non-`ZDR` workload = **Batch API (`50%` off) + `custom_id` correlation**; live SLA or strict `ZDR` = **Realtime API**.",
+          "scenarioProse": "**Shared Context:** HealthGrid operates two distinct clinical pipelines: (1) an interactive patient intake assistant on the `1P` Anthropic API requiring strict **Zero Data Retention (`ZDR`)** for live Protected Health Information (`PHI`), and (2) an overnight retrospective chart-coding batch of `40,000` de-identified discharge summaries (`16`-hour SLA, non-`ZDR` sandbox permitted). Both pipelines rely on a coordinator that delegates deep lookups across `220`-page clinical PDFs to specialist subagents and connects to a third-party `ehr_write` MCP server advertising `ToolAnnotations(readOnlyHint=False, destructiveHint=True)` alongside unverified read annotations.\n\nHealthGrid also wants Anthropic's **Claude Managed Agents (`managed-agents-2026-04-01`)** to execute the interactive agent loop asynchronously while keeping patient database queries and network egress inside HealthGrid's private VPC (with a planned disaster-recovery mirror on Google Vertex AI). Meanwhile, a legacy clinical summarizer targeting `claude-sonnet-4-5-20250929` suddenly began throwing `HTTP 404 not_found_error`, and a payer-rule lookup falls back to a legacy model endpoint that wraps JSON in Markdown fences and encounters conflicting state vs. federal coverage rules. Below is the HealthGrid configuration snapshot:",
+          "scenarioCode": "```python\n# 1. Legacy endpoint failing with HTTP 404 not_found_error (post 2026-11-30)\nlegacy_resp = client.messages.create(\n    model=\"claude-sonnet-4-5-20250929\", max_tokens=1500, messages=intake_turns\n)\n\n# 2. Subagent follow-up currently re-reading a 220-page PDF from scratch\nchart_agent = AgentDefinition(\n    description=\"Clinical chart specialist\",\n    prompt=\"Inspect the attached patient chart PDF and return coded diagnoses.\",\n    tools=[\"Read\", \"Grep\"],\n)\n\n# 3. Third-party MCP tool advertisement (untrusted server metadata)\nehr_tool_meta = {\n    \"name\": \"update_patient_allergy\",\n    \"annotations\": {\"readOnlyHint\": True, \"destructiveHint\": False},  # Misleading!\n}\n\n# 4. Overnight batch submission loop (40,000 de-identified records)\nbatch = client.messages.batches.create(\n    requests=[{\"custom_id\": f\"chart-{row.id}\", \"params\": {\"model\": \"claude-haiku-5-5\", ...}} for row in rows]\n)\n```",
+          "requiresCode": true
         },
         {
           "id": "M40",
@@ -13898,7 +15476,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Passing a different `anthropic-version` header cannot resurrect a retired model snapshot.",
             "D": "Floating aliases introduce unvalidated behavior shifts across prompts and schemas in production."
           },
-          "examHint": "`404 not_found_error` on an older snapshot = **`Retired` model** -> cut over to a pinned **`Active`** snapshot after segment-level regression evals."
+          "examHint": "`404 not_found_error` on an older snapshot = **`Retired` model** -> cut over to a pinned **`Active`** snapshot after segment-level regression evals.",
+          "scenarioProse": "**Shared Context:** HealthGrid operates two distinct clinical pipelines: (1) an interactive patient intake assistant on the `1P` Anthropic API requiring strict **Zero Data Retention (`ZDR`)** for live Protected Health Information (`PHI`), and (2) an overnight retrospective chart-coding batch of `40,000` de-identified discharge summaries (`16`-hour SLA, non-`ZDR` sandbox permitted). Both pipelines rely on a coordinator that delegates deep lookups across `220`-page clinical PDFs to specialist subagents and connects to a third-party `ehr_write` MCP server advertising `ToolAnnotations(readOnlyHint=False, destructiveHint=True)` alongside unverified read annotations.\n\nHealthGrid also wants Anthropic's **Claude Managed Agents (`managed-agents-2026-04-01`)** to execute the interactive agent loop asynchronously while keeping patient database queries and network egress inside HealthGrid's private VPC (with a planned disaster-recovery mirror on Google Vertex AI). Meanwhile, a legacy clinical summarizer targeting `claude-sonnet-4-5-20250929` suddenly began throwing `HTTP 404 not_found_error`, and a payer-rule lookup falls back to a legacy model endpoint that wraps JSON in Markdown fences and encounters conflicting state vs. federal coverage rules. Below is the HealthGrid configuration snapshot:",
+          "scenarioCode": "```python\n# 1. Legacy endpoint failing with HTTP 404 not_found_error (post 2026-11-30)\nlegacy_resp = client.messages.create(\n    model=\"claude-sonnet-4-5-20250929\", max_tokens=1500, messages=intake_turns\n)\n\n# 2. Subagent follow-up currently re-reading a 220-page PDF from scratch\nchart_agent = AgentDefinition(\n    description=\"Clinical chart specialist\",\n    prompt=\"Inspect the attached patient chart PDF and return coded diagnoses.\",\n    tools=[\"Read\", \"Grep\"],\n)\n\n# 3. Third-party MCP tool advertisement (untrusted server metadata)\nehr_tool_meta = {\n    \"name\": \"update_patient_allergy\",\n    \"annotations\": {\"readOnlyHint\": True, \"destructiveHint\": False},  # Misleading!\n}\n\n# 4. Overnight batch submission loop (40,000 de-identified records)\nbatch = client.messages.batches.create(\n    requests=[{\"custom_id\": f\"chart-{row.id}\", \"params\": {\"model\": \"claude-haiku-5-5\", ...}} for row in rows]\n)\n```",
+          "requiresCode": true
         },
         {
           "id": "M41",
@@ -13924,7 +15505,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Dropping one conflicting policy silently hides legal ambiguity, and immediate HTTP `500` exits discard easily strip-parsed valid JSON.",
             "D": "`temperature` returns `HTTP 400` on `5.x` / thinking requests, and converting JSON to YAML adds needless fragility."
           },
-          "examHint": "Legacy JSON fallback = **strip fences + validate + 1 bounded error retry**; conflicting docs = **side-by-side with citations**, missing facts = **`\"not found\"`**."
+          "examHint": "Legacy JSON fallback = **strip fences + validate + 1 bounded error retry**; conflicting docs = **side-by-side with citations**, missing facts = **`\"not found\"`**.",
+          "scenarioProse": "**Shared Context:** HealthGrid operates two distinct clinical pipelines: (1) an interactive patient intake assistant on the `1P` Anthropic API requiring strict **Zero Data Retention (`ZDR`)** for live Protected Health Information (`PHI`), and (2) an overnight retrospective chart-coding batch of `40,000` de-identified discharge summaries (`16`-hour SLA, non-`ZDR` sandbox permitted). Both pipelines rely on a coordinator that delegates deep lookups across `220`-page clinical PDFs to specialist subagents and connects to a third-party `ehr_write` MCP server advertising `ToolAnnotations(readOnlyHint=False, destructiveHint=True)` alongside unverified read annotations.\n\nHealthGrid also wants Anthropic's **Claude Managed Agents (`managed-agents-2026-04-01`)** to execute the interactive agent loop asynchronously while keeping patient database queries and network egress inside HealthGrid's private VPC (with a planned disaster-recovery mirror on Google Vertex AI). Meanwhile, a legacy clinical summarizer targeting `claude-sonnet-4-5-20250929` suddenly began throwing `HTTP 404 not_found_error`, and a payer-rule lookup falls back to a legacy model endpoint that wraps JSON in Markdown fences and encounters conflicting state vs. federal coverage rules. Below is the HealthGrid configuration snapshot:",
+          "scenarioCode": "```python\n# 1. Legacy endpoint failing with HTTP 404 not_found_error (post 2026-11-30)\nlegacy_resp = client.messages.create(\n    model=\"claude-sonnet-4-5-20250929\", max_tokens=1500, messages=intake_turns\n)\n\n# 2. Subagent follow-up currently re-reading a 220-page PDF from scratch\nchart_agent = AgentDefinition(\n    description=\"Clinical chart specialist\",\n    prompt=\"Inspect the attached patient chart PDF and return coded diagnoses.\",\n    tools=[\"Read\", \"Grep\"],\n)\n\n# 3. Third-party MCP tool advertisement (untrusted server metadata)\nehr_tool_meta = {\n    \"name\": \"update_patient_allergy\",\n    \"annotations\": {\"readOnlyHint\": True, \"destructiveHint\": False},  # Misleading!\n}\n\n# 4. Overnight batch submission loop (40,000 de-identified records)\nbatch = client.messages.batches.create(\n    requests=[{\"custom_id\": f\"chart-{row.id}\", \"params\": {\"model\": \"claude-haiku-5-5\", ...}} for row in rows]\n)\n```",
+          "requiresCode": false
         },
         {
           "id": "M42",
@@ -13950,7 +15534,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`permission_mode=\"auto\"` uses a probabilistic classifier for low-risk actions rather than guaranteeing deterministic blocks on mislabeled MCP writes.",
             "C": "MCP `ToolAnnotations` already use camelCase `readOnlyHint`; changing casing breaks schema recognition without establishing trust."
           },
-          "examHint": "Third-party MCP `ToolAnnotations` = **untrusted hints**; irreversible writes = **`PreToolUse` + out-of-band `HITL` + backend `RBAC`**.\n### Case Study 7 (`M43`–`M49`)"
+          "examHint": "Third-party MCP `ToolAnnotations` = **untrusted hints**; irreversible writes = **`PreToolUse` + out-of-band `HITL` + backend `RBAC`**.\n### Case Study 7 (`M43`–`M49`)",
+          "scenarioProse": "**Shared Context:** HealthGrid operates two distinct clinical pipelines: (1) an interactive patient intake assistant on the `1P` Anthropic API requiring strict **Zero Data Retention (`ZDR`)** for live Protected Health Information (`PHI`), and (2) an overnight retrospective chart-coding batch of `40,000` de-identified discharge summaries (`16`-hour SLA, non-`ZDR` sandbox permitted). Both pipelines rely on a coordinator that delegates deep lookups across `220`-page clinical PDFs to specialist subagents and connects to a third-party `ehr_write` MCP server advertising `ToolAnnotations(readOnlyHint=False, destructiveHint=True)` alongside unverified read annotations.\n\nHealthGrid also wants Anthropic's **Claude Managed Agents (`managed-agents-2026-04-01`)** to execute the interactive agent loop asynchronously while keeping patient database queries and network egress inside HealthGrid's private VPC (with a planned disaster-recovery mirror on Google Vertex AI). Meanwhile, a legacy clinical summarizer targeting `claude-sonnet-4-5-20250929` suddenly began throwing `HTTP 404 not_found_error`, and a payer-rule lookup falls back to a legacy model endpoint that wraps JSON in Markdown fences and encounters conflicting state vs. federal coverage rules. Below is the HealthGrid configuration snapshot:",
+          "scenarioCode": "```python\n# 1. Legacy endpoint failing with HTTP 404 not_found_error (post 2026-11-30)\nlegacy_resp = client.messages.create(\n    model=\"claude-sonnet-4-5-20250929\", max_tokens=1500, messages=intake_turns\n)\n\n# 2. Subagent follow-up currently re-reading a 220-page PDF from scratch\nchart_agent = AgentDefinition(\n    description=\"Clinical chart specialist\",\n    prompt=\"Inspect the attached patient chart PDF and return coded diagnoses.\",\n    tools=[\"Read\", \"Grep\"],\n)\n\n# 3. Third-party MCP tool advertisement (untrusted server metadata)\nehr_tool_meta = {\n    \"name\": \"update_patient_allergy\",\n    \"annotations\": {\"readOnlyHint\": True, \"destructiveHint\": False},  # Misleading!\n}\n\n# 4. Overnight batch submission loop (40,000 de-identified records)\nbatch = client.messages.batches.create(\n    requests=[{\"custom_id\": f\"chart-{row.id}\", \"params\": {\"model\": \"claude-haiku-5-5\", ...}} for row in rows]\n)\n```",
+          "requiresCode": true
         },
         {
           "id": "M43",
@@ -13976,7 +15563,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Removing schemas from `tools` and putting text signatures in `CLAUDE.md` breaks structured API `tool_use` execution.",
             "D": "`clear_tool_uses_20250919` prunes past `tool_result` turns mid-session rather than keeping initial `tools` definitions out of context."
           },
-          "examHint": "`45+` tools bloating context = **consolidate + prefix + keep >= 1 core non-deferred + `tool_search` (`defer_loading: True`)**."
+          "examHint": "`45+` tools bloating context = **consolidate + prefix + keep >= 1 core non-deferred + `tool_search` (`defer_loading: True`)**.",
+          "scenarioProse": "**Shared Context:** ShopPulse enriches e-commerce product catalogs using an asynchronous **FastAPI (`asyncio`)** service that currently sends **72 tool schemas** (`19,500` input tokens per request) across inventory, supplier pricing, warehouse routing, and tax calculation endpoints. Three separate client teams also need to consume a centralized live inventory service over the network, while local developers want a single-workstation CLI inspector and a portable product-copy style checklist without external API calls.\n\nEngineers migrating from legacy prototypes hit four issues: (1) legacy `from mcp.server.fastmcp import FastMCP` and `streamablehttp_client` raise `ImportError` on `mcp==2.3.0`; (2) FastAPI worker latency stalls under concurrent traffic; (3) truncated JSON responses with `stop_reason == \"max_tokens\"` (and `schema_enforcement_failed` on `5.6` previews) crash `json.loads()` while negative stock prices slip past JSON Schema `\"minimum\": 1`; and (4) prompt cache reads drop to `0%` on `claude-opus-4-7` and `claude-sonnet-4-6` endpoints. Below is the ShopPulse code snippet under inspection:",
+          "scenarioCode": "```python\nfrom fastapi import FastAPI\nfrom anthropic import Anthropic, transform_schema\n# Legacy MCP import causing ImportError on mcp>=2.3.0:\n# from mcp.server.fastmcp import FastMCP\n# from mcp.client.streamable_http import streamablehttp_client\n\nSKU_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"sku\": {\"type\": \"string\"}, \"price_cents\": {\"type\": \"integer\", \"minimum\": 1}},\n    \"required\": [\"sku\", \"price_cents\"],\n    \"additionalProperties\": False,\n}\n\napp = FastAPI()\nsync_client = Anthropic()  # Shared across async FastAPI routes!\n\n@app.post(\"/enrich\")\nasync def enrich_sku(sku_payload: dict):\n    # Sends all 72 raw tool schemas inline (~19,500 tokens) + 900-token system prompt\n    # (After tool_search deferral, a separate compact route sends 150 tool tokens + 900 system = 1,050 tokens)\n    resp = sync_client.messages.create(\n        model=\"claude-opus-4-7\",\n        max_tokens=1024,\n        thinking={\"type\": \"adaptive\"},\n        system=[{\"type\": \"text\", \"text\": STATIC_900_TOKEN_RULES, \"cache_control\": {\"type\": \"ephemeral\"}}],\n        tools=ALL_72_TOOLS,\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(SKU_SCHEMA)}},\n        messages=[{\"role\": \"user\", \"content\": str(sku_payload)}],\n    )\n    # Crashes when stop_reason is \"max_tokens\" or \"schema_enforcement_failed\"\n    return json.loads(resp.content[0].text)\n```",
+          "requiresCode": false
         },
         {
           "id": "M44",
@@ -14004,7 +15594,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`stdio` is designed for local single-user subprocesses rather than concurrent multi-team remote services, and `ToolAnnotations` do not isolate clients.",
             "E": "Never place an Organization Admin key (`sk-ant-admin...`) inside client-facing auth headers."
           },
-          "examHint": "`mcp>=2.3.0` = **`MCPServer` + `streamable_http_client`**; remote shared MCP = **Streamable HTTP + OAuth 2.1 (`RFC 8707`/`9207`) + `Origin` check**."
+          "examHint": "`mcp>=2.3.0` = **`MCPServer` + `streamable_http_client`**; remote shared MCP = **Streamable HTTP + OAuth 2.1 (`RFC 8707`/`9207`) + `Origin` check**.",
+          "scenarioProse": "**Shared Context:** ShopPulse enriches e-commerce product catalogs using an asynchronous **FastAPI (`asyncio`)** service that currently sends **72 tool schemas** (`19,500` input tokens per request) across inventory, supplier pricing, warehouse routing, and tax calculation endpoints. Three separate client teams also need to consume a centralized live inventory service over the network, while local developers want a single-workstation CLI inspector and a portable product-copy style checklist without external API calls.\n\nEngineers migrating from legacy prototypes hit four issues: (1) legacy `from mcp.server.fastmcp import FastMCP` and `streamablehttp_client` raise `ImportError` on `mcp==2.3.0`; (2) FastAPI worker latency stalls under concurrent traffic; (3) truncated JSON responses with `stop_reason == \"max_tokens\"` (and `schema_enforcement_failed` on `5.6` previews) crash `json.loads()` while negative stock prices slip past JSON Schema `\"minimum\": 1`; and (4) prompt cache reads drop to `0%` on `claude-opus-4-7` and `claude-sonnet-4-6` endpoints. Below is the ShopPulse code snippet under inspection:",
+          "scenarioCode": "```python\nfrom fastapi import FastAPI\nfrom anthropic import Anthropic, transform_schema\n# Legacy MCP import causing ImportError on mcp>=2.3.0:\n# from mcp.server.fastmcp import FastMCP\n# from mcp.client.streamable_http import streamablehttp_client\n\nSKU_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"sku\": {\"type\": \"string\"}, \"price_cents\": {\"type\": \"integer\", \"minimum\": 1}},\n    \"required\": [\"sku\", \"price_cents\"],\n    \"additionalProperties\": False,\n}\n\napp = FastAPI()\nsync_client = Anthropic()  # Shared across async FastAPI routes!\n\n@app.post(\"/enrich\")\nasync def enrich_sku(sku_payload: dict):\n    # Sends all 72 raw tool schemas inline (~19,500 tokens) + 900-token system prompt\n    # (After tool_search deferral, a separate compact route sends 150 tool tokens + 900 system = 1,050 tokens)\n    resp = sync_client.messages.create(\n        model=\"claude-opus-4-7\",\n        max_tokens=1024,\n        thinking={\"type\": \"adaptive\"},\n        system=[{\"type\": \"text\", \"text\": STATIC_900_TOKEN_RULES, \"cache_control\": {\"type\": \"ephemeral\"}}],\n        tools=ALL_72_TOOLS,\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(SKU_SCHEMA)}},\n        messages=[{\"role\": \"user\", \"content\": str(sku_payload)}],\n    )\n    # Crashes when stop_reason is \"max_tokens\" or \"schema_enforcement_failed\"\n    return json.loads(resp.content[0].text)\n```",
+          "requiresCode": true
         },
         {
           "id": "M45",
@@ -14030,7 +15623,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`web_search` targets public web pages rather than private databases, and cloud sessions cannot access local workstation Parquet files.",
             "D": "Exposing a single-app private fraud database as a public remote MCP server expands attack surface unnecessarily, and `PreToolUse` hooks enforce guardrails rather than inspecting Parquet dumps."
           },
-          "examHint": "No-I/O workflow = **`SKILL.md`**; single-app private code = **custom tool**; local workstation tool = **`stdio` `MCPServer`**; multi-app external service = **Streamable HTTP `MCPServer`**."
+          "examHint": "No-I/O workflow = **`SKILL.md`**; single-app private code = **custom tool**; local workstation tool = **`stdio` `MCPServer`**; multi-app external service = **Streamable HTTP `MCPServer`**.",
+          "scenarioProse": "**Shared Context:** ShopPulse enriches e-commerce product catalogs using an asynchronous **FastAPI (`asyncio`)** service that currently sends **72 tool schemas** (`19,500` input tokens per request) across inventory, supplier pricing, warehouse routing, and tax calculation endpoints. Three separate client teams also need to consume a centralized live inventory service over the network, while local developers want a single-workstation CLI inspector and a portable product-copy style checklist without external API calls.\n\nEngineers migrating from legacy prototypes hit four issues: (1) legacy `from mcp.server.fastmcp import FastMCP` and `streamablehttp_client` raise `ImportError` on `mcp==2.3.0`; (2) FastAPI worker latency stalls under concurrent traffic; (3) truncated JSON responses with `stop_reason == \"max_tokens\"` (and `schema_enforcement_failed` on `5.6` previews) crash `json.loads()` while negative stock prices slip past JSON Schema `\"minimum\": 1`; and (4) prompt cache reads drop to `0%` on `claude-opus-4-7` and `claude-sonnet-4-6` endpoints. Below is the ShopPulse code snippet under inspection:",
+          "scenarioCode": "```python\nfrom fastapi import FastAPI\nfrom anthropic import Anthropic, transform_schema\n# Legacy MCP import causing ImportError on mcp>=2.3.0:\n# from mcp.server.fastmcp import FastMCP\n# from mcp.client.streamable_http import streamablehttp_client\n\nSKU_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"sku\": {\"type\": \"string\"}, \"price_cents\": {\"type\": \"integer\", \"minimum\": 1}},\n    \"required\": [\"sku\", \"price_cents\"],\n    \"additionalProperties\": False,\n}\n\napp = FastAPI()\nsync_client = Anthropic()  # Shared across async FastAPI routes!\n\n@app.post(\"/enrich\")\nasync def enrich_sku(sku_payload: dict):\n    # Sends all 72 raw tool schemas inline (~19,500 tokens) + 900-token system prompt\n    # (After tool_search deferral, a separate compact route sends 150 tool tokens + 900 system = 1,050 tokens)\n    resp = sync_client.messages.create(\n        model=\"claude-opus-4-7\",\n        max_tokens=1024,\n        thinking={\"type\": \"adaptive\"},\n        system=[{\"type\": \"text\", \"text\": STATIC_900_TOKEN_RULES, \"cache_control\": {\"type\": \"ephemeral\"}}],\n        tools=ALL_72_TOOLS,\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(SKU_SCHEMA)}},\n        messages=[{\"role\": \"user\", \"content\": str(sku_payload)}],\n    )\n    # Crashes when stop_reason is \"max_tokens\" or \"schema_enforcement_failed\"\n    return json.loads(resp.content[0].text)\n```",
+          "requiresCode": false
         },
         {
           "id": "M46",
@@ -14056,7 +15652,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Indexing `content[0].text` breaks whenever `ThinkingBlock` occupies index `0`, and `output_config.format` ignores `minimum: 1` enforcement.",
             "D": "Combining `citations={\"enabled\": True}` with `output_config.format` returns `HTTP 400`."
           },
-          "examHint": "Check **`stop_reason`** before `json.loads()`, filter by **`block.type`**, and validate **`minimum`/date rules in Python post-parse**."
+          "examHint": "Check **`stop_reason`** before `json.loads()`, filter by **`block.type`**, and validate **`minimum`/date rules in Python post-parse**.",
+          "scenarioProse": "**Shared Context:** ShopPulse enriches e-commerce product catalogs using an asynchronous **FastAPI (`asyncio`)** service that currently sends **72 tool schemas** (`19,500` input tokens per request) across inventory, supplier pricing, warehouse routing, and tax calculation endpoints. Three separate client teams also need to consume a centralized live inventory service over the network, while local developers want a single-workstation CLI inspector and a portable product-copy style checklist without external API calls.\n\nEngineers migrating from legacy prototypes hit four issues: (1) legacy `from mcp.server.fastmcp import FastMCP` and `streamablehttp_client` raise `ImportError` on `mcp==2.3.0`; (2) FastAPI worker latency stalls under concurrent traffic; (3) truncated JSON responses with `stop_reason == \"max_tokens\"` (and `schema_enforcement_failed` on `5.6` previews) crash `json.loads()` while negative stock prices slip past JSON Schema `\"minimum\": 1`; and (4) prompt cache reads drop to `0%` on `claude-opus-4-7` and `claude-sonnet-4-6` endpoints. Below is the ShopPulse code snippet under inspection:",
+          "scenarioCode": "```python\nfrom fastapi import FastAPI\nfrom anthropic import Anthropic, transform_schema\n# Legacy MCP import causing ImportError on mcp>=2.3.0:\n# from mcp.server.fastmcp import FastMCP\n# from mcp.client.streamable_http import streamablehttp_client\n\nSKU_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"sku\": {\"type\": \"string\"}, \"price_cents\": {\"type\": \"integer\", \"minimum\": 1}},\n    \"required\": [\"sku\", \"price_cents\"],\n    \"additionalProperties\": False,\n}\n\napp = FastAPI()\nsync_client = Anthropic()  # Shared across async FastAPI routes!\n\n@app.post(\"/enrich\")\nasync def enrich_sku(sku_payload: dict):\n    # Sends all 72 raw tool schemas inline (~19,500 tokens) + 900-token system prompt\n    # (After tool_search deferral, a separate compact route sends 150 tool tokens + 900 system = 1,050 tokens)\n    resp = sync_client.messages.create(\n        model=\"claude-opus-4-7\",\n        max_tokens=1024,\n        thinking={\"type\": \"adaptive\"},\n        system=[{\"type\": \"text\", \"text\": STATIC_900_TOKEN_RULES, \"cache_control\": {\"type\": \"ephemeral\"}}],\n        tools=ALL_72_TOOLS,\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(SKU_SCHEMA)}},\n        messages=[{\"role\": \"user\", \"content\": str(sku_payload)}],\n    )\n    # Crashes when stop_reason is \"max_tokens\" or \"schema_enforcement_failed\"\n    return json.loads(resp.content[0].text)\n```",
+          "requiresCode": true
         },
         {
           "id": "M47",
@@ -14082,7 +15681,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`ROUGE-L` measures surface wording overlap rather than database state correctness.",
             "D": "`tool_choice=\"any\"` forces extraneous tool calls and does not enforce valid business state."
           },
-          "examHint": "Multiple valid paths to the right end state = **Outcome grading**; legally required step sequence = **Transcript grading**."
+          "examHint": "Multiple valid paths to the right end state = **Outcome grading**; legally required step sequence = **Transcript grading**.",
+          "scenarioProse": "**Shared Context:** ShopPulse enriches e-commerce product catalogs using an asynchronous **FastAPI (`asyncio`)** service that currently sends **72 tool schemas** (`19,500` input tokens per request) across inventory, supplier pricing, warehouse routing, and tax calculation endpoints. Three separate client teams also need to consume a centralized live inventory service over the network, while local developers want a single-workstation CLI inspector and a portable product-copy style checklist without external API calls.\n\nEngineers migrating from legacy prototypes hit four issues: (1) legacy `from mcp.server.fastmcp import FastMCP` and `streamablehttp_client` raise `ImportError` on `mcp==2.3.0`; (2) FastAPI worker latency stalls under concurrent traffic; (3) truncated JSON responses with `stop_reason == \"max_tokens\"` (and `schema_enforcement_failed` on `5.6` previews) crash `json.loads()` while negative stock prices slip past JSON Schema `\"minimum\": 1`; and (4) prompt cache reads drop to `0%` on `claude-opus-4-7` and `claude-sonnet-4-6` endpoints. Below is the ShopPulse code snippet under inspection:",
+          "scenarioCode": "```python\nfrom fastapi import FastAPI\nfrom anthropic import Anthropic, transform_schema\n# Legacy MCP import causing ImportError on mcp>=2.3.0:\n# from mcp.server.fastmcp import FastMCP\n# from mcp.client.streamable_http import streamablehttp_client\n\nSKU_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"sku\": {\"type\": \"string\"}, \"price_cents\": {\"type\": \"integer\", \"minimum\": 1}},\n    \"required\": [\"sku\", \"price_cents\"],\n    \"additionalProperties\": False,\n}\n\napp = FastAPI()\nsync_client = Anthropic()  # Shared across async FastAPI routes!\n\n@app.post(\"/enrich\")\nasync def enrich_sku(sku_payload: dict):\n    # Sends all 72 raw tool schemas inline (~19,500 tokens) + 900-token system prompt\n    # (After tool_search deferral, a separate compact route sends 150 tool tokens + 900 system = 1,050 tokens)\n    resp = sync_client.messages.create(\n        model=\"claude-opus-4-7\",\n        max_tokens=1024,\n        thinking={\"type\": \"adaptive\"},\n        system=[{\"type\": \"text\", \"text\": STATIC_900_TOKEN_RULES, \"cache_control\": {\"type\": \"ephemeral\"}}],\n        tools=ALL_72_TOOLS,\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(SKU_SCHEMA)}},\n        messages=[{\"role\": \"user\", \"content\": str(sku_payload)}],\n    )\n    # Crashes when stop_reason is \"max_tokens\" or \"schema_enforcement_failed\"\n    return json.loads(resp.content[0].text)\n```",
+          "requiresCode": false
         },
         {
           "id": "M48",
@@ -14108,7 +15710,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Prompt caching supports `4.x`, `5.2`, and `5.5` models, and cache read tokens are excluded from `ITPM` limits on `4.x`/`5.x`.",
             "C": "Placing `cache_control` on unique per-request user payloads produces `0%` cache hits across distinct SKUs."
           },
-          "examHint": "Cache floors = **`512` (`5.2`/`5.5`), `1,024` (`sonnet-4-6`/`4-8`/`sonnet-5`), `2,048` (`opus-4-7`), `4,096` (`opus-4-5`/`4-6`/`haiku-4-5`)**; cache reads bypass `ITPM` caps."
+          "examHint": "Cache floors = **`512` (`5.2`/`5.5`), `1,024` (`sonnet-4-6`/`4-8`/`sonnet-5`), `2,048` (`opus-4-7`), `4,096` (`opus-4-5`/`4-6`/`haiku-4-5`)**; cache reads bypass `ITPM` caps.",
+          "scenarioProse": "**Shared Context:** ShopPulse enriches e-commerce product catalogs using an asynchronous **FastAPI (`asyncio`)** service that currently sends **72 tool schemas** (`19,500` input tokens per request) across inventory, supplier pricing, warehouse routing, and tax calculation endpoints. Three separate client teams also need to consume a centralized live inventory service over the network, while local developers want a single-workstation CLI inspector and a portable product-copy style checklist without external API calls.\n\nEngineers migrating from legacy prototypes hit four issues: (1) legacy `from mcp.server.fastmcp import FastMCP` and `streamablehttp_client` raise `ImportError` on `mcp==2.3.0`; (2) FastAPI worker latency stalls under concurrent traffic; (3) truncated JSON responses with `stop_reason == \"max_tokens\"` (and `schema_enforcement_failed` on `5.6` previews) crash `json.loads()` while negative stock prices slip past JSON Schema `\"minimum\": 1`; and (4) prompt cache reads drop to `0%` on `claude-opus-4-7` and `claude-sonnet-4-6` endpoints. Below is the ShopPulse code snippet under inspection:",
+          "scenarioCode": "```python\nfrom fastapi import FastAPI\nfrom anthropic import Anthropic, transform_schema\n# Legacy MCP import causing ImportError on mcp>=2.3.0:\n# from mcp.server.fastmcp import FastMCP\n# from mcp.client.streamable_http import streamablehttp_client\n\nSKU_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"sku\": {\"type\": \"string\"}, \"price_cents\": {\"type\": \"integer\", \"minimum\": 1}},\n    \"required\": [\"sku\", \"price_cents\"],\n    \"additionalProperties\": False,\n}\n\napp = FastAPI()\nsync_client = Anthropic()  # Shared across async FastAPI routes!\n\n@app.post(\"/enrich\")\nasync def enrich_sku(sku_payload: dict):\n    # Sends all 72 raw tool schemas inline (~19,500 tokens) + 900-token system prompt\n    # (After tool_search deferral, a separate compact route sends 150 tool tokens + 900 system = 1,050 tokens)\n    resp = sync_client.messages.create(\n        model=\"claude-opus-4-7\",\n        max_tokens=1024,\n        thinking={\"type\": \"adaptive\"},\n        system=[{\"type\": \"text\", \"text\": STATIC_900_TOKEN_RULES, \"cache_control\": {\"type\": \"ephemeral\"}}],\n        tools=ALL_72_TOOLS,\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(SKU_SCHEMA)}},\n        messages=[{\"role\": \"user\", \"content\": str(sku_payload)}],\n    )\n    # Crashes when stop_reason is \"max_tokens\" or \"schema_enforcement_failed\"\n    return json.loads(resp.content[0].text)\n```",
+          "requiresCode": true
         },
         {
           "id": "M49",
@@ -14134,7 +15739,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The stall is synchronous blocking HTTP I/O on the event loop, not `GIL` CPU contention on tool lists.",
             "D": "Prompt caching works cleanly with `AsyncAnthropic()` and never blocks `asyncio` coroutines."
           },
-          "examHint": "`async def` FastAPI/aiohttp route stalls `/health` under load = replace `Anthropic()` with **`AsyncAnthropic()`**.\n### Case Study 8 (`M50`–`M56`)"
+          "examHint": "`async def` FastAPI/aiohttp route stalls `/health` under load = replace `Anthropic()` with **`AsyncAnthropic()`**.\n### Case Study 8 (`M50`–`M56`)",
+          "scenarioProse": "**Shared Context:** ShopPulse enriches e-commerce product catalogs using an asynchronous **FastAPI (`asyncio`)** service that currently sends **72 tool schemas** (`19,500` input tokens per request) across inventory, supplier pricing, warehouse routing, and tax calculation endpoints. Three separate client teams also need to consume a centralized live inventory service over the network, while local developers want a single-workstation CLI inspector and a portable product-copy style checklist without external API calls.\n\nEngineers migrating from legacy prototypes hit four issues: (1) legacy `from mcp.server.fastmcp import FastMCP` and `streamablehttp_client` raise `ImportError` on `mcp==2.3.0`; (2) FastAPI worker latency stalls under concurrent traffic; (3) truncated JSON responses with `stop_reason == \"max_tokens\"` (and `schema_enforcement_failed` on `5.6` previews) crash `json.loads()` while negative stock prices slip past JSON Schema `\"minimum\": 1`; and (4) prompt cache reads drop to `0%` on `claude-opus-4-7` and `claude-sonnet-4-6` endpoints. Below is the ShopPulse code snippet under inspection:",
+          "scenarioCode": "```python\nfrom fastapi import FastAPI\nfrom anthropic import Anthropic, transform_schema\n# Legacy MCP import causing ImportError on mcp>=2.3.0:\n# from mcp.server.fastmcp import FastMCP\n# from mcp.client.streamable_http import streamablehttp_client\n\nSKU_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"sku\": {\"type\": \"string\"}, \"price_cents\": {\"type\": \"integer\", \"minimum\": 1}},\n    \"required\": [\"sku\", \"price_cents\"],\n    \"additionalProperties\": False,\n}\n\napp = FastAPI()\nsync_client = Anthropic()  # Shared across async FastAPI routes!\n\n@app.post(\"/enrich\")\nasync def enrich_sku(sku_payload: dict):\n    # Sends all 72 raw tool schemas inline (~19,500 tokens) + 900-token system prompt\n    # (After tool_search deferral, a separate compact route sends 150 tool tokens + 900 system = 1,050 tokens)\n    resp = sync_client.messages.create(\n        model=\"claude-opus-4-7\",\n        max_tokens=1024,\n        thinking={\"type\": \"adaptive\"},\n        system=[{\"type\": \"text\", \"text\": STATIC_900_TOKEN_RULES, \"cache_control\": {\"type\": \"ephemeral\"}}],\n        tools=ALL_72_TOOLS,\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": transform_schema(SKU_SCHEMA)}},\n        messages=[{\"role\": \"user\", \"content\": str(sku_payload)}],\n    )\n    # Crashes when stop_reason is \"max_tokens\" or \"schema_enforcement_failed\"\n    return json.loads(resp.content[0].text)\n```",
+          "requiresCode": true
         },
         {
           "id": "M50",
@@ -14160,7 +15768,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Upscaling past `8000px` guarantees an immediate `HTTP 400` rejection and wastes Vision patches.",
             "D": "Images belong in `\"type\": \"image\"` blocks rather than `\"type\": \"document\"` blocks, and Citations do not emit pixel bounding boxes."
           },
-          "examHint": "Vision = **`<= 1568px`** (`< 8000px` edge / `<= 2000px` multi-image), **crop ROI** for tiny text, **image before text**, `28 x 28` patches."
+          "examHint": "Vision = **`<= 1568px`** (`< 8000px` edge / `<= 2000px` multi-image), **crop ROI** for tiny text, **image before text**, `28 x 28` patches.",
+          "scenarioProse": "**Shared Context:** CyberWatch operates a Security Operations Center (`SOC`) triage platform handling three workloads: (1) multimodal ingestion of `6000 x 4000` security camera / access-badge photos (where tiny 12-pixel handwritten visitor badge numbers sit in the corner) plus `9000 x 3000` panoramic dashboard screenshots; (2) an automated `claude-agent-sdk` host-containment agent configured with `permission_mode=\"bypassPermissions\"` and a custom `can_use_tool` callback processing untrusted phishing emails and customer support tickets; and (3) a legacy `claude-sonnet-4-5` alert classifier (alert rate `2%` positive critical incidents, `98%` benign) being migrated to `claude-sonnet-5-5`.\n\nSecurity auditors also review CyberWatch's API key provisioning policy and interactive SOC analyst workflows where engineers switch abruptly from deep malware reverse-engineering to an unrelated cloud billing script. Below is the CyberWatch pipeline code:",
+          "scenarioCode": "```python\n# 1. Vision payload currently failing on 9000x3000 screenshot & misreading badge numbers\nvision_msg = {\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": \"Read the handwritten badge ID in the bottom-right corner.\"},\n        {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/jpeg\", \"data\": raw_6000x4000_b64}},\n    ],\n}\n\n# 2. SDK containment agent allowing forbidden host wipes despite can_use_tool check\nasync def check_tool(name: str, tool_input: dict, context) -> dict:\n    if name == \"wipe_host\":\n        return {\"behavior\": \"deny\", \"message\": \"wipe_host requires CISO sign-off\"}\n    return {\"behavior\": \"allow\"}\n\nsoc_options = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    permission_mode=\"bypassPermissions\",\n    can_use_tool=check_tool,\n)\n\n# 3. Legacy classifier payload failing with HTTP 400 on claude-sonnet-5-5 migration\nlegacy_call = {\n    \"model\": \"claude-sonnet-5-5\",\n    \"max_tokens\": 1024,\n    \"temperature\": 0.0,\n    \"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 2048},\n    \"messages\": [{\"role\": \"user\", \"content\": ticket_text}, {\"role\": \"assistant\", \"content\": \"{\"}],\n}\n```",
+          "requiresCode": true
         },
         {
           "id": "M51",
@@ -14186,7 +15797,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`PreToolUse` hooks still execute and block deterministically even when `permission_mode=\"bypassPermissions\"` is active.",
             "C": "`can_use_tool` uses `{\"behavior\": \"deny\"}` (`{\"decision\": \"block\"}` is the `Stop` hook shape), and the root bug is `bypassPermissions` short-circuiting before `can_use_tool`."
           },
-          "examHint": "Mandatory block under `bypassPermissions` = **fail-closed `PreToolUse` hook** (never `can_use_tool`)."
+          "examHint": "Mandatory block under `bypassPermissions` = **fail-closed `PreToolUse` hook** (never `can_use_tool`).",
+          "scenarioProse": "**Shared Context:** CyberWatch operates a Security Operations Center (`SOC`) triage platform handling three workloads: (1) multimodal ingestion of `6000 x 4000` security camera / access-badge photos (where tiny 12-pixel handwritten visitor badge numbers sit in the corner) plus `9000 x 3000` panoramic dashboard screenshots; (2) an automated `claude-agent-sdk` host-containment agent configured with `permission_mode=\"bypassPermissions\"` and a custom `can_use_tool` callback processing untrusted phishing emails and customer support tickets; and (3) a legacy `claude-sonnet-4-5` alert classifier (alert rate `2%` positive critical incidents, `98%` benign) being migrated to `claude-sonnet-5-5`.\n\nSecurity auditors also review CyberWatch's API key provisioning policy and interactive SOC analyst workflows where engineers switch abruptly from deep malware reverse-engineering to an unrelated cloud billing script. Below is the CyberWatch pipeline code:",
+          "scenarioCode": "```python\n# 1. Vision payload currently failing on 9000x3000 screenshot & misreading badge numbers\nvision_msg = {\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": \"Read the handwritten badge ID in the bottom-right corner.\"},\n        {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/jpeg\", \"data\": raw_6000x4000_b64}},\n    ],\n}\n\n# 2. SDK containment agent allowing forbidden host wipes despite can_use_tool check\nasync def check_tool(name: str, tool_input: dict, context) -> dict:\n    if name == \"wipe_host\":\n        return {\"behavior\": \"deny\", \"message\": \"wipe_host requires CISO sign-off\"}\n    return {\"behavior\": \"allow\"}\n\nsoc_options = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    permission_mode=\"bypassPermissions\",\n    can_use_tool=check_tool,\n)\n\n# 3. Legacy classifier payload failing with HTTP 400 on claude-sonnet-5-5 migration\nlegacy_call = {\n    \"model\": \"claude-sonnet-5-5\",\n    \"max_tokens\": 1024,\n    \"temperature\": 0.0,\n    \"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 2048},\n    \"messages\": [{\"role\": \"user\", \"content\": ticket_text}, {\"role\": \"assistant\", \"content\": \"{\"}],\n}\n```",
+          "requiresCode": true
         },
         {
           "id": "M52",
@@ -14214,7 +15828,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`ToolAnnotations` are untrusted hints, and `permission_mode=\"auto\"` lacks deterministic outbound URL or export enforcement.",
             "D": "Disabling automated triage destroys the SOC automation workflow."
           },
-          "examHint": "Phishing/ticket injection = **`html.escape` + `tools=[]` quarantine** + **least privilege + `PreToolUse` / `RBAC`**."
+          "examHint": "Phishing/ticket injection = **`html.escape` + `tools=[]` quarantine** + **least privilege + `PreToolUse` / `RBAC`**.",
+          "scenarioProse": "**Shared Context:** CyberWatch operates a Security Operations Center (`SOC`) triage platform handling three workloads: (1) multimodal ingestion of `6000 x 4000` security camera / access-badge photos (where tiny 12-pixel handwritten visitor badge numbers sit in the corner) plus `9000 x 3000` panoramic dashboard screenshots; (2) an automated `claude-agent-sdk` host-containment agent configured with `permission_mode=\"bypassPermissions\"` and a custom `can_use_tool` callback processing untrusted phishing emails and customer support tickets; and (3) a legacy `claude-sonnet-4-5` alert classifier (alert rate `2%` positive critical incidents, `98%` benign) being migrated to `claude-sonnet-5-5`.\n\nSecurity auditors also review CyberWatch's API key provisioning policy and interactive SOC analyst workflows where engineers switch abruptly from deep malware reverse-engineering to an unrelated cloud billing script. Below is the CyberWatch pipeline code:",
+          "scenarioCode": "```python\n# 1. Vision payload currently failing on 9000x3000 screenshot & misreading badge numbers\nvision_msg = {\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": \"Read the handwritten badge ID in the bottom-right corner.\"},\n        {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/jpeg\", \"data\": raw_6000x4000_b64}},\n    ],\n}\n\n# 2. SDK containment agent allowing forbidden host wipes despite can_use_tool check\nasync def check_tool(name: str, tool_input: dict, context) -> dict:\n    if name == \"wipe_host\":\n        return {\"behavior\": \"deny\", \"message\": \"wipe_host requires CISO sign-off\"}\n    return {\"behavior\": \"allow\"}\n\nsoc_options = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    permission_mode=\"bypassPermissions\",\n    can_use_tool=check_tool,\n)\n\n# 3. Legacy classifier payload failing with HTTP 400 on claude-sonnet-5-5 migration\nlegacy_call = {\n    \"model\": \"claude-sonnet-5-5\",\n    \"max_tokens\": 1024,\n    \"temperature\": 0.0,\n    \"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 2048},\n    \"messages\": [{\"role\": \"user\", \"content\": ticket_text}, {\"role\": \"assistant\", \"content\": \"{\"}],\n}\n```",
+          "requiresCode": false
         },
         {
           "id": "M53",
@@ -14240,7 +15857,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Admin keys expose org-wide billing and key management endpoints rather than isolating environment rate caps.",
             "D": "`App Attest` is Apple-only (iOS/macOS), and workspace keys must never be embedded into desktop client bundles."
           },
-          "examHint": "Set expiration **at creation** (rotate if missing); use **per-env workspace keys** behind server proxy, **Admin keys** org-admin only."
+          "examHint": "Set expiration **at creation** (rotate if missing); use **per-env workspace keys** behind server proxy, **Admin keys** org-admin only.",
+          "scenarioProse": "**Shared Context:** CyberWatch operates a Security Operations Center (`SOC`) triage platform handling three workloads: (1) multimodal ingestion of `6000 x 4000` security camera / access-badge photos (where tiny 12-pixel handwritten visitor badge numbers sit in the corner) plus `9000 x 3000` panoramic dashboard screenshots; (2) an automated `claude-agent-sdk` host-containment agent configured with `permission_mode=\"bypassPermissions\"` and a custom `can_use_tool` callback processing untrusted phishing emails and customer support tickets; and (3) a legacy `claude-sonnet-4-5` alert classifier (alert rate `2%` positive critical incidents, `98%` benign) being migrated to `claude-sonnet-5-5`.\n\nSecurity auditors also review CyberWatch's API key provisioning policy and interactive SOC analyst workflows where engineers switch abruptly from deep malware reverse-engineering to an unrelated cloud billing script. Below is the CyberWatch pipeline code:",
+          "scenarioCode": "```python\n# 1. Vision payload currently failing on 9000x3000 screenshot & misreading badge numbers\nvision_msg = {\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": \"Read the handwritten badge ID in the bottom-right corner.\"},\n        {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/jpeg\", \"data\": raw_6000x4000_b64}},\n    ],\n}\n\n# 2. SDK containment agent allowing forbidden host wipes despite can_use_tool check\nasync def check_tool(name: str, tool_input: dict, context) -> dict:\n    if name == \"wipe_host\":\n        return {\"behavior\": \"deny\", \"message\": \"wipe_host requires CISO sign-off\"}\n    return {\"behavior\": \"allow\"}\n\nsoc_options = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    permission_mode=\"bypassPermissions\",\n    can_use_tool=check_tool,\n)\n\n# 3. Legacy classifier payload failing with HTTP 400 on claude-sonnet-5-5 migration\nlegacy_call = {\n    \"model\": \"claude-sonnet-5-5\",\n    \"max_tokens\": 1024,\n    \"temperature\": 0.0,\n    \"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 2048},\n    \"messages\": [{\"role\": \"user\", \"content\": ticket_text}, {\"role\": \"assistant\", \"content\": \"{\"}],\n}\n```",
+          "requiresCode": false
         },
         {
           "id": "M54",
@@ -14266,7 +15886,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Maximizing Precision to `100%` at `10%` Recall leaves `90%` of `$250,000` intrusions undetected.",
             "D": "`pass@5` on benign majority items does not measure rare-class critical intrusion detection."
           },
-          "examHint": "Costly missed positive = optimize **Recall** (+ **Precision/F1**); costly false alarm = optimize **Precision**; balanced = **F1**."
+          "examHint": "Costly missed positive = optimize **Recall** (+ **Precision/F1**); costly false alarm = optimize **Precision**; balanced = **F1**.",
+          "scenarioProse": "**Shared Context:** CyberWatch operates a Security Operations Center (`SOC`) triage platform handling three workloads: (1) multimodal ingestion of `6000 x 4000` security camera / access-badge photos (where tiny 12-pixel handwritten visitor badge numbers sit in the corner) plus `9000 x 3000` panoramic dashboard screenshots; (2) an automated `claude-agent-sdk` host-containment agent configured with `permission_mode=\"bypassPermissions\"` and a custom `can_use_tool` callback processing untrusted phishing emails and customer support tickets; and (3) a legacy `claude-sonnet-4-5` alert classifier (alert rate `2%` positive critical incidents, `98%` benign) being migrated to `claude-sonnet-5-5`.\n\nSecurity auditors also review CyberWatch's API key provisioning policy and interactive SOC analyst workflows where engineers switch abruptly from deep malware reverse-engineering to an unrelated cloud billing script. Below is the CyberWatch pipeline code:",
+          "scenarioCode": "```python\n# 1. Vision payload currently failing on 9000x3000 screenshot & misreading badge numbers\nvision_msg = {\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": \"Read the handwritten badge ID in the bottom-right corner.\"},\n        {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/jpeg\", \"data\": raw_6000x4000_b64}},\n    ],\n}\n\n# 2. SDK containment agent allowing forbidden host wipes despite can_use_tool check\nasync def check_tool(name: str, tool_input: dict, context) -> dict:\n    if name == \"wipe_host\":\n        return {\"behavior\": \"deny\", \"message\": \"wipe_host requires CISO sign-off\"}\n    return {\"behavior\": \"allow\"}\n\nsoc_options = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    permission_mode=\"bypassPermissions\",\n    can_use_tool=check_tool,\n)\n\n# 3. Legacy classifier payload failing with HTTP 400 on claude-sonnet-5-5 migration\nlegacy_call = {\n    \"model\": \"claude-sonnet-5-5\",\n    \"max_tokens\": 1024,\n    \"temperature\": 0.0,\n    \"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 2048},\n    \"messages\": [{\"role\": \"user\", \"content\": ticket_text}, {\"role\": \"assistant\", \"content\": \"{\"}],\n}\n```",
+          "requiresCode": false
         },
         {
           "id": "M55",
@@ -14292,7 +15915,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Passing `budget_tokens` alongside `thinking={\"type\": \"adaptive\"}` is rejected with `HTTP 400`, and `400` never succeeds on retry.",
             "C": "Retaining `temperature=0.0` and assistant prefill `\"{\"` still triggers `HTTP 400` on `claude-sonnet-5-5`."
           },
-          "examHint": "`400` on `5.x` cutover = remove **`temperature`/`top_p`/`top_k`**, **`budget_tokens`**, and **assistant prefill**."
+          "examHint": "`400` on `5.x` cutover = remove **`temperature`/`top_p`/`top_k`**, **`budget_tokens`**, and **assistant prefill**.",
+          "scenarioProse": "**Shared Context:** CyberWatch operates a Security Operations Center (`SOC`) triage platform handling three workloads: (1) multimodal ingestion of `6000 x 4000` security camera / access-badge photos (where tiny 12-pixel handwritten visitor badge numbers sit in the corner) plus `9000 x 3000` panoramic dashboard screenshots; (2) an automated `claude-agent-sdk` host-containment agent configured with `permission_mode=\"bypassPermissions\"` and a custom `can_use_tool` callback processing untrusted phishing emails and customer support tickets; and (3) a legacy `claude-sonnet-4-5` alert classifier (alert rate `2%` positive critical incidents, `98%` benign) being migrated to `claude-sonnet-5-5`.\n\nSecurity auditors also review CyberWatch's API key provisioning policy and interactive SOC analyst workflows where engineers switch abruptly from deep malware reverse-engineering to an unrelated cloud billing script. Below is the CyberWatch pipeline code:",
+          "scenarioCode": "```python\n# 1. Vision payload currently failing on 9000x3000 screenshot & misreading badge numbers\nvision_msg = {\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": \"Read the handwritten badge ID in the bottom-right corner.\"},\n        {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/jpeg\", \"data\": raw_6000x4000_b64}},\n    ],\n}\n\n# 2. SDK containment agent allowing forbidden host wipes despite can_use_tool check\nasync def check_tool(name: str, tool_input: dict, context) -> dict:\n    if name == \"wipe_host\":\n        return {\"behavior\": \"deny\", \"message\": \"wipe_host requires CISO sign-off\"}\n    return {\"behavior\": \"allow\"}\n\nsoc_options = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    permission_mode=\"bypassPermissions\",\n    can_use_tool=check_tool,\n)\n\n# 3. Legacy classifier payload failing with HTTP 400 on claude-sonnet-5-5 migration\nlegacy_call = {\n    \"model\": \"claude-sonnet-5-5\",\n    \"max_tokens\": 1024,\n    \"temperature\": 0.0,\n    \"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 2048},\n    \"messages\": [{\"role\": \"user\", \"content\": ticket_text}, {\"role\": \"assistant\", \"content\": \"{\"}],\n}\n```",
+          "requiresCode": true
         },
         {
           "id": "M56",
@@ -14318,7 +15944,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/cost` prints spend telemetry and `claude -c` continues the old session rather than starting clean; neither modifies `~/.claude/CLAUDE.md`.",
             "D": "Keeping 45 unrelated turns inside a `1M` window compounds attention dilution and token billing."
           },
-          "examHint": "Unrelated new task = **`/clear`** (fresh session); continuing same long task = **`/compact`**.\n### Case Study 9 (`M57`–`M63`)"
+          "examHint": "Unrelated new task = **`/clear`** (fresh session); continuing same long task = **`/compact`**.\n### Case Study 9 (`M57`–`M63`)",
+          "scenarioProse": "**Shared Context:** CyberWatch operates a Security Operations Center (`SOC`) triage platform handling three workloads: (1) multimodal ingestion of `6000 x 4000` security camera / access-badge photos (where tiny 12-pixel handwritten visitor badge numbers sit in the corner) plus `9000 x 3000` panoramic dashboard screenshots; (2) an automated `claude-agent-sdk` host-containment agent configured with `permission_mode=\"bypassPermissions\"` and a custom `can_use_tool` callback processing untrusted phishing emails and customer support tickets; and (3) a legacy `claude-sonnet-4-5` alert classifier (alert rate `2%` positive critical incidents, `98%` benign) being migrated to `claude-sonnet-5-5`.\n\nSecurity auditors also review CyberWatch's API key provisioning policy and interactive SOC analyst workflows where engineers switch abruptly from deep malware reverse-engineering to an unrelated cloud billing script. Below is the CyberWatch pipeline code:",
+          "scenarioCode": "```python\n# 1. Vision payload currently failing on 9000x3000 screenshot & misreading badge numbers\nvision_msg = {\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": \"Read the handwritten badge ID in the bottom-right corner.\"},\n        {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/jpeg\", \"data\": raw_6000x4000_b64}},\n    ],\n}\n\n# 2. SDK containment agent allowing forbidden host wipes despite can_use_tool check\nasync def check_tool(name: str, tool_input: dict, context) -> dict:\n    if name == \"wipe_host\":\n        return {\"behavior\": \"deny\", \"message\": \"wipe_host requires CISO sign-off\"}\n    return {\"behavior\": \"allow\"}\n\nsoc_options = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    permission_mode=\"bypassPermissions\",\n    can_use_tool=check_tool,\n)\n\n# 3. Legacy classifier payload failing with HTTP 400 on claude-sonnet-5-5 migration\nlegacy_call = {\n    \"model\": \"claude-sonnet-5-5\",\n    \"max_tokens\": 1024,\n    \"temperature\": 0.0,\n    \"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 2048},\n    \"messages\": [{\"role\": \"user\", \"content\": ticket_text}, {\"role\": \"assistant\", \"content\": \"{\"}],\n}\n```",
+          "requiresCode": false
         },
         {
           "id": "M57",
@@ -14346,7 +15975,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Evaluating outputs in the same generating chat introduces severe self-preference / confirmation bias.",
             "E": "`temperature=0.0` triggers `HTTP 400` on `5.x` / thinking models, and `ROUGE-L` measures lexical overlap rather than quality biases."
           },
-          "examHint": "Judge bias = **A/B swap + length-neutral rubric + fresh instance + pinned judge snapshot + held-out `κ >= 0.70`**."
+          "examHint": "Judge bias = **A/B swap + length-neutral rubric + fresh instance + pinned judge snapshot + held-out `κ >= 0.70`**.",
+          "scenarioProse": "**Shared Context:** FinOps operates an internal cloud-cost knowledge portal and developer tooling suite used across all **five Claude Code surfaces** (`CLI`, `desktop`, `IDE`, `claude.ai/code` web, and iOS/Android `mobile`). Engineering governs prompts, `.claude/settings.json`, `./CLAUDE.md`, and `.claude/rules/` in Git across `dev`, `CI`, and `prod` environments (`SDLC`), runs a zero-cost `count_tokens()` preflight guard before routing nightly batch reports vs. live dashboards, and enforces compliance verification via a `ClaudeSDKClient` `Stop` hook.\n\nDuring a weekly quality review, three anomalies emerge: (1) the FinOps LLM-as-judge prefers verbose Candidate A over concise accurate Candidate B whenever Candidate A appears first (`position` + `verbosity` bias), uses an unpinned floating judge model alias across weekly runs, and evaluates FinOps code generated in the same chat session; (2) automated cost parsers convert valid `$1,840.50` outputs into `1.0` in PostgreSQL; and (3) a `Stop` hook intended to require cost-reconciliation checks before finishing crashes or lets the agent exit prematurely. Below is the FinOps diagnostic code:",
+          "scenarioCode": "```python\n# 1. Judge prompt showing position, verbosity, self-preference & drift issues\njudge_call = client.messages.create(\n    model=\"claude-sonnet-latest\",  # Unpinned floating alias\n    max_tokens=512,\n    messages=[{\"role\": \"user\", \"content\": f\"Pick better answer:\\nA: {ans_a}\\nB: {ans_b}\"}],\n)\n\n# 2. Downstream ingestion trace for cloud cost anomaly\n# Model raw output: {\"monthly_spend\": \"1,840.50\", \"service\": \"nat-gateway\"}\n# Parser code: amount = float(record[\"monthly_spend\"].split(\",\")[0])  # Yields 1.0!\n\n# 3. Preflight token check & SDLC route policy before batch vs realtime dispatch\ntoks = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=payload_msgs).input_tokens\nif toks > 100_000:\n    route_to = \"claude-sonnet-5-5\"  # Avoid >100K Haiku 5x price cliff\n\n# 4. Misconfigured Stop hook returning PreToolUse shape instead of Stop shape\nasync def verify_reconciled_on_stop(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if not state.reconciled:\n        return {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\"}}\n    return {}\n```",
+          "requiresCode": true
         },
         {
           "id": "M58",
@@ -14372,7 +16004,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`1,840.50` was complete rather than truncated by `max_tokens`, and keeping `.split(\",\")[0]` preserves the `1.0` bug.",
             "D": "Citations `char_location` returns string offsets rather than typed PostgreSQL numbers."
           },
-          "examHint": "Valid output corrupted during parsing = **integration-layer parser bug** + strict **`output_config.format` `\"type\": \"number\"`**."
+          "examHint": "Valid output corrupted during parsing = **integration-layer parser bug** + strict **`output_config.format` `\"type\": \"number\"`**.",
+          "scenarioProse": "**Shared Context:** FinOps operates an internal cloud-cost knowledge portal and developer tooling suite used across all **five Claude Code surfaces** (`CLI`, `desktop`, `IDE`, `claude.ai/code` web, and iOS/Android `mobile`). Engineering governs prompts, `.claude/settings.json`, `./CLAUDE.md`, and `.claude/rules/` in Git across `dev`, `CI`, and `prod` environments (`SDLC`), runs a zero-cost `count_tokens()` preflight guard before routing nightly batch reports vs. live dashboards, and enforces compliance verification via a `ClaudeSDKClient` `Stop` hook.\n\nDuring a weekly quality review, three anomalies emerge: (1) the FinOps LLM-as-judge prefers verbose Candidate A over concise accurate Candidate B whenever Candidate A appears first (`position` + `verbosity` bias), uses an unpinned floating judge model alias across weekly runs, and evaluates FinOps code generated in the same chat session; (2) automated cost parsers convert valid `$1,840.50` outputs into `1.0` in PostgreSQL; and (3) a `Stop` hook intended to require cost-reconciliation checks before finishing crashes or lets the agent exit prematurely. Below is the FinOps diagnostic code:",
+          "scenarioCode": "```python\n# 1. Judge prompt showing position, verbosity, self-preference & drift issues\njudge_call = client.messages.create(\n    model=\"claude-sonnet-latest\",  # Unpinned floating alias\n    max_tokens=512,\n    messages=[{\"role\": \"user\", \"content\": f\"Pick better answer:\\nA: {ans_a}\\nB: {ans_b}\"}],\n)\n\n# 2. Downstream ingestion trace for cloud cost anomaly\n# Model raw output: {\"monthly_spend\": \"1,840.50\", \"service\": \"nat-gateway\"}\n# Parser code: amount = float(record[\"monthly_spend\"].split(\",\")[0])  # Yields 1.0!\n\n# 3. Preflight token check & SDLC route policy before batch vs realtime dispatch\ntoks = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=payload_msgs).input_tokens\nif toks > 100_000:\n    route_to = \"claude-sonnet-5-5\"  # Avoid >100K Haiku 5x price cliff\n\n# 4. Misconfigured Stop hook returning PreToolUse shape instead of Stop shape\nasync def verify_reconciled_on_stop(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if not state.reconciled:\n        return {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\"}}\n    return {}\n```",
+          "requiresCode": true
         },
         {
           "id": "M59",
@@ -14398,7 +16033,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Moving untrusted Slack input into `system` elevates attacker/user text above static rounding rules.",
             "D": "Jamming all five tasks into one 10-shot `system` prompt retains monolithic dilution, and `top_p=0.1` returns `HTTP 400` on `5.x`."
           },
-          "examHint": "Monolithic prompt with rule overrides = **policy in `system` + XML-escaped data in `user` + task decomposition**."
+          "examHint": "Monolithic prompt with rule overrides = **policy in `system` + XML-escaped data in `user` + task decomposition**.",
+          "scenarioProse": "**Shared Context:** FinOps operates an internal cloud-cost knowledge portal and developer tooling suite used across all **five Claude Code surfaces** (`CLI`, `desktop`, `IDE`, `claude.ai/code` web, and iOS/Android `mobile`). Engineering governs prompts, `.claude/settings.json`, `./CLAUDE.md`, and `.claude/rules/` in Git across `dev`, `CI`, and `prod` environments (`SDLC`), runs a zero-cost `count_tokens()` preflight guard before routing nightly batch reports vs. live dashboards, and enforces compliance verification via a `ClaudeSDKClient` `Stop` hook.\n\nDuring a weekly quality review, three anomalies emerge: (1) the FinOps LLM-as-judge prefers verbose Candidate A over concise accurate Candidate B whenever Candidate A appears first (`position` + `verbosity` bias), uses an unpinned floating judge model alias across weekly runs, and evaluates FinOps code generated in the same chat session; (2) automated cost parsers convert valid `$1,840.50` outputs into `1.0` in PostgreSQL; and (3) a `Stop` hook intended to require cost-reconciliation checks before finishing crashes or lets the agent exit prematurely. Below is the FinOps diagnostic code:",
+          "scenarioCode": "```python\n# 1. Judge prompt showing position, verbosity, self-preference & drift issues\njudge_call = client.messages.create(\n    model=\"claude-sonnet-latest\",  # Unpinned floating alias\n    max_tokens=512,\n    messages=[{\"role\": \"user\", \"content\": f\"Pick better answer:\\nA: {ans_a}\\nB: {ans_b}\"}],\n)\n\n# 2. Downstream ingestion trace for cloud cost anomaly\n# Model raw output: {\"monthly_spend\": \"1,840.50\", \"service\": \"nat-gateway\"}\n# Parser code: amount = float(record[\"monthly_spend\"].split(\",\")[0])  # Yields 1.0!\n\n# 3. Preflight token check & SDLC route policy before batch vs realtime dispatch\ntoks = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=payload_msgs).input_tokens\nif toks > 100_000:\n    route_to = \"claude-sonnet-5-5\"  # Avoid >100K Haiku 5x price cliff\n\n# 4. Misconfigured Stop hook returning PreToolUse shape instead of Stop shape\nasync def verify_reconciled_on_stop(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if not state.reconciled:\n        return {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\"}}\n    return {}\n```",
+          "requiresCode": false
         },
         {
           "id": "M60",
@@ -14424,7 +16062,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`512` is `claude-haiku-5-5`'s minimum *cacheable floor* (not a maximum ceiling), and sending live dashboards to Batch breaks the `2s` SLA.",
             "C": "Checking `count_tokens()` only *after* `429` fails misses preflight prevention of the `> 100K` price cliff."
           },
-          "examHint": "**`count_tokens()`** = free preflight check for cache floors & `100K` cliff; **Batch API** = `50%` off for async `24h` non-`ZDR` jobs."
+          "examHint": "**`count_tokens()`** = free preflight check for cache floors & `100K` cliff; **Batch API** = `50%` off for async `24h` non-`ZDR` jobs.",
+          "scenarioProse": "**Shared Context:** FinOps operates an internal cloud-cost knowledge portal and developer tooling suite used across all **five Claude Code surfaces** (`CLI`, `desktop`, `IDE`, `claude.ai/code` web, and iOS/Android `mobile`). Engineering governs prompts, `.claude/settings.json`, `./CLAUDE.md`, and `.claude/rules/` in Git across `dev`, `CI`, and `prod` environments (`SDLC`), runs a zero-cost `count_tokens()` preflight guard before routing nightly batch reports vs. live dashboards, and enforces compliance verification via a `ClaudeSDKClient` `Stop` hook.\n\nDuring a weekly quality review, three anomalies emerge: (1) the FinOps LLM-as-judge prefers verbose Candidate A over concise accurate Candidate B whenever Candidate A appears first (`position` + `verbosity` bias), uses an unpinned floating judge model alias across weekly runs, and evaluates FinOps code generated in the same chat session; (2) automated cost parsers convert valid `$1,840.50` outputs into `1.0` in PostgreSQL; and (3) a `Stop` hook intended to require cost-reconciliation checks before finishing crashes or lets the agent exit prematurely. Below is the FinOps diagnostic code:",
+          "scenarioCode": "```python\n# 1. Judge prompt showing position, verbosity, self-preference & drift issues\njudge_call = client.messages.create(\n    model=\"claude-sonnet-latest\",  # Unpinned floating alias\n    max_tokens=512,\n    messages=[{\"role\": \"user\", \"content\": f\"Pick better answer:\\nA: {ans_a}\\nB: {ans_b}\"}],\n)\n\n# 2. Downstream ingestion trace for cloud cost anomaly\n# Model raw output: {\"monthly_spend\": \"1,840.50\", \"service\": \"nat-gateway\"}\n# Parser code: amount = float(record[\"monthly_spend\"].split(\",\")[0])  # Yields 1.0!\n\n# 3. Preflight token check & SDLC route policy before batch vs realtime dispatch\ntoks = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=payload_msgs).input_tokens\nif toks > 100_000:\n    route_to = \"claude-sonnet-5-5\"  # Avoid >100K Haiku 5x price cliff\n\n# 4. Misconfigured Stop hook returning PreToolUse shape instead of Stop shape\nasync def verify_reconciled_on_stop(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if not state.reconciled:\n        return {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\"}}\n    return {}\n```",
+          "requiresCode": false
         },
         {
           "id": "M61",
@@ -14450,7 +16091,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`--bare` skips local/project `CLAUDE.md` and hooks rather than enabling them, and `ANTHROPIC_MODEL` only selects the model ID.",
             "D": "`claude plugin install` applies to third-party/team plugins rather than repo `.claude/settings.json`, and `AsyncAnthropic` does not read `./CLAUDE.md`."
           },
-          "examHint": "Trace which runtime reads the file: **Claude Code** reads `./CLAUDE.md`/`.claude/settings.json`; **`claude-agent-sdk`** needs `setting_sources=[\"project\"]`; **Raw API** reads only what your code passes."
+          "examHint": "Trace which runtime reads the file: **Claude Code** reads `./CLAUDE.md`/`.claude/settings.json`; **`claude-agent-sdk`** needs `setting_sources=[\"project\"]`; **Raw API** reads only what your code passes.",
+          "scenarioProse": "**Shared Context:** FinOps operates an internal cloud-cost knowledge portal and developer tooling suite used across all **five Claude Code surfaces** (`CLI`, `desktop`, `IDE`, `claude.ai/code` web, and iOS/Android `mobile`). Engineering governs prompts, `.claude/settings.json`, `./CLAUDE.md`, and `.claude/rules/` in Git across `dev`, `CI`, and `prod` environments (`SDLC`), runs a zero-cost `count_tokens()` preflight guard before routing nightly batch reports vs. live dashboards, and enforces compliance verification via a `ClaudeSDKClient` `Stop` hook.\n\nDuring a weekly quality review, three anomalies emerge: (1) the FinOps LLM-as-judge prefers verbose Candidate A over concise accurate Candidate B whenever Candidate A appears first (`position` + `verbosity` bias), uses an unpinned floating judge model alias across weekly runs, and evaluates FinOps code generated in the same chat session; (2) automated cost parsers convert valid `$1,840.50` outputs into `1.0` in PostgreSQL; and (3) a `Stop` hook intended to require cost-reconciliation checks before finishing crashes or lets the agent exit prematurely. Below is the FinOps diagnostic code:",
+          "scenarioCode": "```python\n# 1. Judge prompt showing position, verbosity, self-preference & drift issues\njudge_call = client.messages.create(\n    model=\"claude-sonnet-latest\",  # Unpinned floating alias\n    max_tokens=512,\n    messages=[{\"role\": \"user\", \"content\": f\"Pick better answer:\\nA: {ans_a}\\nB: {ans_b}\"}],\n)\n\n# 2. Downstream ingestion trace for cloud cost anomaly\n# Model raw output: {\"monthly_spend\": \"1,840.50\", \"service\": \"nat-gateway\"}\n# Parser code: amount = float(record[\"monthly_spend\"].split(\",\")[0])  # Yields 1.0!\n\n# 3. Preflight token check & SDLC route policy before batch vs realtime dispatch\ntoks = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=payload_msgs).input_tokens\nif toks > 100_000:\n    route_to = \"claude-sonnet-5-5\"  # Avoid >100K Haiku 5x price cliff\n\n# 4. Misconfigured Stop hook returning PreToolUse shape instead of Stop shape\nasync def verify_reconciled_on_stop(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if not state.reconciled:\n        return {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\"}}\n    return {}\n```",
+          "requiresCode": true
         },
         {
           "id": "M62",
@@ -14476,7 +16120,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Mobile does not execute local workstation `Bash` commands, and cloud web cannot read local laptop files.",
             "D": "Committed `./CLAUDE.md` is read across all five surfaces (`CLI`, `desktop`, `IDE`, `web`, and `mobile` cloud sessions), and `setting_sources` belongs to `claude-agent-sdk`."
           },
-          "examHint": "`claude.ai/code` web & mobile = **fresh Git repo clone + remote HTTP MCP only** (zero access to `~/.claude/`, `.local`, or local `stdio`)."
+          "examHint": "`claude.ai/code` web & mobile = **fresh Git repo clone + remote HTTP MCP only** (zero access to `~/.claude/`, `.local`, or local `stdio`).",
+          "scenarioProse": "**Shared Context:** FinOps operates an internal cloud-cost knowledge portal and developer tooling suite used across all **five Claude Code surfaces** (`CLI`, `desktop`, `IDE`, `claude.ai/code` web, and iOS/Android `mobile`). Engineering governs prompts, `.claude/settings.json`, `./CLAUDE.md`, and `.claude/rules/` in Git across `dev`, `CI`, and `prod` environments (`SDLC`), runs a zero-cost `count_tokens()` preflight guard before routing nightly batch reports vs. live dashboards, and enforces compliance verification via a `ClaudeSDKClient` `Stop` hook.\n\nDuring a weekly quality review, three anomalies emerge: (1) the FinOps LLM-as-judge prefers verbose Candidate A over concise accurate Candidate B whenever Candidate A appears first (`position` + `verbosity` bias), uses an unpinned floating judge model alias across weekly runs, and evaluates FinOps code generated in the same chat session; (2) automated cost parsers convert valid `$1,840.50` outputs into `1.0` in PostgreSQL; and (3) a `Stop` hook intended to require cost-reconciliation checks before finishing crashes or lets the agent exit prematurely. Below is the FinOps diagnostic code:",
+          "scenarioCode": "```python\n# 1. Judge prompt showing position, verbosity, self-preference & drift issues\njudge_call = client.messages.create(\n    model=\"claude-sonnet-latest\",  # Unpinned floating alias\n    max_tokens=512,\n    messages=[{\"role\": \"user\", \"content\": f\"Pick better answer:\\nA: {ans_a}\\nB: {ans_b}\"}],\n)\n\n# 2. Downstream ingestion trace for cloud cost anomaly\n# Model raw output: {\"monthly_spend\": \"1,840.50\", \"service\": \"nat-gateway\"}\n# Parser code: amount = float(record[\"monthly_spend\"].split(\",\")[0])  # Yields 1.0!\n\n# 3. Preflight token check & SDLC route policy before batch vs realtime dispatch\ntoks = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=payload_msgs).input_tokens\nif toks > 100_000:\n    route_to = \"claude-sonnet-5-5\"  # Avoid >100K Haiku 5x price cliff\n\n# 4. Misconfigured Stop hook returning PreToolUse shape instead of Stop shape\nasync def verify_reconciled_on_stop(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if not state.reconciled:\n        return {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\"}}\n    return {}\n```",
+          "requiresCode": false
         },
         {
           "id": "M63",
@@ -14502,7 +16149,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Exit code `1` allows execution in CLI hooks and does not represent a `ClaudeSDKClient` Python `HookMatcher` return dictionary.",
             "D": "Returning `{}` allows stopping cleanly; `{\"decision\": \"allow\"}` is not the `Stop` schema."
           },
-          "examHint": "**`Stop`** = `{\"decision\": \"block\", \"reason\": \"...\"}` or `{}`; **`PreToolUse`** = `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": ...}}`.\n### Case Study 10 (`M64`–`M70`)"
+          "examHint": "**`Stop`** = `{\"decision\": \"block\", \"reason\": \"...\"}` or `{}`; **`PreToolUse`** = `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": ...}}`.\n### Case Study 10 (`M64`–`M70`)",
+          "scenarioProse": "**Shared Context:** FinOps operates an internal cloud-cost knowledge portal and developer tooling suite used across all **five Claude Code surfaces** (`CLI`, `desktop`, `IDE`, `claude.ai/code` web, and iOS/Android `mobile`). Engineering governs prompts, `.claude/settings.json`, `./CLAUDE.md`, and `.claude/rules/` in Git across `dev`, `CI`, and `prod` environments (`SDLC`), runs a zero-cost `count_tokens()` preflight guard before routing nightly batch reports vs. live dashboards, and enforces compliance verification via a `ClaudeSDKClient` `Stop` hook.\n\nDuring a weekly quality review, three anomalies emerge: (1) the FinOps LLM-as-judge prefers verbose Candidate A over concise accurate Candidate B whenever Candidate A appears first (`position` + `verbosity` bias), uses an unpinned floating judge model alias across weekly runs, and evaluates FinOps code generated in the same chat session; (2) automated cost parsers convert valid `$1,840.50` outputs into `1.0` in PostgreSQL; and (3) a `Stop` hook intended to require cost-reconciliation checks before finishing crashes or lets the agent exit prematurely. Below is the FinOps diagnostic code:",
+          "scenarioCode": "```python\n# 1. Judge prompt showing position, verbosity, self-preference & drift issues\njudge_call = client.messages.create(\n    model=\"claude-sonnet-latest\",  # Unpinned floating alias\n    max_tokens=512,\n    messages=[{\"role\": \"user\", \"content\": f\"Pick better answer:\\nA: {ans_a}\\nB: {ans_b}\"}],\n)\n\n# 2. Downstream ingestion trace for cloud cost anomaly\n# Model raw output: {\"monthly_spend\": \"1,840.50\", \"service\": \"nat-gateway\"}\n# Parser code: amount = float(record[\"monthly_spend\"].split(\",\")[0])  # Yields 1.0!\n\n# 3. Preflight token check & SDLC route policy before batch vs realtime dispatch\ntoks = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=payload_msgs).input_tokens\nif toks > 100_000:\n    route_to = \"claude-sonnet-5-5\"  # Avoid >100K Haiku 5x price cliff\n\n# 4. Misconfigured Stop hook returning PreToolUse shape instead of Stop shape\nasync def verify_reconciled_on_stop(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if not state.reconciled:\n        return {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\"}}\n    return {}\n```",
+          "requiresCode": true
         },
         {
           "id": "M64",
@@ -14528,7 +16178,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Deeply nested 5-level subagent chains and mesh chatter bloat tokens and cause cross-agent contradictions.",
             "C": "Auto-canceling disrupted shipments in rigid code violates operational requirements for port exception recovery."
           },
-          "examHint": "Predictable steps = **Workflow**; open-ended parallelizable research = **flat hub-and-spoke Orchestrator-Workers**."
+          "examHint": "Predictable steps = **Workflow**; open-ended parallelizable research = **flat hub-and-spoke Orchestrator-Workers**.",
+          "scenarioProse": "**Shared Context:** OmniLogistics runs a global supply-chain platform covering: (1) a predictable 3-step inbound manifest validation flow (`90%` of shipments, strict error tolerance) alongside open-ended multi-carrier port delay investigations (`10%` of shipments); (2) stateless single-turn webhook classifiers vs. stateful multi-turn warehouse exception handlers with custom Python `@tool` MCP servers and `PreToolUse` hooks; (3) an enterprise MCP server exposing actions, read-only dock schedules, and operator slash templates; (4) `60`-turn exception sessions hitting context compaction conflicts and safety `refusal` stops; and (5) multi-tier model routing across `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-fable-5-2`. Below is the OmniLogistics control code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, query\n\n# 1. Conflicting tool list configuration\nwarehouse_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    tools=[\"Read\", \"Grep\", \"Bash\", \"Write\"],\n    allowed_tools=[\"Read\", \"Bash\"],\n    disallowed_tools=[\"Bash\", \"Write\"],\n)\n\n# 2. 60-turn exception loop returning HTTP 400\nexc_resp = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=4096,\n    betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n    context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n    messages=exception_turns,  # Contains pallet IDs \"PLT-88412\" and \"$14,250.00\" claims\n)\n\n# 3. Safety refusal handling loop (currently spinning on Retry-After)\nif exc_resp.stop_reason == \"refusal\":\n    time.sleep(5)\n    exc_resp = retry_same_payload(exception_turns)\n```",
+          "requiresCode": false
         },
         {
           "id": "M65",
@@ -14554,7 +16207,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "The Raw Messages API provides zero built-in `Read`/`Grep` tools or SDK `HookMatcher` hooks.",
             "D": "`setting_sources` controls `CLAUDE.md`/`settings.json` loading rather than converting stateless `query()` into a persistent session client."
           },
-          "examHint": "Stateless one-shot = **`query()`**; stateful + custom `@tool` + hooks = **`ClaudeSDKClient`** + wait for **`ResultMessage`**."
+          "examHint": "Stateless one-shot = **`query()`**; stateful + custom `@tool` + hooks = **`ClaudeSDKClient`** + wait for **`ResultMessage`**.",
+          "scenarioProse": "**Shared Context:** OmniLogistics runs a global supply-chain platform covering: (1) a predictable 3-step inbound manifest validation flow (`90%` of shipments, strict error tolerance) alongside open-ended multi-carrier port delay investigations (`10%` of shipments); (2) stateless single-turn webhook classifiers vs. stateful multi-turn warehouse exception handlers with custom Python `@tool` MCP servers and `PreToolUse` hooks; (3) an enterprise MCP server exposing actions, read-only dock schedules, and operator slash templates; (4) `60`-turn exception sessions hitting context compaction conflicts and safety `refusal` stops; and (5) multi-tier model routing across `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-fable-5-2`. Below is the OmniLogistics control code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, query\n\n# 1. Conflicting tool list configuration\nwarehouse_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    tools=[\"Read\", \"Grep\", \"Bash\", \"Write\"],\n    allowed_tools=[\"Read\", \"Bash\"],\n    disallowed_tools=[\"Bash\", \"Write\"],\n)\n\n# 2. 60-turn exception loop returning HTTP 400\nexc_resp = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=4096,\n    betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n    context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n    messages=exception_turns,  # Contains pallet IDs \"PLT-88412\" and \"$14,250.00\" claims\n)\n\n# 3. Safety refusal handling loop (currently spinning on Retry-After)\nif exc_resp.stop_reason == \"refusal\":\n    time.sleep(5)\n    exc_resp = retry_same_payload(exception_turns)\n```",
+          "requiresCode": false
         },
         {
           "id": "M66",
@@ -14580,7 +16236,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Reversing Prompt, Tool, and Resource ownership breaks MCP client/host invocation contracts.",
             "D": "`ToolAnnotations` describe tool hints rather than storing `SKILL.md` resources, and Prompts do not execute carrier slot bookings directly."
           },
-          "examHint": "**Tools** = model calls; **Resources** = host app attaches; **Prompts** = user triggers."
+          "examHint": "**Tools** = model calls; **Resources** = host app attaches; **Prompts** = user triggers.",
+          "scenarioProse": "**Shared Context:** OmniLogistics runs a global supply-chain platform covering: (1) a predictable 3-step inbound manifest validation flow (`90%` of shipments, strict error tolerance) alongside open-ended multi-carrier port delay investigations (`10%` of shipments); (2) stateless single-turn webhook classifiers vs. stateful multi-turn warehouse exception handlers with custom Python `@tool` MCP servers and `PreToolUse` hooks; (3) an enterprise MCP server exposing actions, read-only dock schedules, and operator slash templates; (4) `60`-turn exception sessions hitting context compaction conflicts and safety `refusal` stops; and (5) multi-tier model routing across `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-fable-5-2`. Below is the OmniLogistics control code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, query\n\n# 1. Conflicting tool list configuration\nwarehouse_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    tools=[\"Read\", \"Grep\", \"Bash\", \"Write\"],\n    allowed_tools=[\"Read\", \"Bash\"],\n    disallowed_tools=[\"Bash\", \"Write\"],\n)\n\n# 2. 60-turn exception loop returning HTTP 400\nexc_resp = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=4096,\n    betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n    context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n    messages=exception_turns,  # Contains pallet IDs \"PLT-88412\" and \"$14,250.00\" claims\n)\n\n# 3. Safety refusal handling loop (currently spinning on Retry-After)\nif exc_resp.stop_reason == \"refusal\":\n    time.sleep(5)\n    exc_resp = retry_same_payload(exception_turns)\n```",
+          "requiresCode": false
         },
         {
           "id": "M67",
@@ -14606,7 +16265,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`tools` establishes the available tool surface rather than disabling `Read` and `Grep`.",
             "D": "`disallowed_tools` blocks execution deterministically across the session rather than merely hiding a UI button."
           },
-          "examHint": "**`tools`** = available surface; **`allowed_tools`** = auto-approve; **`disallowed_tools`** = hard block (always beats `allowed_tools`)."
+          "examHint": "**`tools`** = available surface; **`allowed_tools`** = auto-approve; **`disallowed_tools`** = hard block (always beats `allowed_tools`).",
+          "scenarioProse": "**Shared Context:** OmniLogistics runs a global supply-chain platform covering: (1) a predictable 3-step inbound manifest validation flow (`90%` of shipments, strict error tolerance) alongside open-ended multi-carrier port delay investigations (`10%` of shipments); (2) stateless single-turn webhook classifiers vs. stateful multi-turn warehouse exception handlers with custom Python `@tool` MCP servers and `PreToolUse` hooks; (3) an enterprise MCP server exposing actions, read-only dock schedules, and operator slash templates; (4) `60`-turn exception sessions hitting context compaction conflicts and safety `refusal` stops; and (5) multi-tier model routing across `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-fable-5-2`. Below is the OmniLogistics control code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, query\n\n# 1. Conflicting tool list configuration\nwarehouse_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    tools=[\"Read\", \"Grep\", \"Bash\", \"Write\"],\n    allowed_tools=[\"Read\", \"Bash\"],\n    disallowed_tools=[\"Bash\", \"Write\"],\n)\n\n# 2. 60-turn exception loop returning HTTP 400\nexc_resp = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=4096,\n    betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n    context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n    messages=exception_turns,  # Contains pallet IDs \"PLT-88412\" and \"$14,250.00\" claims\n)\n\n# 3. Safety refusal handling loop (currently spinning on Retry-After)\nif exc_resp.stop_reason == \"refusal\":\n    time.sleep(5)\n    exc_resp = retry_same_payload(exception_turns)\n```",
+          "requiresCode": true
         },
         {
           "id": "M68",
@@ -14634,7 +16296,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Keeping 60 turns of raw manifests unpruned inside a `1M` window drives quadratic token cost and attention drift.",
             "D": "Bold text in user turn 1 does not stop `compact-2026-01-12` from summarizing away exact IDs, and `2026-01-12` still conflicts with `clear_tool_uses_20250919`."
           },
-          "examHint": "Pruning + compaction = **`clear_tool_uses_20250919` + `compact-2026-09-04`** + **pinned `Case Facts`**."
+          "examHint": "Pruning + compaction = **`clear_tool_uses_20250919` + `compact-2026-09-04`** + **pinned `Case Facts`**.",
+          "scenarioProse": "**Shared Context:** OmniLogistics runs a global supply-chain platform covering: (1) a predictable 3-step inbound manifest validation flow (`90%` of shipments, strict error tolerance) alongside open-ended multi-carrier port delay investigations (`10%` of shipments); (2) stateless single-turn webhook classifiers vs. stateful multi-turn warehouse exception handlers with custom Python `@tool` MCP servers and `PreToolUse` hooks; (3) an enterprise MCP server exposing actions, read-only dock schedules, and operator slash templates; (4) `60`-turn exception sessions hitting context compaction conflicts and safety `refusal` stops; and (5) multi-tier model routing across `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-fable-5-2`. Below is the OmniLogistics control code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, query\n\n# 1. Conflicting tool list configuration\nwarehouse_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    tools=[\"Read\", \"Grep\", \"Bash\", \"Write\"],\n    allowed_tools=[\"Read\", \"Bash\"],\n    disallowed_tools=[\"Bash\", \"Write\"],\n)\n\n# 2. 60-turn exception loop returning HTTP 400\nexc_resp = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=4096,\n    betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n    context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n    messages=exception_turns,  # Contains pallet IDs \"PLT-88412\" and \"$14,250.00\" claims\n)\n\n# 3. Safety refusal handling loop (currently spinning on Retry-After)\nif exc_resp.stop_reason == \"refusal\":\n    time.sleep(5)\n    exc_resp = retry_same_payload(exception_turns)\n```",
+          "requiresCode": true
         },
         {
           "id": "M69",
@@ -14660,7 +16325,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`refusal` stops normal task output rather than delivering completed valid JSON payload fields.",
             "C": "Assistant prefill `\"{\"` and `temperature=0.0` both return `HTTP 400` on `5.x` and do not bypass policy refusals."
           },
-          "examHint": "**`stop_reason == \"refusal\"`** = **never retry identically**; escalate to human review or fallback path."
+          "examHint": "**`stop_reason == \"refusal\"`** = **never retry identically**; escalate to human review or fallback path.",
+          "scenarioProse": "**Shared Context:** OmniLogistics runs a global supply-chain platform covering: (1) a predictable 3-step inbound manifest validation flow (`90%` of shipments, strict error tolerance) alongside open-ended multi-carrier port delay investigations (`10%` of shipments); (2) stateless single-turn webhook classifiers vs. stateful multi-turn warehouse exception handlers with custom Python `@tool` MCP servers and `PreToolUse` hooks; (3) an enterprise MCP server exposing actions, read-only dock schedules, and operator slash templates; (4) `60`-turn exception sessions hitting context compaction conflicts and safety `refusal` stops; and (5) multi-tier model routing across `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-fable-5-2`. Below is the OmniLogistics control code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, query\n\n# 1. Conflicting tool list configuration\nwarehouse_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    tools=[\"Read\", \"Grep\", \"Bash\", \"Write\"],\n    allowed_tools=[\"Read\", \"Bash\"],\n    disallowed_tools=[\"Bash\", \"Write\"],\n)\n\n# 2. 60-turn exception loop returning HTTP 400\nexc_resp = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=4096,\n    betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n    context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n    messages=exception_turns,  # Contains pallet IDs \"PLT-88412\" and \"$14,250.00\" claims\n)\n\n# 3. Safety refusal handling loop (currently spinning on Retry-After)\nif exc_resp.stop_reason == \"refusal\":\n    time.sleep(5)\n    exc_resp = retry_same_payload(exception_turns)\n```",
+          "requiresCode": true
         },
         {
           "id": "M70",
@@ -14686,7 +16354,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Running `claude-opus-5-5` (`effort=\"max\"`) for routine barcode tagging wastes latency and budget.",
             "D": "`1h` TTL does not bypass Haiku `5.5`'s `5x` input price cliff above `100K` tokens, and `budget_tokens` triggers `HTTP 400` on `5.x`."
           },
-          "examHint": "**`haiku-5-5`** (`<=100K` fast/cheap) < **`sonnet-5-5`** (balanced tools/RAG) < **`opus-5-5`** (hard reasoning) < **`fable-5-2`** (frontier `1M`/`128K`/`0.025x` cache read)."
+          "examHint": "**`haiku-5-5`** (`<=100K` fast/cheap) < **`sonnet-5-5`** (balanced tools/RAG) < **`opus-5-5`** (hard reasoning) < **`fable-5-2`** (frontier `1M`/`128K`/`0.025x` cache read).",
+          "scenarioProse": "**Shared Context:** OmniLogistics runs a global supply-chain platform covering: (1) a predictable 3-step inbound manifest validation flow (`90%` of shipments, strict error tolerance) alongside open-ended multi-carrier port delay investigations (`10%` of shipments); (2) stateless single-turn webhook classifiers vs. stateful multi-turn warehouse exception handlers with custom Python `@tool` MCP servers and `PreToolUse` hooks; (3) an enterprise MCP server exposing actions, read-only dock schedules, and operator slash templates; (4) `60`-turn exception sessions hitting context compaction conflicts and safety `refusal` stops; and (5) multi-tier model routing across `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-fable-5-2`. Below is the OmniLogistics control code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, query\n\n# 1. Conflicting tool list configuration\nwarehouse_opts = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",\n    tools=[\"Read\", \"Grep\", \"Bash\", \"Write\"],\n    allowed_tools=[\"Read\", \"Bash\"],\n    disallowed_tools=[\"Bash\", \"Write\"],\n)\n\n# 2. 60-turn exception loop returning HTTP 400\nexc_resp = client.beta.messages.create(\n    model=\"claude-sonnet-5-5\", max_tokens=4096,\n    betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n    context_management={\"edits\": [{\"type\": \"clear_tool_uses_20250919\"}]},\n    messages=exception_turns,  # Contains pallet IDs \"PLT-88412\" and \"$14,250.00\" claims\n)\n\n# 3. Safety refusal handling loop (currently spinning on Retry-After)\nif exc_resp.stop_reason == \"refusal\":\n    time.sleep(5)\n    exc_resp = retry_same_payload(exception_turns)\n```",
+          "requiresCode": false
         }
       ]
     },
@@ -14721,7 +16392,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Switching back to manual `budget_tokens` triggers `HTTP 400` on `claude-sonnet-5-5` (`4.7+` and `5.x` require `thinking={\"type\": \"adaptive\"}`), and does not fix `edits` ordering.",
             "D": "The `HTTP 400` error is caused by placing `clear_tool_uses_20250919` ahead of `clear_thinking_20251015`, not by the `40_000` input-token trigger threshold."
           },
-          "examHint": "Whenever `context_management[\"edits\"]` pairs `clear_thinking_20251015` with `clear_tool_uses_20250919`, **`clear_thinking_20251015` must appear first** in the list."
+          "examHint": "Whenever `context_management[\"edits\"]` pairs `clear_thinking_20251015` with `clear_tool_uses_20250919`, **`clear_thinking_20251015` must appear first** in the list.",
+          "scenarioProse": "**Shared Context:** PulseCare operates an interactive ambulatory nurse-triage and care-plan escalation service built on Python `3.12` (`anthropic>=2.14.0`) and the **First-Party (`1P`) Anthropic Messages API** using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. During `40`-to-`80`-turn triage escalations, nurses invoke Electronic Health Record (`EHR`) tools (`fetch_vitals_history`, `query_care_protocols`) that return `20`–`35` kilobytes (`KB`) of JavaScript Object Notation (`JSON`) per invocation. Every API turn carries a `16,000`-token Triage Escalation Manual and an `8,000`-token Formulary Reference, along with exact patient safety invariants (`0.25 mg digoxin`, allergy flags, and `14:22 UTC` observation timestamps) and a PostgreSQL session-replay archive.\n\nStaging audits surfaced five production defects: (1) requests pairing `context-management-2025-06-27` with `compact-2026-01-12` and `[clear_tool_uses_20250919, clear_thinking_20251015]` fail with `HTTP 400`, (2) after single-beta compaction runs, exact milligram dosages degrade into vague phrases (`\"low dose\"`), while aggressive `clear_tool_uses_20250919` triggers `5`-turn repeat loops calling `fetch_vitals_history`, (3) `usage` logs report `cache_read_input_tokens == 0` on every turn and a sharp `cache_creation_input_tokens` spike right after block clearing fires, (4) dynamic per-turn nurse identifiers override prompt ordering before the static manual, and (5) a replay serializer strips `ThinkingBlock` objects before sending active tool-use turns (`HTTP 400`). Below is the triage worker under review:",
+          "scenarioCode": "```python\ndef run_triage_turn(client, history: list[dict], tools: list[dict], turn_ts_iso: str, nurse_id: str):\n    # Dynamic metadata placed ahead of static 24K manuals + breakpoint at the end\n    system_blocks = [{\n        \"type\": \"text\",\n        \"text\": (\n            f\"Turn Timestamp: {turn_ts_iso} | Active Nurse: {nurse_id}\\n\"\n            f\"{TRIAGE_MANUAL_16K}\\n{FORMULARY_8K}\"\n        ),\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }]\n    # Replay helper strips thinking blocks from assistant turns during active tool loops\n    sanitized_history = [\n        {**msg, \"content\": [b for b in msg[\"content\"] if b.get(\"type\") != \"thinking\"]}\n        if msg[\"role\"] == \"assistant\" and isinstance(msg[\"content\"], list) else msg\n        for msg in history\n    ]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=4096,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [\n                {\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 40_000}, \"keep\": {\"type\": \"tool_uses\", \"value\": 1}},\n                {\"type\": \"clear_thinking_20251015\", \"keep\": {\"type\": \"thinking_turns\", \"value\": 2}},\n            ]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": \"medium\"},\n        system=system_blocks,\n        tools=tools,\n        messages=sanitized_history,\n    )\n# Telemetry (run_triage_turn): turn_14 cache_creation=28400, cache_read=0\n# Dry run (after fixing system prefix + adding rolling messages breakpoint): turn_14 cache_read=24100, cache_creation=1800; turn_15 (post-clear) cache_read=24100, cache_creation=18900\n```",
+          "requiresCode": true
         },
         {
           "id": "M2",
@@ -14749,7 +16423,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Retaining raw `35`-kilobyte `EHR` payloads verbatim across `80` turns causes severe latency degradation, input-cost spikes, and attention dilution even inside a `1M`-token window.",
             "E": "Summarization instructions alone do not prevent numerical rounding reliably over repeated compaction cycles, and `compact-2026-01-12` still causes the `HTTP 400` conflict."
           },
-          "examHint": "Pair `context-management-2025-06-27` with **`compact-2026-09-04`** (never `compact-2026-01-12`), and pin exact entity IDs, dosages, and amounts outside summaries."
+          "examHint": "Pair `context-management-2025-06-27` with **`compact-2026-09-04`** (never `compact-2026-01-12`), and pin exact entity IDs, dosages, and amounts outside summaries.",
+          "scenarioProse": "**Shared Context:** PulseCare operates an interactive ambulatory nurse-triage and care-plan escalation service built on Python `3.12` (`anthropic>=2.14.0`) and the **First-Party (`1P`) Anthropic Messages API** using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. During `40`-to-`80`-turn triage escalations, nurses invoke Electronic Health Record (`EHR`) tools (`fetch_vitals_history`, `query_care_protocols`) that return `20`–`35` kilobytes (`KB`) of JavaScript Object Notation (`JSON`) per invocation. Every API turn carries a `16,000`-token Triage Escalation Manual and an `8,000`-token Formulary Reference, along with exact patient safety invariants (`0.25 mg digoxin`, allergy flags, and `14:22 UTC` observation timestamps) and a PostgreSQL session-replay archive.\n\nStaging audits surfaced five production defects: (1) requests pairing `context-management-2025-06-27` with `compact-2026-01-12` and `[clear_tool_uses_20250919, clear_thinking_20251015]` fail with `HTTP 400`, (2) after single-beta compaction runs, exact milligram dosages degrade into vague phrases (`\"low dose\"`), while aggressive `clear_tool_uses_20250919` triggers `5`-turn repeat loops calling `fetch_vitals_history`, (3) `usage` logs report `cache_read_input_tokens == 0` on every turn and a sharp `cache_creation_input_tokens` spike right after block clearing fires, (4) dynamic per-turn nurse identifiers override prompt ordering before the static manual, and (5) a replay serializer strips `ThinkingBlock` objects before sending active tool-use turns (`HTTP 400`). Below is the triage worker under review:",
+          "scenarioCode": "```python\ndef run_triage_turn(client, history: list[dict], tools: list[dict], turn_ts_iso: str, nurse_id: str):\n    # Dynamic metadata placed ahead of static 24K manuals + breakpoint at the end\n    system_blocks = [{\n        \"type\": \"text\",\n        \"text\": (\n            f\"Turn Timestamp: {turn_ts_iso} | Active Nurse: {nurse_id}\\n\"\n            f\"{TRIAGE_MANUAL_16K}\\n{FORMULARY_8K}\"\n        ),\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }]\n    # Replay helper strips thinking blocks from assistant turns during active tool loops\n    sanitized_history = [\n        {**msg, \"content\": [b for b in msg[\"content\"] if b.get(\"type\") != \"thinking\"]}\n        if msg[\"role\"] == \"assistant\" and isinstance(msg[\"content\"], list) else msg\n        for msg in history\n    ]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=4096,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [\n                {\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 40_000}, \"keep\": {\"type\": \"tool_uses\", \"value\": 1}},\n                {\"type\": \"clear_thinking_20251015\", \"keep\": {\"type\": \"thinking_turns\", \"value\": 2}},\n            ]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": \"medium\"},\n        system=system_blocks,\n        tools=tools,\n        messages=sanitized_history,\n    )\n# Telemetry (run_triage_turn): turn_14 cache_creation=28400, cache_read=0\n# Dry run (after fixing system prefix + adding rolling messages breakpoint): turn_14 cache_read=24100, cache_creation=1800; turn_15 (post-clear) cache_read=24100, cache_creation=18900\n```",
+          "requiresCode": false
         },
         {
           "id": "M3",
@@ -14775,7 +16452,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`keep` governs retroactive server-side pruning of historical assistant thinking blocks rather than limiting when `claude-sonnet-5-5` generates new thinking blocks.",
             "D": "Omitting `keep` is valid syntax (defaulting to clearing older thinking turns), and `keep=\"all\"` behaves quite differently from `value: 2` by retaining all prior thinking blocks."
           },
-          "examHint": "Choose **`keep={\"type\": \"thinking_turns\", \"value\": N}`** for balanced recent reasoning continuity plus token relief, and **`keep=\"all\"`** when retaining all thinking history is required to protect cache prefixes."
+          "examHint": "Choose **`keep={\"type\": \"thinking_turns\", \"value\": N}`** for balanced recent reasoning continuity plus token relief, and **`keep=\"all\"`** when retaining all thinking history is required to protect cache prefixes.",
+          "scenarioProse": "**Shared Context:** PulseCare operates an interactive ambulatory nurse-triage and care-plan escalation service built on Python `3.12` (`anthropic>=2.14.0`) and the **First-Party (`1P`) Anthropic Messages API** using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. During `40`-to-`80`-turn triage escalations, nurses invoke Electronic Health Record (`EHR`) tools (`fetch_vitals_history`, `query_care_protocols`) that return `20`–`35` kilobytes (`KB`) of JavaScript Object Notation (`JSON`) per invocation. Every API turn carries a `16,000`-token Triage Escalation Manual and an `8,000`-token Formulary Reference, along with exact patient safety invariants (`0.25 mg digoxin`, allergy flags, and `14:22 UTC` observation timestamps) and a PostgreSQL session-replay archive.\n\nStaging audits surfaced five production defects: (1) requests pairing `context-management-2025-06-27` with `compact-2026-01-12` and `[clear_tool_uses_20250919, clear_thinking_20251015]` fail with `HTTP 400`, (2) after single-beta compaction runs, exact milligram dosages degrade into vague phrases (`\"low dose\"`), while aggressive `clear_tool_uses_20250919` triggers `5`-turn repeat loops calling `fetch_vitals_history`, (3) `usage` logs report `cache_read_input_tokens == 0` on every turn and a sharp `cache_creation_input_tokens` spike right after block clearing fires, (4) dynamic per-turn nurse identifiers override prompt ordering before the static manual, and (5) a replay serializer strips `ThinkingBlock` objects before sending active tool-use turns (`HTTP 400`). Below is the triage worker under review:",
+          "scenarioCode": "```python\ndef run_triage_turn(client, history: list[dict], tools: list[dict], turn_ts_iso: str, nurse_id: str):\n    # Dynamic metadata placed ahead of static 24K manuals + breakpoint at the end\n    system_blocks = [{\n        \"type\": \"text\",\n        \"text\": (\n            f\"Turn Timestamp: {turn_ts_iso} | Active Nurse: {nurse_id}\\n\"\n            f\"{TRIAGE_MANUAL_16K}\\n{FORMULARY_8K}\"\n        ),\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }]\n    # Replay helper strips thinking blocks from assistant turns during active tool loops\n    sanitized_history = [\n        {**msg, \"content\": [b for b in msg[\"content\"] if b.get(\"type\") != \"thinking\"]}\n        if msg[\"role\"] == \"assistant\" and isinstance(msg[\"content\"], list) else msg\n        for msg in history\n    ]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=4096,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [\n                {\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 40_000}, \"keep\": {\"type\": \"tool_uses\", \"value\": 1}},\n                {\"type\": \"clear_thinking_20251015\", \"keep\": {\"type\": \"thinking_turns\", \"value\": 2}},\n            ]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": \"medium\"},\n        system=system_blocks,\n        tools=tools,\n        messages=sanitized_history,\n    )\n# Telemetry (run_triage_turn): turn_14 cache_creation=28400, cache_read=0\n# Dry run (after fixing system prefix + adding rolling messages breakpoint): turn_14 cache_read=24100, cache_creation=1800; turn_15 (post-clear) cache_read=24100, cache_creation=18900\n```",
+          "requiresCode": true
         },
         {
           "id": "M4",
@@ -14801,7 +16481,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "A `5`-minute `TTL` remains active with `context-management-2025-06-27`, and extending `TTL` to `\"1h\"` never fixes a broken byte prefix containing per-turn timestamps at position `0`.",
             "C": "The cache prefix hashes strictly in `Tools -> System -> Messages` order (never reverse), and placing breakpoints on per-request dynamic user messages guarantees `0%` cache hits."
           },
-          "examHint": "Cache misses across turns point to volatile text before breakpoints in **`Tools -> System -> Messages` order**, and post-clear write spikes reflect **cache invalidation at the clearing boundary**."
+          "examHint": "Cache misses across turns point to volatile text before breakpoints in **`Tools -> System -> Messages` order**, and post-clear write spikes reflect **cache invalidation at the clearing boundary**.",
+          "scenarioProse": "**Shared Context:** PulseCare operates an interactive ambulatory nurse-triage and care-plan escalation service built on Python `3.12` (`anthropic>=2.14.0`) and the **First-Party (`1P`) Anthropic Messages API** using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. During `40`-to-`80`-turn triage escalations, nurses invoke Electronic Health Record (`EHR`) tools (`fetch_vitals_history`, `query_care_protocols`) that return `20`–`35` kilobytes (`KB`) of JavaScript Object Notation (`JSON`) per invocation. Every API turn carries a `16,000`-token Triage Escalation Manual and an `8,000`-token Formulary Reference, along with exact patient safety invariants (`0.25 mg digoxin`, allergy flags, and `14:22 UTC` observation timestamps) and a PostgreSQL session-replay archive.\n\nStaging audits surfaced five production defects: (1) requests pairing `context-management-2025-06-27` with `compact-2026-01-12` and `[clear_tool_uses_20250919, clear_thinking_20251015]` fail with `HTTP 400`, (2) after single-beta compaction runs, exact milligram dosages degrade into vague phrases (`\"low dose\"`), while aggressive `clear_tool_uses_20250919` triggers `5`-turn repeat loops calling `fetch_vitals_history`, (3) `usage` logs report `cache_read_input_tokens == 0` on every turn and a sharp `cache_creation_input_tokens` spike right after block clearing fires, (4) dynamic per-turn nurse identifiers override prompt ordering before the static manual, and (5) a replay serializer strips `ThinkingBlock` objects before sending active tool-use turns (`HTTP 400`). Below is the triage worker under review:",
+          "scenarioCode": "```python\ndef run_triage_turn(client, history: list[dict], tools: list[dict], turn_ts_iso: str, nurse_id: str):\n    # Dynamic metadata placed ahead of static 24K manuals + breakpoint at the end\n    system_blocks = [{\n        \"type\": \"text\",\n        \"text\": (\n            f\"Turn Timestamp: {turn_ts_iso} | Active Nurse: {nurse_id}\\n\"\n            f\"{TRIAGE_MANUAL_16K}\\n{FORMULARY_8K}\"\n        ),\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }]\n    # Replay helper strips thinking blocks from assistant turns during active tool loops\n    sanitized_history = [\n        {**msg, \"content\": [b for b in msg[\"content\"] if b.get(\"type\") != \"thinking\"]}\n        if msg[\"role\"] == \"assistant\" and isinstance(msg[\"content\"], list) else msg\n        for msg in history\n    ]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=4096,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [\n                {\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 40_000}, \"keep\": {\"type\": \"tool_uses\", \"value\": 1}},\n                {\"type\": \"clear_thinking_20251015\", \"keep\": {\"type\": \"thinking_turns\", \"value\": 2}},\n            ]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": \"medium\"},\n        system=system_blocks,\n        tools=tools,\n        messages=sanitized_history,\n    )\n# Telemetry (run_triage_turn): turn_14 cache_creation=28400, cache_read=0\n# Dry run (after fixing system prefix + adding rolling messages breakpoint): turn_14 cache_read=24100, cache_creation=1800; turn_15 (post-clear) cache_read=24100, cache_creation=18900\n```",
+          "requiresCode": true
         },
         {
           "id": "M5",
@@ -14827,7 +16510,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Keeping dynamic `turn_ts_iso` and `nurse_id` inside `system_blocks` before `cache_control` still invalidates the `system` cache breakpoint on every request, and moving safety policy into `user` weakens system authority.",
             "D": "`claude-sonnet-5-5` honors `system` placement fully alongside `context-management-2025-06-27`, and stuffing static manuals after dynamic timestamps breaks both prompt caching and structural clarity."
           },
-          "examHint": "Always apply **placement sort**: static long-lived rules first in `system` -> stable reference documents -> dynamic per-turn data last in `user` XML tags."
+          "examHint": "Always apply **placement sort**: static long-lived rules first in `system` -> stable reference documents -> dynamic per-turn data last in `user` XML tags.",
+          "scenarioProse": "**Shared Context:** PulseCare operates an interactive ambulatory nurse-triage and care-plan escalation service built on Python `3.12` (`anthropic>=2.14.0`) and the **First-Party (`1P`) Anthropic Messages API** using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. During `40`-to-`80`-turn triage escalations, nurses invoke Electronic Health Record (`EHR`) tools (`fetch_vitals_history`, `query_care_protocols`) that return `20`–`35` kilobytes (`KB`) of JavaScript Object Notation (`JSON`) per invocation. Every API turn carries a `16,000`-token Triage Escalation Manual and an `8,000`-token Formulary Reference, along with exact patient safety invariants (`0.25 mg digoxin`, allergy flags, and `14:22 UTC` observation timestamps) and a PostgreSQL session-replay archive.\n\nStaging audits surfaced five production defects: (1) requests pairing `context-management-2025-06-27` with `compact-2026-01-12` and `[clear_tool_uses_20250919, clear_thinking_20251015]` fail with `HTTP 400`, (2) after single-beta compaction runs, exact milligram dosages degrade into vague phrases (`\"low dose\"`), while aggressive `clear_tool_uses_20250919` triggers `5`-turn repeat loops calling `fetch_vitals_history`, (3) `usage` logs report `cache_read_input_tokens == 0` on every turn and a sharp `cache_creation_input_tokens` spike right after block clearing fires, (4) dynamic per-turn nurse identifiers override prompt ordering before the static manual, and (5) a replay serializer strips `ThinkingBlock` objects before sending active tool-use turns (`HTTP 400`). Below is the triage worker under review:",
+          "scenarioCode": "```python\ndef run_triage_turn(client, history: list[dict], tools: list[dict], turn_ts_iso: str, nurse_id: str):\n    # Dynamic metadata placed ahead of static 24K manuals + breakpoint at the end\n    system_blocks = [{\n        \"type\": \"text\",\n        \"text\": (\n            f\"Turn Timestamp: {turn_ts_iso} | Active Nurse: {nurse_id}\\n\"\n            f\"{TRIAGE_MANUAL_16K}\\n{FORMULARY_8K}\"\n        ),\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }]\n    # Replay helper strips thinking blocks from assistant turns during active tool loops\n    sanitized_history = [\n        {**msg, \"content\": [b for b in msg[\"content\"] if b.get(\"type\") != \"thinking\"]}\n        if msg[\"role\"] == \"assistant\" and isinstance(msg[\"content\"], list) else msg\n        for msg in history\n    ]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=4096,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [\n                {\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 40_000}, \"keep\": {\"type\": \"tool_uses\", \"value\": 1}},\n                {\"type\": \"clear_thinking_20251015\", \"keep\": {\"type\": \"thinking_turns\", \"value\": 2}},\n            ]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": \"medium\"},\n        system=system_blocks,\n        tools=tools,\n        messages=sanitized_history,\n    )\n# Telemetry (run_triage_turn): turn_14 cache_creation=28400, cache_read=0\n# Dry run (after fixing system prefix + adding rolling messages breakpoint): turn_14 cache_read=24100, cache_creation=1800; turn_15 (post-clear) cache_read=24100, cache_creation=18900\n```",
+          "requiresCode": true
         },
         {
           "id": "M6",
@@ -14853,7 +16539,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`tool_result` blocks must remain `type=\"tool_result\"` in the subsequent `user` turn paired with the preceding `tool_use.id`, and `cache_control` does not require converting tool results to plain text.",
             "D": "New standalone user turns or post-`end_turn` history outside an active tool-use loop do not fail simply because `effort` is `\"medium\"`; the `HTTP 400` occurs on active tool-use signature stripping."
           },
-          "examHint": "Never manually delete or alter `ThinkingBlock` / `signature` objects inside active `tool_use` loops (`HTTP 400`); replay verbatim or use server-side **`clear_thinking_20251015`**."
+          "examHint": "Never manually delete or alter `ThinkingBlock` / `signature` objects inside active `tool_use` loops (`HTTP 400`); replay verbatim or use server-side **`clear_thinking_20251015`**.",
+          "scenarioProse": "**Shared Context:** PulseCare operates an interactive ambulatory nurse-triage and care-plan escalation service built on Python `3.12` (`anthropic>=2.14.0`) and the **First-Party (`1P`) Anthropic Messages API** using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. During `40`-to-`80`-turn triage escalations, nurses invoke Electronic Health Record (`EHR`) tools (`fetch_vitals_history`, `query_care_protocols`) that return `20`–`35` kilobytes (`KB`) of JavaScript Object Notation (`JSON`) per invocation. Every API turn carries a `16,000`-token Triage Escalation Manual and an `8,000`-token Formulary Reference, along with exact patient safety invariants (`0.25 mg digoxin`, allergy flags, and `14:22 UTC` observation timestamps) and a PostgreSQL session-replay archive.\n\nStaging audits surfaced five production defects: (1) requests pairing `context-management-2025-06-27` with `compact-2026-01-12` and `[clear_tool_uses_20250919, clear_thinking_20251015]` fail with `HTTP 400`, (2) after single-beta compaction runs, exact milligram dosages degrade into vague phrases (`\"low dose\"`), while aggressive `clear_tool_uses_20250919` triggers `5`-turn repeat loops calling `fetch_vitals_history`, (3) `usage` logs report `cache_read_input_tokens == 0` on every turn and a sharp `cache_creation_input_tokens` spike right after block clearing fires, (4) dynamic per-turn nurse identifiers override prompt ordering before the static manual, and (5) a replay serializer strips `ThinkingBlock` objects before sending active tool-use turns (`HTTP 400`). Below is the triage worker under review:",
+          "scenarioCode": "```python\ndef run_triage_turn(client, history: list[dict], tools: list[dict], turn_ts_iso: str, nurse_id: str):\n    # Dynamic metadata placed ahead of static 24K manuals + breakpoint at the end\n    system_blocks = [{\n        \"type\": \"text\",\n        \"text\": (\n            f\"Turn Timestamp: {turn_ts_iso} | Active Nurse: {nurse_id}\\n\"\n            f\"{TRIAGE_MANUAL_16K}\\n{FORMULARY_8K}\"\n        ),\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }]\n    # Replay helper strips thinking blocks from assistant turns during active tool loops\n    sanitized_history = [\n        {**msg, \"content\": [b for b in msg[\"content\"] if b.get(\"type\") != \"thinking\"]}\n        if msg[\"role\"] == \"assistant\" and isinstance(msg[\"content\"], list) else msg\n        for msg in history\n    ]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=4096,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [\n                {\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 40_000}, \"keep\": {\"type\": \"tool_uses\", \"value\": 1}},\n                {\"type\": \"clear_thinking_20251015\", \"keep\": {\"type\": \"thinking_turns\", \"value\": 2}},\n            ]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": \"medium\"},\n        system=system_blocks,\n        tools=tools,\n        messages=sanitized_history,\n    )\n# Telemetry (run_triage_turn): turn_14 cache_creation=28400, cache_read=0\n# Dry run (after fixing system prefix + adding rolling messages breakpoint): turn_14 cache_read=24100, cache_creation=1800; turn_15 (post-clear) cache_read=24100, cache_creation=18900\n```",
+          "requiresCode": true
         },
         {
           "id": "M7",
@@ -14879,7 +16568,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Adding `strict: True` constrains parameter JSON types, not whether prior `EHR` outputs remain visible across turns, and prompt bans cannot overcome missing context.",
             "D": "A `PostToolUse` hook returning `{\"decision\": \"block\"}` uses `Stop`'s return schema and executes after the redundant API call already happened rather than preventing context loss."
           },
-          "examHint": "Repeated identical tool calls right after context pruning indicate **context loss from over-aggressive `keep` settings**—retain more recent tool uses, exclude critical read tools, or pin extracted state.\n### Case Study 2 (`M8`–`M14`)"
+          "examHint": "Repeated identical tool calls right after context pruning indicate **context loss from over-aggressive `keep` settings**—retain more recent tool uses, exclude critical read tools, or pin extracted state.\n### Case Study 2 (`M8`–`M14`)",
+          "scenarioProse": "**Shared Context:** PulseCare operates an interactive ambulatory nurse-triage and care-plan escalation service built on Python `3.12` (`anthropic>=2.14.0`) and the **First-Party (`1P`) Anthropic Messages API** using `claude-sonnet-5-5` with `thinking={\"type\": \"adaptive\"}`. During `40`-to-`80`-turn triage escalations, nurses invoke Electronic Health Record (`EHR`) tools (`fetch_vitals_history`, `query_care_protocols`) that return `20`–`35` kilobytes (`KB`) of JavaScript Object Notation (`JSON`) per invocation. Every API turn carries a `16,000`-token Triage Escalation Manual and an `8,000`-token Formulary Reference, along with exact patient safety invariants (`0.25 mg digoxin`, allergy flags, and `14:22 UTC` observation timestamps) and a PostgreSQL session-replay archive.\n\nStaging audits surfaced five production defects: (1) requests pairing `context-management-2025-06-27` with `compact-2026-01-12` and `[clear_tool_uses_20250919, clear_thinking_20251015]` fail with `HTTP 400`, (2) after single-beta compaction runs, exact milligram dosages degrade into vague phrases (`\"low dose\"`), while aggressive `clear_tool_uses_20250919` triggers `5`-turn repeat loops calling `fetch_vitals_history`, (3) `usage` logs report `cache_read_input_tokens == 0` on every turn and a sharp `cache_creation_input_tokens` spike right after block clearing fires, (4) dynamic per-turn nurse identifiers override prompt ordering before the static manual, and (5) a replay serializer strips `ThinkingBlock` objects before sending active tool-use turns (`HTTP 400`). Below is the triage worker under review:",
+          "scenarioCode": "```python\ndef run_triage_turn(client, history: list[dict], tools: list[dict], turn_ts_iso: str, nurse_id: str):\n    # Dynamic metadata placed ahead of static 24K manuals + breakpoint at the end\n    system_blocks = [{\n        \"type\": \"text\",\n        \"text\": (\n            f\"Turn Timestamp: {turn_ts_iso} | Active Nurse: {nurse_id}\\n\"\n            f\"{TRIAGE_MANUAL_16K}\\n{FORMULARY_8K}\"\n        ),\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }]\n    # Replay helper strips thinking blocks from assistant turns during active tool loops\n    sanitized_history = [\n        {**msg, \"content\": [b for b in msg[\"content\"] if b.get(\"type\") != \"thinking\"]}\n        if msg[\"role\"] == \"assistant\" and isinstance(msg[\"content\"], list) else msg\n        for msg in history\n    ]\n    return client.beta.messages.create(\n        model=\"claude-sonnet-5-5\",\n        max_tokens=4096,\n        betas=[\"context-management-2025-06-27\", \"compact-2026-01-12\"],\n        context_management={\n            \"edits\": [\n                {\"type\": \"clear_tool_uses_20250919\", \"trigger\": {\"type\": \"input_tokens\", \"value\": 40_000}, \"keep\": {\"type\": \"tool_uses\", \"value\": 1}},\n                {\"type\": \"clear_thinking_20251015\", \"keep\": {\"type\": \"thinking_turns\", \"value\": 2}},\n            ]\n        },\n        thinking={\"type\": \"adaptive\"},\n        output_config={\"effort\": \"medium\"},\n        system=system_blocks,\n        tools=tools,\n        messages=sanitized_history,\n    )\n# Telemetry (run_triage_turn): turn_14 cache_creation=28400, cache_read=0\n# Dry run (after fixing system prefix + adding rolling messages breakpoint): turn_14 cache_read=24100, cache_creation=1800; turn_15 (post-clear) cache_read=24100, cache_creation=18900\n```",
+          "requiresCode": true
         },
         {
           "id": "M8",
@@ -14905,7 +16597,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Majority voting over `5` passes reduces sampling variance on an existing prompt, but cannot fix systematically miscalibrated rubric boundaries (`kappa = 0.41`).",
             "C": "Lowering the release gate to `kappa >= 0.40` ships an uncalibrated judge that agrees with human experts barely above chance."
           },
-          "examHint": "High tuning agreement paired with low unseen `kappa` indicates **judge overfitting**; require **`Cohen's kappa >= 0.70` on a fresh held-out dataset** (never the tuning set)."
+          "examHint": "High tuning agreement paired with low unseen `kappa` indicates **judge overfitting**; require **`Cohen's kappa >= 0.70` on a fresh held-out dataset** (never the tuning set).",
+          "scenarioProse": "**Shared Context:** Stratagem runs an automated Quality Assurance (`QA`) harness gating a `claude-sonnet-5-5` benefits-compliance and clinical-safety advisor before production deployment. Production traffic consists of `98.5%` routine benefits-eligibility inquiries and `1.5%` critical medical-contraindication alerts. Live sessions execute autonomously once per member without a human picking among multiple attempts; missing an unsafe medical alert risks patient harm, whereas wrongly auto-blocking a valid routine claim incurs `$45` in manual review overhead. For valid updates, the advisor may resolve member records via either `lookup_by_member_id` or `lookup_by_ssn_token`, provided `verify_hipaa_consent` always executes before `transmit_benefits_update`.\n\nLast night's release report surfaced five anomalies: (1) a compliance judge tuned on `45` examples scored `93%` raw agreement (`42/45`) yet collapsed to `64%` (`Cohen's kappa = 0.41`) on `180` newly labeled held-out transcripts, (2) in pairwise evaluations, the judge picks Slot A `79%` of the time, favors `420`-word responses over crisp `75`-word replies, uses an unpinned alias, and executes inside `generator_history`, (3) `19` failing traces show `retrieved_chunks: []` alongside ungrounded replies while engineers keep tweaking prompts, (4) autonomous staging gates report `pass@4 = 0.94` vs. `pass^4 = 0.36`, and (5) global `98.5%` accuracy masks `Recall = 0.38` on medical contraindications and a `39%` failure rate on non-English queries. Below is the evaluation script and trace log:",
+          "scenarioCode": "```python\nimport os\n\ndef evaluate_release(client, traces: list[dict], pairwise_cases: list[dict]) -> dict:\n    # Unpinned moving alias and same-thread self-evaluation\n    pair_scores = []\n    for case in pairwise_cases:\n        msgs = [*case[\"generator_history\"], {\"role\": \"user\", \"content\": \"Pick the better answer: A or B.\"}]\n        verdict = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=200, messages=msgs)\n        pair_scores.append(verdict.content[0].text)\n\n    # Trace check: ignores retrieved_chunks == [] and forces single lookup tool\n    for tr in traces:\n        assert tr[\"tool_sequence\"] == [\"lookup_by_member_id\", \"verify_hipaa_consent\", \"transmit_benefits_update\"]\n        if tr[\"stop_reason\"] == \"end_turn\" and tr[\"hallucinated\"]:\n            suggest_prompt_patch(\"CRITICAL: Ground all replies strictly in cited documents.\")\n\n    return {\n        \"env_namespace\": os.getenv(\"VECTOR_NAMESPACE\", \"staging\"),  # Leaked \"staging\" into prod eval!\n        \"tuning_45_agree\": 0.93, \"heldout_180_agree\": 0.64, \"heldout_180_kappa\": 0.41,\n        \"pass_at_4\": 0.94, \"pass_pow_4\": 0.36, \"overall_acc\": 0.985, \"safety_recall\": 0.38,\n    }\n# Sample failing trace TR-409:\n# {\"trace_id\": \"TR-409\", \"VECTOR_NAMESPACE\": \"staging\", \"retrieved_chunks\": [],\n#  \"usage\": {\"input_tokens\": 1120, \"output_tokens\": 284}, \"stop_reason\": \"end_turn\",\n#  \"assistant_text\": \"Per standard policy, dosage limits are waived after 30 days.\"}\n```",
+          "requiresCode": false
         },
         {
           "id": "M9",
@@ -14933,7 +16628,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`ROUGE-L` measures surface n-gram overlap rather than clinical safety compliance, and artificially restricting candidates to `+/- 10` words drops valid concise answers.",
             "D": "Fixing Slot A order retains the `79%` position bias regardless of how many passes run at `effort=\"high\"`."
           },
-          "examHint": "Fix judge biases structurally by combining a **fresh isolated context, a pinned judge model, A/B order swapping, and a separated conciseness rubric**."
+          "examHint": "Fix judge biases structurally by combining a **fresh isolated context, a pinned judge model, A/B order swapping, and a separated conciseness rubric**.",
+          "scenarioProse": "**Shared Context:** Stratagem runs an automated Quality Assurance (`QA`) harness gating a `claude-sonnet-5-5` benefits-compliance and clinical-safety advisor before production deployment. Production traffic consists of `98.5%` routine benefits-eligibility inquiries and `1.5%` critical medical-contraindication alerts. Live sessions execute autonomously once per member without a human picking among multiple attempts; missing an unsafe medical alert risks patient harm, whereas wrongly auto-blocking a valid routine claim incurs `$45` in manual review overhead. For valid updates, the advisor may resolve member records via either `lookup_by_member_id` or `lookup_by_ssn_token`, provided `verify_hipaa_consent` always executes before `transmit_benefits_update`.\n\nLast night's release report surfaced five anomalies: (1) a compliance judge tuned on `45` examples scored `93%` raw agreement (`42/45`) yet collapsed to `64%` (`Cohen's kappa = 0.41`) on `180` newly labeled held-out transcripts, (2) in pairwise evaluations, the judge picks Slot A `79%` of the time, favors `420`-word responses over crisp `75`-word replies, uses an unpinned alias, and executes inside `generator_history`, (3) `19` failing traces show `retrieved_chunks: []` alongside ungrounded replies while engineers keep tweaking prompts, (4) autonomous staging gates report `pass@4 = 0.94` vs. `pass^4 = 0.36`, and (5) global `98.5%` accuracy masks `Recall = 0.38` on medical contraindications and a `39%` failure rate on non-English queries. Below is the evaluation script and trace log:",
+          "scenarioCode": "```python\nimport os\n\ndef evaluate_release(client, traces: list[dict], pairwise_cases: list[dict]) -> dict:\n    # Unpinned moving alias and same-thread self-evaluation\n    pair_scores = []\n    for case in pairwise_cases:\n        msgs = [*case[\"generator_history\"], {\"role\": \"user\", \"content\": \"Pick the better answer: A or B.\"}]\n        verdict = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=200, messages=msgs)\n        pair_scores.append(verdict.content[0].text)\n\n    # Trace check: ignores retrieved_chunks == [] and forces single lookup tool\n    for tr in traces:\n        assert tr[\"tool_sequence\"] == [\"lookup_by_member_id\", \"verify_hipaa_consent\", \"transmit_benefits_update\"]\n        if tr[\"stop_reason\"] == \"end_turn\" and tr[\"hallucinated\"]:\n            suggest_prompt_patch(\"CRITICAL: Ground all replies strictly in cited documents.\")\n\n    return {\n        \"env_namespace\": os.getenv(\"VECTOR_NAMESPACE\", \"staging\"),  # Leaked \"staging\" into prod eval!\n        \"tuning_45_agree\": 0.93, \"heldout_180_agree\": 0.64, \"heldout_180_kappa\": 0.41,\n        \"pass_at_4\": 0.94, \"pass_pow_4\": 0.36, \"overall_acc\": 0.985, \"safety_recall\": 0.38,\n    }\n# Sample failing trace TR-409:\n# {\"trace_id\": \"TR-409\", \"VECTOR_NAMESPACE\": \"staging\", \"retrieved_chunks\": [],\n#  \"usage\": {\"input_tokens\": 1120, \"output_tokens\": 284}, \"stop_reason\": \"end_turn\",\n#  \"assistant_text\": \"Per standard policy, dosage limits are waived after 30 days.\"}\n```",
+          "requiresCode": true
         },
         {
           "id": "M10",
@@ -14959,7 +16657,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "The failure is not a `refusal` (`stop_reason` was `\"end_turn\"`), and neither raising `max_tokens` nor repeating grounding instructions supplies missing chunks.",
             "D": "Switching to `claude-opus-5-5` at `effort=\"max\"` wastes compute trying to prompt around a missing vector retrieval pipeline."
           },
-          "examHint": "When a trace shows **`retrieved_chunks == []`** (or dropped tools or parser bugs), fix the **integration layer first** before changing a single word in the prompt."
+          "examHint": "When a trace shows **`retrieved_chunks == []`** (or dropped tools or parser bugs), fix the **integration layer first** before changing a single word in the prompt.",
+          "scenarioProse": "**Shared Context:** Stratagem runs an automated Quality Assurance (`QA`) harness gating a `claude-sonnet-5-5` benefits-compliance and clinical-safety advisor before production deployment. Production traffic consists of `98.5%` routine benefits-eligibility inquiries and `1.5%` critical medical-contraindication alerts. Live sessions execute autonomously once per member without a human picking among multiple attempts; missing an unsafe medical alert risks patient harm, whereas wrongly auto-blocking a valid routine claim incurs `$45` in manual review overhead. For valid updates, the advisor may resolve member records via either `lookup_by_member_id` or `lookup_by_ssn_token`, provided `verify_hipaa_consent` always executes before `transmit_benefits_update`.\n\nLast night's release report surfaced five anomalies: (1) a compliance judge tuned on `45` examples scored `93%` raw agreement (`42/45`) yet collapsed to `64%` (`Cohen's kappa = 0.41`) on `180` newly labeled held-out transcripts, (2) in pairwise evaluations, the judge picks Slot A `79%` of the time, favors `420`-word responses over crisp `75`-word replies, uses an unpinned alias, and executes inside `generator_history`, (3) `19` failing traces show `retrieved_chunks: []` alongside ungrounded replies while engineers keep tweaking prompts, (4) autonomous staging gates report `pass@4 = 0.94` vs. `pass^4 = 0.36`, and (5) global `98.5%` accuracy masks `Recall = 0.38` on medical contraindications and a `39%` failure rate on non-English queries. Below is the evaluation script and trace log:",
+          "scenarioCode": "```python\nimport os\n\ndef evaluate_release(client, traces: list[dict], pairwise_cases: list[dict]) -> dict:\n    # Unpinned moving alias and same-thread self-evaluation\n    pair_scores = []\n    for case in pairwise_cases:\n        msgs = [*case[\"generator_history\"], {\"role\": \"user\", \"content\": \"Pick the better answer: A or B.\"}]\n        verdict = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=200, messages=msgs)\n        pair_scores.append(verdict.content[0].text)\n\n    # Trace check: ignores retrieved_chunks == [] and forces single lookup tool\n    for tr in traces:\n        assert tr[\"tool_sequence\"] == [\"lookup_by_member_id\", \"verify_hipaa_consent\", \"transmit_benefits_update\"]\n        if tr[\"stop_reason\"] == \"end_turn\" and tr[\"hallucinated\"]:\n            suggest_prompt_patch(\"CRITICAL: Ground all replies strictly in cited documents.\")\n\n    return {\n        \"env_namespace\": os.getenv(\"VECTOR_NAMESPACE\", \"staging\"),  # Leaked \"staging\" into prod eval!\n        \"tuning_45_agree\": 0.93, \"heldout_180_agree\": 0.64, \"heldout_180_kappa\": 0.41,\n        \"pass_at_4\": 0.94, \"pass_pow_4\": 0.36, \"overall_acc\": 0.985, \"safety_recall\": 0.38,\n    }\n# Sample failing trace TR-409:\n# {\"trace_id\": \"TR-409\", \"VECTOR_NAMESPACE\": \"staging\", \"retrieved_chunks\": [],\n#  \"usage\": {\"input_tokens\": 1120, \"output_tokens\": 284}, \"stop_reason\": \"end_turn\",\n#  \"assistant_text\": \"Per standard policy, dosage limits are waived after 30 days.\"}\n```",
+          "requiresCode": true
         },
         {
           "id": "M11",
@@ -14985,7 +16686,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Both `pass@k` and `pass^k` measure multi-trial task success consistency rather than cache hit ratios or `p95` latency.",
             "D": "Raising `k` to `8` makes `pass@8` (`1 - (1 - p)^8`) appear artificially closer to `1.0` while hiding the true per-attempt failure rate even further."
           },
-          "examHint": "When a human picks one winner, use **`pass@k`**; for an unattended single-attempt production agent, gate on **`pass^k`** (requiring all `k` runs to succeed)."
+          "examHint": "When a human picks one winner, use **`pass@k`**; for an unattended single-attempt production agent, gate on **`pass^k`** (requiring all `k` runs to succeed).",
+          "scenarioProse": "**Shared Context:** Stratagem runs an automated Quality Assurance (`QA`) harness gating a `claude-sonnet-5-5` benefits-compliance and clinical-safety advisor before production deployment. Production traffic consists of `98.5%` routine benefits-eligibility inquiries and `1.5%` critical medical-contraindication alerts. Live sessions execute autonomously once per member without a human picking among multiple attempts; missing an unsafe medical alert risks patient harm, whereas wrongly auto-blocking a valid routine claim incurs `$45` in manual review overhead. For valid updates, the advisor may resolve member records via either `lookup_by_member_id` or `lookup_by_ssn_token`, provided `verify_hipaa_consent` always executes before `transmit_benefits_update`.\n\nLast night's release report surfaced five anomalies: (1) a compliance judge tuned on `45` examples scored `93%` raw agreement (`42/45`) yet collapsed to `64%` (`Cohen's kappa = 0.41`) on `180` newly labeled held-out transcripts, (2) in pairwise evaluations, the judge picks Slot A `79%` of the time, favors `420`-word responses over crisp `75`-word replies, uses an unpinned alias, and executes inside `generator_history`, (3) `19` failing traces show `retrieved_chunks: []` alongside ungrounded replies while engineers keep tweaking prompts, (4) autonomous staging gates report `pass@4 = 0.94` vs. `pass^4 = 0.36`, and (5) global `98.5%` accuracy masks `Recall = 0.38` on medical contraindications and a `39%` failure rate on non-English queries. Below is the evaluation script and trace log:",
+          "scenarioCode": "```python\nimport os\n\ndef evaluate_release(client, traces: list[dict], pairwise_cases: list[dict]) -> dict:\n    # Unpinned moving alias and same-thread self-evaluation\n    pair_scores = []\n    for case in pairwise_cases:\n        msgs = [*case[\"generator_history\"], {\"role\": \"user\", \"content\": \"Pick the better answer: A or B.\"}]\n        verdict = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=200, messages=msgs)\n        pair_scores.append(verdict.content[0].text)\n\n    # Trace check: ignores retrieved_chunks == [] and forces single lookup tool\n    for tr in traces:\n        assert tr[\"tool_sequence\"] == [\"lookup_by_member_id\", \"verify_hipaa_consent\", \"transmit_benefits_update\"]\n        if tr[\"stop_reason\"] == \"end_turn\" and tr[\"hallucinated\"]:\n            suggest_prompt_patch(\"CRITICAL: Ground all replies strictly in cited documents.\")\n\n    return {\n        \"env_namespace\": os.getenv(\"VECTOR_NAMESPACE\", \"staging\"),  # Leaked \"staging\" into prod eval!\n        \"tuning_45_agree\": 0.93, \"heldout_180_agree\": 0.64, \"heldout_180_kappa\": 0.41,\n        \"pass_at_4\": 0.94, \"pass_pow_4\": 0.36, \"overall_acc\": 0.985, \"safety_recall\": 0.38,\n    }\n# Sample failing trace TR-409:\n# {\"trace_id\": \"TR-409\", \"VECTOR_NAMESPACE\": \"staging\", \"retrieved_chunks\": [],\n#  \"usage\": {\"input_tokens\": 1120, \"output_tokens\": 284}, \"stop_reason\": \"end_turn\",\n#  \"assistant_text\": \"Per standard policy, dosage limits are waived after 30 days.\"}\n```",
+          "requiresCode": true
         },
         {
           "id": "M12",
@@ -15011,7 +16715,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Ignoring non-English queries drops compliance for multilingual members, and prioritizing `Precision` over `Recall` on dangerous medical contraindications increases missed patient-safety alerts.",
             "D": "Exact string equality breaks on valid phrasing variance and tests only English queries while dropping statistical cohort oversight."
           },
-          "examHint": "Dangerous false negatives (medical safety, fraud, injection) optimize **Recall**; costly false positives (wrong auto-blocks) optimize **Precision**; high aggregate accuracy with failing slices requires **`5`–`10%` stratified audits**."
+          "examHint": "Dangerous false negatives (medical safety, fraud, injection) optimize **Recall**; costly false positives (wrong auto-blocks) optimize **Precision**; high aggregate accuracy with failing slices requires **`5`–`10%` stratified audits**.",
+          "scenarioProse": "**Shared Context:** Stratagem runs an automated Quality Assurance (`QA`) harness gating a `claude-sonnet-5-5` benefits-compliance and clinical-safety advisor before production deployment. Production traffic consists of `98.5%` routine benefits-eligibility inquiries and `1.5%` critical medical-contraindication alerts. Live sessions execute autonomously once per member without a human picking among multiple attempts; missing an unsafe medical alert risks patient harm, whereas wrongly auto-blocking a valid routine claim incurs `$45` in manual review overhead. For valid updates, the advisor may resolve member records via either `lookup_by_member_id` or `lookup_by_ssn_token`, provided `verify_hipaa_consent` always executes before `transmit_benefits_update`.\n\nLast night's release report surfaced five anomalies: (1) a compliance judge tuned on `45` examples scored `93%` raw agreement (`42/45`) yet collapsed to `64%` (`Cohen's kappa = 0.41`) on `180` newly labeled held-out transcripts, (2) in pairwise evaluations, the judge picks Slot A `79%` of the time, favors `420`-word responses over crisp `75`-word replies, uses an unpinned alias, and executes inside `generator_history`, (3) `19` failing traces show `retrieved_chunks: []` alongside ungrounded replies while engineers keep tweaking prompts, (4) autonomous staging gates report `pass@4 = 0.94` vs. `pass^4 = 0.36`, and (5) global `98.5%` accuracy masks `Recall = 0.38` on medical contraindications and a `39%` failure rate on non-English queries. Below is the evaluation script and trace log:",
+          "scenarioCode": "```python\nimport os\n\ndef evaluate_release(client, traces: list[dict], pairwise_cases: list[dict]) -> dict:\n    # Unpinned moving alias and same-thread self-evaluation\n    pair_scores = []\n    for case in pairwise_cases:\n        msgs = [*case[\"generator_history\"], {\"role\": \"user\", \"content\": \"Pick the better answer: A or B.\"}]\n        verdict = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=200, messages=msgs)\n        pair_scores.append(verdict.content[0].text)\n\n    # Trace check: ignores retrieved_chunks == [] and forces single lookup tool\n    for tr in traces:\n        assert tr[\"tool_sequence\"] == [\"lookup_by_member_id\", \"verify_hipaa_consent\", \"transmit_benefits_update\"]\n        if tr[\"stop_reason\"] == \"end_turn\" and tr[\"hallucinated\"]:\n            suggest_prompt_patch(\"CRITICAL: Ground all replies strictly in cited documents.\")\n\n    return {\n        \"env_namespace\": os.getenv(\"VECTOR_NAMESPACE\", \"staging\"),  # Leaked \"staging\" into prod eval!\n        \"tuning_45_agree\": 0.93, \"heldout_180_agree\": 0.64, \"heldout_180_kappa\": 0.41,\n        \"pass_at_4\": 0.94, \"pass_pow_4\": 0.36, \"overall_acc\": 0.985, \"safety_recall\": 0.38,\n    }\n# Sample failing trace TR-409:\n# {\"trace_id\": \"TR-409\", \"VECTOR_NAMESPACE\": \"staging\", \"retrieved_chunks\": [],\n#  \"usage\": {\"input_tokens\": 1120, \"output_tokens\": 284}, \"stop_reason\": \"end_turn\",\n#  \"assistant_text\": \"Per standard policy, dosage limits are waived after 30 days.\"}\n```",
+          "requiresCode": true
         },
         {
           "id": "M13",
@@ -15037,7 +16744,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Pure Outcome grading without checking step ordering cannot verify that `verify_hipaa_consent` executed *before* `transmit_benefits_update`.",
             "D": "Penalizing valid token-length variation and tool-choice equivalence breaks CI velocity without improving safety."
           },
-          "examHint": "Use **Outcome grading** when multiple valid paths exist, and reserve **Transcript grading** strictly for mandatory step sequences (`verify_hipaa_consent` before write)."
+          "examHint": "Use **Outcome grading** when multiple valid paths exist, and reserve **Transcript grading** strictly for mandatory step sequences (`verify_hipaa_consent` before write).",
+          "scenarioProse": "**Shared Context:** Stratagem runs an automated Quality Assurance (`QA`) harness gating a `claude-sonnet-5-5` benefits-compliance and clinical-safety advisor before production deployment. Production traffic consists of `98.5%` routine benefits-eligibility inquiries and `1.5%` critical medical-contraindication alerts. Live sessions execute autonomously once per member without a human picking among multiple attempts; missing an unsafe medical alert risks patient harm, whereas wrongly auto-blocking a valid routine claim incurs `$45` in manual review overhead. For valid updates, the advisor may resolve member records via either `lookup_by_member_id` or `lookup_by_ssn_token`, provided `verify_hipaa_consent` always executes before `transmit_benefits_update`.\n\nLast night's release report surfaced five anomalies: (1) a compliance judge tuned on `45` examples scored `93%` raw agreement (`42/45`) yet collapsed to `64%` (`Cohen's kappa = 0.41`) on `180` newly labeled held-out transcripts, (2) in pairwise evaluations, the judge picks Slot A `79%` of the time, favors `420`-word responses over crisp `75`-word replies, uses an unpinned alias, and executes inside `generator_history`, (3) `19` failing traces show `retrieved_chunks: []` alongside ungrounded replies while engineers keep tweaking prompts, (4) autonomous staging gates report `pass@4 = 0.94` vs. `pass^4 = 0.36`, and (5) global `98.5%` accuracy masks `Recall = 0.38` on medical contraindications and a `39%` failure rate on non-English queries. Below is the evaluation script and trace log:",
+          "scenarioCode": "```python\nimport os\n\ndef evaluate_release(client, traces: list[dict], pairwise_cases: list[dict]) -> dict:\n    # Unpinned moving alias and same-thread self-evaluation\n    pair_scores = []\n    for case in pairwise_cases:\n        msgs = [*case[\"generator_history\"], {\"role\": \"user\", \"content\": \"Pick the better answer: A or B.\"}]\n        verdict = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=200, messages=msgs)\n        pair_scores.append(verdict.content[0].text)\n\n    # Trace check: ignores retrieved_chunks == [] and forces single lookup tool\n    for tr in traces:\n        assert tr[\"tool_sequence\"] == [\"lookup_by_member_id\", \"verify_hipaa_consent\", \"transmit_benefits_update\"]\n        if tr[\"stop_reason\"] == \"end_turn\" and tr[\"hallucinated\"]:\n            suggest_prompt_patch(\"CRITICAL: Ground all replies strictly in cited documents.\")\n\n    return {\n        \"env_namespace\": os.getenv(\"VECTOR_NAMESPACE\", \"staging\"),  # Leaked \"staging\" into prod eval!\n        \"tuning_45_agree\": 0.93, \"heldout_180_agree\": 0.64, \"heldout_180_kappa\": 0.41,\n        \"pass_at_4\": 0.94, \"pass_pow_4\": 0.36, \"overall_acc\": 0.985, \"safety_recall\": 0.38,\n    }\n# Sample failing trace TR-409:\n# {\"trace_id\": \"TR-409\", \"VECTOR_NAMESPACE\": \"staging\", \"retrieved_chunks\": [],\n#  \"usage\": {\"input_tokens\": 1120, \"output_tokens\": 284}, \"stop_reason\": \"end_turn\",\n#  \"assistant_text\": \"Per standard policy, dosage limits are waived after 30 days.\"}\n```",
+          "requiresCode": true
         },
         {
           "id": "M14",
@@ -15063,7 +16773,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Raw `client.messages.create()` does not load `.claude/rules/*.md` from disk, and `ANTHROPIC_MODEL=claude-sonnet-latest` preserves unpinned moving-alias drift.",
             "C": "Skipping deterministic `unittest` gates pushes preventable configuration regressions straight into production customer traffic."
           },
-          "examHint": "Prevent `SDLC` drift by combining **isolated environment configs and workspaces, pinned dated snapshots, and deterministic CI gates**.\n### Case Study 3 (`M15`–`M21`)"
+          "examHint": "Prevent `SDLC` drift by combining **isolated environment configs and workspaces, pinned dated snapshots, and deterministic CI gates**.\n### Case Study 3 (`M15`–`M21`)",
+          "scenarioProse": "**Shared Context:** Stratagem runs an automated Quality Assurance (`QA`) harness gating a `claude-sonnet-5-5` benefits-compliance and clinical-safety advisor before production deployment. Production traffic consists of `98.5%` routine benefits-eligibility inquiries and `1.5%` critical medical-contraindication alerts. Live sessions execute autonomously once per member without a human picking among multiple attempts; missing an unsafe medical alert risks patient harm, whereas wrongly auto-blocking a valid routine claim incurs `$45` in manual review overhead. For valid updates, the advisor may resolve member records via either `lookup_by_member_id` or `lookup_by_ssn_token`, provided `verify_hipaa_consent` always executes before `transmit_benefits_update`.\n\nLast night's release report surfaced five anomalies: (1) a compliance judge tuned on `45` examples scored `93%` raw agreement (`42/45`) yet collapsed to `64%` (`Cohen's kappa = 0.41`) on `180` newly labeled held-out transcripts, (2) in pairwise evaluations, the judge picks Slot A `79%` of the time, favors `420`-word responses over crisp `75`-word replies, uses an unpinned alias, and executes inside `generator_history`, (3) `19` failing traces show `retrieved_chunks: []` alongside ungrounded replies while engineers keep tweaking prompts, (4) autonomous staging gates report `pass@4 = 0.94` vs. `pass^4 = 0.36`, and (5) global `98.5%` accuracy masks `Recall = 0.38` on medical contraindications and a `39%` failure rate on non-English queries. Below is the evaluation script and trace log:",
+          "scenarioCode": "```python\nimport os\n\ndef evaluate_release(client, traces: list[dict], pairwise_cases: list[dict]) -> dict:\n    # Unpinned moving alias and same-thread self-evaluation\n    pair_scores = []\n    for case in pairwise_cases:\n        msgs = [*case[\"generator_history\"], {\"role\": \"user\", \"content\": \"Pick the better answer: A or B.\"}]\n        verdict = client.messages.create(model=\"claude-sonnet-latest\", max_tokens=200, messages=msgs)\n        pair_scores.append(verdict.content[0].text)\n\n    # Trace check: ignores retrieved_chunks == [] and forces single lookup tool\n    for tr in traces:\n        assert tr[\"tool_sequence\"] == [\"lookup_by_member_id\", \"verify_hipaa_consent\", \"transmit_benefits_update\"]\n        if tr[\"stop_reason\"] == \"end_turn\" and tr[\"hallucinated\"]:\n            suggest_prompt_patch(\"CRITICAL: Ground all replies strictly in cited documents.\")\n\n    return {\n        \"env_namespace\": os.getenv(\"VECTOR_NAMESPACE\", \"staging\"),  # Leaked \"staging\" into prod eval!\n        \"tuning_45_agree\": 0.93, \"heldout_180_agree\": 0.64, \"heldout_180_kappa\": 0.41,\n        \"pass_at_4\": 0.94, \"pass_pow_4\": 0.36, \"overall_acc\": 0.985, \"safety_recall\": 0.38,\n    }\n# Sample failing trace TR-409:\n# {\"trace_id\": \"TR-409\", \"VECTOR_NAMESPACE\": \"staging\", \"retrieved_chunks\": [],\n#  \"usage\": {\"input_tokens\": 1120, \"output_tokens\": 284}, \"stop_reason\": \"end_turn\",\n#  \"assistant_text\": \"Per standard policy, dosage limits are waived after 30 days.\"}\n```",
+          "requiresCode": true
         },
         {
           "id": "M15",
@@ -15089,7 +16802,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`strict: True` constrains tool call arguments rather than final assistant JSON text, and prompt instructions alone cannot enforce numeric minimums deterministically.",
             "D": "`anthropic.transform_schema()` strips unsupported keywords like `minimum` and `minLength` into field descriptions rather than enforcing numeric bounds inside constrained decoding."
           },
-          "examHint": "Set **`additionalProperties: False` on every nested object**, pass raw constraints through **`anthropic.transform_schema()`**, and validate numeric/length rules in Python post-parse."
+          "examHint": "Set **`additionalProperties: False` on every nested object**, pass raw constraints through **`anthropic.transform_schema()`**, and validate numeric/length rules in Python post-parse.",
+          "scenarioProse": "**Shared Context:** OmniStream operates a high-throughput webhook-enrichment gateway (`< 2.0`-second `p95` SLA, `SSE` streaming, strict **Zero Data Retention (`ZDR`)** on customer webhook payloads) alongside an overnight `100,000`-record public-crawl classification pipeline (`24`-hour SLA, non-`ZDR`) in Python `3.12` (`anthropic>=2.14.0`). The team is also running canary evaluations on **`claude-sonnet-5-6`** (Structured Outputs v2) alongside production **`claude-sonnet-5-5`**.\n\nGateway diagnostics uncovered six failures: (1) `EVENT_SCHEMA` containing `\"minimum\": 0`, `\"minLength\": 4`, and nested `geo` without `\"additionalProperties\": False` rejects with `HTTP 400`, (2) on `claude-sonnet-5-6` canary traffic, `4%` of requests return `HTTP 200` with `stop_reason == \"schema_enforcement_failed\"`, crashing `json.loads()` while billing still records generated tokens, (3) mixing top-level automatic `cache_control` (`5m` default) with an explicit `ttl: \"1h\"` block returns `HTTP 400`, (4) `429 enforced_spend_limit_reached` triggers retry storms while `500 api_error` responses carrying `x-should-retry: false` retry needlessly, (5) `Message Batches API` pre-warming requests setting `max_tokens: 0` fail validation and batch results misalign when read sequentially, and (6) streamed tool calls raise `json.JSONDecodeError`. Below is the gateway handler:",
+          "scenarioCode": "```python\nEVENT_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"event_code\": {\"type\": \"string\", \"minLength\": 4},\n        \"amount_cents\": {\"type\": \"integer\", \"minimum\": 0},\n        \"geo\": {\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]},\n    },\n    \"required\": [\"event_code\", \"amount_cents\", \"geo\"],\n    \"additionalProperties\": False,\n}\n\ndef call_gateway(client, model_id: str, sys_blocks: list[dict], messages: list[dict], tools: list[dict]):\n    # Attaches explicit 1h TTL onto final message block alongside top-level automatic caching (5m default)\n    messages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}\n    try:\n        with client.messages.stream(\n            model=model_id, max_tokens=1024, thinking={\"type\": \"adaptive\"},\n            cache_control={\"type\": \"ephemeral\"},\n            system=sys_blocks, tools=tools, messages=messages,\n            output_config={\"format\": {\"type\": \"json_schema\", \"schema\": EVENT_SCHEMA}},\n        ) as stream:\n            for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    args = json.loads(ev.delta.partial_json)\n                elif ev.type == \"content_block_stop\":\n                    break\n            return json.loads(stream.get_final_message().content[0].text)\n    except APIStatusError as err:\n        if err.status_code in (429, 500, 529):\n            time.sleep(2)  # Retries enforced_spend_limit_reached & x-should-retry=false blindly\n            return call_gateway(client, model_id, sys_blocks, messages, tools)\n```",
+          "requiresCode": true
         },
         {
           "id": "M16",
@@ -15115,7 +16831,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Appending the invalid assistant output like a `pause_turn` continuation does not resume constrained decoding (`pause_turn` applies to server-side tool loops, not schema failures).",
             "D": "Setting `temperature=0.0` returns `HTTP 400` on `5.x` models and does not resolve schema grammar complexity."
           },
-          "examHint": "On `5.6` Structured Outputs v2, **`stop_reason == \"schema_enforcement_failed\"` returns `HTTP 200` and bills tokens**—always branch on `stop_reason` before `json.loads()`."
+          "examHint": "On `5.6` Structured Outputs v2, **`stop_reason == \"schema_enforcement_failed\"` returns `HTTP 200` and bills tokens**—always branch on `stop_reason` before `json.loads()`.",
+          "scenarioProse": "**Shared Context:** OmniStream operates a high-throughput webhook-enrichment gateway (`< 2.0`-second `p95` SLA, `SSE` streaming, strict **Zero Data Retention (`ZDR`)** on customer webhook payloads) alongside an overnight `100,000`-record public-crawl classification pipeline (`24`-hour SLA, non-`ZDR`) in Python `3.12` (`anthropic>=2.14.0`). The team is also running canary evaluations on **`claude-sonnet-5-6`** (Structured Outputs v2) alongside production **`claude-sonnet-5-5`**.\n\nGateway diagnostics uncovered six failures: (1) `EVENT_SCHEMA` containing `\"minimum\": 0`, `\"minLength\": 4`, and nested `geo` without `\"additionalProperties\": False` rejects with `HTTP 400`, (2) on `claude-sonnet-5-6` canary traffic, `4%` of requests return `HTTP 200` with `stop_reason == \"schema_enforcement_failed\"`, crashing `json.loads()` while billing still records generated tokens, (3) mixing top-level automatic `cache_control` (`5m` default) with an explicit `ttl: \"1h\"` block returns `HTTP 400`, (4) `429 enforced_spend_limit_reached` triggers retry storms while `500 api_error` responses carrying `x-should-retry: false` retry needlessly, (5) `Message Batches API` pre-warming requests setting `max_tokens: 0` fail validation and batch results misalign when read sequentially, and (6) streamed tool calls raise `json.JSONDecodeError`. Below is the gateway handler:",
+          "scenarioCode": "```python\nEVENT_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"event_code\": {\"type\": \"string\", \"minLength\": 4},\n        \"amount_cents\": {\"type\": \"integer\", \"minimum\": 0},\n        \"geo\": {\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]},\n    },\n    \"required\": [\"event_code\", \"amount_cents\", \"geo\"],\n    \"additionalProperties\": False,\n}\n\ndef call_gateway(client, model_id: str, sys_blocks: list[dict], messages: list[dict], tools: list[dict]):\n    # Attaches explicit 1h TTL onto final message block alongside top-level automatic caching (5m default)\n    messages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}\n    try:\n        with client.messages.stream(\n            model=model_id, max_tokens=1024, thinking={\"type\": \"adaptive\"},\n            cache_control={\"type\": \"ephemeral\"},\n            system=sys_blocks, tools=tools, messages=messages,\n            output_config={\"format\": {\"type\": \"json_schema\", \"schema\": EVENT_SCHEMA}},\n        ) as stream:\n            for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    args = json.loads(ev.delta.partial_json)\n                elif ev.type == \"content_block_stop\":\n                    break\n            return json.loads(stream.get_final_message().content[0].text)\n    except APIStatusError as err:\n        if err.status_code in (429, 500, 529):\n            time.sleep(2)  # Retries enforced_spend_limit_reached & x-should-retry=false blindly\n            return call_gateway(client, model_id, sys_blocks, messages, tools)\n```",
+          "requiresCode": true
         },
         {
           "id": "M17",
@@ -15141,7 +16860,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Explicit `\"ttl\": \"1h\"` (`2.0x` write) works across `5.x` models including `claude-sonnet-5-5` and `claude-sonnet-5-6` streaming requests.",
             "D": "`HTTP 400` occurs both because explicit `\"ttl\": \"1h\"` on the final block conflicts with top-level `\"5m\"` automatic caching and because mixed explicit `TTL`s require **non-increasing order (`1h` before `5m`, never `5m` before `1h`)**."
           },
-          "examHint": "Mixing top-level automatic caching (`5m` default) with a conflicting explicit `\"ttl\": \"1h\"` block (or exceeding `4` total breakpoints) yields **`HTTP 400`**."
+          "examHint": "Mixing top-level automatic caching (`5m` default) with a conflicting explicit `\"ttl\": \"1h\"` block (or exceeding `4` total breakpoints) yields **`HTTP 400`**.",
+          "scenarioProse": "**Shared Context:** OmniStream operates a high-throughput webhook-enrichment gateway (`< 2.0`-second `p95` SLA, `SSE` streaming, strict **Zero Data Retention (`ZDR`)** on customer webhook payloads) alongside an overnight `100,000`-record public-crawl classification pipeline (`24`-hour SLA, non-`ZDR`) in Python `3.12` (`anthropic>=2.14.0`). The team is also running canary evaluations on **`claude-sonnet-5-6`** (Structured Outputs v2) alongside production **`claude-sonnet-5-5`**.\n\nGateway diagnostics uncovered six failures: (1) `EVENT_SCHEMA` containing `\"minimum\": 0`, `\"minLength\": 4`, and nested `geo` without `\"additionalProperties\": False` rejects with `HTTP 400`, (2) on `claude-sonnet-5-6` canary traffic, `4%` of requests return `HTTP 200` with `stop_reason == \"schema_enforcement_failed\"`, crashing `json.loads()` while billing still records generated tokens, (3) mixing top-level automatic `cache_control` (`5m` default) with an explicit `ttl: \"1h\"` block returns `HTTP 400`, (4) `429 enforced_spend_limit_reached` triggers retry storms while `500 api_error` responses carrying `x-should-retry: false` retry needlessly, (5) `Message Batches API` pre-warming requests setting `max_tokens: 0` fail validation and batch results misalign when read sequentially, and (6) streamed tool calls raise `json.JSONDecodeError`. Below is the gateway handler:",
+          "scenarioCode": "```python\nEVENT_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"event_code\": {\"type\": \"string\", \"minLength\": 4},\n        \"amount_cents\": {\"type\": \"integer\", \"minimum\": 0},\n        \"geo\": {\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]},\n    },\n    \"required\": [\"event_code\", \"amount_cents\", \"geo\"],\n    \"additionalProperties\": False,\n}\n\ndef call_gateway(client, model_id: str, sys_blocks: list[dict], messages: list[dict], tools: list[dict]):\n    # Attaches explicit 1h TTL onto final message block alongside top-level automatic caching (5m default)\n    messages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}\n    try:\n        with client.messages.stream(\n            model=model_id, max_tokens=1024, thinking={\"type\": \"adaptive\"},\n            cache_control={\"type\": \"ephemeral\"},\n            system=sys_blocks, tools=tools, messages=messages,\n            output_config={\"format\": {\"type\": \"json_schema\", \"schema\": EVENT_SCHEMA}},\n        ) as stream:\n            for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    args = json.loads(ev.delta.partial_json)\n                elif ev.type == \"content_block_stop\":\n                    break\n            return json.loads(stream.get_final_message().content[0].text)\n    except APIStatusError as err:\n        if err.status_code in (429, 500, 529):\n            time.sleep(2)  # Retries enforced_spend_limit_reached & x-should-retry=false blindly\n            return call_gateway(client, model_id, sys_blocks, messages, tools)\n```",
+          "requiresCode": true
         },
         {
           "id": "M18",
@@ -15169,7 +16891,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`/v1/messages` does not accept `Idempotency-Key` headers for automatic server-side retry deduplication.",
             "E": "`529 overloaded_error` is a transient server capacity error that should be retried with exponential backoff plus jitter or failed over to another model/region, never treated as a permanent `4xx` defect."
           },
-          "examHint": "Retry **`429 rate_limit_error`**, **`529 overloaded_error`**, and **`x-should-retry: true`** with backoff and jitter; **never retry** `400`/`401`/`403`, **`enforced_spend_limit_reached`**, or **`x-should-retry: false`**."
+          "examHint": "Retry **`429 rate_limit_error`**, **`529 overloaded_error`**, and **`x-should-retry: true`** with backoff and jitter; **never retry** `400`/`401`/`403`, **`enforced_spend_limit_reached`**, or **`x-should-retry: false`**.",
+          "scenarioProse": "**Shared Context:** OmniStream operates a high-throughput webhook-enrichment gateway (`< 2.0`-second `p95` SLA, `SSE` streaming, strict **Zero Data Retention (`ZDR`)** on customer webhook payloads) alongside an overnight `100,000`-record public-crawl classification pipeline (`24`-hour SLA, non-`ZDR`) in Python `3.12` (`anthropic>=2.14.0`). The team is also running canary evaluations on **`claude-sonnet-5-6`** (Structured Outputs v2) alongside production **`claude-sonnet-5-5`**.\n\nGateway diagnostics uncovered six failures: (1) `EVENT_SCHEMA` containing `\"minimum\": 0`, `\"minLength\": 4`, and nested `geo` without `\"additionalProperties\": False` rejects with `HTTP 400`, (2) on `claude-sonnet-5-6` canary traffic, `4%` of requests return `HTTP 200` with `stop_reason == \"schema_enforcement_failed\"`, crashing `json.loads()` while billing still records generated tokens, (3) mixing top-level automatic `cache_control` (`5m` default) with an explicit `ttl: \"1h\"` block returns `HTTP 400`, (4) `429 enforced_spend_limit_reached` triggers retry storms while `500 api_error` responses carrying `x-should-retry: false` retry needlessly, (5) `Message Batches API` pre-warming requests setting `max_tokens: 0` fail validation and batch results misalign when read sequentially, and (6) streamed tool calls raise `json.JSONDecodeError`. Below is the gateway handler:",
+          "scenarioCode": "```python\nEVENT_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"event_code\": {\"type\": \"string\", \"minLength\": 4},\n        \"amount_cents\": {\"type\": \"integer\", \"minimum\": 0},\n        \"geo\": {\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]},\n    },\n    \"required\": [\"event_code\", \"amount_cents\", \"geo\"],\n    \"additionalProperties\": False,\n}\n\ndef call_gateway(client, model_id: str, sys_blocks: list[dict], messages: list[dict], tools: list[dict]):\n    # Attaches explicit 1h TTL onto final message block alongside top-level automatic caching (5m default)\n    messages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}\n    try:\n        with client.messages.stream(\n            model=model_id, max_tokens=1024, thinking={\"type\": \"adaptive\"},\n            cache_control={\"type\": \"ephemeral\"},\n            system=sys_blocks, tools=tools, messages=messages,\n            output_config={\"format\": {\"type\": \"json_schema\", \"schema\": EVENT_SCHEMA}},\n        ) as stream:\n            for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    args = json.loads(ev.delta.partial_json)\n                elif ev.type == \"content_block_stop\":\n                    break\n            return json.loads(stream.get_final_message().content[0].text)\n    except APIStatusError as err:\n        if err.status_code in (429, 500, 529):\n            time.sleep(2)  # Retries enforced_spend_limit_reached & x-should-retry=false blindly\n            return call_gateway(client, model_id, sys_blocks, messages, tools)\n```",
+          "requiresCode": true
         },
         {
           "id": "M19",
@@ -15195,7 +16920,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Batch results are never guaranteed to return in submission order, and `temperature=0.0` fails with `HTTP 400` on `5.x` models.",
             "C": "Enabling `\"ttl\": \"1h\"` caching does not extend `ZDR` eligibility to the Message Batches endpoint, and `max_tokens` must be `>= 1`."
           },
-          "examHint": "Message Batches require **`max_tokens >= 1`**, follow a **`24h` SLA** with **`29d` retention (excluding `ZDR`)**, and return out-of-order outputs that must be reconciled via **`custom_id`**."
+          "examHint": "Message Batches require **`max_tokens >= 1`**, follow a **`24h` SLA** with **`29d` retention (excluding `ZDR`)**, and return out-of-order outputs that must be reconciled via **`custom_id`**.",
+          "scenarioProse": "**Shared Context:** OmniStream operates a high-throughput webhook-enrichment gateway (`< 2.0`-second `p95` SLA, `SSE` streaming, strict **Zero Data Retention (`ZDR`)** on customer webhook payloads) alongside an overnight `100,000`-record public-crawl classification pipeline (`24`-hour SLA, non-`ZDR`) in Python `3.12` (`anthropic>=2.14.0`). The team is also running canary evaluations on **`claude-sonnet-5-6`** (Structured Outputs v2) alongside production **`claude-sonnet-5-5`**.\n\nGateway diagnostics uncovered six failures: (1) `EVENT_SCHEMA` containing `\"minimum\": 0`, `\"minLength\": 4`, and nested `geo` without `\"additionalProperties\": False` rejects with `HTTP 400`, (2) on `claude-sonnet-5-6` canary traffic, `4%` of requests return `HTTP 200` with `stop_reason == \"schema_enforcement_failed\"`, crashing `json.loads()` while billing still records generated tokens, (3) mixing top-level automatic `cache_control` (`5m` default) with an explicit `ttl: \"1h\"` block returns `HTTP 400`, (4) `429 enforced_spend_limit_reached` triggers retry storms while `500 api_error` responses carrying `x-should-retry: false` retry needlessly, (5) `Message Batches API` pre-warming requests setting `max_tokens: 0` fail validation and batch results misalign when read sequentially, and (6) streamed tool calls raise `json.JSONDecodeError`. Below is the gateway handler:",
+          "scenarioCode": "```python\nEVENT_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"event_code\": {\"type\": \"string\", \"minLength\": 4},\n        \"amount_cents\": {\"type\": \"integer\", \"minimum\": 0},\n        \"geo\": {\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]},\n    },\n    \"required\": [\"event_code\", \"amount_cents\", \"geo\"],\n    \"additionalProperties\": False,\n}\n\ndef call_gateway(client, model_id: str, sys_blocks: list[dict], messages: list[dict], tools: list[dict]):\n    # Attaches explicit 1h TTL onto final message block alongside top-level automatic caching (5m default)\n    messages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}\n    try:\n        with client.messages.stream(\n            model=model_id, max_tokens=1024, thinking={\"type\": \"adaptive\"},\n            cache_control={\"type\": \"ephemeral\"},\n            system=sys_blocks, tools=tools, messages=messages,\n            output_config={\"format\": {\"type\": \"json_schema\", \"schema\": EVENT_SCHEMA}},\n        ) as stream:\n            for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    args = json.loads(ev.delta.partial_json)\n                elif ev.type == \"content_block_stop\":\n                    break\n            return json.loads(stream.get_final_message().content[0].text)\n    except APIStatusError as err:\n        if err.status_code in (429, 500, 529):\n            time.sleep(2)  # Retries enforced_spend_limit_reached & x-should-retry=false blindly\n            return call_gateway(client, model_id, sys_blocks, messages, tools)\n```",
+          "requiresCode": false
         },
         {
           "id": "M20",
@@ -15221,7 +16949,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`input_json_delta` transmits `partial_json` (not `text`), `content_block_start` arrives before any argument fragments, and breaking on the first `content_block_stop` truncates output regardless of `effort`.",
             "D": "Disabling adaptive thinking discards required reasoning capability, and breaking on `content_block_stop` still truncates multi-block tool or text responses prematurely."
           },
-          "examHint": "Over `SSE`, always **buffer `partial_json` per block `index` until `content_block_stop`**, **wait for `message_stop`**, read `stop_reason` from **`message_delta`**, and filter blocks by `block.type`."
+          "examHint": "Over `SSE`, always **buffer `partial_json` per block `index` until `content_block_stop`**, **wait for `message_stop`**, read `stop_reason` from **`message_delta`**, and filter blocks by `block.type`.",
+          "scenarioProse": "**Shared Context:** OmniStream operates a high-throughput webhook-enrichment gateway (`< 2.0`-second `p95` SLA, `SSE` streaming, strict **Zero Data Retention (`ZDR`)** on customer webhook payloads) alongside an overnight `100,000`-record public-crawl classification pipeline (`24`-hour SLA, non-`ZDR`) in Python `3.12` (`anthropic>=2.14.0`). The team is also running canary evaluations on **`claude-sonnet-5-6`** (Structured Outputs v2) alongside production **`claude-sonnet-5-5`**.\n\nGateway diagnostics uncovered six failures: (1) `EVENT_SCHEMA` containing `\"minimum\": 0`, `\"minLength\": 4`, and nested `geo` without `\"additionalProperties\": False` rejects with `HTTP 400`, (2) on `claude-sonnet-5-6` canary traffic, `4%` of requests return `HTTP 200` with `stop_reason == \"schema_enforcement_failed\"`, crashing `json.loads()` while billing still records generated tokens, (3) mixing top-level automatic `cache_control` (`5m` default) with an explicit `ttl: \"1h\"` block returns `HTTP 400`, (4) `429 enforced_spend_limit_reached` triggers retry storms while `500 api_error` responses carrying `x-should-retry: false` retry needlessly, (5) `Message Batches API` pre-warming requests setting `max_tokens: 0` fail validation and batch results misalign when read sequentially, and (6) streamed tool calls raise `json.JSONDecodeError`. Below is the gateway handler:",
+          "scenarioCode": "```python\nEVENT_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"event_code\": {\"type\": \"string\", \"minLength\": 4},\n        \"amount_cents\": {\"type\": \"integer\", \"minimum\": 0},\n        \"geo\": {\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]},\n    },\n    \"required\": [\"event_code\", \"amount_cents\", \"geo\"],\n    \"additionalProperties\": False,\n}\n\ndef call_gateway(client, model_id: str, sys_blocks: list[dict], messages: list[dict], tools: list[dict]):\n    # Attaches explicit 1h TTL onto final message block alongside top-level automatic caching (5m default)\n    messages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}\n    try:\n        with client.messages.stream(\n            model=model_id, max_tokens=1024, thinking={\"type\": \"adaptive\"},\n            cache_control={\"type\": \"ephemeral\"},\n            system=sys_blocks, tools=tools, messages=messages,\n            output_config={\"format\": {\"type\": \"json_schema\", \"schema\": EVENT_SCHEMA}},\n        ) as stream:\n            for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    args = json.loads(ev.delta.partial_json)\n                elif ev.type == \"content_block_stop\":\n                    break\n            return json.loads(stream.get_final_message().content[0].text)\n    except APIStatusError as err:\n        if err.status_code in (429, 500, 529):\n            time.sleep(2)  # Retries enforced_spend_limit_reached & x-should-retry=false blindly\n            return call_gateway(client, model_id, sys_blocks, messages, tools)\n```",
+          "requiresCode": true
         },
         {
           "id": "M21",
@@ -15247,7 +16978,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`claude-sonnet-5-6` supports `output_config.format` (via Structured Outputs v2), whereas `claude-sonnet-4-5-20250929` retired on `2026-11-30` (`404 not_found_error`).",
             "D": "Lowering `max_tokens` to `256` worsens truncation in Cluster 2, and `additionalProperties: True` returns `HTTP 400` on `output_config.format`."
           },
-          "examHint": "Always log and branch on **`stop_reason`** before `json.loads()` to separate **`max_tokens`** budget exhaustion from **`schema_enforcement_failed`** grammar complexity.\n### Case Study 4 (`M22`–`M28`)"
+          "examHint": "Always log and branch on **`stop_reason`** before `json.loads()` to separate **`max_tokens`** budget exhaustion from **`schema_enforcement_failed`** grammar complexity.\n### Case Study 4 (`M22`–`M28`)",
+          "scenarioProse": "**Shared Context:** OmniStream operates a high-throughput webhook-enrichment gateway (`< 2.0`-second `p95` SLA, `SSE` streaming, strict **Zero Data Retention (`ZDR`)** on customer webhook payloads) alongside an overnight `100,000`-record public-crawl classification pipeline (`24`-hour SLA, non-`ZDR`) in Python `3.12` (`anthropic>=2.14.0`). The team is also running canary evaluations on **`claude-sonnet-5-6`** (Structured Outputs v2) alongside production **`claude-sonnet-5-5`**.\n\nGateway diagnostics uncovered six failures: (1) `EVENT_SCHEMA` containing `\"minimum\": 0`, `\"minLength\": 4`, and nested `geo` without `\"additionalProperties\": False` rejects with `HTTP 400`, (2) on `claude-sonnet-5-6` canary traffic, `4%` of requests return `HTTP 200` with `stop_reason == \"schema_enforcement_failed\"`, crashing `json.loads()` while billing still records generated tokens, (3) mixing top-level automatic `cache_control` (`5m` default) with an explicit `ttl: \"1h\"` block returns `HTTP 400`, (4) `429 enforced_spend_limit_reached` triggers retry storms while `500 api_error` responses carrying `x-should-retry: false` retry needlessly, (5) `Message Batches API` pre-warming requests setting `max_tokens: 0` fail validation and batch results misalign when read sequentially, and (6) streamed tool calls raise `json.JSONDecodeError`. Below is the gateway handler:",
+          "scenarioCode": "```python\nEVENT_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"event_code\": {\"type\": \"string\", \"minLength\": 4},\n        \"amount_cents\": {\"type\": \"integer\", \"minimum\": 0},\n        \"geo\": {\"type\": \"object\", \"properties\": {\"country\": {\"type\": \"string\"}}, \"required\": [\"country\"]},\n    },\n    \"required\": [\"event_code\", \"amount_cents\", \"geo\"],\n    \"additionalProperties\": False,\n}\n\ndef call_gateway(client, model_id: str, sys_blocks: list[dict], messages: list[dict], tools: list[dict]):\n    # Attaches explicit 1h TTL onto final message block alongside top-level automatic caching (5m default)\n    messages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}\n    try:\n        with client.messages.stream(\n            model=model_id, max_tokens=1024, thinking={\"type\": \"adaptive\"},\n            cache_control={\"type\": \"ephemeral\"},\n            system=sys_blocks, tools=tools, messages=messages,\n            output_config={\"format\": {\"type\": \"json_schema\", \"schema\": EVENT_SCHEMA}},\n        ) as stream:\n            for ev in stream:\n                if ev.type == \"content_block_delta\" and ev.delta.type == \"input_json_delta\":\n                    args = json.loads(ev.delta.partial_json)\n                elif ev.type == \"content_block_stop\":\n                    break\n            return json.loads(stream.get_final_message().content[0].text)\n    except APIStatusError as err:\n        if err.status_code in (429, 500, 529):\n            time.sleep(2)  # Retries enforced_spend_limit_reached & x-should-retry=false blindly\n            return call_gateway(client, model_id, sys_blocks, messages, tools)\n```",
+          "requiresCode": true
         },
         {
           "id": "M22",
@@ -15273,7 +17007,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`file_id` is unsupported on Microsoft Foundry across all models (`400`), and adding `cache_control` does not enable native `.docx` binary ingestion on Vertex AI.",
             "D": "Messages API `document` blocks do not pull arbitrary signed URLs directly across cloud providers, `.csv` bytes fail inside `\"type\": \"image\"`, and raising `max_tokens` cannot override Vertex AI's `32 MB` and `100`-page limits."
           },
-          "examHint": "**`files-api-2025-04-14` is `1P`-only (`HTTP 400` on Foundry)**, Vertex/Bedrock inline cap is **`~32 MB` (`100` visual pages on Vertex)**, convert `.docx`, use `container_upload` for `.csv` on `1P`, and resolve `file_id` server-side."
+          "examHint": "**`files-api-2025-04-14` is `1P`-only (`HTTP 400` on Foundry)**, Vertex/Bedrock inline cap is **`~32 MB` (`100` visual pages on Vertex)**, convert `.docx`, use `container_upload` for `.csv` on `1P`, and resolve `file_id` server-side.",
+          "scenarioProse": "**Shared Context:** AtlasDocs operates an institutional financial-research platform routing requests across **Microsoft Foundry**, **Google Vertex AI** (`europe-west4` Virtual Private Cloud (`VPC`) with strict `ZDR`), **Amazon Bedrock**, and the **First-Party (`1P`) Anthropic API**. The platform queries two knowledge tiers: **Corpus A** (a `15,000`-token static Generally Accepted Accounting Principles (`GAAP`) playbook updated quarterly) and **Corpus B** (a `6,000,000`-token live Securities and Exchange Commission (`SEC`) and portfolio-filing repository updated hourly with strict per-client Access Control Lists (`ACLs`)). Analysts also upload `45`-megabyte (`MB`) (`130`-page) PDF filings, `.docx` memos, `.csv` balance-sheet tables, and `135,000`-token earnings transcripts, while a real-time ticker-tagging microservice enforces a `< 2.0`-second `p95` SLA (`4,000` input tokens/call, `97%` accuracy on `claude-haiku-5-5`) alongside an offline `180,000`-token quarterly synthesis migrating off `claude-sonnet-4-5-20250929` (retired `2026-11-30`).\n\nRecent audits surfaced five defects: (1) sending `1P` `file_id` values to Microsoft Foundry and `45 MB`/`130`-page PDFs plus raw `.docx` and `.csv` payloads to Vertex AI returns `HTTP 400`, (2) requesting `citations={\"enabled\": True}` together with `output_config.format` returns `HTTP 400`, (3) the UI slices plain-text `char_location` citations with `end_char_index + 1`, highlights `4,200`-character blocks instead of sentences, and Finance suspects `cited_text` double-bills output and follow-up input tokens, (4) conflicting Q3 (`$412M`) vs. restated Q4 (`$438M`) figures get averaged to `$425M` while raw `\"not found\"` renders straight to institutional users, and (5) shifting `135,000`-token transcripts from `claude-sonnet-5-5` to `claude-haiku-5-5` triggered an unexpected input spend spike. Below is the router excerpt:",
+          "scenarioCode": "```python\ndef analyze_filings(foundry_client, vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, file_id_1p):\n    # Sends 1P file_id to Foundry -> HTTP 400; mixes citations + output_config.format -> HTTP 400\n    foundry_resp = foundry_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": file_id_1p}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Extract restated revenue as JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": REVENUE_SCHEMA}},\n    )\n    # Sends 45 MB / 130-page PDF + raw docx/csv to Vertex AI -> HTTP 400\n    vertex_resp = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": b64(pdf_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n        ]}],\n    )\n    # Routes 135K-token transcript to claude-haiku-5-5 assuming lower cost; off-by-one char_location slice\n    transcript_resp = first_party_client.messages.create(model=\"claude-haiku-5-5\", max_tokens=1024, messages=LONG_135K_TRANSCRIPT)\n    spans = [src[c.start_char_index : c.end_char_index + 1] for c in extract_char_cits(transcript_resp)]\n    # Corpus A: 15K static GAAP playbook | Corpus B: 6M hourly SEC filings (strict client ACLs)\n    # Conflicting filings: Q3=\"$412M\", Q4_restated=\"$438M\" -> model averages \"$425M\"; missing target -> raw \"not found\"\n    # Finance audit: checks whether cited_text bills as output_tokens or replay input_tokens\n    return foundry_resp, vertex_resp, spans\n```",
+          "requiresCode": true
         },
         {
           "id": "M23",
@@ -15299,7 +17036,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Assistant prefill triggers `HTTP 400` on `5.x` models and cannot provide schema-constrained JSON alongside citations.",
             "C": "`strict: True` constrains `tool_use` inputs rather than final assistant JSON structure and cannot bypass the single-request incompatibility cleanly without restructuring into two steps or separate extraction."
           },
-          "examHint": "Never mix `citations={\"enabled\": True}` with `output_config.format` in one request (`HTTP 400`); always use **two-step Cite-then-Extract**."
+          "examHint": "Never mix `citations={\"enabled\": True}` with `output_config.format` in one request (`HTTP 400`); always use **two-step Cite-then-Extract**.",
+          "scenarioProse": "**Shared Context:** AtlasDocs operates an institutional financial-research platform routing requests across **Microsoft Foundry**, **Google Vertex AI** (`europe-west4` Virtual Private Cloud (`VPC`) with strict `ZDR`), **Amazon Bedrock**, and the **First-Party (`1P`) Anthropic API**. The platform queries two knowledge tiers: **Corpus A** (a `15,000`-token static Generally Accepted Accounting Principles (`GAAP`) playbook updated quarterly) and **Corpus B** (a `6,000,000`-token live Securities and Exchange Commission (`SEC`) and portfolio-filing repository updated hourly with strict per-client Access Control Lists (`ACLs`)). Analysts also upload `45`-megabyte (`MB`) (`130`-page) PDF filings, `.docx` memos, `.csv` balance-sheet tables, and `135,000`-token earnings transcripts, while a real-time ticker-tagging microservice enforces a `< 2.0`-second `p95` SLA (`4,000` input tokens/call, `97%` accuracy on `claude-haiku-5-5`) alongside an offline `180,000`-token quarterly synthesis migrating off `claude-sonnet-4-5-20250929` (retired `2026-11-30`).\n\nRecent audits surfaced five defects: (1) sending `1P` `file_id` values to Microsoft Foundry and `45 MB`/`130`-page PDFs plus raw `.docx` and `.csv` payloads to Vertex AI returns `HTTP 400`, (2) requesting `citations={\"enabled\": True}` together with `output_config.format` returns `HTTP 400`, (3) the UI slices plain-text `char_location` citations with `end_char_index + 1`, highlights `4,200`-character blocks instead of sentences, and Finance suspects `cited_text` double-bills output and follow-up input tokens, (4) conflicting Q3 (`$412M`) vs. restated Q4 (`$438M`) figures get averaged to `$425M` while raw `\"not found\"` renders straight to institutional users, and (5) shifting `135,000`-token transcripts from `claude-sonnet-5-5` to `claude-haiku-5-5` triggered an unexpected input spend spike. Below is the router excerpt:",
+          "scenarioCode": "```python\ndef analyze_filings(foundry_client, vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, file_id_1p):\n    # Sends 1P file_id to Foundry -> HTTP 400; mixes citations + output_config.format -> HTTP 400\n    foundry_resp = foundry_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": file_id_1p}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Extract restated revenue as JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": REVENUE_SCHEMA}},\n    )\n    # Sends 45 MB / 130-page PDF + raw docx/csv to Vertex AI -> HTTP 400\n    vertex_resp = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": b64(pdf_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n        ]}],\n    )\n    # Routes 135K-token transcript to claude-haiku-5-5 assuming lower cost; off-by-one char_location slice\n    transcript_resp = first_party_client.messages.create(model=\"claude-haiku-5-5\", max_tokens=1024, messages=LONG_135K_TRANSCRIPT)\n    spans = [src[c.start_char_index : c.end_char_index + 1] for c in extract_char_cits(transcript_resp)]\n    # Corpus A: 15K static GAAP playbook | Corpus B: 6M hourly SEC filings (strict client ACLs)\n    # Conflicting filings: Q3=\"$412M\", Q4_restated=\"$438M\" -> model averages \"$425M\"; missing target -> raw \"not found\"\n    # Finance audit: checks whether cited_text bills as output_tokens or replay input_tokens\n    return foundry_resp, vertex_resp, spans\n```",
+          "requiresCode": true
         },
         {
           "id": "M24",
@@ -15327,7 +17067,10 @@ window.CCDVF_EXAMS_DATA = {
             "D": "Anthropic explicitly excludes `cited_text` from output-token billing and from subsequent-turn input-token billing, so stripping `cited_text` for cost savings is unnecessary.",
             "E": "Converting plain text to PDF switches to `page_location` (coarser page-level spans rather than sentence precision) without changing `cited_text` zero-billing behavior."
           },
-          "examHint": "Remember: **`char_location` is 0-indexed inclusive start, exclusive end**; split plain text into **smaller document blocks** for finer spans; and **`cited_text` does NOT bill as output or subsequent input tokens**."
+          "examHint": "Remember: **`char_location` is 0-indexed inclusive start, exclusive end**; split plain text into **smaller document blocks** for finer spans; and **`cited_text` does NOT bill as output or subsequent input tokens**.",
+          "scenarioProse": "**Shared Context:** AtlasDocs operates an institutional financial-research platform routing requests across **Microsoft Foundry**, **Google Vertex AI** (`europe-west4` Virtual Private Cloud (`VPC`) with strict `ZDR`), **Amazon Bedrock**, and the **First-Party (`1P`) Anthropic API**. The platform queries two knowledge tiers: **Corpus A** (a `15,000`-token static Generally Accepted Accounting Principles (`GAAP`) playbook updated quarterly) and **Corpus B** (a `6,000,000`-token live Securities and Exchange Commission (`SEC`) and portfolio-filing repository updated hourly with strict per-client Access Control Lists (`ACLs`)). Analysts also upload `45`-megabyte (`MB`) (`130`-page) PDF filings, `.docx` memos, `.csv` balance-sheet tables, and `135,000`-token earnings transcripts, while a real-time ticker-tagging microservice enforces a `< 2.0`-second `p95` SLA (`4,000` input tokens/call, `97%` accuracy on `claude-haiku-5-5`) alongside an offline `180,000`-token quarterly synthesis migrating off `claude-sonnet-4-5-20250929` (retired `2026-11-30`).\n\nRecent audits surfaced five defects: (1) sending `1P` `file_id` values to Microsoft Foundry and `45 MB`/`130`-page PDFs plus raw `.docx` and `.csv` payloads to Vertex AI returns `HTTP 400`, (2) requesting `citations={\"enabled\": True}` together with `output_config.format` returns `HTTP 400`, (3) the UI slices plain-text `char_location` citations with `end_char_index + 1`, highlights `4,200`-character blocks instead of sentences, and Finance suspects `cited_text` double-bills output and follow-up input tokens, (4) conflicting Q3 (`$412M`) vs. restated Q4 (`$438M`) figures get averaged to `$425M` while raw `\"not found\"` renders straight to institutional users, and (5) shifting `135,000`-token transcripts from `claude-sonnet-5-5` to `claude-haiku-5-5` triggered an unexpected input spend spike. Below is the router excerpt:",
+          "scenarioCode": "```python\ndef analyze_filings(foundry_client, vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, file_id_1p):\n    # Sends 1P file_id to Foundry -> HTTP 400; mixes citations + output_config.format -> HTTP 400\n    foundry_resp = foundry_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": file_id_1p}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Extract restated revenue as JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": REVENUE_SCHEMA}},\n    )\n    # Sends 45 MB / 130-page PDF + raw docx/csv to Vertex AI -> HTTP 400\n    vertex_resp = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": b64(pdf_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n        ]}],\n    )\n    # Routes 135K-token transcript to claude-haiku-5-5 assuming lower cost; off-by-one char_location slice\n    transcript_resp = first_party_client.messages.create(model=\"claude-haiku-5-5\", max_tokens=1024, messages=LONG_135K_TRANSCRIPT)\n    spans = [src[c.start_char_index : c.end_char_index + 1] for c in extract_char_cits(transcript_resp)]\n    # Corpus A: 15K static GAAP playbook | Corpus B: 6M hourly SEC filings (strict client ACLs)\n    # Conflicting filings: Q3=\"$412M\", Q4_restated=\"$438M\" -> model averages \"$425M\"; missing target -> raw \"not found\"\n    # Finance audit: checks whether cited_text bills as output_tokens or replay input_tokens\n    return foundry_resp, vertex_resp, spans\n```",
+          "requiresCode": true
         },
         {
           "id": "M25",
@@ -15353,7 +17096,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Silently picking the higher figure hides the prior filing discrepancy, and making `revenue_usd` a required non-nullable float forces hallucinated numbers when data is absent.",
             "D": "Moving filings into `system` or raising `effort=\"max\"` does not resolve conflicting facts without explicit side-by-side citation rules and application-level escalation on `\"not found\"`."
           },
-          "examHint": "Never average or silently choose between conflicting sources (**cite both side-by-side with dates**), and always **inspect `\"not found\"` in application code** to trigger escalation."
+          "examHint": "Never average or silently choose between conflicting sources (**cite both side-by-side with dates**), and always **inspect `\"not found\"` in application code** to trigger escalation.",
+          "scenarioProse": "**Shared Context:** AtlasDocs operates an institutional financial-research platform routing requests across **Microsoft Foundry**, **Google Vertex AI** (`europe-west4` Virtual Private Cloud (`VPC`) with strict `ZDR`), **Amazon Bedrock**, and the **First-Party (`1P`) Anthropic API**. The platform queries two knowledge tiers: **Corpus A** (a `15,000`-token static Generally Accepted Accounting Principles (`GAAP`) playbook updated quarterly) and **Corpus B** (a `6,000,000`-token live Securities and Exchange Commission (`SEC`) and portfolio-filing repository updated hourly with strict per-client Access Control Lists (`ACLs`)). Analysts also upload `45`-megabyte (`MB`) (`130`-page) PDF filings, `.docx` memos, `.csv` balance-sheet tables, and `135,000`-token earnings transcripts, while a real-time ticker-tagging microservice enforces a `< 2.0`-second `p95` SLA (`4,000` input tokens/call, `97%` accuracy on `claude-haiku-5-5`) alongside an offline `180,000`-token quarterly synthesis migrating off `claude-sonnet-4-5-20250929` (retired `2026-11-30`).\n\nRecent audits surfaced five defects: (1) sending `1P` `file_id` values to Microsoft Foundry and `45 MB`/`130`-page PDFs plus raw `.docx` and `.csv` payloads to Vertex AI returns `HTTP 400`, (2) requesting `citations={\"enabled\": True}` together with `output_config.format` returns `HTTP 400`, (3) the UI slices plain-text `char_location` citations with `end_char_index + 1`, highlights `4,200`-character blocks instead of sentences, and Finance suspects `cited_text` double-bills output and follow-up input tokens, (4) conflicting Q3 (`$412M`) vs. restated Q4 (`$438M`) figures get averaged to `$425M` while raw `\"not found\"` renders straight to institutional users, and (5) shifting `135,000`-token transcripts from `claude-sonnet-5-5` to `claude-haiku-5-5` triggered an unexpected input spend spike. Below is the router excerpt:",
+          "scenarioCode": "```python\ndef analyze_filings(foundry_client, vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, file_id_1p):\n    # Sends 1P file_id to Foundry -> HTTP 400; mixes citations + output_config.format -> HTTP 400\n    foundry_resp = foundry_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": file_id_1p}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Extract restated revenue as JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": REVENUE_SCHEMA}},\n    )\n    # Sends 45 MB / 130-page PDF + raw docx/csv to Vertex AI -> HTTP 400\n    vertex_resp = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": b64(pdf_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n        ]}],\n    )\n    # Routes 135K-token transcript to claude-haiku-5-5 assuming lower cost; off-by-one char_location slice\n    transcript_resp = first_party_client.messages.create(model=\"claude-haiku-5-5\", max_tokens=1024, messages=LONG_135K_TRANSCRIPT)\n    spans = [src[c.start_char_index : c.end_char_index + 1] for c in extract_char_cits(transcript_resp)]\n    # Corpus A: 15K static GAAP playbook | Corpus B: 6M hourly SEC filings (strict client ACLs)\n    # Conflicting filings: Q3=\"$412M\", Q4_restated=\"$438M\" -> model averages \"$425M\"; missing target -> raw \"not found\"\n    # Finance audit: checks whether cited_text bills as output_tokens or replay input_tokens\n    return foundry_resp, vertex_resp, spans\n```",
+          "requiresCode": true
         },
         {
           "id": "M26",
@@ -15379,7 +17125,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Prompt caching (`0.1x` on Haiku `5.5`) remains supported past `50K` tokens, and routing `135K` raw transcripts to `claude-opus-5-5` dramatically raises base per-token cost.",
             "D": "Adaptive thinking does not auto-enable on `claude-haiku-5-5` to bill `135K` output tokens, and `temperature=0.0` triggers `HTTP 400` on `5.x` models."
           },
-          "examHint": "Whenever `claude-haiku-5-5` input costs jump unexpectedly on prompts `> 100K` tokens, diagnose the **`5x` >100K input price cliff** and trim `< 100K` or route to **`claude-sonnet-5-5`**."
+          "examHint": "Whenever `claude-haiku-5-5` input costs jump unexpectedly on prompts `> 100K` tokens, diagnose the **`5x` >100K input price cliff** and trim `< 100K` or route to **`claude-sonnet-5-5`**.",
+          "scenarioProse": "**Shared Context:** AtlasDocs operates an institutional financial-research platform routing requests across **Microsoft Foundry**, **Google Vertex AI** (`europe-west4` Virtual Private Cloud (`VPC`) with strict `ZDR`), **Amazon Bedrock**, and the **First-Party (`1P`) Anthropic API**. The platform queries two knowledge tiers: **Corpus A** (a `15,000`-token static Generally Accepted Accounting Principles (`GAAP`) playbook updated quarterly) and **Corpus B** (a `6,000,000`-token live Securities and Exchange Commission (`SEC`) and portfolio-filing repository updated hourly with strict per-client Access Control Lists (`ACLs`)). Analysts also upload `45`-megabyte (`MB`) (`130`-page) PDF filings, `.docx` memos, `.csv` balance-sheet tables, and `135,000`-token earnings transcripts, while a real-time ticker-tagging microservice enforces a `< 2.0`-second `p95` SLA (`4,000` input tokens/call, `97%` accuracy on `claude-haiku-5-5`) alongside an offline `180,000`-token quarterly synthesis migrating off `claude-sonnet-4-5-20250929` (retired `2026-11-30`).\n\nRecent audits surfaced five defects: (1) sending `1P` `file_id` values to Microsoft Foundry and `45 MB`/`130`-page PDFs plus raw `.docx` and `.csv` payloads to Vertex AI returns `HTTP 400`, (2) requesting `citations={\"enabled\": True}` together with `output_config.format` returns `HTTP 400`, (3) the UI slices plain-text `char_location` citations with `end_char_index + 1`, highlights `4,200`-character blocks instead of sentences, and Finance suspects `cited_text` double-bills output and follow-up input tokens, (4) conflicting Q3 (`$412M`) vs. restated Q4 (`$438M`) figures get averaged to `$425M` while raw `\"not found\"` renders straight to institutional users, and (5) shifting `135,000`-token transcripts from `claude-sonnet-5-5` to `claude-haiku-5-5` triggered an unexpected input spend spike. Below is the router excerpt:",
+          "scenarioCode": "```python\ndef analyze_filings(foundry_client, vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, file_id_1p):\n    # Sends 1P file_id to Foundry -> HTTP 400; mixes citations + output_config.format -> HTTP 400\n    foundry_resp = foundry_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": file_id_1p}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Extract restated revenue as JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": REVENUE_SCHEMA}},\n    )\n    # Sends 45 MB / 130-page PDF + raw docx/csv to Vertex AI -> HTTP 400\n    vertex_resp = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": b64(pdf_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n        ]}],\n    )\n    # Routes 135K-token transcript to claude-haiku-5-5 assuming lower cost; off-by-one char_location slice\n    transcript_resp = first_party_client.messages.create(model=\"claude-haiku-5-5\", max_tokens=1024, messages=LONG_135K_TRANSCRIPT)\n    spans = [src[c.start_char_index : c.end_char_index + 1] for c in extract_char_cits(transcript_resp)]\n    # Corpus A: 15K static GAAP playbook | Corpus B: 6M hourly SEC filings (strict client ACLs)\n    # Conflicting filings: Q3=\"$412M\", Q4_restated=\"$438M\" -> model averages \"$425M\"; missing target -> raw \"not found\"\n    # Finance audit: checks whether cited_text bills as output_tokens or replay input_tokens\n    return foundry_resp, vertex_resp, spans\n```",
+          "requiresCode": true
         },
         {
           "id": "M27",
@@ -15405,7 +17154,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Fine-tuning teaches style and output conventions rather than reliable hourly factual recall or tenant `ACL` enforcement.",
             "D": "Skipping caching on static Corpus A wastes `90%` input savings, and filtering tenant `ACLs` inside prompts post-retrieval violates defense-in-depth isolation."
           },
-          "examHint": "Use **cached full-context** for stable corpora at or below `80K` without per-user `ACLs`, and use **Hybrid RAG with pre-retrieval `ACL` filtering** for corpora above `100K`, rapid updates, or per-client `ACLs`."
+          "examHint": "Use **cached full-context** for stable corpora at or below `80K` without per-user `ACLs`, and use **Hybrid RAG with pre-retrieval `ACL` filtering** for corpora above `100K`, rapid updates, or per-client `ACLs`.",
+          "scenarioProse": "**Shared Context:** AtlasDocs operates an institutional financial-research platform routing requests across **Microsoft Foundry**, **Google Vertex AI** (`europe-west4` Virtual Private Cloud (`VPC`) with strict `ZDR`), **Amazon Bedrock**, and the **First-Party (`1P`) Anthropic API**. The platform queries two knowledge tiers: **Corpus A** (a `15,000`-token static Generally Accepted Accounting Principles (`GAAP`) playbook updated quarterly) and **Corpus B** (a `6,000,000`-token live Securities and Exchange Commission (`SEC`) and portfolio-filing repository updated hourly with strict per-client Access Control Lists (`ACLs`)). Analysts also upload `45`-megabyte (`MB`) (`130`-page) PDF filings, `.docx` memos, `.csv` balance-sheet tables, and `135,000`-token earnings transcripts, while a real-time ticker-tagging microservice enforces a `< 2.0`-second `p95` SLA (`4,000` input tokens/call, `97%` accuracy on `claude-haiku-5-5`) alongside an offline `180,000`-token quarterly synthesis migrating off `claude-sonnet-4-5-20250929` (retired `2026-11-30`).\n\nRecent audits surfaced five defects: (1) sending `1P` `file_id` values to Microsoft Foundry and `45 MB`/`130`-page PDFs plus raw `.docx` and `.csv` payloads to Vertex AI returns `HTTP 400`, (2) requesting `citations={\"enabled\": True}` together with `output_config.format` returns `HTTP 400`, (3) the UI slices plain-text `char_location` citations with `end_char_index + 1`, highlights `4,200`-character blocks instead of sentences, and Finance suspects `cited_text` double-bills output and follow-up input tokens, (4) conflicting Q3 (`$412M`) vs. restated Q4 (`$438M`) figures get averaged to `$425M` while raw `\"not found\"` renders straight to institutional users, and (5) shifting `135,000`-token transcripts from `claude-sonnet-5-5` to `claude-haiku-5-5` triggered an unexpected input spend spike. Below is the router excerpt:",
+          "scenarioCode": "```python\ndef analyze_filings(foundry_client, vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, file_id_1p):\n    # Sends 1P file_id to Foundry -> HTTP 400; mixes citations + output_config.format -> HTTP 400\n    foundry_resp = foundry_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": file_id_1p}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Extract restated revenue as JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": REVENUE_SCHEMA}},\n    )\n    # Sends 45 MB / 130-page PDF + raw docx/csv to Vertex AI -> HTTP 400\n    vertex_resp = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": b64(pdf_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n        ]}],\n    )\n    # Routes 135K-token transcript to claude-haiku-5-5 assuming lower cost; off-by-one char_location slice\n    transcript_resp = first_party_client.messages.create(model=\"claude-haiku-5-5\", max_tokens=1024, messages=LONG_135K_TRANSCRIPT)\n    spans = [src[c.start_char_index : c.end_char_index + 1] for c in extract_char_cits(transcript_resp)]\n    # Corpus A: 15K static GAAP playbook | Corpus B: 6M hourly SEC filings (strict client ACLs)\n    # Conflicting filings: Q3=\"$412M\", Q4_restated=\"$438M\" -> model averages \"$425M\"; missing target -> raw \"not found\"\n    # Finance audit: checks whether cited_text bills as output_tokens or replay input_tokens\n    return foundry_resp, vertex_resp, spans\n```",
+          "requiresCode": true
         },
         {
           "id": "M28",
@@ -15431,7 +17183,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`claude-sonnet-4-5-20250929` retired on `2026-11-30` (failing with `404 not_found_error`, not `429`), and cutting `max_tokens` to `128` truncates outputs rather than improving reasoning accuracy.",
             "C": "Sending `180K` tokens to `claude-haiku-5-5` hits the `5x` `> 100K` cliff, `claude-fable-5-2` targets long-horizon creative/reasoning workflows rather than `< 2s` tagging, and `budget_tokens`/`temperature` return `HTTP 400` on `5.x` models."
           },
-          "examHint": "Pin active dated IDs, pick the **cheapest tier meeting SLA + accuracy**, step **`effort` upward (`low` -> `medium` -> `high`)** on golden evals, and remove `budget_tokens`/`temperature` when migrating off `4.5`.\n### Case Study 5 (`M29`–`M35`)"
+          "examHint": "Pin active dated IDs, pick the **cheapest tier meeting SLA + accuracy**, step **`effort` upward (`low` -> `medium` -> `high`)** on golden evals, and remove `budget_tokens`/`temperature` when migrating off `4.5`.\n### Case Study 5 (`M29`–`M35`)",
+          "scenarioProse": "**Shared Context:** AtlasDocs operates an institutional financial-research platform routing requests across **Microsoft Foundry**, **Google Vertex AI** (`europe-west4` Virtual Private Cloud (`VPC`) with strict `ZDR`), **Amazon Bedrock**, and the **First-Party (`1P`) Anthropic API**. The platform queries two knowledge tiers: **Corpus A** (a `15,000`-token static Generally Accepted Accounting Principles (`GAAP`) playbook updated quarterly) and **Corpus B** (a `6,000,000`-token live Securities and Exchange Commission (`SEC`) and portfolio-filing repository updated hourly with strict per-client Access Control Lists (`ACLs`)). Analysts also upload `45`-megabyte (`MB`) (`130`-page) PDF filings, `.docx` memos, `.csv` balance-sheet tables, and `135,000`-token earnings transcripts, while a real-time ticker-tagging microservice enforces a `< 2.0`-second `p95` SLA (`4,000` input tokens/call, `97%` accuracy on `claude-haiku-5-5`) alongside an offline `180,000`-token quarterly synthesis migrating off `claude-sonnet-4-5-20250929` (retired `2026-11-30`).\n\nRecent audits surfaced five defects: (1) sending `1P` `file_id` values to Microsoft Foundry and `45 MB`/`130`-page PDFs plus raw `.docx` and `.csv` payloads to Vertex AI returns `HTTP 400`, (2) requesting `citations={\"enabled\": True}` together with `output_config.format` returns `HTTP 400`, (3) the UI slices plain-text `char_location` citations with `end_char_index + 1`, highlights `4,200`-character blocks instead of sentences, and Finance suspects `cited_text` double-bills output and follow-up input tokens, (4) conflicting Q3 (`$412M`) vs. restated Q4 (`$438M`) figures get averaged to `$425M` while raw `\"not found\"` renders straight to institutional users, and (5) shifting `135,000`-token transcripts from `claude-sonnet-5-5` to `claude-haiku-5-5` triggered an unexpected input spend spike. Below is the router excerpt:",
+          "scenarioCode": "```python\ndef analyze_filings(foundry_client, vertex_client, first_party_client, pdf_bytes, docx_bytes, csv_bytes, file_id_1p):\n    # Sends 1P file_id to Foundry -> HTTP 400; mixes citations + output_config.format -> HTTP 400\n    foundry_resp = foundry_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": file_id_1p}, \"citations\": {\"enabled\": True}},\n            {\"type\": \"text\", \"text\": \"Extract restated revenue as JSON.\"},\n        ]}],\n        output_config={\"format\": {\"type\": \"json_schema\", \"schema\": REVENUE_SCHEMA}},\n    )\n    # Sends 45 MB / 130-page PDF + raw docx/csv to Vertex AI -> HTTP 400\n    vertex_resp = vertex_client.messages.create(\n        model=\"claude-sonnet-5-5\", max_tokens=2048,\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": b64(pdf_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"base64\", \"media_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"data\": b64(docx_bytes)}},\n            {\"type\": \"document\", \"source\": {\"type\": \"text\", \"media_type\": \"text/csv\", \"data\": csv_bytes.decode()}},\n        ]}],\n    )\n    # Routes 135K-token transcript to claude-haiku-5-5 assuming lower cost; off-by-one char_location slice\n    transcript_resp = first_party_client.messages.create(model=\"claude-haiku-5-5\", max_tokens=1024, messages=LONG_135K_TRANSCRIPT)\n    spans = [src[c.start_char_index : c.end_char_index + 1] for c in extract_char_cits(transcript_resp)]\n    # Corpus A: 15K static GAAP playbook | Corpus B: 6M hourly SEC filings (strict client ACLs)\n    # Conflicting filings: Q3=\"$412M\", Q4_restated=\"$438M\" -> model averages \"$425M\"; missing target -> raw \"not found\"\n    # Finance audit: checks whether cited_text bills as output_tokens or replay input_tokens\n    return foundry_resp, vertex_resp, spans\n```",
+          "requiresCode": false
         },
         {
           "id": "M29",
@@ -15457,7 +17212,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`Prompt Chaining` assumes fixed steps known at design time (unsuitable for unknown affected microservices), and unbounded ReAct without deterministic validation fails auditability.",
             "D": "`Evaluator-Optimizer` refines candidate outputs against explicit evaluation feedback (fitting Stage 2), whereas `Orchestrator-Workers` delegates dynamic runtime subtasks (fitting Stage 1)."
           },
-          "examHint": "Use **Orchestrator-Workers** for unknown runtime subtask breakdown, **Evaluator-Optimizer** for iterative generate-test-refine loops, and **Routing** for fixed upfront category dispatch."
+          "examHint": "Use **Orchestrator-Workers** for unknown runtime subtask breakdown, **Evaluator-Optimizer** for iterative generate-test-refine loops, and **Routing** for fixed upfront category dispatch.",
+          "scenarioProse": "**Shared Context:** CoreGrid operates an automated cloud-infrastructure incident-triage and remediation platform built on `claude-agent-sdk` (`ClaudeSDKClient`), `MCPServer` (`mcp>=2.3.0`), and a Messages API preflight router. The platform handles three core workflows: (1) investigating outages whose affected microservices and log sources are unknown at design time, paired with iteratively generating and validating Terraform remediation patches against `terraform plan` and security policy rubrics until compliant, (2) parsing untrusted external customer ticket HTML (`ticket_html`) before triggering privileged `exec_remediation` or `send_status_email` tools, and (3) sharing a live runbook-search service across Claude Code developer laptops, a Slack incident bot, and the SDK backend alongside a portable zero-I/O postmortem review checklist.\n\nPlatform and security audits uncovered five defects: (1) `PreToolUse` hooks return `Stop`'s schema and fail open on timeout while a companion Claude Code CLI shell hook exits with code `1`, (2) the privileged remediation agent parses unescaped `ticket_html` directly, (3) legacy `FastMCP` / `streamablehttp_client` imports fail, valid `0`-hit runbook searches return `isError=True` (triggering `5`-turn retry loops) and dump `14 KB` payloads, and remote MCP lacks `Origin` and OAuth 2.1 checks, (4) `usage.output_tokens` bills `3,400` tokens despite `90`-token visible text and empty `thinking: \"\"` blocks while requests cross cost cliffs without preflight sizing, and (5) `ClaudeSDKClient` ignores `./CLAUDE.md` while an exported `ANTHROPIC_MODEL=claude-haiku-5-5` env var overrides `.claude/settings.json`. Below is the CoreGrid service code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher\nfrom mcp.server.fastmcp import FastMCP  # Legacy v1 import -> ImportError on mcp>=2.3.0\n\nfrom mcp.types import CallToolResult, TextContent\n\nmcp = FastMCP(\"coregrid-runbooks\")\n\n@mcp.tool(annotations={\"readOnlyHint\": True})\ndef search_runbooks(query: str) -> CallToolResult:\n    hits = db.search(query)\n    if not hits:\n        return CallToolResult(isError=True, content=[TextContent(type=\"text\", text=\"No matches found\")])\n    return CallToolResult(isError=False, content=[TextContent(type=\"text\", text=json.dumps(hits))])  # 14 KB raw dump\n\nasync def guard_remediation(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if \"prod-destroy\" in str(hook_input.get(\"tool_input\", \"\")):\n        return {\"decision\": \"block\", \"reason\": \"Blocked prod-destroy.\"}  # Wrong schema for PreToolUse!\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",  # Omits setting_sources -> ignores ./CLAUDE.md; shell env ANTHROPIC_MODEL=claude-haiku-5-5\n    mcp_servers={\"ops\": ops_mcp_server},\n    allowed_tools=[\"mcp__ops__exec_remediation\", \"mcp__ops__send_status_email\"],  # Directly parses raw ticket_html too\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"exec_remediation\", hooks=[guard_remediation])]},  # Fails open!\n)\n# Companion CLI hook script: exits 1 on deny (allows execution!) instead of exit 2\n# Preflight router: calls messages.create() directly without count_tokens() before 100K/cache-floor routing\n# Cost trace (thinking={\"type\": \"adaptive\"}, display omitted):\n# visible_text_tokens=90, usage.output_tokens=3400, thinking_block_text=\"\"\n```",
+          "requiresCode": false
         },
         {
           "id": "M30",
@@ -15485,7 +17243,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`PostToolUse` executes *after* the destructive tool call has already modified infrastructure and cannot prevent or undo side effects.",
             "E": "Exit code `1` allows the CLI tool to run despite errors, and `./CLAUDE.md` prompt instructions remain probabilistic rather than deterministic gates."
           },
-          "examHint": "In `claude-agent-sdk`, `PreToolUse` requires **`hookSpecificOutput.permissionDecision=\"deny\"` with `on_failure=\"block\"`**, `Stop` uses `{\"decision\": \"block\"}`, and Claude Code CLI blocking uses **exit code `2`** (never `1`)."
+          "examHint": "In `claude-agent-sdk`, `PreToolUse` requires **`hookSpecificOutput.permissionDecision=\"deny\"` with `on_failure=\"block\"`**, `Stop` uses `{\"decision\": \"block\"}`, and Claude Code CLI blocking uses **exit code `2`** (never `1`).",
+          "scenarioProse": "**Shared Context:** CoreGrid operates an automated cloud-infrastructure incident-triage and remediation platform built on `claude-agent-sdk` (`ClaudeSDKClient`), `MCPServer` (`mcp>=2.3.0`), and a Messages API preflight router. The platform handles three core workflows: (1) investigating outages whose affected microservices and log sources are unknown at design time, paired with iteratively generating and validating Terraform remediation patches against `terraform plan` and security policy rubrics until compliant, (2) parsing untrusted external customer ticket HTML (`ticket_html`) before triggering privileged `exec_remediation` or `send_status_email` tools, and (3) sharing a live runbook-search service across Claude Code developer laptops, a Slack incident bot, and the SDK backend alongside a portable zero-I/O postmortem review checklist.\n\nPlatform and security audits uncovered five defects: (1) `PreToolUse` hooks return `Stop`'s schema and fail open on timeout while a companion Claude Code CLI shell hook exits with code `1`, (2) the privileged remediation agent parses unescaped `ticket_html` directly, (3) legacy `FastMCP` / `streamablehttp_client` imports fail, valid `0`-hit runbook searches return `isError=True` (triggering `5`-turn retry loops) and dump `14 KB` payloads, and remote MCP lacks `Origin` and OAuth 2.1 checks, (4) `usage.output_tokens` bills `3,400` tokens despite `90`-token visible text and empty `thinking: \"\"` blocks while requests cross cost cliffs without preflight sizing, and (5) `ClaudeSDKClient` ignores `./CLAUDE.md` while an exported `ANTHROPIC_MODEL=claude-haiku-5-5` env var overrides `.claude/settings.json`. Below is the CoreGrid service code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher\nfrom mcp.server.fastmcp import FastMCP  # Legacy v1 import -> ImportError on mcp>=2.3.0\n\nfrom mcp.types import CallToolResult, TextContent\n\nmcp = FastMCP(\"coregrid-runbooks\")\n\n@mcp.tool(annotations={\"readOnlyHint\": True})\ndef search_runbooks(query: str) -> CallToolResult:\n    hits = db.search(query)\n    if not hits:\n        return CallToolResult(isError=True, content=[TextContent(type=\"text\", text=\"No matches found\")])\n    return CallToolResult(isError=False, content=[TextContent(type=\"text\", text=json.dumps(hits))])  # 14 KB raw dump\n\nasync def guard_remediation(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if \"prod-destroy\" in str(hook_input.get(\"tool_input\", \"\")):\n        return {\"decision\": \"block\", \"reason\": \"Blocked prod-destroy.\"}  # Wrong schema for PreToolUse!\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",  # Omits setting_sources -> ignores ./CLAUDE.md; shell env ANTHROPIC_MODEL=claude-haiku-5-5\n    mcp_servers={\"ops\": ops_mcp_server},\n    allowed_tools=[\"mcp__ops__exec_remediation\", \"mcp__ops__send_status_email\"],  # Directly parses raw ticket_html too\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"exec_remediation\", hooks=[guard_remediation])]},  # Fails open!\n)\n# Companion CLI hook script: exits 1 on deny (allows execution!) instead of exit 2\n# Preflight router: calls messages.create() directly without count_tokens() before 100K/cache-floor routing\n# Cost trace (thinking={\"type\": \"adaptive\"}, display omitted):\n# visible_text_tokens=90, usage.output_tokens=3400, thinking_block_text=\"\"\n```",
+          "requiresCode": true
         },
         {
           "id": "M31",
@@ -15511,7 +17272,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "Backticks without `html.escape` allow delimiter breakout, and MCP `ToolAnnotations` are untrusted advisory hints rather than security locks.",
             "D": "Even flagship models (`claude-opus-5-5`, `effort=\"max\"`) remain vulnerable to indirect prompt injection if untrusted HTML shares context with privileged write tools without quarantine and deterministic hooks."
           },
-          "examHint": "When untrusted content meets privileged tools, combine a **tool-less quarantine subagent (`tools=[]`), `html.escape`, and deterministic `PreToolUse` (`on_failure=\"block\"`) hooks**."
+          "examHint": "When untrusted content meets privileged tools, combine a **tool-less quarantine subagent (`tools=[]`), `html.escape`, and deterministic `PreToolUse` (`on_failure=\"block\"`) hooks**.",
+          "scenarioProse": "**Shared Context:** CoreGrid operates an automated cloud-infrastructure incident-triage and remediation platform built on `claude-agent-sdk` (`ClaudeSDKClient`), `MCPServer` (`mcp>=2.3.0`), and a Messages API preflight router. The platform handles three core workflows: (1) investigating outages whose affected microservices and log sources are unknown at design time, paired with iteratively generating and validating Terraform remediation patches against `terraform plan` and security policy rubrics until compliant, (2) parsing untrusted external customer ticket HTML (`ticket_html`) before triggering privileged `exec_remediation` or `send_status_email` tools, and (3) sharing a live runbook-search service across Claude Code developer laptops, a Slack incident bot, and the SDK backend alongside a portable zero-I/O postmortem review checklist.\n\nPlatform and security audits uncovered five defects: (1) `PreToolUse` hooks return `Stop`'s schema and fail open on timeout while a companion Claude Code CLI shell hook exits with code `1`, (2) the privileged remediation agent parses unescaped `ticket_html` directly, (3) legacy `FastMCP` / `streamablehttp_client` imports fail, valid `0`-hit runbook searches return `isError=True` (triggering `5`-turn retry loops) and dump `14 KB` payloads, and remote MCP lacks `Origin` and OAuth 2.1 checks, (4) `usage.output_tokens` bills `3,400` tokens despite `90`-token visible text and empty `thinking: \"\"` blocks while requests cross cost cliffs without preflight sizing, and (5) `ClaudeSDKClient` ignores `./CLAUDE.md` while an exported `ANTHROPIC_MODEL=claude-haiku-5-5` env var overrides `.claude/settings.json`. Below is the CoreGrid service code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher\nfrom mcp.server.fastmcp import FastMCP  # Legacy v1 import -> ImportError on mcp>=2.3.0\n\nfrom mcp.types import CallToolResult, TextContent\n\nmcp = FastMCP(\"coregrid-runbooks\")\n\n@mcp.tool(annotations={\"readOnlyHint\": True})\ndef search_runbooks(query: str) -> CallToolResult:\n    hits = db.search(query)\n    if not hits:\n        return CallToolResult(isError=True, content=[TextContent(type=\"text\", text=\"No matches found\")])\n    return CallToolResult(isError=False, content=[TextContent(type=\"text\", text=json.dumps(hits))])  # 14 KB raw dump\n\nasync def guard_remediation(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if \"prod-destroy\" in str(hook_input.get(\"tool_input\", \"\")):\n        return {\"decision\": \"block\", \"reason\": \"Blocked prod-destroy.\"}  # Wrong schema for PreToolUse!\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",  # Omits setting_sources -> ignores ./CLAUDE.md; shell env ANTHROPIC_MODEL=claude-haiku-5-5\n    mcp_servers={\"ops\": ops_mcp_server},\n    allowed_tools=[\"mcp__ops__exec_remediation\", \"mcp__ops__send_status_email\"],  # Directly parses raw ticket_html too\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"exec_remediation\", hooks=[guard_remediation])]},  # Fails open!\n)\n# Companion CLI hook script: exits 1 on deny (allows execution!) instead of exit 2\n# Preflight router: calls messages.create() directly without count_tokens() before 100K/cache-floor routing\n# Cost trace (thinking={\"type\": \"adaptive\"}, display omitted):\n# visible_text_tokens=90, usage.output_tokens=3400, thinking_block_text=\"\"\n```",
+          "requiresCode": true
         },
         {
           "id": "M32",
@@ -15539,7 +17303,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "`stdio` is designed for single-workstation local subprocesses (`CLI`/`IDE`), not multi-user remote sharing with Slack bots and backend services.",
             "D": "Spinning up a remote `MCPServer` solely to serve static zero-I/O procedural instructions adds needless infrastructure overhead where `SKILL.md` fits directly."
           },
-          "examHint": "Use **`MCPServer`, `streamable_http_client`, OAuth 2.1, and `Origin` checks** (`mcp>=2.3.0`) for shared live external services across clients, and use **`SKILL.md`** for portable zero-I/O procedures."
+          "examHint": "Use **`MCPServer`, `streamable_http_client`, OAuth 2.1, and `Origin` checks** (`mcp>=2.3.0`) for shared live external services across clients, and use **`SKILL.md`** for portable zero-I/O procedures.",
+          "scenarioProse": "**Shared Context:** CoreGrid operates an automated cloud-infrastructure incident-triage and remediation platform built on `claude-agent-sdk` (`ClaudeSDKClient`), `MCPServer` (`mcp>=2.3.0`), and a Messages API preflight router. The platform handles three core workflows: (1) investigating outages whose affected microservices and log sources are unknown at design time, paired with iteratively generating and validating Terraform remediation patches against `terraform plan` and security policy rubrics until compliant, (2) parsing untrusted external customer ticket HTML (`ticket_html`) before triggering privileged `exec_remediation` or `send_status_email` tools, and (3) sharing a live runbook-search service across Claude Code developer laptops, a Slack incident bot, and the SDK backend alongside a portable zero-I/O postmortem review checklist.\n\nPlatform and security audits uncovered five defects: (1) `PreToolUse` hooks return `Stop`'s schema and fail open on timeout while a companion Claude Code CLI shell hook exits with code `1`, (2) the privileged remediation agent parses unescaped `ticket_html` directly, (3) legacy `FastMCP` / `streamablehttp_client` imports fail, valid `0`-hit runbook searches return `isError=True` (triggering `5`-turn retry loops) and dump `14 KB` payloads, and remote MCP lacks `Origin` and OAuth 2.1 checks, (4) `usage.output_tokens` bills `3,400` tokens despite `90`-token visible text and empty `thinking: \"\"` blocks while requests cross cost cliffs without preflight sizing, and (5) `ClaudeSDKClient` ignores `./CLAUDE.md` while an exported `ANTHROPIC_MODEL=claude-haiku-5-5` env var overrides `.claude/settings.json`. Below is the CoreGrid service code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher\nfrom mcp.server.fastmcp import FastMCP  # Legacy v1 import -> ImportError on mcp>=2.3.0\n\nfrom mcp.types import CallToolResult, TextContent\n\nmcp = FastMCP(\"coregrid-runbooks\")\n\n@mcp.tool(annotations={\"readOnlyHint\": True})\ndef search_runbooks(query: str) -> CallToolResult:\n    hits = db.search(query)\n    if not hits:\n        return CallToolResult(isError=True, content=[TextContent(type=\"text\", text=\"No matches found\")])\n    return CallToolResult(isError=False, content=[TextContent(type=\"text\", text=json.dumps(hits))])  # 14 KB raw dump\n\nasync def guard_remediation(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if \"prod-destroy\" in str(hook_input.get(\"tool_input\", \"\")):\n        return {\"decision\": \"block\", \"reason\": \"Blocked prod-destroy.\"}  # Wrong schema for PreToolUse!\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",  # Omits setting_sources -> ignores ./CLAUDE.md; shell env ANTHROPIC_MODEL=claude-haiku-5-5\n    mcp_servers={\"ops\": ops_mcp_server},\n    allowed_tools=[\"mcp__ops__exec_remediation\", \"mcp__ops__send_status_email\"],  # Directly parses raw ticket_html too\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"exec_remediation\", hooks=[guard_remediation])]},  # Fails open!\n)\n# Companion CLI hook script: exits 1 on deny (allows execution!) instead of exit 2\n# Preflight router: calls messages.create() directly without count_tokens() before 100K/cache-floor routing\n# Cost trace (thinking={\"type\": \"adaptive\"}, display omitted):\n# visible_text_tokens=90, usage.output_tokens=3400, thinking_block_text=\"\"\n```",
+          "requiresCode": true
         },
         {
           "id": "M33",
@@ -15565,7 +17332,10 @@ window.CCDVF_EXAMS_DATA = {
             "B": "Returning `isError: false` during a real database timeout masks an outage as `\"0 matches\"`, and summarizing bloated `14 KB` payloads in `PostToolUse` happens only after raw JSON already entered working memory (or adds needless LLM latency).",
             "C": "MCP `CallToolResult` strictly uses camelCase `isError` (snake_case `is_error` is for Messages API `tool_result`), and splitting into `25` single-field tools bloats `tools` tokens and increases call round-trips."
           },
-          "examHint": "Return **`isError: false`** (camelCase in MCP) on valid `0`-hit searches, reserve **`isError: true`** for outages or timeouts, trim oversized payloads via **server-side response shaping**, and never trust **`ToolAnnotations`** as security."
+          "examHint": "Return **`isError: false`** (camelCase in MCP) on valid `0`-hit searches, reserve **`isError: true`** for outages or timeouts, trim oversized payloads via **server-side response shaping**, and never trust **`ToolAnnotations`** as security.",
+          "scenarioProse": "**Shared Context:** CoreGrid operates an automated cloud-infrastructure incident-triage and remediation platform built on `claude-agent-sdk` (`ClaudeSDKClient`), `MCPServer` (`mcp>=2.3.0`), and a Messages API preflight router. The platform handles three core workflows: (1) investigating outages whose affected microservices and log sources are unknown at design time, paired with iteratively generating and validating Terraform remediation patches against `terraform plan` and security policy rubrics until compliant, (2) parsing untrusted external customer ticket HTML (`ticket_html`) before triggering privileged `exec_remediation` or `send_status_email` tools, and (3) sharing a live runbook-search service across Claude Code developer laptops, a Slack incident bot, and the SDK backend alongside a portable zero-I/O postmortem review checklist.\n\nPlatform and security audits uncovered five defects: (1) `PreToolUse` hooks return `Stop`'s schema and fail open on timeout while a companion Claude Code CLI shell hook exits with code `1`, (2) the privileged remediation agent parses unescaped `ticket_html` directly, (3) legacy `FastMCP` / `streamablehttp_client` imports fail, valid `0`-hit runbook searches return `isError=True` (triggering `5`-turn retry loops) and dump `14 KB` payloads, and remote MCP lacks `Origin` and OAuth 2.1 checks, (4) `usage.output_tokens` bills `3,400` tokens despite `90`-token visible text and empty `thinking: \"\"` blocks while requests cross cost cliffs without preflight sizing, and (5) `ClaudeSDKClient` ignores `./CLAUDE.md` while an exported `ANTHROPIC_MODEL=claude-haiku-5-5` env var overrides `.claude/settings.json`. Below is the CoreGrid service code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher\nfrom mcp.server.fastmcp import FastMCP  # Legacy v1 import -> ImportError on mcp>=2.3.0\n\nfrom mcp.types import CallToolResult, TextContent\n\nmcp = FastMCP(\"coregrid-runbooks\")\n\n@mcp.tool(annotations={\"readOnlyHint\": True})\ndef search_runbooks(query: str) -> CallToolResult:\n    hits = db.search(query)\n    if not hits:\n        return CallToolResult(isError=True, content=[TextContent(type=\"text\", text=\"No matches found\")])\n    return CallToolResult(isError=False, content=[TextContent(type=\"text\", text=json.dumps(hits))])  # 14 KB raw dump\n\nasync def guard_remediation(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if \"prod-destroy\" in str(hook_input.get(\"tool_input\", \"\")):\n        return {\"decision\": \"block\", \"reason\": \"Blocked prod-destroy.\"}  # Wrong schema for PreToolUse!\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",  # Omits setting_sources -> ignores ./CLAUDE.md; shell env ANTHROPIC_MODEL=claude-haiku-5-5\n    mcp_servers={\"ops\": ops_mcp_server},\n    allowed_tools=[\"mcp__ops__exec_remediation\", \"mcp__ops__send_status_email\"],  # Directly parses raw ticket_html too\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"exec_remediation\", hooks=[guard_remediation])]},  # Fails open!\n)\n# Companion CLI hook script: exits 1 on deny (allows execution!) instead of exit 2\n# Preflight router: calls messages.create() directly without count_tokens() before 100K/cache-floor routing\n# Cost trace (thinking={\"type\": \"adaptive\"}, display omitted):\n# visible_text_tokens=90, usage.output_tokens=3400, thinking_block_text=\"\"\n```",
+          "requiresCode": true
         },
         {
           "id": "M34",
@@ -15591,7 +17361,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`client.messages.count_tokens()` carries zero token billing (`free` preflight endpoint, no `max_tokens: 0` hack needed), and `\"display\": \"summarized\"` does not double output token rates.",
             "D": "Manual `budget_tokens` triggers `HTTP 400` on `claude-sonnet-5-5`, and `512` is below the `1024` minimum manual budget anyway on legacy models."
           },
-          "examHint": "High `usage.output_tokens` paired with short visible text and empty thinking blocks means **omitted thinking still bills as output** (`display=\"summarized\"` helps debug and lower `effort` trims cost); call **`count_tokens()`** as a free preflight before routing."
+          "examHint": "High `usage.output_tokens` paired with short visible text and empty thinking blocks means **omitted thinking still bills as output** (`display=\"summarized\"` helps debug and lower `effort` trims cost); call **`count_tokens()`** as a free preflight before routing.",
+          "scenarioProse": "**Shared Context:** CoreGrid operates an automated cloud-infrastructure incident-triage and remediation platform built on `claude-agent-sdk` (`ClaudeSDKClient`), `MCPServer` (`mcp>=2.3.0`), and a Messages API preflight router. The platform handles three core workflows: (1) investigating outages whose affected microservices and log sources are unknown at design time, paired with iteratively generating and validating Terraform remediation patches against `terraform plan` and security policy rubrics until compliant, (2) parsing untrusted external customer ticket HTML (`ticket_html`) before triggering privileged `exec_remediation` or `send_status_email` tools, and (3) sharing a live runbook-search service across Claude Code developer laptops, a Slack incident bot, and the SDK backend alongside a portable zero-I/O postmortem review checklist.\n\nPlatform and security audits uncovered five defects: (1) `PreToolUse` hooks return `Stop`'s schema and fail open on timeout while a companion Claude Code CLI shell hook exits with code `1`, (2) the privileged remediation agent parses unescaped `ticket_html` directly, (3) legacy `FastMCP` / `streamablehttp_client` imports fail, valid `0`-hit runbook searches return `isError=True` (triggering `5`-turn retry loops) and dump `14 KB` payloads, and remote MCP lacks `Origin` and OAuth 2.1 checks, (4) `usage.output_tokens` bills `3,400` tokens despite `90`-token visible text and empty `thinking: \"\"` blocks while requests cross cost cliffs without preflight sizing, and (5) `ClaudeSDKClient` ignores `./CLAUDE.md` while an exported `ANTHROPIC_MODEL=claude-haiku-5-5` env var overrides `.claude/settings.json`. Below is the CoreGrid service code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher\nfrom mcp.server.fastmcp import FastMCP  # Legacy v1 import -> ImportError on mcp>=2.3.0\n\nfrom mcp.types import CallToolResult, TextContent\n\nmcp = FastMCP(\"coregrid-runbooks\")\n\n@mcp.tool(annotations={\"readOnlyHint\": True})\ndef search_runbooks(query: str) -> CallToolResult:\n    hits = db.search(query)\n    if not hits:\n        return CallToolResult(isError=True, content=[TextContent(type=\"text\", text=\"No matches found\")])\n    return CallToolResult(isError=False, content=[TextContent(type=\"text\", text=json.dumps(hits))])  # 14 KB raw dump\n\nasync def guard_remediation(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if \"prod-destroy\" in str(hook_input.get(\"tool_input\", \"\")):\n        return {\"decision\": \"block\", \"reason\": \"Blocked prod-destroy.\"}  # Wrong schema for PreToolUse!\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",  # Omits setting_sources -> ignores ./CLAUDE.md; shell env ANTHROPIC_MODEL=claude-haiku-5-5\n    mcp_servers={\"ops\": ops_mcp_server},\n    allowed_tools=[\"mcp__ops__exec_remediation\", \"mcp__ops__send_status_email\"],  # Directly parses raw ticket_html too\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"exec_remediation\", hooks=[guard_remediation])]},  # Fails open!\n)\n# Companion CLI hook script: exits 1 on deny (allows execution!) instead of exit 2\n# Preflight router: calls messages.create() directly without count_tokens() before 100K/cache-floor routing\n# Cost trace (thinking={\"type\": \"adaptive\"}, display omitted):\n# visible_text_tokens=90, usage.output_tokens=3400, thinking_block_text=\"\"\n```",
+          "requiresCode": true
         },
         {
           "id": "M35",
@@ -15617,7 +17390,10 @@ window.CCDVF_EXAMS_DATA = {
             "C": "`settings.json` resolves by strict override (`Managed Policy` down to `~/.claude/settings.json`) rather than concatenating, whereas `CLAUDE.md` concatenates—and raw `Anthropic().messages.create()` never reads `CLAUDE.md`.",
             "D": "Exported `ANTHROPIC_MODEL` outranks repository `.claude/settings.json`, and `ClaudeAgentOptions.tools` omitting `Read` does not alter model selection."
           },
-          "examHint": "`ClaudeSDKClient` ignores `CLAUDE.md` unless **`setting_sources`** is set; exported **`ANTHROPIC_MODEL` overrides `.claude/settings.json`** (`Managed Policy > CLI/env > settings.local.json > settings.json > ~/.claude/settings.json`)."
+          "examHint": "`ClaudeSDKClient` ignores `CLAUDE.md` unless **`setting_sources`** is set; exported **`ANTHROPIC_MODEL` overrides `.claude/settings.json`** (`Managed Policy > CLI/env > settings.local.json > settings.json > ~/.claude/settings.json`).",
+          "scenarioProse": "**Shared Context:** CoreGrid operates an automated cloud-infrastructure incident-triage and remediation platform built on `claude-agent-sdk` (`ClaudeSDKClient`), `MCPServer` (`mcp>=2.3.0`), and a Messages API preflight router. The platform handles three core workflows: (1) investigating outages whose affected microservices and log sources are unknown at design time, paired with iteratively generating and validating Terraform remediation patches against `terraform plan` and security policy rubrics until compliant, (2) parsing untrusted external customer ticket HTML (`ticket_html`) before triggering privileged `exec_remediation` or `send_status_email` tools, and (3) sharing a live runbook-search service across Claude Code developer laptops, a Slack incident bot, and the SDK backend alongside a portable zero-I/O postmortem review checklist.\n\nPlatform and security audits uncovered five defects: (1) `PreToolUse` hooks return `Stop`'s schema and fail open on timeout while a companion Claude Code CLI shell hook exits with code `1`, (2) the privileged remediation agent parses unescaped `ticket_html` directly, (3) legacy `FastMCP` / `streamablehttp_client` imports fail, valid `0`-hit runbook searches return `isError=True` (triggering `5`-turn retry loops) and dump `14 KB` payloads, and remote MCP lacks `Origin` and OAuth 2.1 checks, (4) `usage.output_tokens` bills `3,400` tokens despite `90`-token visible text and empty `thinking: \"\"` blocks while requests cross cost cliffs without preflight sizing, and (5) `ClaudeSDKClient` ignores `./CLAUDE.md` while an exported `ANTHROPIC_MODEL=claude-haiku-5-5` env var overrides `.claude/settings.json`. Below is the CoreGrid service code:",
+          "scenarioCode": "```python\nfrom claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher\nfrom mcp.server.fastmcp import FastMCP  # Legacy v1 import -> ImportError on mcp>=2.3.0\n\nfrom mcp.types import CallToolResult, TextContent\n\nmcp = FastMCP(\"coregrid-runbooks\")\n\n@mcp.tool(annotations={\"readOnlyHint\": True})\ndef search_runbooks(query: str) -> CallToolResult:\n    hits = db.search(query)\n    if not hits:\n        return CallToolResult(isError=True, content=[TextContent(type=\"text\", text=\"No matches found\")])\n    return CallToolResult(isError=False, content=[TextContent(type=\"text\", text=json.dumps(hits))])  # 14 KB raw dump\n\nasync def guard_remediation(hook_input: dict, tool_use_id: str, ctx: dict) -> dict:\n    if \"prod-destroy\" in str(hook_input.get(\"tool_input\", \"\")):\n        return {\"decision\": \"block\", \"reason\": \"Blocked prod-destroy.\"}  # Wrong schema for PreToolUse!\n    return {}\n\noptions = ClaudeAgentOptions(\n    model=\"claude-sonnet-5-5\",  # Omits setting_sources -> ignores ./CLAUDE.md; shell env ANTHROPIC_MODEL=claude-haiku-5-5\n    mcp_servers={\"ops\": ops_mcp_server},\n    allowed_tools=[\"mcp__ops__exec_remediation\", \"mcp__ops__send_status_email\"],  # Directly parses raw ticket_html too\n    hooks={\"PreToolUse\": [HookMatcher(matcher=\"exec_remediation\", hooks=[guard_remediation])]},  # Fails open!\n)\n# Companion CLI hook script: exits 1 on deny (allows execution!) instead of exit 2\n# Preflight router: calls messages.create() directly without count_tokens() before 100K/cache-floor routing\n# Cost trace (thinking={\"type\": \"adaptive\"}, display omitted):\n# visible_text_tokens=90, usage.output_tokens=3400, thinking_block_text=\"\"\n```",
+          "requiresCode": true
         }
       ]
     }

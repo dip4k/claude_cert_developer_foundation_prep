@@ -9,6 +9,7 @@
   const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
   const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
   const STORAGE_NOTES_KEY = "ccdvf_cluster_notes_v1";
+  const STORAGE_MAP_HIDDEN_KEY = "ccdvf_map_hidden_v1";
 
   const state = {
     workspace: "wiki", // "wiki" | "sim"
@@ -23,6 +24,7 @@
     secondsElapsed: 0,
     timerId: null,
     paused: false,
+    scenarioView: "both", // "both" | "code" | "scenario"
   };
 
   const els = {
@@ -57,8 +59,12 @@
     totalItemsCount: document.getElementById("totalItemsCount"),
     poolItemsCount: document.getElementById("poolItemsCount"),
     toggleMapBtn: document.getElementById("toggleMapBtn"),
+    minimizeMapBtn: document.getElementById("minimizeMapBtn"),
+    expandMapBtn: document.getElementById("expandMapBtn"),
     scenarioPane: document.getElementById("scenarioPane"),
+    scenarioModeBadge: document.getElementById("scenarioModeBadge"),
     scenarioCaseBadge: document.getElementById("scenarioCaseBadge"),
+    scenarioViewTabs: document.getElementById("scenarioViewTabs"),
     scenarioScratchpad: document.getElementById("scenarioScratchpad"),
     scenarioBody: document.getElementById("scenarioBody"),
     resumeBanner: document.getElementById("resumeBanner"),
@@ -1539,34 +1545,94 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
   }
 
+  function applyMapHidden(hidden) {
+    if (!els.runnerLayout) return;
+    els.runnerLayout.classList.toggle("map-hidden", Boolean(hidden));
+    if (els.toggleMapBtn) {
+      els.toggleMapBtn.textContent = hidden ? "🗺️ Show Map" : "🗺️ Map";
+    }
+    if (els.expandMapBtn) {
+      els.expandMapBtn.classList.toggle("hidden", !hidden);
+    }
+    try {
+      localStorage.setItem(STORAGE_MAP_HIDDEN_KEY, hidden ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function renderLeftScenarioPane(q, force = false) {
+    const hasSplit = Boolean(q.sharedContext && q.sharedContext.trim());
+    if (els.runnerLayout) els.runnerLayout.classList.toggle("has-split-pane", hasSplit);
+    if (!els.scenarioPane) return;
+    els.scenarioPane.classList.toggle("hidden", !hasSplit);
+    if (!hasSplit) return;
+
+    const proseMd = (q.scenarioProse || q.sharedContext || "").trim();
+    const codeMd = (q.scenarioCode || "").trim();
+    const needsCode = Boolean(q.requiresCode && codeMd);
+
+    if (els.scenarioModeBadge) {
+      els.scenarioModeBadge.textContent = needsCode
+        ? "📄 Scenario & Code (Left Pane)"
+        : "📄 Scenario (Left Pane)";
+    }
+    if (els.scenarioCaseBadge) {
+      els.scenarioCaseBadge.textContent = q.caseTitle || "Case Study";
+    }
+    if (els.scenarioViewTabs) {
+      els.scenarioViewTabs.classList.toggle("hidden", !needsCode);
+      if (needsCode) {
+        els.scenarioViewTabs.querySelectorAll("[data-sc-view]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.scView === state.scenarioView);
+        });
+      }
+    }
+
+    if (els.scenarioBody) {
+      const viewKey = needsCode ? state.scenarioView : "scenario_only";
+      const curKey = `${state.exam.id}::${q.id}::${viewKey}`;
+      if (force || els.scenarioPane.dataset.renderedKey !== curKey) {
+        if (!needsCode) {
+          els.scenarioBody.innerHTML = renderMarkdown(proseMd, "", null);
+        } else if (state.scenarioView === "code") {
+          els.scenarioBody.innerHTML = `
+            <div class="scenario-code-section">
+              <div class="scenario-code-heading">💻 Code / Telemetry Referenced by ${escapeHtml(q.id)}</div>
+              ${renderMarkdown(codeMd, "", null)}
+            </div>
+          `;
+        } else if (state.scenarioView === "scenario") {
+          els.scenarioBody.innerHTML = renderMarkdown(proseMd, "", null);
+        } else {
+          els.scenarioBody.innerHTML = `
+            <details class="scenario-prose-details" open>
+              <summary>📄 Shared Scenario Context (click to collapse)</summary>
+              <div class="scenario-prose-body">${renderMarkdown(proseMd, "", null)}</div>
+            </details>
+            <div class="scenario-code-section">
+              <div class="scenario-code-heading">💻 Code / Telemetry Referenced by ${escapeHtml(q.id)}</div>
+              ${renderMarkdown(codeMd, "", null)}
+            </div>
+          `;
+        }
+        els.scenarioPane.scrollTop = 0;
+        els.scenarioPane.dataset.renderedKey = curKey;
+      }
+    }
+
+    if (els.scenarioScratchpad) {
+      els.scenarioScratchpad.value = loadClusterNote(q);
+    }
+  }
+
   function renderQuestion() {
     const q = state.exam.questions[state.currentIndex];
     const total = state.exam.questions.length;
     const userAns = state.answers[q.id] || [];
     const isChecked = state.mode === "practice" && Boolean(state.checked[q.id]);
 
-    const hasSplit = Boolean(q.sharedContext && q.sharedContext.trim());
-    if (els.runnerLayout) els.runnerLayout.classList.toggle("has-split-pane", hasSplit);
-    if (els.scenarioPane) {
-      els.scenarioPane.classList.toggle("hidden", !hasSplit);
-      if (hasSplit) {
-        if (els.scenarioCaseBadge) {
-          els.scenarioCaseBadge.textContent = q.caseTitle || "Case Study";
-        }
-        if (els.scenarioBody) {
-          const prevKey = els.scenarioPane.dataset.renderedKey || "";
-          const curKey = `${state.exam.id}::${q.caseTitle || ""}::${q.sharedContext.length}`;
-          if (prevKey !== curKey) {
-            els.scenarioBody.innerHTML = renderMarkdown(q.sharedContext, "", null);
-            els.scenarioPane.scrollTop = 0;
-            els.scenarioPane.dataset.renderedKey = curKey;
-          }
-        }
-        if (els.scenarioScratchpad) {
-          els.scenarioScratchpad.value = loadClusterNote(q);
-        }
-      }
-    }
+    renderLeftScenarioPane(q);
 
     els.qNumberBadge.textContent = `Q${state.currentIndex + 1} / ${total}`;
     els.qIdBadge.textContent = q.id;
@@ -1644,6 +1710,9 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     const qs = state.exam.questions;
     const answeredCount = qs.filter((q) => (state.answers[q.id] || []).length > 0).length;
     els.answeredCountLabel.textContent = `${answeredCount} / ${qs.length} answered`;
+    if (els.expandMapBtn) {
+      els.expandMapBtn.textContent = `⊞ Questions (${answeredCount}/${qs.length})`;
+    }
 
     els.questionGrid.innerHTML = "";
     qs.forEach((q, idx) => {
@@ -2120,8 +2189,23 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
     if (els.toggleMapBtn && els.runnerLayout) {
       els.toggleMapBtn.addEventListener("click", () => {
-        const hidden = els.runnerLayout.classList.toggle("map-hidden");
-        els.toggleMapBtn.textContent = hidden ? "🗺️ Show Map" : "🗺️ Map";
+        applyMapHidden(!els.runnerLayout.classList.contains("map-hidden"));
+      });
+    }
+    if (els.minimizeMapBtn) {
+      els.minimizeMapBtn.addEventListener("click", () => applyMapHidden(true));
+    }
+    if (els.expandMapBtn) {
+      els.expandMapBtn.addEventListener("click", () => applyMapHidden(false));
+    }
+    applyMapHidden(localStorage.getItem(STORAGE_MAP_HIDDEN_KEY) === "1");
+    if (els.scenarioViewTabs) {
+      els.scenarioViewTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-sc-view]");
+        if (!btn) return;
+        state.scenarioView = btn.dataset.scView || "both";
+        const q = state.exam?.questions?.[state.currentIndex];
+        if (q) renderLeftScenarioPane(q, true);
       });
     }
     if (els.scenarioScratchpad) {

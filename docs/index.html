@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261226b" />
+  <link rel="stylesheet" href="./styles.css?v=20261226c" />
 </head>
 <body>
   <header class="topbar">
@@ -175,8 +175,13 @@
       <div id="runnerLayout" class="runner-layout">
         <aside id="scenarioPane" class="scenario-pane hidden" aria-label="Shared case study scenario and code">
           <div class="scenario-pane-header">
-            <span class="badge badge-accent">📄 Scenario &amp; Code (Left Pane)</span>
+            <span id="scenarioModeBadge" class="badge badge-accent">📄 Scenario (Left Pane)</span>
             <span id="scenarioCaseBadge" class="badge">Case Study</span>
+            <div id="scenarioViewTabs" class="scenario-view-tabs hidden" role="tablist" aria-label="Left pane view">
+              <button class="scenario-tab-btn active" data-sc-view="both" type="button">Scenario + Code</button>
+              <button class="scenario-tab-btn" data-sc-view="code" type="button">💻 Code Only</button>
+              <button class="scenario-tab-btn" data-sc-view="scenario" type="button">📄 Scenario Only</button>
+            </div>
           </div>
           <details class="scenario-scratchpad">
             <summary>📝 Cluster Constraint Notes (Platform · Corpus · SLA · Security)</summary>
@@ -193,7 +198,10 @@
               <span id="qDomainBadge" class="badge">D1: Agents and Workflows</span>
               <span id="qMultiBadge" class="badge badge-warn hidden">Select TWO</span>
             </div>
-            <button id="flagBtn" class="btn btn-ghost btn-sm" type="button">⚑ Flag</button>
+            <div class="question-top-actions">
+              <button id="expandMapBtn" class="btn btn-ghost btn-sm hidden" type="button" title="Expand question selection list">⊞ Map (0/35)</button>
+              <button id="flagBtn" class="btn btn-ghost btn-sm" type="button">⚑ Flag</button>
+            </div>
           </div>
 
           <div id="qPrompt" class="question-prompt"></div>
@@ -214,9 +222,12 @@
           </div>
         </article>
 
-        <aside class="navigator-card">
+        <aside id="navigatorCard" class="navigator-card">
           <div class="nav-card-header">
-            <h3>Question Map</h3>
+            <div class="nav-card-title-row">
+              <h3>Question Map</h3>
+              <button id="minimizeMapBtn" class="btn btn-ghost btn-sm nav-min-btn" type="button" title="Minimize question selection list">− Minimize</button>
+            </div>
             <span id="answeredCountLabel" class="muted">0 / 35 answered</span>
           </div>
           <div id="questionGrid" class="q-grid"></div>
@@ -301,9 +312,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261226b"></script>
-  <script src="./exams-data.js?v=20261226b"></script>
+  <script src="./wiki-data.js?v=20261226c"></script>
+  <script src="./exams-data.js?v=20261226c"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261226b" defer></script>
+  <script src="./app.js?v=20261226c" defer></script>
 </body>
 </html>
