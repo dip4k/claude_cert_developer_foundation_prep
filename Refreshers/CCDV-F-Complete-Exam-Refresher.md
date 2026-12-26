@@ -374,7 +374,7 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
 ### J. Evaluation Funnel, Metrics & Failure Diagnosis (`D4.1`–`D4.2`)
 **Basic concept:** Reliable Claude systems use a three-tier evaluation funnel: fast deterministic checks first, golden regression sets second, and human-calibrated LLM-as-judge scoring third. Always isolate integration-layer defects before rewriting prompts.
 - **Metrics:** Measure **`pass@k`** (`1 - (1 - p)^k`) when at least `1` of `k` trials must succeed (useful when a human picks the winner), and measure **`pass^k`** (`p^k`) when **all `k`** trials must succeed in automated production workflows. Optimize **Precision** when false positives are costly, and optimize **Recall** when false negatives are dangerous.
-- **Grading & bias:** Grade the final **Outcome** (database or file state) rather than the exact **Transcript** whenever multiple valid tool paths exist. Calibrate LLM-as-judge rubrics on a **held-out** human-labeled set (`Cohen's κ >= 0.7`, not just tuning examples), swap A/B order to check position bias, review code in a fresh instance, and maintain **5–10% stratified human audits** to catch **Simpson's Paradox**.
+- **Grading & bias:** Grade the final **Outcome** (database or file state) rather than the exact **Transcript** whenever multiple valid tool paths exist. Calibrate LLM-as-judge rubrics on a **held-out** human-labeled set (`Cohen's κ >= 0.7`, not just tuning examples), swap A/B order to check position bias, review code in a fresh instance, re-run **golden + per-slice regression evals** after any **model upgrade, parameter upgrade (`effort`, `thinking`, `keep`), or retired-model (`404`) migration**, and maintain **5–10% stratified human audits** to catch **Simpson's Paradox**.
 
 ---
 
@@ -470,6 +470,7 @@ Use this final reference immediately before practice exams or the live test to m
 | Compare 2 fixes from same session | Need clean branch history | `claude -r <id> --fork-session` | Mutating original transcript or restarting |
 | CI runner hangs or leaks host MCPs | Interactive prompt or ambient config | `claude -p ... --bare --permission-mode dontAsk` | Bare `claude` or fake `--batch` flag |
 | 98% overall accuracy hides 40% cohort miss | Simpson's Paradox | Per-segment evals and 5–10% stratified audits | Dropping audits or filtering by raw confidence |
+| Retired model `HTTP 404` or post-upgrade parameter drift (`effort`/`thinking`) | Retired ID (`2026-11-30` / `2027-01-22`) or unvalidated change | Pin active dated snapshot, clean `400` params, and run **golden + slice evals** | Retrying `404`, swapping to `-latest`, or shipping on aggregate mean |
 | Code review bot misses cross-file bugs | Self-review bias or attention dilution | Fresh instance with Two-Pass review | Same-chat review or 1-pass giant prompt |
 | 0% prompt-cache hit rate | Breakpoint placed after user query | `Tools -> System -> Messages`, meet floor, and pin `effort` | Extending TTL to `1h` on broken prefix |
 | Haiku costs spike `5x` on long threads | Crossed `100K` Haiku `5.5` cliff | Trim `< 100K` or route to `claude-sonnet-5-5` | Keeping `130K` prompts on Haiku `5.5` |

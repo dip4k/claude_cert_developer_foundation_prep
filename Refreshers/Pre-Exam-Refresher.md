@@ -51,6 +51,7 @@
 | *How do you limit Claude to 1 tool call per turn, or enforce JSON in headless Claude Code?* | Messages API: **`tool_choice={"type": "auto", "disable_parallel_tool_use": True}`**. Claude Code CLI: **`claude -p ... --output-format json --json-schema '{...}'`** (and **`--fork-session`** to branch `--resume`). |
 | *Are MCP `ToolAnnotations` (`readOnlyHint`, `destructiveHint`) a security boundary?* | **No**—they are untrusted advisory hints. Enforce security in `PreToolUse` hooks and sandboxes. |
 | *Why keep 5–10% stratified human audits when overall accuracy is 98%?* | **Simpson's Paradox**—a 98% overall average can hide a 40% failure rate on rare cohorts. |
+| *What evals must run after a model upgrade, parameter change (`effort`/`thinking`), or retired model (`HTTP 404 not_found_error`)?* | Change one variable at a time, strip legacy `budget_tokens`/`temperature`/prefill if upgrading to `5.x`, never retry `404` or swap blindly to `-latest`, and gate rollout on **golden-set + per-slice regression evals** (`κ >= 0.70`, `pass^k`, `cache_read`, `p95` latency). |
 | *How do you renew `CCDV-F` after 12 months?* | Free, non-proctored renewal assessment on **Anthropic Partner Academy** before expiration. |
 
 ---
@@ -109,6 +110,7 @@ On the updated `v1.1` exam (**70 lengthy scenario items in 120 minutes**, ~1.7 m
 | **Agent loops or forgets filter at turn 16** | Raw logs polluting main context and generic tool errors | Use **subagent isolation**, structured recovery errors, and a `max_turns` cap |
 | **Model invents fake PO or Tax ID** | Required non-null `"string"` in JSON schema | Make the field nullable (**`["string", "null"]`**) and add an `"other"` or `"unclear"` enum |
 | **Empty thinking blocks with high output bill** | Thinking display omitted while thinking tokens still bill as output | Set `thinking.display="summarized"` to inspect, or lower `effort` |
+| **Model upgrade, parameter change, or `404` retired model** | Aggregate mean hides cohort drift or `400` legacy params remain | Pin active dated snapshot, clean `budget_tokens`/`temp`, and gate on **golden + per-slice evals** |
 | **`settings.json` model pin ignored or `@file` bypasses hook** | Exported `ANTHROPIC_MODEL` overrides config, and `@file` makes no tool call | Unset `ANTHROPIC_MODEL`, and enforce file access via permissions or a sandbox |
 
 ---

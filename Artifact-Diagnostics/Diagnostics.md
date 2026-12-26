@@ -1,4 +1,4 @@
-# 🔬 `CCDV-F` Artifact Diagnostics (24 Cases)
+# 🔬 `CCDV-F` Artifact Diagnostics (25 Cases)
 
 Each case below presents a broken log, trace, configuration, or Python snippet from a production Claude system alongside the **exact corrected code or configuration** with inline hints. Practice **Constraint-First debugging**: inspect the buggy artifact, pinpoint the root cause, compare the fixed vs. invalid patterns, and test your understanding against the **Twister / Follow-Up** scenario.
 
@@ -798,3 +798,41 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   ```
 - ❌ **Rejected Alternatives:** Asking Claude in prose to omit commas while leaving `.split(",")[0]` in place leaves the parser brittle against upstream formatting drift, checking raw percent agreement on the tuning set masks chance agreement and overfitting, and removing `citations` sacrifices source verification without reducing `usage.output_tokens`.
 - 🔄 **Twister / Follow-Up:** When global evaluation accuracy looks healthy at `98%` while a `40`-item foreign-currency cohort fails `38%` of the time (Simpson's Paradox), enforce **slice-level pass gates** per cohort alongside continuous `5–10%` stratified human audits.
+
+---
+
+### `AD25` — Blind Model/Parameter Upgrade Regression & Retired Model `HTTP 404` Cutover (`D4.1`, `D4.2`, `D5.2`)
+- 📦 **Buggy Artifact (Emergency `404` Fallback & Unchecked Parameter Change):**
+  ```python
+  # Bug 1: retrying retired model HTTP 404 not_found_error, then swapping blindly to unpinned "-latest"
+  # Bug 2: leaving temperature=0.0 + budget_tokens=4096 in payload after upgrading from 4.5 to 5.5 -> HTTP 400
+  def call_with_fallback(payload: dict):
+      try:
+          return client.messages.create(model="claude-sonnet-4-5-20250929", temperature=0.0,
+                                        thinking={"type": "enabled", "budget_tokens": 4096}, **payload)
+      except NotFoundError:  # HTTP 404 retired model
+          # INVALID: no parameter cleanup, unpinned alias, and zero golden/slice eval gate
+          return client.messages.create(model="claude-sonnet-latest", temperature=0.0,
+                                        thinking={"type": "enabled", "budget_tokens": 4096}, **payload)
+
+  # Bug 3: lowering output_config.effort="low" shipped on 97% aggregate score -> rare compliance slice drops -35%
+  ```
+- 🔍 **Root Cause:** First, `claude-sonnet-4-5-20250929` retired on `2026-11-30` (`HTTP 404 not_found_error` is permanent—never retry it or fall back blindly to `-latest`). Second, forwarding legacy `4.5` parameters (`budget_tokens` and `temperature`) into `5.x` triggers immediate `HTTP 400` failures. Third, after any model snapshot upgrade or parameter change (such as `output_config.effort`, `thinking`, `keep`, or prompt wording), validating only aggregate accuracy hides steep regressions on high-stakes or multi-hop slices (Simpson's Paradox).
+- ✅ **Fix:** Pin an active dated snapshot (`claude-sonnet-5-5`), translate removed parameters (`thinking={"type": "adaptive"}` + `output_config.effort`, omitting `temperature`/`top_p` and assistant prefill), isolate **one change at a time**, and gate cutover or parameter tuning on your **golden-set regression suite plus per-slice pass gates and latency/`output_tokens` budgets**.
+  ```python
+  # CORRECT: active dated snapshot + 5.x parameter cleanup + slice-level golden regression gate
+  CANDIDATE_CONFIG = {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 4096,
+      "thinking": {"type": "adaptive"},
+      "output_config": {"effort": "medium"},  # Step upward on golden + slice evals until SLA & accuracy pass
+  }
+
+  def can_promote_upgrade(slice_scores: dict[str, float], min_slice_floor: float = 0.90) -> bool:
+      """Block promotion if any critical cohort regresses even when aggregate score >= 97%."""
+      return all(score >= min_slice_floor for score in slice_scores.values())
+
+  # INVALID: retrying 404 with backoff, keeping budget_tokens/temperature on 5.x, or gating on aggregate mean alone
+  ```
+- ❌ **Rejected Alternatives:** Retrying `HTTP 404 not_found_error` with exponential backoff wastes latency because retired IDs never recover, eyeballing five manual test prompts misses slice regressions and schema drift, and toggling `output_config.effort` dynamically per request to save tokens invalidates downstream prompt caches.
+- 🔄 **Twister / Follow-Up:** When migrating a workload hosted on Amazon Bedrock or Google Cloud Vertex AI, check your active cloud provider's independent model deprecation and lifecycle schedule—do not assume first-party `1P` retirement dates apply identically across cloud platforms.

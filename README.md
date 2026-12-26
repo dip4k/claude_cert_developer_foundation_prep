@@ -105,7 +105,7 @@ flowchart TD
   11. [Tools, MCP Servers & Capability Selection](./Scenario-Bank/Tools-MCP-Capability-Deep-Dive.md) (`D8.1`–`D8.3`)
 
 ### Diagnostics, Cheat Sheets, Refreshers & Practice Exams
-- 🔬 [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) — 24 log, trace, config, and Python-code debugging cases (`AD01`–`AD24`) with root causes and rejected alternatives.
+- 🔬 [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) — 25 log, trace, config, and Python-code debugging cases (`AD01`–`AD25`) with root causes and rejected alternatives.
 - ⚡ [Cheat-Sheets/Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) — 1-page API, CLI, caching-floor, and schema syntax reference.
 - 🎯 [Cheat-Sheets/Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) — Canonical look-alike pairs, incompatible-parameter / HTTP error matrix, and red-flag distractor elimination.
 - 📖 [Refreshers/CCDV-F-Complete-Exam-Refresher.md](./Refreshers/CCDV-F-Complete-Exam-Refresher.md) — Complete study refresher with code/schema patterns, pacing, and 50/50 tie-breakers ([Printable HTML](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.html) · [Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)).
@@ -152,7 +152,7 @@ claude_cert_developer_foundation_prep/
 ├── SESSION-HANDOFF.md / WORKLOG.md
 ├── Domain-Study-Guides/      # D1–D8 study guides (100% blueprint weight)
 ├── Scenario-Bank/            # 24 scenarios + 11 cross-domain deep dives
-├── Artifact-Diagnostics/     # 24 log, trace, config & code debugging cases (AD01–AD24)
+├── Artifact-Diagnostics/     # 25 log, trace, config & code debugging cases (AD01–AD25)
 ├── Cheat-Sheets/             # Quick reference + distractors & look-alikes
 ├── Refreshers/               # Complete refresher + printable HTML/PDF + 15-min drill
 ├── Question-Bank/            # 32 weighted items with full A/B/C/D rationales

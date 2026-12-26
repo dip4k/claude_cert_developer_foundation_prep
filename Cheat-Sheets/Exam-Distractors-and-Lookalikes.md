@@ -44,10 +44,12 @@ Real `CCDV-F` questions rarely test whether you recognize a feature name—they 
 | **Outcome Grading vs. Transcript Grading** | Grade the final **Outcome** (database or file state) whenever multiple valid tool sequences exist, and reserve **Transcript** grading for cases where exact step ordering is mandatory. |
 | **Overall Accuracy vs. Stratified Audit (Simpson's Paradox)** | A `98%` overall accuracy average can hide a `40%` failure rate on rare cohorts, so always maintain **5–10% stratified human audits** across document types and vendors. |
 | **Same-Chat Review vs. Fresh-Instance Judge** | Never ask the same chat that generated code to review it, because it suffers from confirmation bias. Instead, send the code and failing tests to a **fresh instance**, and calibrate judges against human labels (`κ >= 0.7`). |
+| **Model / Parameter Upgrade vs. Tuning-Only Spot Check** | After any **model snapshot upgrade**, **parameter change (`effort`, `thinking`, `keep`)**, or **retired-model (`404`) migration**, change one variable at a time and re-run the **full golden + per-slice regression suite** (`output_tokens`, `p95` latency, `cache_read`, and schema checks)—never approve on aggregate mean or manual spot checks alone. |
 
 ### Domain 5: Model Selection & Optimization (`12%`)
 | Look-Alike Pair | Exact Exam Difference |
 |---|---|
+| **`404` Retired Cutover vs. Retry / Blind Fallback** | When a retired snapshot (`claude-sonnet-4-5-20250929` `2026-11-30`, `claude-opus-4-5-20251101` `2027-01-22`) returns **`HTTP 404 not_found_error`**, **never retry `404`** or swap blindly to `-latest`. Pin an active dated replacement, remove legacy `budget_tokens`/`temperature`/prefill, and pass **golden + slice regression evals** before canary cutover. |
 | **Prompt-Cache Token Floors** | Minimum cacheable prefix lengths depend on the model: **`512`** tokens for `5.2`/`5.5`, **`1,024`** for `sonnet-4-6`/`4-8`/`sonnet-5`, **`2,048`** for `opus-4-7`, and **`4,096`** for `opus-4-5`/`4-6`/`haiku-4-5`. |
 | **`claude-haiku-5-5` `<=100K` vs. `>100K`** | Crossing `100K` input tokens on `claude-haiku-5-5` triggers a **`5x` input price cliff**, so you should trim or summarize below `100K` or route larger prompts to `claude-sonnet-5-5`. |
 | **`4.5` vs. `4.6+` / `4.7+` / `5.x` Parameters** | `4.6+` rejects **assistant prefill** with `HTTP 400`, and `4.7+`/`5.x` also rejects **`budget_tokens`** and **`temperature`/`top_p`/`top_k`** with `HTTP 400`—use `thinking={"type": "adaptive"}` paired with `output_config={"effort": ...}`. |

@@ -2,6 +2,10 @@
 
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
+## 2026-12-26 — Split-Pane Scenario/Code UX + Model/Parameter Upgrade & Retirement Eval Coverage
+- Separated scenario prose from question-referenced code in `scripts/build_exam_data.py` (`scenarioProse`, `scenarioCode`, `requiresCode`), updated `docs/` (`index.html`, `app.js`, `styles.css`) so scenario-only questions hide unneeded code while code-required questions show `Scenario + Code` / `Code Only` / `Scenario Only` views cleanly, and added a right-pane `Question Map` minimize/restore button (`− Minimize` / `⊞ Questions`).
+- Expanded eval regression coverage for **model upgrades, parameter changes (`effort`, `thinking`, `keep`, schema/prompt edits), and retired-model `HTTP 404` migrations** across `D4-Eval-Testing-and-Debugging.md`, `D5-Model-Selection-and-Optimization.md`, `Artifact-Diagnostics/Diagnostics.md` (`AD25` — `25` cases total), `Cheat-Sheets/`, and `Refreshers/` (regenerated printable `.pdf`), and synced `AD01`–`AD25` across `README.md`, `Coverage-Matrix.md`, `Exam-Blueprint.md`, `LEARNING-ACTION-PLAN.md`, and `SESSION-HANDOFF.md`.
+
 ## 2026-12-26 — Phase 4 Enhancement: Split-Pane Broken-Function & JSON Trace Labs (`Notebooks/D1`–`D8`)
 - Added a dedicated offline Split-Pane Exam Lab pair (`Markdown` incident + dense JSON trace + `<details>` reference solution, paired with an executable `Code` cell featuring a broken 25–30 line Python pipeline, `SAMPLE_D*_TRACE`, `# TODO` stub, and `TestD*SplitPaneLab` `unittest` verification) right before Part 2 across all 8 practice notebooks (`D1`–`D8`).
 - Verified nbformat JSON integrity, Python AST compilation, clean `[TODO]` starter runs, and 100% Reference Solution passes across all 8 split-pane lab suites, rebuilt `docs/wiki-data.js` (`46` pages), and ran full repo tests and link validation.

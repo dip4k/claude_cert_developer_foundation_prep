@@ -648,7 +648,7 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
     <p><strong>Basic concept:</strong> Reliable Claude systems use a three-tier evaluation funnel: fast deterministic checks first, golden regression sets second, and human-calibrated LLM-as-judge scoring third. Always isolate integration-layer defects before rewriting prompts.</p>
     <ul>
       <li><strong>Metrics:</strong> <code>pass@k = 1 - (1-p)^k</code> (at least 1 of <code>k</code> succeeds; human picks winner) vs. <code>pass^k = p^k</code> (all <code>k</code> succeed; automated production). Optimize Precision (costly false positives) vs. Recall (dangerous false negatives).</li>
-      <li><strong>Grading &amp; bias:</strong> Grade Outcome (DB/file state) over Transcript, calibrate judges (Cohen&rsquo;s <code>&kappa; &gt;= 0.7</code>; swap A/B order for position bias), review code in a fresh instance, and keep 5&ndash;10% stratified human audits (Simpson&rsquo;s Paradox).</li>
+      <li><strong>Grading, upgrades &amp; bias:</strong> Grade Outcome (DB/file state) over Transcript, calibrate judges (Cohen&rsquo;s <code>&kappa; &gt;= 0.7</code>; swap A/B order), review code in a fresh instance, re-run <strong>golden + slice evals</strong> after any <strong>model/parameter upgrade (<code>effort</code>, <code>thinking</code>, <code>keep</code>) or retired-model (<code>404</code>) migration</strong>, and keep 5&ndash;10% stratified human audits (Simpson&rsquo;s Paradox).</li>
     </ul>
   </div>
 
@@ -771,6 +771,7 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
       <tr><td>Compare 2 fixes from same session</td><td>Need clean branch history</td><td><code>claude -r &lt;id&gt; --fork-session</code></td><td>Mutating original transcript or restarting</td></tr>
       <tr><td>CI runner hangs or leaks host MCPs</td><td>Interactive prompt / ambient config</td><td><code>claude -p ... --bare --permission-mode dontAsk</code></td><td>Bare <code>claude</code> or fake <code>--batch</code> flag</td></tr>
       <tr><td>98% overall accuracy hides 40% cohort miss</td><td>Simpson&rsquo;s Paradox</td><td>Per-segment evals + 5&ndash;10% stratified audits</td><td>Dropping audits or filtering by raw confidence</td></tr>
+      <tr><td>Retired model <code>404</code> or parameter/model upgrade</td><td>Retired ID or unvalidated <code>effort</code>/schema shift</td><td>Pin active snapshot, clean <code>400</code> params, run <strong>golden + slice evals</strong></td><td>Retrying <code>404</code>, swapping to <code>-latest</code>, or aggregate mean only</td></tr>
       <tr><td>Code review bot misses cross-file bugs</td><td>Self-review bias / attention dilution</td><td>Fresh instance + Two-Pass review</td><td>Same-chat review or 1-pass giant prompt</td></tr>
       <tr><td>0% prompt-cache hit rate</td><td>Breakpoint after user query</td><td><code>Tools &rarr; System &rarr; Messages</code> + floor + pin <code>effort</code></td><td>Extending TTL to <code>1h</code> on broken prefix</td></tr>
       <tr><td>Haiku costs spike <code>5x</code> on long threads</td><td>Crossed <code>100K</code> Haiku <code>5.5</code> cliff</td><td>Trim &lt; <code>100K</code> or route to <code>claude-sonnet-5-5</code></td><td>Keeping <code>130K</code> prompts on Haiku <code>5.5</code></td></tr>
