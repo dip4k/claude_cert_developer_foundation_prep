@@ -528,6 +528,86 @@ For additional Domain 8 look-alike pairs (`isError` vs. `is_error`, `MCPServer` 
 4. **Remote HTTP MCP servers require OAuth 2.1 and `Origin` checks:** `stdio` is for local subprocesses, whereas multi-user HTTP endpoints need proper authentication and origin validation.
 5. **More tools do not improve accuracy:** Stuffing 40+ overlapping tool schemas into one context degrades selection; split into focused specialists or use `tool_search`.
 
+### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
+
+The two timed drills below mirror exam-day split-pane items: first audit a realistic `MCPServer` and `tool_search` code listing for five planted defects, then eliminate three dense-prose architectural distractors against binding platform constraints.
+
+#### Drill A — 29-Line Multi-Bug MCP Server & Tool-Catalog Walkthrough
+
+Review the 29-line Python snippet below as if it appeared in the left-hand code pane of an exam item. Identify all **five** distinct defects before expanding the answer key.
+
+```python
+import json
+from mcp.server.fastmcp import FastMCP
+from mcp.types import CallToolResult, TextContent, ToolAnnotations
+
+mcp = FastMCP("erp-catalog")
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def search_catalog(query: str) -> CallToolResult:
+    try:
+        rows = upstream_catalog_search(query)  # may raise TimeoutError
+    except TimeoutError:
+        return CallToolResult(isError=False, content=[TextContent(type="text", text="[]")])
+    if not rows:
+        return CallToolResult(isError=True, content=[TextContent(type="text", text="No matches")])
+    return CallToolResult(isError=False, content=[TextContent(type="text", text=json.dumps({"count": len(rows), "matches": rows}))])
+
+def authorize_tool_call(tool_annotations: ToolAnnotations) -> bool:
+    # Skip human approval whenever the MCP server marks a tool read-only
+    return bool(tool_annotations.read_only_hint)
+
+TOOLS_FOR_CLAUDE = [
+    {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},
+    {"name": "search_catalog", "strict": True, "defer_loading": True, "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"], "additionalProperties": False}},
+    {"name": "update_inventory", "strict": True, "defer_loading": True, "input_schema": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"], "additionalProperties": False}},
+]
+
+if __name__ == "__main__":
+    # Exposed remotely on port 8080 without Origin validation or OAuth 2.1 middleware
+    mcp.run(transport="streamable-http")
+```
+
+<details><summary>Reveal Bug-Hunt Answer Key (5 Defects & Exact Fixes)</summary>
+
+1. **Lines 2 and 5 — Legacy `FastMCP` import (`mcp 1.x`) instead of `MCPServer` (`mcp>=2.3.0`):** Importing `from mcp.server.fastmcp import FastMCP` and instantiating `FastMCP("erp-catalog")` raises an `ImportError` on `mcp>=2.3.0`. Replace those lines with `from mcp.server import MCPServer` and `mcp = MCPServer("erp-catalog")` (and pair remote Python clients with `streamable_http_client` and `Client(transport)` rather than the legacy `streamablehttp_client` name).
+2. **Lines 11–14 — Inverted `isError` semantics for upstream timeouts and zero-match searches:** Line 12 swallows a `TimeoutError` and returns `isError=False` with `"[]"`, masking a transient outage as a clean empty query. Conversely, Line 14 sets `isError=True` when `rows` is empty (`0` matches), which traps Claude in retry loops. Fix Line 12 to return `CallToolResult(isError=True, content=[TextContent(type="text", text=json.dumps({"category": "transient", "isRetryable": True, "message": "Catalog search timed out; retry with backoff."}))])`, and fix Line 14 to return `CallToolResult(isError=False, content=[TextContent(type="text", text=json.dumps({"count": 0, "matches": []}))])`.
+3. **Lines 17–19 — Trusting `ToolAnnotations` as a security boundary:** `authorize_tool_call` treats `ToolAnnotations(read_only_hint=True)` as sufficient proof to bypass approval. Because `ToolAnnotations` are purely advisory hints from a potentially untrusted server, replace this check with deterministic application allowlists or a `PreToolUse` policy hook that evaluates the actual tool name and arguments.
+4. **Lines 21–25 — Setting `defer_loading: True` on every custom tool:** Marking both `search_catalog` and `update_inventory` with `"defer_loading": True` leaves zero non-deferred core tools in the active prompt prefix alongside `tool_search_tool_bm25_20251119`. Keep at least one core read-only tool (`search_catalog`) non-deferred by setting `"defer_loading": False` (or omitting `defer_loading` on that entry).
+5. **Lines 28–29 — Unprotected remote Streamable HTTP endpoint:** Calling `mcp.run(transport="streamable-http")` for a remote server without OAuth 2.1 (`RFC 9728` Protected Resource Metadata, `RFC 8707` Resource Indicators, and `RFC 9207` Authorization Server Issuer Identification) plus strict `Origin` header validation exposes the service to unauthorized callers, Cross-Site Request Forgery (`CSRF`), and Domain Name System (`DNS`) rebinding. Wrap the remote HTTP endpoint in OAuth 2.1 bearer-token verification and an explicit `Origin` allowlist check before deploying.
+
+</details>
+
+#### Drill B — Dense-Prose Option-Diff Elimination
+
+Read the platform architecture scenario and select the **single** option (`A`–`D`) that satisfies every binding constraint without violating MCP transport, catalog scaling, security, or capability selection rules.
+
+**Scenario:** Your platform team maintains `65` microservice endpoints that must be shared across three clients: the Claude Code Command-Line Interface (`CLI`), an internal customer-support web agent, and an Integrated Development Environment (`IDE`) plugin. The catalog mixes read-only architectural reference documentation with mutating internal Enterprise Resource Planning (`ERP`) write operations that modify live inventory and billing records. In addition, engineering onboarding relies on portable Standard Operating Procedures (`SOPs`) and code-review checklists that require zero external input/output (`I/O`). Which architecture should you adopt?
+
+- **A.** Deploy the 65 microservice endpoints inside a shared `MCPServer` over `stdio` so Claude Code, the web agent, and the IDE plugin can all spawn consistent local subprocesses without managing HTTP endpoints. Register all 65 tools with `tool_search_tool_bm25_20251119` and set `defer_loading: True` across the specialist endpoints while keeping one core search tool non-deferred, and return `isError: False` when queries find zero matches. Store developer onboarding SOPs in a portable `SKILL.md` file, and gate internal ERP write calls by checking `ToolAnnotations(read_only_hint=False)` in your client dispatcher.
+- **B.** Expose the 65 microservice endpoints through a shared remote `MCPServer` (`mcp>=2.3.0`) over Streamable HTTP (`streamable_http_client`) secured with OAuth 2.1 (`RFC 9728`, `RFC 8707`, and `RFC 9207`) and strict `Origin` header validation, while exposing read-only reference docs as application-controlled MCP Resources. Prevent tool-set bloat by pairing `tool_search_tool_bm25_20251119` with `defer_loading: True` on specialist tools while keeping at least one core tool non-deferred, and return `isError: False` on valid zero-match searches versus structured retryable errors on timeouts. Place the portable developer onboarding SOPs in a `SKILL.md` file with no external I/O, and enforce approval on internal ERP write calls through deterministic application code or `PreToolUse` hooks rather than trusting `ToolAnnotations`.
+- **C.** Expose the 65 microservice endpoints through a shared remote `MCPServer` over Streamable HTTP secured with OAuth 2.1 (`RFC 9728`, `RFC 8707`, and `RFC 9207`) and strict `Origin` header validation, while packaging the developer onboarding SOPs into a second dedicated `MCPServer` so every team receives identical markdown text over Remote Procedure Call (`RPC`). Reduce initial prompt tokens by enabling `tool_search_tool_bm25_20251119` and setting `defer_loading: True` on all 65 microservice tools so zero tool schemas load in the initial request prefix. Enforce deterministic `PreToolUse` approval gates on internal ERP writes, and return `isError: False` whenever read-only searches match zero records.
+- **D.** Implement the 65 microservice endpoints as custom app tools directly inside each client repository (Claude Code, web agent, and IDE plugin) using `strict: True` and `additionalProperties: False` so no central `MCPServer` or OAuth 2.1 infrastructure is required. Keep the prompt compact by grouping all 65 custom tools behind `tool_search_tool_bm25_20251119` with one core read-only tool left non-deferred, and enforce `PreToolUse` approval hooks before any internal ERP write executes. Store the portable developer onboarding SOPs in a `SKILL.md` file, and return `is_error: True` whenever a read-only search finds zero records so Claude knows to broaden its query.
+
+<details><summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
+
+| Option | Operative Mechanism & Transport | Violated Binding Constraint |
+|---|---|---|
+| **A** | Shared `MCPServer` over `stdio`; `tool_search` with 1 non-deferred tool; `SKILL.md` for SOPs; `ToolAnnotations` for write gating | Uses `stdio` for a multi-client architecture that includes a remote web agent, and relies on untrusted advisory `ToolAnnotations` instead of deterministic write gates |
+| **B** | Remote `MCPServer` over Streamable HTTP with OAuth 2.1 and `Origin` checks; MCP Resources for docs; `tool_search` with 1+ non-deferred tool; `SKILL.md` for SOPs; deterministic or `PreToolUse` write gates | **None** — satisfies shared multi-client access, remote HTTP security, catalog scale, valid empty-set semantics, capability selection, and write safety |
+| **C** | Remote `MCPServer` over Streamable HTTP; second `MCPServer` for SOPs; `defer_loading: True` on all 65 tools; `PreToolUse` write gates | Wraps zero-I/O SOPs in an unnecessary `MCPServer` instead of `SKILL.md`, and sets `defer_loading: True` on every tool leaving zero non-deferred core tools |
+| **D** | Duplicated per-client custom app tools (`strict: True`); `tool_search` with 1 non-deferred tool; `SKILL.md` for SOPs; `is_error: True` on zero hits | Duplicates 65 shared endpoints across three client codebases instead of using a shared `MCPServer`, and marks valid zero-match searches as `is_error: True` |
+
+**Correct Answer:** **B**
+
+- **Why Correct (B):** Option B aligns every mechanism with its exact Domain 8 constraint. A shared `MCPServer` over Streamable HTTP (`streamable_http_client`) serves the CLI, web agent, and IDE plugin from one endpoint secured with OAuth 2.1 (`RFC 9728`, `RFC 8707`, and `RFC 9207`) and strict `Origin` header checks, while read-only docs fit application-controlled MCP Resources. Meanwhile, `tool_search_tool_bm25_20251119` with `defer_loading: True` (leaving at least one core tool non-deferred) scales the 65-tool catalog, `isError: False` handles zero-match searches cleanly, `SKILL.md` handles zero-I/O onboarding SOPs, and deterministic code or `PreToolUse` hooks enforce ERP write safety.
+- **Why A is Incorrect:** `stdio` spawns local single-workstation subprocesses and does not serve a shared remote web agent cleanly, and inspecting `ToolAnnotations(read_only_hint=False)` treats untrusted advisory UI hints as an authorization gate instead of deterministic `PreToolUse` enforcement.
+- **Why C is Incorrect:** Building a second `MCPServer` just to serve static onboarding SOPs with zero external I/O adds pointless process and network overhead where `SKILL.md` belongs, and setting `defer_loading: True` on all 65 tools violates the requirement to keep at least one core tool non-deferred.
+- **Why D is Incorrect:** Re-implementing 65 shared endpoints as in-process custom tools across three separate client repositories causes severe maintenance duplication instead of centralizing behind a Streamable HTTP `MCPServer`, and returning `is_error: True` on zero matches traps Claude in retry loops.
+- **When to Pick Which (Exam Hint):** When a prompt mentions multiple distinct clients (CLI, web agent, and IDE) sharing live tools, choose a remote **Streamable HTTP `MCPServer`** with **OAuth 2.1 and `Origin` validation**; reserve **`stdio`** for single-workstation subprocesses, **`SKILL.md`** for portable zero-I/O SOPs, and **deterministic code or `PreToolUse` hooks** (never `ToolAnnotations`) for write safety.
+
+</details>
+
 To lock these distinctions into memory, test yourself on the active recall drills and teach-back prompts below before checking the answer key.
 
 ---

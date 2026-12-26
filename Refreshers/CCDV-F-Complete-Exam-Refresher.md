@@ -42,10 +42,10 @@ flowchart LR
 ```
 
 ### 60-Second Triage & Fast Elimination Checklist
-- [ ] **Read Backwards / Constraint-First on lengthy stems:** On the 70-item / 120-minute live exam (~1.7 min/item), read the final question sentence first, then underline binding constraints (`ZDR`, `Bedrock/Vertex/Foundry`, `< 3s` latency, `audit trail`, `must never execute`) to eliminate 2–3 options immediately.
+- [ ] **Read Backwards / Constraint-First on lengthy stems:** On the 70-item / 120-minute live exam (~1.7 min/item), read the final question sentence first, scan left-pane code snippets by **bug magnets** (`Tools -> System -> Messages`, `cache_control` order, `message_stop` vs. `content_block_stop`, `output_config.format` + `citations`, `betas` ordering, `PreToolUse`), and compare only the **changing mechanism** across dense prose options.
 - [ ] **Reject prompt-only security or compliance:** Never pick bold uppercase prompt warnings when a `PreToolUse` hook or Python code gate is available.
-- [ ] **Reject HTTP 400 & fake-flag combos:** Cross out `budget_tokens` or `temperature` on `5.x`, assistant prefill on `4.6+`, forced `tool_choice` with thinking, `output_config.format` + Citations, and fake flags (`--batch`, `CLAUDE_HEADLESS`, `tool_choice: "required"`).
-- [ ] **Reject silent error suppression & averaging:** Cross out returning `[]` on timeouts, marking 0 hits as `isError: true`, averaging conflicting numbers, or trusting aggregate accuracy without stratified audits.
+- [ ] **Reject HTTP 400 & fake-flag combos:** Cross out `budget_tokens` or `temperature` on `5.x`, assistant prefill on `4.6+`, forced `tool_choice` with thinking, `output_config.format` + Citations, `compact-2026-01-12` + pruning, out-of-order `5m -> 1h` TTLs, and fake flags (`--batch`, `CLAUDE_HEADLESS`, `tool_choice: "required"`).
+- [ ] **Reject silent error suppression & averaging:** Cross out returning `[]` on timeouts, marking 0 hits as `isError: true`, retrying `x-should-retry: false` or `enforced_spend_limit_reached`, averaging conflicting numbers, or trusting aggregate accuracy without stratified audits.
 - [ ] **Reject same-chat self-review & blocking Batch API:** Cross out asking the generating session to review its own code, or using the 24-hour Batch API for pre-merge PR gates or live chat.
 
 ---
@@ -114,7 +114,7 @@ doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.
 # Error response shape: {"type": "error", "error": {"type": "rate_limit_error" | "enforced_spend_limit_reached", "message": "..."}}
 ```
 
-- **Vision, Files API, & error rules:** Pre-resize images to `<= 1568px` on the long edge (`2576px` high-res on `4.7+`/`5.x`), because multi-image requests `> 2000px` or any image `> 8000px` return `HTTP 400`. When reading small handwritten text in large photos, crop to the region of interest and place the image before the question text. Use `document` blocks for PDFs and plain text, convert `.docx` files before uploading, and pass `.csv` files in a `container_upload` block with code execution to compute exact totals. Retry transient `429 rate_limit_error`, `500`, `529 overloaded_error`, and timeouts with exponential backoff and jitter, and never retry `400`, `401/403`, `404`, `413`, `stop_reason == "refusal"`, or `enforced_spend_limit_reached`.
+- **Vision, Files API, Batch & error rules:** Pre-resize images to `<= 1568px` on the long edge (`2576px` high-res on `4.7+`/`5.x`), because multi-image requests `> 2000px` or any image `> 8000px` return `HTTP 400`. When reading small handwritten text in large photos, crop to the region of interest and place the image before the question text. Use `document` blocks for PDFs and plain text, convert `.docx` files before uploading, and pass `.csv` files in a `container_upload` block with code execution to compute exact totals. Retry transient `429 rate_limit_error`, `500`, `529 overloaded_error`, and timeouts with exponential backoff and jitter (respecting `Retry-After` and the `x-should-retry` header), and never retry `400`, `401/403`, `404`, `413`, `x-should-retry: false`, `stop_reason == "refusal"`, or `enforced_spend_limit_reached`. On the Batch API, validate per-item fields (`max_tokens >= 1`) and retry only failed/expired `custom_id` items.
 - **Streaming `tool_use` & parallel `tool_result` layout:** When tool inputs stream via `input_json_delta`, buffer `partial_json` fragments separately by block `index` and call `json.loads()` only after `content_block_stop` fires. After parallel `tool_use` calls, place all `tool_result` blocks in **one** `user` message immediately after the `assistant` turn, before any `text` block.
 
 ### C. Adaptive Thinking, Structured Output Schema & Defensive Parsing (`D2.1`, `D5.1`, `D6.3`)
@@ -158,7 +158,7 @@ response = client.messages.create(
 cleaned_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip())
 ```
 
-> **Memory Hook:** Always use `adaptive` thinking with `output_config.effort`, restrict `tool_choice` to `"auto"` or `"none"` when thinking is active, make uncertain fields nullable, check `stop_reason` before calling `json.loads()`, and validate numeric ranges (`minimum: 1`) and business dates in Python after parsing.
+> **Memory Hook:** Always use `adaptive` thinking with `output_config.effort`, restrict `tool_choice` to `"auto"` or `"none"` when thinking is active, make uncertain fields nullable, call `anthropic.transform_schema()` if starting from a JSON Schema with `minimum`/`minLength` (avoiding setup `HTTP 400`), check `stop_reason` before calling `json.loads()` (catching `max_tokens`, `refusal`, and `5.6` `schema_enforcement_failed`, which bills `HTTP 200` tokens), and validate numeric ranges (`minimum: 1`) and business dates in Python after parsing.
 
 ### D. `claude-agent-sdk`: Client Options, Quarantine & Hook Schemas (`D1.1`–`D1.3`, `D7.2`)
 **Basic concept:** Use `query()` for one-shot stateless tasks and `ClaudeSDKClient` for multi-turn state, custom MCP tools (`mcp__<server>__<tool>`), and deterministic hooks. Subagents start with empty `[]` memory and communicate only through the coordinator.
@@ -187,22 +187,31 @@ quarantine = AgentDefinition(description="Parse untrusted text", prompt="...", t
 ```
 
 ### E. Context Management Betas & Grounded Citations (`D6.1`, `D6.4`)
-**Basic concept:** Long agent loops suffer from stale tool outputs and context drift. Use `clear_tool_uses_20250919` to replace old tool results with placeholders (and optionally `clear_tool_inputs: True`), paired only with on-demand compaction (`compact-2026-09-04`)—never threshold compaction (`compact-2026-01-12`, which returns `HTTP 400`).
+**Basic concept:** Long agent loops suffer from stale tool outputs and context drift. Use `clear_tool_uses_20250919` to replace old tool results with placeholders (and optionally `clear_tool_inputs: True`), paired only with on-demand compaction (`compact-2026-09-04` beta / `"type": "compact_20260904"` edit)—never threshold compaction (`compact-2026-01-12`, which returns `HTTP 400`). When combining **`clear_thinking_20251015`** with `clear_tool_uses_20250919`, place `clear_thinking_20251015` **first** in `edits` (`HTTP 400` otherwise); clearing thinking invalidates prompt caches at the clearing point, whereas `"keep"` preserves recent thinking turns.
 
 ```python
-# EXAM: Pair clear_tool_uses_20250919 with compact_20260904 (on-demand); compact-2026-01-12 (threshold) returns HTTP 400!
-context_management = {
-    "edits": [
-        {"type": "clear_tool_uses_20250919"},
-        {"type": "compact_20260904"},
-    ]
-}
+# EXAM: Pass betas=["context-management-2025-06-27", "compact-2026-09-04"]; put clear_thinking_20251015 FIRST if used!
+# Never pair clear_tool_uses_20250919 with compact-2026-01-12 (threshold compaction -> HTTP 400).
+response = client.beta.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=2048,
+    betas=["context-management-2025-06-27", "compact-2026-09-04"],
+    context_management={
+        "edits": [
+            {"type": "clear_thinking_20251015", "keep": {"type": "thinking_turns", "value": 2}},
+            {"type": "clear_tool_uses_20250919"},
+            {"type": "compact_20260904"},
+        ]
+    },
+    messages=messages,
+)
 
 # EXAM: PDF citations are 1-indexed with EXCLUSIVE end_page_number; plain text is 0-indexed with EXCLUSIVE end_char_index.
-# Split plain text into smaller document blocks to get finer-grained citations; never combine with output_config.format (HTTP 400).
+# Split plain text into smaller document blocks for finer citations; never combine with output_config.format (HTTP 400).
 doc = {"type": "document", "source": {"type": "text", "media_type": "text/plain", "data": policy_text},
        "title": "Refund Policy", "citations": {"enabled": True}}
 # Citation block: {"type": "page_location", "start_page_number": 2, "end_page_number": 3}  (or char_location: start_char_index=0, end_char_index=42)
+# Verbatim cited_text strings in citations are NOT billed as output_tokens.
 ```
 
 > **Memory Hook:** Never combine Citations + `output_config.format` in one request (`HTTP 400`)—use a 2-step pipeline (cite first, extract JSON second). Require `"not found"` abstention and show conflicting claims side-by-side.
@@ -360,7 +369,7 @@ cached_system = [{"type": "text", "text": system_prompt, "cache_control": {"type
 cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Messages (dynamic user query uncached at end)
 ```
 
-> **Memory Hook:** Caching requires minimum prefix floors of `512` tokens (`5.2`/`5.5`), `1,024` tokens (`sonnet-4-6`/`4-8`/`sonnet-5`), `2,048` tokens (`opus-4-7`), or `4,096` tokens (`opus-4-5`/`4-6`/`haiku-4-5`). A `5m` write (`1.25x`) breaks even on 1 or more warm reads (`~90%` savings at steady traffic), whereas a `1h` write (`2.0x`) prevents repeated cold writes when tool calls take `6–9` minutes between turns. Cache reads cost `0.05x` (`sonnet-5-5`/`opus-5-5`) or `0.1x` (`haiku-5-5`/`4.x`). Watch for `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens, remember that `max_tokens` caps thinking and visible text together, and lower `effort` when `output_tokens` dominate total spend.
+> **Memory Hook:** Caching requires minimum prefix floors of `512` tokens (`5.2`/`5.5`), `1,024` tokens (`sonnet-4-6`/`4-8`/`sonnet-5`), `2,048` tokens (`opus-4-7`), or `4,096` tokens (`opus-4-5`/`4-6`/`haiku-4-5`)—verify sizing beforehand at zero inference cost with `client.messages.count_tokens()`. A `5m` write (`1.25x`) breaks even on 1 or more warm reads (`~90%` savings at steady traffic), whereas a `1h` write (`2.0x`) prevents repeated cold writes when tool calls take `6–9` minutes between turns; always keep TTLs **non-increasing (`1h` before `5m`)** and avoid conflicting automatic `5m` vs. explicit `1h` TTLs (`HTTP 400`). Cache reads cost `0.05x` (`sonnet-5-5`/`opus-5-5`) or `0.1x` (`haiku-5-5`/`4.x`). Watch for `claude-haiku-5-5`'s `5x` price cliff above `100K` tokens, remember that `max_tokens` caps thinking and visible text together, and lower `effort` when `output_tokens` dominate total spend.
 
 ### J. Evaluation Funnel, Metrics & Failure Diagnosis (`D4.1`–`D4.2`)
 **Basic concept:** Reliable Claude systems use a three-tier evaluation funnel: fast deterministic checks first, golden regression sets second, and human-calibrated LLM-as-judge scoring third. Always isolate integration-layer defects before rewriting prompts.
@@ -506,8 +515,8 @@ Cross out any option containing the fake flags, legacy SDK imports, or `HTTP 400
 | **MCP Python SDK** | `FastMCP`, `streamablehttp_client` | `from mcp.server import MCPServer`, `streamable_http_client` |
 | **Thinking & Sampling** | `budget_tokens`, `temperature`/`top_p`/`top_k` (on `5.x`) | `thinking={"type": "adaptive"}` + `output_config={"effort": ...}` |
 | **`tool_choice` & Prefill** | `tool_choice: "required"`, forced tool + thinking, prefill (`4.6+`) | `"auto"` or `"none"` when thinking is active<br>`output_config.format` |
-| **Context & Citations** | `compact-2026-01-12` + pruning<br>`format` + Citations in 1 call | `clear_tool_uses_20250919` + `compact-2026-09-04`<br>2-step Citations |
-| **HTTP Status & Errors** | Retrying `400`, `401/403`, `404`, `413`, or `enforced_spend_limit_reached` | Retry `429 rate_limit_error`, `500`, and `529` with jitter<br>Pin Active dated snapshots |
+| **Context, Caching & Citations** | `compact-2026-01-12` + pruning<br>`clear_tool_uses_20250919` before `clear_thinking_20251015`<br>`5m` block before `1h` block / `format` + Citations | `clear_thinking_20251015` first + `clear_tool_uses_20250919` + `compact_20260904`<br>Non-increasing TTL (`1h` before `5m`) & 2-step Citations |
+| **Schemas, HTTP & Errors** | Retrying `400`, `401/403`, `404`, `413`, `refusal`, `x-should-retry: false`, or `enforced_spend_limit_reached`<br>Raw `minimum`/`minLength` in `output_config.format` | Retry `429 rate_limit_error`, `500`, `529` (`x-should-retry: true`)<br>`anthropic.transform_schema()` + check `stop_reason` (`schema_enforcement_failed` is `HTTP 200` billed) |
 
 ### D. Red-Flag Distractor Phrases (Cross Out Immediately)
 - **×** *"Write `CRITICAL: NEVER DO X` in bold in the system prompt"* to enforce security: prompt wording is probabilistic, so use `PreToolUse` hooks or Python code gates instead.

@@ -8,6 +8,7 @@
   const STORAGE_THEME_KEY = "ccdvf_theme_v1";
   const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
   const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
+  const STORAGE_NOTES_KEY = "ccdvf_cluster_notes_v1";
 
   const state = {
     workspace: "wiki", // "wiki" | "sim"
@@ -52,6 +53,14 @@
     examGrid: document.getElementById("examGrid"),
     domainSelect: document.getElementById("domainSelect"),
     startDomainDrillBtn: document.getElementById("startDomainDrillBtn"),
+    startClusterDrillBtn: document.getElementById("startClusterDrillBtn"),
+    totalItemsCount: document.getElementById("totalItemsCount"),
+    poolItemsCount: document.getElementById("poolItemsCount"),
+    toggleMapBtn: document.getElementById("toggleMapBtn"),
+    scenarioPane: document.getElementById("scenarioPane"),
+    scenarioCaseBadge: document.getElementById("scenarioCaseBadge"),
+    scenarioScratchpad: document.getElementById("scenarioScratchpad"),
+    scenarioBody: document.getElementById("scenarioBody"),
     resumeBanner: document.getElementById("resumeBanner"),
     resumeSummary: document.getElementById("resumeSummary"),
     resumeBtn: document.getElementById("resumeBtn"),
@@ -286,21 +295,49 @@
         continue;
       }
 
-      if (/^<details(?:\s[^>]*)?>$/i.test(trimmed)) {
+      if (/^<details(?:\s[^>]*)?>/i.test(trimmed)) {
         const innerLines = [];
         let summaryText = "Show Details";
+        const openRest = trimmed.replace(/^<details(?:\s[^>]*)?>\s*/i, "");
+        if (openRest) {
+          const sameLineSum = openRest.match(/^<summary>(.*?)<\/summary>\s*(.*)$/i);
+          if (sameLineSum) {
+            summaryText = sameLineSum[1];
+            if (sameLineSum[2]) {
+              if (/<\/details>$/i.test(sameLineSum[2])) {
+                const bodyPart = sameLineSum[2].replace(/<\/details>$/i, "");
+                if (bodyPart) innerLines.push(bodyPart);
+                summaryText = summaryText.replace(/<code>(.*?)<\/code>/gi, "`$1`");
+                html.push(
+                  `<details class="md-details"><summary>${renderInline(summaryText, basePath)}</summary><div class="md-details-body">${renderMarkdown(innerLines.join("\n"), basePath, null)}</div></details>`
+                );
+                i += 1;
+                continue;
+              }
+              innerLines.push(sameLineSum[2]);
+            }
+          } else {
+            innerLines.push(openRest);
+          }
+        }
         i += 1;
-        while (i < lines.length && !/^<\/details>$/i.test(lines[i].trim())) {
+        while (i < lines.length && !/<\/details>$/i.test(lines[i].trim())) {
           const cur = lines[i].trim();
-          const sumMatch = cur.match(/^<summary>(.*?)<\/summary>$/i);
+          const sumMatch = cur.match(/^<summary>(.*?)<\/summary>\s*(.*)$/i);
           if (sumMatch) {
             summaryText = sumMatch[1];
+            if (sumMatch[2]) innerLines.push(sumMatch[2]);
           } else {
             innerLines.push(lines[i]);
           }
           i += 1;
         }
-        if (i < lines.length) i += 1;
+        if (i < lines.length) {
+          const closingRest = lines[i].trim().replace(/<\/details>$/i, "");
+          if (closingRest) innerLines.push(closingRest);
+          i += 1;
+        }
+        summaryText = summaryText.replace(/<code>(.*?)<\/code>/gi, "`$1`");
         html.push(
           `<details class="md-details"><summary>${renderInline(summaryText, basePath)}</summary><div class="md-details-body">${renderMarkdown(innerLines.join("\n"), basePath, null)}</div></details>`
         );
@@ -525,8 +562,23 @@
     return parts
       .map((part) => {
         if (part.startsWith("```") && part.endsWith("```")) {
-          const inner = part.slice(3, -3).replace(/^[a-zA-Z0-9_-]+\n/, "");
-          return `<pre><code>${escapeHtml(inner.trim())}</code></pre>`;
+          const firstNl = part.indexOf("\n");
+          const langLabel = firstNl > 3 ? part.slice(3, firstNl).trim().toLowerCase() : "text";
+          const codeStr = (firstNl > 0 ? part.slice(firstNl + 1, -3) : part.slice(3, -3)).trim();
+          const lineCount = codeStr.split("\n").length;
+          const gutterHtml =
+            lineCount >= 3
+              ? `<div class="code-gutter" aria-hidden="true">${Array.from({ length: lineCount }, (_, n) => n + 1).join("<br />")}</div>`
+              : "";
+          return `
+            <div class="code-block-wrap" data-lang="${escapeHtml(langLabel || "text")}">
+              <div class="code-block-header">
+                <span>${escapeHtml(langLabel || "text")}</span>
+                <button class="copy-code-btn" type="button">Copy</button>
+              </div>
+              <div class="code-body-grid">${gutterHtml}<pre><code>${highlightCode(codeStr)}</code></pre></div>
+            </div>
+          `;
         }
         let safe = escapeHtml(part);
         safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -1290,6 +1342,26 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     );
   }
 
+  function startClusterDrill(domains = ["D6", "D4", "D2"]) {
+    const domSet = new Set(domains);
+    const items = [];
+    DATA.exams.forEach((ex) => {
+      ex.questions.forEach((q) => {
+        if (domSet.has(q.domain)) items.push({ ...q, id: `${ex.id}:${q.id}` });
+      });
+    });
+    startExam(
+      {
+        id: `drill-${domains.join("-")}`,
+        title: `Core Cluster Drill (${domains.join(" + ")})`,
+        timeLimitMinutes: Math.max(20, Math.round(items.length * 1.7)),
+        questionCount: items.length,
+        questions: items,
+      },
+      "practice"
+    );
+  }
+
   function setPracticePaused(isPaused) {
     const canPause = state.mode === "practice" && Boolean(state.exam);
     state.paused = canPause ? Boolean(isPaused) : false;
@@ -1375,6 +1447,9 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       "5. **Underlying Topics & Core Concepts:** Explain the core architectural/API concepts behind this question (grounded in `<topic_info>`) and key practical takeaways.",
       "</intent>",
       "",
+      ...(q.sharedContext
+        ? ["<scenario_context>", q.sharedContext, "</scenario_context>", ""]
+        : []),
       "<question>",
       q.prompt || "",
       "</question>",
@@ -1439,11 +1514,59 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     `;
   }
 
+  function getClusterNoteKey(q) {
+    const exId = state.exam?.id || "exam";
+    const cTitle = q.caseTitle || "default";
+    return `${exId}::${cTitle}`;
+  }
+
+  function loadClusterNote(q) {
+    try {
+      const map = JSON.parse(localStorage.getItem(STORAGE_NOTES_KEY) || "{}");
+      return map[getClusterNoteKey(q)] || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function saveClusterNote(q, text) {
+    try {
+      const map = JSON.parse(localStorage.getItem(STORAGE_NOTES_KEY) || "{}");
+      map[getClusterNoteKey(q)] = text;
+      localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(map));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   function renderQuestion() {
     const q = state.exam.questions[state.currentIndex];
     const total = state.exam.questions.length;
     const userAns = state.answers[q.id] || [];
     const isChecked = state.mode === "practice" && Boolean(state.checked[q.id]);
+
+    const hasSplit = Boolean(q.sharedContext && q.sharedContext.trim());
+    if (els.runnerLayout) els.runnerLayout.classList.toggle("has-split-pane", hasSplit);
+    if (els.scenarioPane) {
+      els.scenarioPane.classList.toggle("hidden", !hasSplit);
+      if (hasSplit) {
+        if (els.scenarioCaseBadge) {
+          els.scenarioCaseBadge.textContent = q.caseTitle || "Case Study";
+        }
+        if (els.scenarioBody) {
+          const prevKey = els.scenarioPane.dataset.renderedKey || "";
+          const curKey = `${state.exam.id}::${q.caseTitle || ""}::${q.sharedContext.length}`;
+          if (prevKey !== curKey) {
+            els.scenarioBody.innerHTML = renderMarkdown(q.sharedContext, "", null);
+            els.scenarioPane.scrollTop = 0;
+            els.scenarioPane.dataset.renderedKey = curKey;
+          }
+        }
+        if (els.scenarioScratchpad) {
+          els.scenarioScratchpad.value = loadClusterNote(q);
+        }
+      }
+    }
 
     els.qNumberBadge.textContent = `Q${state.currentIndex + 1} / ${total}`;
     els.qIdBadge.textContent = q.id;
@@ -1654,6 +1777,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
             <button type="button" class="btn btn-ghost btn-sm review-copy-btn" title="Copy question, answer, and rationale as a ready-to-paste AI prompt">📋 Copy Prompt for AI</button>
           </div>
         </div>
+        ${
+          q.sharedContext
+            ? `<details class="md-details review-context-details"><summary>📄 ${escapeHtml(q.caseTitle || "Shared Scenario & Code")}</summary><div class="md-details-body wiki-body">${renderMarkdown(q.sharedContext, "", null)}</div></details>`
+            : ""
+        }
         <div class="question-prompt">${renderRichText(q.prompt)}</div>
         <div class="rationale-panel ${ok ? "is-correct" : "is-wrong"}">${renderRationaleHtml(q, userAns)}</div>
       `;
@@ -1670,6 +1798,8 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
 
   function renderSimHome() {
     showSimView("home");
+    if (els.totalItemsCount) els.totalItemsCount.textContent = String(DATA.totalQuestions || 0);
+    if (els.poolItemsCount) els.poolItemsCount.textContent = String(DATA.totalQuestions || 0);
     els.examGrid.innerHTML = "";
     DATA.exams.forEach((exam) => {
       const card = document.createElement("div");
@@ -1985,6 +2115,34 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
 
     els.themeToggleBtn.addEventListener("click", toggleTheme);
     els.startDomainDrillBtn.addEventListener("click", () => startDomainDrill(els.domainSelect.value));
+    if (els.startClusterDrillBtn) {
+      els.startClusterDrillBtn.addEventListener("click", () => startClusterDrill(["D6", "D4", "D2"]));
+    }
+    if (els.toggleMapBtn && els.runnerLayout) {
+      els.toggleMapBtn.addEventListener("click", () => {
+        const hidden = els.runnerLayout.classList.toggle("map-hidden");
+        els.toggleMapBtn.textContent = hidden ? "🗺️ Show Map" : "🗺️ Map";
+      });
+    }
+    if (els.scenarioScratchpad) {
+      els.scenarioScratchpad.addEventListener("input", () => {
+        const q = state.exam?.questions?.[state.currentIndex];
+        if (q) saveClusterNote(q, els.scenarioScratchpad.value);
+      });
+    }
+    if (els.simShell) {
+      els.simShell.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest(".copy-code-btn");
+        if (!copyBtn) return;
+        const cellEl = copyBtn.closest(".code-block-wrap");
+        const codeEl = cellEl?.querySelector("code");
+        if (codeEl && navigator.clipboard) {
+          navigator.clipboard.writeText(codeEl.textContent || "");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+        }
+      });
+    }
     els.resumeBtn.addEventListener("click", () => {
       const saved = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY));
       Object.assign(state, saved);
@@ -2066,7 +2224,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
 
     document.addEventListener("keydown", (e) => {
       if (state.workspace !== "sim" || els.runnerView.classList.contains("hidden")) return;
-      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
       const key = e.key.toUpperCase();
       if (key === "P" && state.mode === "practice") {
         setPracticePaused(!state.paused);

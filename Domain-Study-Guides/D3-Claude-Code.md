@@ -128,6 +128,7 @@ Because `./CLAUDE.md` is loaded into **every** session's context window, keep it
 - **`--allowedTools`:** Auto-approves matching tool patterns for the session without prompting (for example, `--allowedTools "Read,Bash(python -m unittest *)"`).
 - **`--tools`:** Restricts which built-in tools exist in the session at all (for example, `--tools "Read,Grep,Glob"` disables `Edit` and `Bash`).
 - **`--output-format stream-json --verbose`:** Emits Newline-Delimited JSON (`NDJSON`) streaming events for automated dashboards and log parsers. You must include `--verbose` whenever `stream-json` is paired with `-p`.
+- **`claude plugin install` in fresh `CI` runners:** Declaring `enabledPlugins` or plugin references in `.claude/settings.json` activates plugins that are already installed, whereas a clean ephemeral `CI` container starts with an empty plugin cache. When a pipeline intentionally depends on team plugins (and therefore omits `--bare`), run `claude plugin install <plugin-name>` (after registering any private marketplace if needed) before running `claude -p`.
 
 #### Plan Mode and Just-In-Time Navigation (Safe Refactoring Workflow)
 Jumping straight into edits on an unfamiliar codebase risks breaking callers you have not seen yet. Use a two-step safe workflow:
@@ -199,7 +200,7 @@ Choosing the wrong extension mechanism wastes context tokens or fails to enforce
 | **Slash Command** | Defined in `.claude/commands/*.md`. | Requires explicit `/command` invocation by the developer and supports `$ARGUMENTS`. | Best suited for repeatable user-triggered prompt shortcuts (for example, `/release-notes`). |
 
 Three extension nuances appear frequently on the exam:
-- **Forked & Human-Only Skills (`context: fork`, `disable-model-invocation: true`):** By default, a `SKILL.md` runs in your active conversation context and can be auto-triggered by Claude. Add `context: fork` to run it in an isolated subagent context, or set `disable-model-invocation: true` (for example, on a `/prod-deploy` skill) so only engineers can invoke it manually.
+- **Forked & Human-Only Skills (`context: fork`, `disable-model-invocation: true`):** By default, a `SKILL.md` runs in your active conversation context and can be auto-triggered by Claude. Add `context: fork` to run it in an isolated subagent context, or set `disable-model-invocation: true` (for example, on a `/prod-deploy` skill) so Claude cannot auto-trigger the skill or load its description automatically, ensuring only engineers can invoke it manually.
 - **Path-Scoped Monorepo Rules (`.claude/rules/*.md`):** Place `paths:` glob frontmatter (such as `paths: ["**/*.test.ts"]`) in a single rules file. It loads automatically across all matching packages whenever Claude reads or edits a matching file. It stays out of context otherwise, which avoids duplicate per-package `CLAUDE.md` files.
 - **Subagent Context Isolation (`.claude/agents/*.md`):** Subagents start with a fresh context window and obey their own `tools`, `model`, and `permissionMode` frontmatter. They return only a concise final summary to the parent agent. This makes them ideal for read-only security audits or broad repository searches.
 - **Slash Commands with `$ARGUMENTS` (`.claude/commands/*.md`):** Unlike Skills (which Claude can auto-trigger when relevant), Slash Commands are explicitly invoked by the developer (such as `/release-notes v2.4.0`), substituting everything typed after the command name into `$ARGUMENTS`.
@@ -533,6 +534,21 @@ If a Claude Code session hangs in Continuous Integration or silently ignores a c
   - **Evidence to inspect:** Inspect the hook script return code and `stderr` output.
   - **Diagnosis and fix:** In Claude Code, **exit code `2`** is required to block a `PreToolUse` call, so return exit code `2` and write the block reason to `stderr`.
   - **Exam trap:** Returning exit code `1` signals a non-blocking hook error rather than a deterministic block, so Claude proceeds with the tool call.
+- **Plugins declared in `.claude/settings.json` (`enabledPlugins`) do not load in a fresh `CI` container:**
+  - **Likely cause:** The ephemeral `CI` container has not installed the plugin package yet, or the pipeline passed `--bare` to `claude -p`.
+  - **Evidence to inspect:** Check the `CI` setup steps for `claude plugin install` and inspect the `claude -p` command flags for `--bare`.
+  - **Diagnosis and fix:** Declaring `enabledPlugins` in `.claude/settings.json` enables already-installed plugins rather than downloading them automatically; run `claude plugin install <plugin-name>` on the clean runner before `claude -p`, and omit `--bare` whenever team plugins or repository hooks are required.
+  - **Exam trap:** Candidates often assume committing `enabledPlugins` inside `.claude/settings.json` automatically provisions plugins inside clean `CI` containers, or they pass `--bare` and accidentally disable the plugins they just installed.
+- **Project model setting in `.claude/settings.json` is ignored at runtime:**
+  - **Likely cause:** An exported `ANTHROPIC_MODEL` environment variable (CLI and environment layer, precedence tier 2) overrides the model configured in repository or user `settings.json` (tiers 3 through 5).
+  - **Evidence to inspect:** Check the shell or `CI` environment for `ANTHROPIC_MODEL` and compare against `/model`.
+  - **Diagnosis and fix:** Unset `ANTHROPIC_MODEL` in the shell or pass `--model` explicitly for the session.
+  - **Exam trap:** Candidates frequently edit `.claude/settings.json` repeatedly without checking whether `ANTHROPIC_MODEL` is exported in their terminal profile or `CI` runner environment.
+- **A `PreToolUse` `Read` hook never runs when a prompt attaches a sensitive file with `@filename`:**
+  - **Likely cause:** Referencing `@filename` in a prompt injects file contents directly into context without invoking the `Read` tool.
+  - **Evidence to inspect:** Review the session transcript for `@` file mentions versus `Read` tool-use events.
+  - **Diagnosis and fix:** Because `PreToolUse` and `PostToolUse` hooks fire only on tool calls, pair `PreToolUse` hooks with `permissions.deny` rules (or repository and operating-system access boundaries) rather than relying solely on tool hooks to intercept `@` mentions.
+  - **Exam trap:** Candidates often assume a `PreToolUse` `Read` hook inspects every file brought into context, overlooking that `@filename` bypasses the `Read` tool call path.
 
 Even when you know the failure modes, exam questions often test closely paired mechanisms side by side—let's contrast the most commonly confused pairs next.
 
@@ -562,6 +578,97 @@ For core Domain 3 look-alikes (`/clear` vs. `/compact`, `dontAsk` vs. `bypassPer
 3. **`/compact` is for continuing the same task, not switching tasks:** Run `/clear` before starting an unrelated task so stale assumptions do not leak.
 4. **`~/.claude/settings.json` and `~/.claude.json` serve different roles:** Global preferences and hooks live in `settings.json`, while auth and user-scoped `MCP` configs live in `~/.claude.json`.
 5. **Copy-pasting `.claude/` files across 15 repos creates drift:** Package shared Skills, Hooks, Commands, and `.mcp.json` into a versioned Plugin.
+
+### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
+
+On the exam, many Domain 3 items present a split-pane view: a configuration or workflow artifact on the left and subtle behavioral questions or nearly identical prose paragraphs on the right. Practice both drills below without peeking at the answer keys first.
+
+#### Drill A — 35-Line Multi-Bug CI and Config Walkthrough
+
+Inspect the Continuous Integration workflow, repository `.claude/settings.json`, and `PreToolUse` hook script below. It runs inside a clean container drawn from a shared runner pool and is expected to load the team security plugin, stream progress events, follow up on the same PR session, and block `git push --force`. Identify all **five** defects before opening the answer key.
+
+```yaml
+# 1. .github/workflows/claude-review.yml (clean container in shared CI pool)
+jobs:
+  review:
+    runs-on: shared-ephemeral-runner
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run headless review (expects enabledPlugins and PreToolUse hook)
+        run: |
+          claude -p "Review PR diff and verify migrations" \
+            --bare \
+            --permission-mode dontAsk \
+            --output-format stream-json
+      - name: Follow-up check on same PR
+        run: claude --continue -p "Re-check modified SQL files"
+
+# 2. .claude/settings.json (committed in repository)
+{
+  "enabledPlugins": { "acme-security@acme-marketplace": true },
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": ["Read", "Grep", "Glob", "Bash(python -m unittest *)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "python .claude/hooks/block_push.py" }] }
+    ]
+  }
+}
+
+# 3. .claude/hooks/block_push.py
+import json, sys
+cmd = str(json.load(sys.stdin).get("tool_input", {}).get("command", ""))
+if "push --force" in cmd or "push -f" in cmd:
+    print("Blocked: force-push is prohibited.", file=sys.stderr)
+    raise SystemExit(1)
+```
+
+<details>
+<summary>Reveal Bug-Hunt Answer Key (5 Defects & Exact Fixes)</summary>
+
+1. **Lines 10 and 18 (`--bare` flag paired with missing `claude plugin install`):** Passing `--bare` skips repository hooks, skills, plugins, and `CLAUDE.md`, silently disabling both `enabledPlugins` and the `PreToolUse` hook. Moreover, declaring `"enabledPlugins"` in `.claude/settings.json` does not download plugins onto a clean `CI` container—remove `--bare` when team plugins and hooks must run, and add an explicit `claude plugin install acme-security@acme-marketplace` step (after registering the marketplace if external) before invoking `claude -p`.
+2. **Line 12 (`--output-format stream-json` without `--verbose`):** In headless `-p` mode, `--output-format stream-json` fails with a CLI error unless `--verbose` is passed alongside it. Add `--verbose` for streaming `NDJSON`, or switch to `--output-format json` if the workflow needs a single JSON payload containing `session_id`.
+3. **Line 14 (`claude --continue` on a shared runner pool without headless permission flags):** On a shared `CI` runner pool, `--continue` blindly picks up the most recent session in that checkout directory rather than guaranteeing continuity with step 1, and omitting `--permission-mode dontAsk` causes the follow-up `-p` command to hang waiting for approval. Capture `session_id` from step 1 (`--output-format json`) and run `claude --resume "$SESSION_ID" -p "Re-check modified SQL files" --permission-mode dontAsk --allowedTools "Read,Grep,Glob"` (adding `--fork-session` if you want to branch without mutating the original transcript).
+4. **Lines 20 and 21 (`"defaultMode": "bypassPermissions"` and repo `allow` rules on an untrusted workspace):** Claude Code ignores `"auto"` and `"bypassPermissions"` inside repository `.claude/settings.json` and `.claude/settings.local.json` to prevent repository self-escalation, and repository `allow` rules are ignored on untrusted `CI` folders until trusted. Pass `--permission-mode dontAsk` and `--allowedTools "Read,Grep,Glob,Bash(python -m unittest *)"` on the CLI (or configure them in user or managed policy).
+5. **Line 35 (`raise SystemExit(1)` in `.claude/hooks/block_push.py`):** Exit code `1` signals a non-blocking hook error, allowing `git push --force` to proceed. Change line 35 to `raise SystemExit(2)` while keeping the message on `stderr` so Claude Code blocks the `Bash` call deterministically.
+
+</details>
+
+#### Drill B — Dense-Prose Option-Diff Elimination
+
+Read the left-pane specification carefully, then compare all four three-sentence options (`A` through `D`) to find the single option that satisfies every binding constraint.
+
+> **Left-Pane Scenario:** A platform team maintains a large Python FastAPI and TypeScript React monorepo across multiple squads. First, Python and TypeScript style conventions must load automatically only when engineers read or edit matching files, without bloating unrelated sessions in root `./CLAUDE.md`. Second, an architecture discovery workflow runs dozens of noisy `grep` and file-read steps whose intermediate trace must remain isolated from the parent conversation. Third, corporate security enforces a non-overridable ban on `Bash(curl * | bash)` via Enterprise Managed Policy (`managed-settings.json`), and a repository `PreToolUse` hook must deterministically block `git push --force`. Fourth, an unattended GitHub Actions PR review runs in a clean container on a shared runner pool with an untrusted repository checkout, relies on a team plugin declared in `.claude/settings.json` (`enabledPlugins`), and runs a follow-up verification step against that exact PR session.
+
+Which configuration and workflow design satisfies **all** requirements?
+
+- **A.** Place Python and TypeScript standards in `.claude/rules/*.md` with `paths:` globs so they load only on matching files, and run the discovery `SKILL.md` with `context: fork` to isolate noisy search output from the parent session. Keep security `deny` rules in Enterprise `managed-settings.json` while allowing developers to relax them per machine via `.claude/settings.local.json`, and enforce forbidden shell checks using a `PreToolUse` hook that exits with code `1` on violation. Execute the unattended GitHub Actions review using `"defaultMode": "bypassPermissions"` in `.claude/settings.json`, `--output-format stream-json` without `--verbose`, and `--continue` for the follow-up step.
+- **B.** Place Python and TypeScript standards in `.claude/rules/*.md` with `paths:` globs so they load only on matching files, and run the discovery `SKILL.md` with `context: fork` to isolate noisy search output from the parent session. Keep non-overridable security `deny` rules in Enterprise `managed-settings.json` (which no repository, local, or CLI layer can weaken), and enforce forbidden shell checks deterministically using a `PreToolUse` hook that writes to `stderr` and exits with code `2`. Install required team plugins with `claude plugin install` on the fresh runner, execute `claude -p` (without `--bare`) using `--permission-mode dontAsk`, `--allowedTools`, and `--output-format json`, and pass `--resume "$SESSION_ID"` for the follow-up step.
+- **C.** Place Python and TypeScript standards in `.claude/rules/*.md` without `paths:` globs so every session receives full cross-stack context, and run the discovery `SKILL.md` without `context: fork` so its intermediate search output remains in the parent session. Keep non-overridable security `deny` rules in Enterprise `managed-settings.json`, and rely on `./CLAUDE.md` prose instructions instead of a `PreToolUse` hook so `@filename` references and `Bash` calls share one uniform policy path. Install required team plugins with `claude plugin install` on the fresh runner, execute `claude -p` with `--bare` and `--permission-mode dontAsk`, and pass `--resume "$SESSION_ID"` for the follow-up step.
+- **D.** Place Python and TypeScript standards in `.claude/rules/*.md` with `paths:` globs so they load only on matching files, and run the discovery `SKILL.md` with `context: fork` to isolate noisy search output from the parent session. Keep non-overridable security `deny` rules in Enterprise `managed-settings.json`, and enforce forbidden shell checks deterministically using a `PreToolUse` hook that writes to `stderr` and exits with code `2`. Skip `claude plugin install` because `enabledPlugins` is declared in `.claude/settings.json`, execute `claude -p` using `--permission-mode dontAsk` without `--allowedTools` (relying on repository `allow` rules in the untrusted workspace), and pass `--continue` for the follow-up step.
+
+<details>
+<summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
+
+| Option | Operative Mechanism & Precedence | Violated Binding Constraint |
+|---|---|---|
+| **A** | `paths:` rules and `context: fork` (valid); `settings.local.json` weakening `managed-settings.json`, hook exit `1`, repo `bypassPermissions`, `stream-json` without `--verbose`, `--continue` | Fails Enterprise `deny` precedence, deterministic hook blocking (exit `2`), repo `bypassPermissions` security boundary, `stream-json --verbose`, and shared-CI session isolation |
+| **B** | `paths:` rules, `context: fork`, top-tier `managed-settings.json` `deny`, `PreToolUse` `stderr` with exit `2`, `claude plugin install` without `--bare`, `dontAsk` with `--allowedTools`, `--output-format json`, `--resume "$SESSION_ID"` | None — satisfies every monorepo, isolation, precedence, hook, and unattended `CI` constraint |
+| **C** | Unfiltered rules, un-forked `SKILL.md`, `CLAUDE.md` prose instead of `PreToolUse` hook, `--bare` in `CI` | Bloats unrelated sessions and parent context, lacks deterministic `PreToolUse` enforcement, and disables installed plugins via `--bare` |
+| **D** | `paths:` rules, `context: fork`, `managed-settings.json` `deny`, `PreToolUse` exit `2` (all valid in sentences 1 and 2); skips `claude plugin install`, omits `--allowedTools`, uses `--continue` | Fails clean-container plugin installation, untrusted-folder `dontAsk` allowlisting, and shared-runner session targeting |
+
+- **Correct Answer:** **`B`**
+- **Domain & Main Topic:** `D3` — `Claude Code` / `Claude Code Operation` and `Claude Code Customization and Extension`
+- **Why Correct:** Option `B` uses `.claude/rules/*.md` with `paths:` globs to load stack conventions only for matching files, isolates noisy discovery work via `context: fork`, respects `managed-settings.json` as non-overridable tier 1 precedence, blocks `git push --force` deterministically with exit code `2` on `PreToolUse`, provisions plugins on the clean container with `claude plugin install` (while omitting `--bare`), enforces least privilege on the untrusted workspace with `--permission-mode dontAsk` and `--allowedTools`, and resumes the exact PR session with `--resume "$SESSION_ID"`.
+- **Why Other Options Are Incorrect:**
+  - **A:** Lower-tier `.claude/settings.local.json` cannot override an Enterprise `managed-settings.json` `deny` rule, exit code `1` does not block a `PreToolUse` tool call, `bypassPermissions` is ignored in repository `.claude/settings.json`, `stream-json` in `-p` mode requires `--verbose`, and `--continue` risks colliding across shared `CI` runners.
+  - **C:** Omitting `paths:` and `context: fork` bloats unrelated sessions and pollutes the parent context, `./CLAUDE.md` prose is advisory rather than deterministic (and `@filename` does not route through `PreToolUse`), and `--bare` skips the very plugins and repository hooks the pipeline expects to run.
+  - **D:** Although its first two sentences are sound, skipping `claude plugin install` leaves `enabledPlugins` absent on a clean container, omitting `--allowedTools` leaves `dontAsk` with no effective allow rules on an untrusted checkout, and `--continue` is unsafe on a shared runner pool.
+- **When to Pick Which (Exam Hint):** When four long prose options share nearly identical first sentences, scan the final operational sentence for `CI` traps (`claude plugin install` vs. `--bare`, `--allowedTools` on untrusted folders with `dontAsk`, `--output-format stream-json --verbose`, and `--resume "$SESSION_ID"` vs. `--continue`), and verify that hooks return exit code `2` rather than `1`.
+
+</details>
 
 ---
 

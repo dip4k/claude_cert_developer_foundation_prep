@@ -17,7 +17,7 @@ Every domain notebook follows the same active-learning arc:
 2. **Environment & Mode Banner** — `%pip install` + reloadable `.env` setup, plus a clear table of which cells run live API calls vs. offline simulators.
 3. **Visual Mental Model** — Mermaid / ASCII flow diagram of the domain's core architecture or lifecycle.
 4. **Broken vs. Fixed ("Spot the Bug") + Runnable Mechanics** — Side-by-side buggy exam patterns contrasted with production-safe Python code.
-5. **Substantive "Try It Yourself" Labs (`unittest`-verified)** — Multi-step coding exercises verified by an embedded `unittest.TestCase` runner.
+5. **Substantive "Try It Yourself" & Split-Pane Exam Labs (`unittest`-verified)** — Multi-step coding exercises plus broken 25–30 line pipelines and dense JSON trace debugging labs verified by an embedded `unittest.TestCase` runner.
 6. **2-Question Mini Exam Bridge** — Exam-style 4-option (`A`/`B`/`C`/`D`) items tied to the code you just ran, with `Why Correct`, `Why Other Options Are Incorrect`, and `Exam Hint` inside collapsible `<details>` blocks.
 
 ---

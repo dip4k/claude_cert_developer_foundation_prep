@@ -11,7 +11,7 @@ class BuildExamDataTests(unittest.TestCase):
     def test_all_exams_parse_with_expected_counts(self) -> None:
         data = build_all_exams()
         self.assertEqual(data["passingScore"], 720)
-        self.assertEqual(data["totalQuestions"], 452)
+        self.assertEqual(data["totalQuestions"], 592)
 
         counts = {exam["id"]: exam["questionCount"] for exam in data["exams"]}
         self.assertEqual(
@@ -28,8 +28,22 @@ class BuildExamDataTests(unittest.TestCase):
                 "mock-8": 70,
                 "mock-9": 35,
                 "mock-10": 35,
+                "mock-11": 35,
+                "mock-12": 70,
+                "mock-13": 35,
             },
         )
+
+    def test_split_pane_case_studies_extract_shared_context(self) -> None:
+        data = build_all_exams()
+        by_id = {exam["id"]: exam for exam in data["exams"]}
+        for exam_id in ("mock-10", "mock-11", "mock-12", "mock-13"):
+            for q in by_id[exam_id]["questions"]:
+                self.assertTrue(q["caseTitle"].strip(), f"{exam_id}:{q['id']}")
+                self.assertTrue(q["sharedContext"].strip(), f"{exam_id}:{q['id']}")
+        for exam_id in ("mock-11", "mock-12", "mock-13"):
+            for q in by_id[exam_id]["questions"]:
+                self.assertIn("```", q["sharedContext"], f"{exam_id}:{q['id']} missing code fence")
 
     def test_every_question_has_options_answer_and_rationale(self) -> None:
         data = build_all_exams()

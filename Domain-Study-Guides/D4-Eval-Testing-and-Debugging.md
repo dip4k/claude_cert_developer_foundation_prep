@@ -10,8 +10,8 @@ Domain 4 accounts for **10% of scored items** (~6 of 60 scored questions on `CCD
 
 | `v1.1` Named Skill | Study Guide Section | Scenario Bank (`Scenarios.md`) | Artifact Diagnostics (`Diagnostics.md`) | Question Bank (`Questions.md`) |
 |---|---|---|---|---|
-| **1. Evaluation Design** | [Section 3](#3-core-mental-model-three-tier-eval-funnel--layer-isolation), [Section 4.1](#41-evaluation-design-tiered-checks-passk-vs-passk-and-judge-calibration), [Section 5](#5-progressive-worked-examples-python-312), [Section 6](#6-decision-frameworks--constraint-flip-scenarios) | [`S12`](../Scenario-Bank/Scenarios.md#s12--uncalibrated-llm-as-judge--passk-vs-passk-d41), [Deep Dive](../Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42) | [`Q15`](../Question-Bank/Questions.md#q15--d41), [`Q16`](../Question-Bank/Questions.md#q16--d41-select-two) |
-| **2. Failure-Mode Diagnosis** | [Section 4.2](#42-failure-mode-diagnosis-isolating-integration-defects-from-model-errors), [Section 7](#7-failure-modes--troubleshooting) | [`S13`](../Scenario-Bank/Scenarios.md#s13--isolating-integration-vs-model-failure-d42-failure-mode-diagnosis), [Deep Dive](../Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42), [`AD15`](../Artifact-Diagnostics/Diagnostics.md#ad15--empty-thinking-blocks--high-output-bill--max_tokens-truncation-d42-d51-d53), [`AD16`](../Artifact-Diagnostics/Diagnostics.md#ad16--streamed-input_json_delta-partial-parse--csv-in-document-block-d24-d42) | [`Q17`](../Question-Bank/Questions.md#q17--d42) |
+| **1. Evaluation Design** | [Section 3](#3-core-mental-model-three-tier-eval-funnel--layer-isolation), [Section 4.1](#41-evaluation-design-tiered-checks-passk-vs-passk-and-judge-calibration), [Section 5](#5-progressive-worked-examples-python-312), [Section 6](#6-decision-frameworks--constraint-flip-scenarios) | [`S12`](../Scenario-Bank/Scenarios.md#s12--uncalibrated-llm-as-judge--passk-vs-passk-d41), [Deep Dive](../Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42) | [`Q15`](../Question-Bank/Questions.md#domain-4-eval-testing-and-debugging-q15q17), [`Q16`](../Question-Bank/Questions.md#domain-4-eval-testing-and-debugging-q15q17) |
+| **2. Failure-Mode Diagnosis** | [Section 4.2](#42-failure-mode-diagnosis-isolating-integration-defects-from-model-errors), [Section 7](#7-failure-modes--troubleshooting) | [`S13`](../Scenario-Bank/Scenarios.md#s13--isolating-integration-vs-model-failure-d42-failure-mode-diagnosis), [Deep Dive](../Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | [`AD07`](../Artifact-Diagnostics/Diagnostics.md#ad07--ci-eval-gate-passes-broken-citations-d41-d42), [`AD15`](../Artifact-Diagnostics/Diagnostics.md#ad15--empty-thinking-blocks--high-output-bill--max_tokens-truncation-d42-d51-d53), [`AD16`](../Artifact-Diagnostics/Diagnostics.md#ad16--streamed-input_json_delta-partial-parse--csv-in-document-block-d24-d42) | [`Q17`](../Question-Bank/Questions.md#domain-4-eval-testing-and-Debugging-q15q17) |
 
 With the exam blueprint mapped out, let us check the foundational skills you need—and where developer knowledge diverges from architecture—before diving into the evaluation pipeline.
 
@@ -102,7 +102,7 @@ For the full taxonomy and grading patterns, see [Demystifying evals for AI agent
 #### High-Yield `v1.1` Exam Eval Rules (What Gets Tested Most)
 - **Calibrate judges on a held-out set:** Never grant gating authority based on agreement against the tuning examples (`57 / 60 = 95%`); measure Cohen's `κ` on a fresh **held-out** human-labeled set first.
 - **Report per-class / per-slice metrics on imbalanced sets:** Never ship on an aggregate accuracy score (`96%`) when a rare high-cost class (such as `2%` fraud) has poor recall—use deterministic exact-match per class with a minimum recall gate.
-- **Assert properties across trials, not exact strings:** Generation is sampled (and `temperature=0` neither guarantees full determinism nor is accepted on `4.7+`/`5.x` when adaptive thinking is enabled), so never assert character-for-character equality against one stored string; assert required properties/fields and measure pass rates across `k` trials (`pass^k` for automated pipelines, `pass@k` when humans pick the winner).
+- **Assert properties across trials, not exact strings:** Generation is sampled (and `temperature=0` neither guarantees full determinism on `4.5`/`4.6` models nor is accepted on `4.7+`/`5.x` models, where `temperature` returns `HTTP 400`), so never assert character-for-character equality against one stored string; assert required properties/fields and measure pass rates across `k` trials (`pass^k` for automated pipelines, `pass@k` when humans pick the winner).
 - **Lock past incidents into regression suites:** When revising a prompt, evaluate both old and new versions across multiple trials on the same golden set and add past production incidents as mandatory must-pass regression cases.
 
 #### Consistency Metrics: `pass@k` vs. `pass^k`
@@ -135,7 +135,7 @@ Never disable human review solely because one overall accuracy average exceeds `
 When building a fresh-instance LLM-as-judge harness, standardize the judge verdict schema and calibration threshold:
 
 - **`verdict` (Judge):** This field records the per-dimension rubric outcome, graded separately for groundedness and tone. Accepted values are `"PASS"`, `"FAIL"`, or `"Unknown"`, where `"Unknown"` is used when source context is missing.
-- **`cohens_kappa` (κ):** This metric measures chance-corrected agreement between the LLM judge and human labels as a `float` in `[-1.0, 1.0]`. Target **`κ >= 0.7`** before trusting automated judge scores.
+- **`cohens_kappa` (κ):** This metric measures chance-corrected agreement between the LLM judge and human labels as a `float` in `[-1.0, 1.0]`. Target **`κ >= 0.70`** on a held-out golden set before trusting automated judge scores.
 
 ```python
 # Fresh-instance judge schema: isolate dimensions and allow "Unknown" when context is missing
@@ -158,7 +158,7 @@ judge_response = client.messages.create(
 production_reliability = pass_pow_k(0.80, k=5)  # 0.3277 exposes instability vs. pass@5 (0.9997)
 ```
 
-Running the judge in a fresh `messages` list eliminates same-chat self-confirmation bias, and gating automated workflows on `pass^k` (`p^k`) exposes instability that `pass@k` hides.
+Running the judge in a fresh `messages` list eliminates same-chat self-confirmation bias, and gating automated workflows on `pass^k` (`p^k`) exposes instability that `pass@k` hides. The same isolation principle applies to **fresh-instance code review**: always review generated patches in a fresh `messages` context (or an isolated subagent) rather than asking the generating session to review its own diff, which prevents same-chat confirmation bias.
 
 #### Classification, Retrieval & Guardrail Metrics: Precision, Recall, and F1
 
@@ -202,16 +202,16 @@ To avoid blind spots, stratify your golden dataset across three **test case cove
 
 ### 4.2 Failure-Mode Diagnosis: Isolating Integration Defects from Model Errors
 
-When an evaluation fails, inspect the full request/response trace and **isolate the layer before touching the prompt**. The `CCDV-F v1.1` blueprint explicitly tests six named failure modes:
+When an evaluation fails, inspect the full request/response trace and **isolate the layer before touching the prompt**. The `CCDV-F v1.1` blueprint explicitly names and tests six failure modes (`hallucination`, `refusal`, `under_acting`, `context_loss`, `format_drift`, and `inconsistent_output`):
 
-| Failure Mode | Integration-Layer Cause | Model-Output Cause | Root-Cause Fix (Avoid Prompt Band-Aids) |
+| Failure Mode (`v1.1`) | Integration-Layer Cause | Model-Output Cause | Root-Cause Fix (Avoid Prompt Band-Aids) |
 |---|---|---|---|
-| **Hallucination** | `retrieved_chunks == []` (`top_k=0`, timeout, or broken Access Control List (`ACL`) filter). | Context was present, but model extrapolated past supplied facts. | Detect empty retrieval and return `"not found"` instead of adding `"NEVER HALLUCINATE"`. |
-| **Refusal** | Untrusted input concatenated raw into `system`, triggering safety filters. | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` / XML; route `stop_reason == "refusal"` (distinct from an `end_turn` `"not found"` abstention) to fallback or human review. |
-| **Under-Acting** | Harness dropped a tool from turn-2 `tools` (so Claude says *"Next I would..."*). | Vague tool description or model answered from parametric memory. | Send the full `tools` list on every turn; sharpen tool descriptions with format examples. |
-| **Context Loss** | App truncated history prematurely, dropped `tool_result`s, or compacted turn-1 rules. | Noisy unpruned tool logs drowned out early user constraints. | Put standing rules in `CLAUDE.md` + `PreToolUse` hooks; isolate bulky reads in subagents. |
-| **Format Drift** | App parser broke on valid output (e.g., parsing `"1,450.00"` at the comma, or parsing streamed `input_json_delta` before `content_block_stop`). | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema. | Fix the integration parser (buffer until `content_block_stop`), raise `max_tokens`, and enforce `output_config.format`. |
-| **Inconsistent Output** | Unpinned moving model alias or empty thinking display hiding reasoning. | Label boundaries were underspecified on overlapping inputs (e.g. complaint vs. question). | Clarify label definitions + add diverse examples; pin model IDs (do not majority-vote ambiguity). |
+| **Hallucination** (`hallucination`) | `retrieved_chunks == []` (`top_k=0`, timeout, or broken Access Control List (`ACL`) filter). | Context was present, but model extrapolated past supplied facts. | Detect empty retrieval and return `"not found"` instead of adding `"NEVER HALLUCINATE"`. |
+| **Refusal** (`refusal`) | Untrusted input concatenated raw into `system`, triggering safety filters. | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` or XML; route `stop_reason == "refusal"` (distinct from an `end_turn` `"not found"` abstention) to fallback or human review. |
+| **Under-Acting** (`under_acting`) | Harness omitted a tool from turn-2 `tools` (so Claude says *"Next I would..."*). | Vague tool description or model answered from parametric memory. | Send the full `tools` list on every turn, and sharpen tool descriptions with format examples. |
+| **Context Loss** (`context_loss`) | App truncated history prematurely, dropped `tool_result` blocks, or compacted turn-1 rules. | Noisy unpruned tool logs drowned out early user constraints. | Place standing rules in `CLAUDE.md` and `PreToolUse` hooks, and isolate bulky reads in subagents. |
+| **Format Drift** (`format_drift`) | App parser broke on valid output (such as `"1,840.50".split(",")[0]` returning `1.0`, or parsing streamed `input_json_delta` before `content_block_stop`). | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema was enforced. | Fix the integration parser (buffer until `content_block_stop` and normalize currency strings before numeric parsing), raise `max_tokens`, and enforce `output_config.format`. |
+| **Inconsistent Output** (`inconsistent_output`) | Unpinned moving model alias (instead of a dated snapshot) or omitted thinking display hiding reasoning. | Label boundaries were underspecified on overlapping inputs (such as complaint versus question), or effort was uncalibrated. | Pin dated model snapshots, clarify label boundaries with few-shot rubric examples, and use `output_config.effort` with deterministic property checks. Never pass `temperature`, which returns `HTTP 400` on `4.7+` and `5.x` models (and do not majority-vote ambiguous labels). |
 
 ```python
 # VALID: isolate integration-layer defects BEFORE rewriting prompts
@@ -405,7 +405,7 @@ With the concrete Python patterns and trace-inspection steps in place, use the d
 | Can the property be verified with exact rules (JSON schema, required keys, tool args, citation IDs)? | Choose a **Tier 1 Deterministic `unittest`** check. | Proceed to semantic evaluation. |
 | Is this a known-good production behavior that must never break on a `PR`? | Choose a **Regression Eval** (`~100%` gate). | Choose a **Capability Eval** for headroom tracking. |
 | Does an automated workflow or customer see only **one** live run? | Choose **`pass^k`** (`p^k`). | Choose **`pass@k`** (`1 - (1 - p)^k`). |
-| Are you evaluating open-ended prose or rubric quality? | Choose a **Pinned LLM-as-Judge calibrated with `κ >= 0.7`**. | Choose a Tier 1 deterministic grader. |
+| Are you evaluating open-ended prose or rubric quality? | Choose a **Pinned LLM-as-Judge calibrated with `κ >= 0.70` on a held-out set**. | Choose a Tier 1 deterministic grader. |
 
 ### Constraint-Flip Scenarios: How Stakes, Tolerance, or Workload Flips the Eval Metric
 
@@ -477,8 +477,20 @@ When an evaluation gate fails or live production metrics degrade, map the observ
   - *Likely cause:* The team is reporting a single global mean across heterogeneous tasks.
   - *Evidence to inspect:* Inspect per-slice pass rates across happy-path, edge-case, adversarial/canary, and high-risk workflows.
   - *Correct diagnosis:* The aggregate average masks a localized slice regression.
-  - *Recommended fix:* Report **slice-level metrics** and enforce minimum pass-rate gates per critical slice.
+  - *Recommended fix:* Report **slice-level metrics**, enforce minimum pass-rate gates per critical slice, and keep a continuous **5–10% stratified human audit** running across cohorts.
   - *Exam trap:* Avoid shipping a prompt or model upgrade solely because the overall average rose, because Simpson's Paradox can hide a severe regression in a smaller, high-stakes user cohort.
+- **`inconsistent_output` appears across classification runs or model upgrades, or `temperature=0` triggers `HTTP 400`:**
+  - *Likely cause:* The deployment uses a moving model alias, has underspecified label boundaries on overlapping inputs, or passes legacy `temperature=0` to a `4.7+` or `5.x` model.
+  - *Evidence to inspect:* Inspect the configured model snapshot string, `HTTP 400 invalid_request_error` logs, and disagreement cases in the human-labeled golden set.
+  - *Correct diagnosis:* This is **`inconsistent_output`** caused by an unpinned alias, ambiguous rubric boundaries, or unsupported sampling parameters.
+  - *Recommended fix:* Pin dated model snapshots, clarify label boundaries with few-shot rubric examples, and pair `output_config.effort` with deterministic property checks—never pass `temperature`, which returns `HTTP 400` on `4.7+` and `5.x` models.
+  - *Exam trap:* Avoid passing `temperature=0` on `4.7+` or `5.x` models or attempting to majority-vote ambiguous labels instead of tightening label definitions.
+- **`under_acting` on turn 2 or `format_drift` on formatted currency (`"1,840.50"` becomes `1.0`):**
+  - *Likely cause:* The application harness omitted `tools` on follow-up turns, or a downstream parser executed `.split(",")[0]` before schema validation.
+  - *Evidence to inspect:* Inspect the turn-2 request payload's `tools` array and the numeric parsing helper consuming model output.
+  - *Correct diagnosis:* Both are integration-layer defects (`under_acting` from dropped turn-2 tools and `format_drift` from comma-unsafe parsing) rather than prompt failures.
+  - *Recommended fix:* Pass the full `tools` list on every turn and normalize formatted numbers or enforce numeric fields via `output_config.format` before casting to `float`.
+  - *Exam trap:* Avoid rewriting tool descriptions or `system` prompts before verifying that turn-2 `tools` was actually sent and that `.split(",")[0]` is not corrupting `"1,840.50"` into `1.0`.
 - **Response shows empty thinking blocks alongside unexpectedly high output-token bills:**
   - *Likely cause:* Thinking display is omitted by default on the active model or configuration, so reasoning tokens are still generated and billed as output tokens even though the thinking block text is empty.
   - *Evidence to inspect:* Inspect `usage.output_tokens` relative to the short visible `text` block, and check `thinking.display` in the request payload.
@@ -520,6 +532,89 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 4. **Run deterministic checks before LLM-as-judge:** Schema, key, and citation-ID checks belong in fast Tier 1 `unittest` assertions.
 5. **Pairwise judges suffer from position bias:** Always swap A/B order across passes or switch to calibrated rubric scoring.
 
+### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
+
+#### Drill A — 32-Line Multi-Bug Eval & Trace Walkthrough
+
+You are reviewing an automated Continuous Integration (`CI`) evaluation harness for an autonomous vendor-payment router built on `claude-sonnet-5-5` with Retrieval-Augmented Generation (`RAG`) policy lookup. Read the 32-line Python harness below and identify all **five** distinct evaluation, API, and parsing defects before opening the answer key.
+
+```python
+def evaluate_payment_router(client, traces: list[dict], tuning_set: list[dict], p_trial: float) -> dict:
+    passed_outcomes = 0
+    for trace in traces:
+        # Check 1: parse extracted invoice amount
+        parsed_amount = float(trace["raw_amount"].split(",")[0])
+        if parsed_amount <= 0:
+            continue
+        # Check 2: require exact tool-call transcript order
+        if trace["tool_calls"] != ["lookup_policy", "verify_vendor", "route_payment"]:
+            continue
+        if trace["final_db_status"] == "ROUTED":
+            passed_outcomes += 1
+        else:
+            trace["action"] = "rewrite_system_prompt"
+    # Check 3: release reliability gate for autonomous router
+    release_reliability = 1.0 - (1.0 - p_trial) ** 4
+    # Check 4: calibrate pairwise judge on tuning_set
+    judge_matches = 0
+    for item in tuning_set:
+        resp = client.messages.create(
+            model="claude-sonnet-latest",
+            max_tokens=64,
+            temperature=0,
+            messages=[{"role": "user", "content": f"Pick better A or B:\nA:{item['a']}\nB:{item['b']}"}],
+        )
+        if resp.content[0].text.strip() == item["human_pick"]:
+            judge_matches += 1
+    return {
+        "pass_count": passed_outcomes,
+        "release_reliability": release_reliability,
+        "judge_agreement": judge_matches / len(tuning_set),
+    }
+```
+
+<details>
+<summary>Reveal Bug-Hunt Answer Key (5 Defects & Exact Fixes)</summary>
+
+1. **Line 5 — Comma-unsafe numeric parsing (`format_drift` at the integration parser):** Calling `float(trace["raw_amount"].split(",")[0])` turns `"1,840.50"` into `1.0` before any schema check runs. **Fix:** Enforce a numeric field via `output_config.format` (or strip thousands separators and validate with `Decimal` after JSON schema checks) instead of splitting on commas.
+2. **Lines 8–10 — Grading `Transcript` exact sequence instead of final `Outcome`:** Requiring `trace["tool_calls"] == ["lookup_policy", "verify_vendor", "route_payment"]` penalizes valid alternative tool-call orders (for instance, calling `verify_vendor` first). **Fix:** Grade the final database `Outcome` (`final_db_status` and ledger invariants), reserving `Transcript` order assertions only for mandatory compliance invariants.
+3. **Lines 13–14 — Skipping integration-layer isolation before rewriting prompts:** Marking every non-routed trace as `"rewrite_system_prompt"` skips checking `trace["retrieved_chunks"] == []`, omitted turn-2 `tools`, and `stop_reason == "max_tokens"`. **Fix:** Inspect `retrieved_chunks`, turn-2 `tools`, and `stop_reason` first so integration bugs are resolved before editing prompt prose.
+4. **Line 16 — Measuring `pass@4` instead of `pass^4` for an autonomous router:** `1.0 - (1.0 - p_trial) ** 4` computes `pass@4`, which assumes a human picks 1 winning attempt out of 4. **Fix:** Gate an unattended autonomous payment router on **`pass^4`** (`p_trial ** 4`), because every live run must succeed.
+5. **Lines 18–27 and 31 — Uncalibrated, position-biased, non-pinned judge plus `temperature=0` `HTTP 400`:** This block evaluates on `tuning_set` instead of a **held-out** human-labeled set, reports raw percent agreement instead of **Cohen's kappa (`κ >= 0.70`)**, omits a two-pass **`A`/`B` position-swap**, uses an unpinned moving alias (`claude-sonnet-latest`), reads `resp.content[0].text` without checking `stop_reason == "end_turn"` or `block.type == "text"`, and sends `temperature=0` (which returns **`HTTP 400`** on `4.7+` and `5.x` models). **Fix:** Pin a dated model snapshot, omit `temperature` (steer with `output_config={"effort": "low"}`), run both `(A, B)` and `(B, A)` passes on a held-out set, and verify `κ >= 0.70`.
+
+</details>
+
+#### Drill B — Dense-Prose Option-Diff Elimination
+
+**Left-Pane CI Evaluation Brief:** An enterprise tax-compliance assistant built on `claude-sonnet-5-5` runs unattended to classify multi-jurisdiction filings and cite retrieved tax rules. After a vector-index migration, `CI` telemetry reports: (1) `98%` overall accuracy across a `500`-item benchmark, masking a `38%` failure rate on a `40`-item foreign-currency rare cohort; (2) `pass@5 = 0.94` alongside `pass^5 = 0.42` for the automated single-run workflow; and (3) `40%` of valid queries returning `"not found"` with `retrieved_chunks == []` in logged traces. Which remediation plan addresses every observed defect without violating platform or evaluation constraints?
+
+- **A.** Maintain the `98%` overall accuracy release gate because the global mean exceeds the `95%` production floor, keep gating the automated workflow on `pass@5 = 0.94`, and append `"NEVER ABSTAIN ON VALID QUERIES"` to the `system` prompt so Claude answers from parametric tax knowledge whenever `retrieved_chunks` is empty after the migration.
+- **B.** Require slice-level pass gates alongside a continuous `5–10%` stratified human audit to catch Simpson's Paradox on the `40`-item cohort, switch the release gate from `pass@5` to `pass^5` for unattended single-shot execution, and repair the migrated retriever index and Access Control List (`ACL`) pipeline while adding a deterministic `if not retrieved_chunks: return "not found"` guard.
+- **C.** Pin `claude-sonnet-5-5` with `temperature=0` to raise `pass^5` from `0.42` to above `0.95`, keep an LLM-as-judge tuned against the `500`-item benchmark without held-out validation or `A`/`B` position swapping, and add few-shot tax examples to the `system` prompt so Claude infers missing policy citations when `retrieved_chunks == []`.
+- **D.** Enforce exact `Transcript` tool-call sequence matching across all `500` items so alternative lookup paths fail immediately, disable human audits once global accuracy hits `98%`, and convert `"not found"` empty-retrieval failures into prompt-revision tasks scored by the same chat session that generated the original reply.
+
+<details>
+<summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
+
+- **Domain & Main Topic:** Domain 4 (`Eval, Testing, and Debugging`) — Simpson's Paradox (`5–10%` stratified audits), `pass^k` vs. `pass@k`, and integration-layer isolation (`retrieved_chunks == []`).
+
+| Option | Operative Layer & Metric | Violated Binding Constraint |
+|---|---|---|
+| **A** | Global `98%` mean, `pass@5`, prompt edit | Ignores Simpson's Paradox (`38%` rare-cohort failure), misapplies `pass@5` to an unattended workflow, and edits prompts for an empty-retrieval (`retrieved_chunks == []`) integration bug. |
+| **B** | Slice gates, `5–10%` audit, `pass^5`, retriever fix, and empty guard | **None — satisfies all constraints.** |
+| **C** | `temperature=0` on `5.x`, unswapped tuning-set judge, few-shot hallucination | Triggers **`HTTP 400`** (`temperature` on `4.7+`/`5.x`), omits held-out `κ >= 0.70` and `A`/`B` swap, and asks the model to guess missing chunks. |
+| **D** | Exact `Transcript` match, no audits, same-chat self-review | Penalizes valid alternative tool paths (instead of grading `Outcome`), drops `5–10%` stratified audits, and introduces same-chat confirmation bias instead of fresh-instance review. |
+
+- **Correct Answer:** **`B`**
+- **Why Correct:** Option `B` fixes each root cause at the right layer. Slice-level gates plus a continuous `5–10%` stratified human audit prevent Simpson's Paradox from hiding the `38%` foreign-currency failure rate inside a `98%` mean; switching to `pass^5` aligns the release gate with unattended single-run reliability (`0.42` fails the gate); and fixing the migrated vector index/`ACL` filter plus adding a deterministic empty-context guard resolves the `40%` `retrieved_chunks == []` failures at the integration layer.
+- **Why Other Options Are Incorrect:**
+  - **A:** Shipping on a `98%` global mean and `pass@5 = 0.94` ignores both the `38%` rare-cohort regression and the `0.42` single-run reliability (`pass^5`), while instructing Claude never to abstain when `retrieved_chunks == []` induces fabricated policy answers instead of fixing the broken index.
+  - **C:** Passing `temperature=0` on `claude-sonnet-5-5` fails immediately with `HTTP 400` (`4.7+`/`5.x` reject sampling parameters), skipping held-out `κ >= 0.70` calibration and `A`/`B` position swapping leaves judge bias unchecked, and few-shot examples cannot supply missing retrieved documents.
+  - **D:** Asserting exact `Transcript` sequences breaks valid alternative tool orders instead of grading the final `Outcome`, disabling human audits hides cohort regressions, and grading or reviewing in the same chat session creates self-confirmation bias while ignoring the broken retriever.
+- **When to Pick Which (Exam Hint):** Whenever a dense-prose scenario pairs a high aggregate accuracy (`98%`) with a failing subgroup, a wide `pass@k` versus `pass^k` gap, and `retrieved_chunks == []`, eliminate every option that tweaks prompts, cites `pass@k` for autonomous runs, or passes `temperature=0` on `4.7+`/`5.x`, and select the option that combines **slice gates, `5–10%` stratified audits, `pass^k`, and integration-layer retriever repair**.
+
+</details>
+
 ---
 
 ## 9. Active Recall, Flashcards & Teach-Back Prompts
@@ -548,6 +643,8 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 - [ ] ✅ **Judge Calibration:** I calibrate LLM-as-judge rubrics against human labels using **Cohen's κ**, pin the judge model snapshot, and mitigate position, verbosity, and self-preference biases. *(If missed, review [Section 4.1](#41-evaluation-design-tiered-checks-passk-vs-passk-and-judge-calibration) and [Section 5](#5-progressive-worked-examples-python-312).)*
 - [ ] ✅ **Consistency Metrics:** I know the exact formulas and use cases for **`pass@k`** (at least 1 of `k`) vs. **`pass^k`** (all `k` succeed). *(If missed, review [Section 4.1](#41-evaluation-design-tiered-checks-passk-vs-passk-and-judge-calibration) and [Section 6](#6-decision-frameworks--constraint-flip-scenarios).)*
 - [ ] ✅ **Layer Isolation:** I isolate integration-layer bugs (empty retrieval, stream/`max_tokens` truncation, missing schema) from model-output bugs using the execution trace before editing prompts. *(If missed, review [Section 4.2](#42-failure-mode-diagnosis-isolating-integration-defects-from-model-errors) and [Section 7](#7-failure-modes--troubleshooting).)*
+
+> **Timed `D4` Debugging Practice:** Test your split-pane trace diagnosis, metric selection (`pass^k` vs. `pass@k`), and `inconsistent_output` triage under exam timing in [Mock-Exam-12](../Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) and [Mock-Exam-11](../Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md), as well as the scenario drills across [Mock-Exam-9](../Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md), [Mock-Exam-10](../Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md), and [Mock-Exam-13](../Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md).
 
 ---
 

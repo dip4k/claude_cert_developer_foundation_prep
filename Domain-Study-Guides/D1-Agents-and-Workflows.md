@@ -140,15 +140,23 @@ async with ClaudeSDKClient(options=options) as client:
     await client.query("Audit auth.py for missing input validation.")
 ```
 
-Before any tool executes, the SDK evaluates **Stage-1 tool filtering and `PreToolUse` hooks** before checking `permission_mode`:
-- **`allowed_tools` / `disallowed_tools` (Stage-1 surface control):** Restricts which tools Claude can auto-approve or invoke. If a tool appears in both lists, `disallowed_tools` always wins.
+Before any tool executes, the SDK evaluates permissions in a fixed **5-step permission evaluation order**:
+1. **`PreToolUse` hooks:** Deterministic Python hooks execute first and can allow, deny, ask, defer, or rewrite `updatedInput`.
+2. **`deny` and `ask` rules:** Settings-level `deny` and `ask` patterns run next, overriding permissive modes below.
+3. **`permission_mode`:** Session-wide approval policy (such as `"bypassPermissions"` or `"acceptEdits"`) runs at Step 3.
+4. **`allow` rules:** Explicit `allowed_tools` or settings `allow` entries approve remaining permitted tools.
+5. **`can_use_tool` callback:** Your custom fallback callback runs only if earlier steps neither blocked nor auto-approved the call.
+
+Because `"bypassPermissions"` approves eligible tool calls at **Step 3**, execution skips right past **`can_use_tool` (Step 5)**, meaning any safety check placed in `can_use_tool` is silently bypassed under `"bypassPermissions"`. Conversely, fail-closed **`PreToolUse` hooks (`on_failure="block"`) at Step 1** and `deny` or `ask` rules at Step 2 still enforce hard bans even when `"bypassPermissions"` is active.
+
+- **`allowed_tools` / `disallowed_tools` (surface filtering):** Restricts which tools Claude can auto-approve or invoke. If a tool appears in both lists, `disallowed_tools` always wins.
 - **`permission_mode` options:**
   - `"default"`: Prompts a human for approval on sensitive or mutating actions while allowing safe read-only operations per policy.
   - `"acceptEdits"`: Auto-approves file edits (`Edit` and `Write`) while still prompting for shell commands or external side effects.
   - `"plan"`: Restricts the agent to read-only analysis and planning without mutating files or running destructive commands.
   - `"auto"`: Uses automated policy evaluation to approve low-risk actions and escalate risky ones.
   - `"dontAsk"`: Denies any action that would otherwise require an interactive prompt, which prevents headless Continuous Integration (`CI`) jobs from hanging.
-  - `"bypassPermissions"`: Skips interactive permission prompts inside trusted sandboxes. **Stage-1 `PreToolUse` hooks still run first**, so a `PreToolUse` `"deny"` decision still blocks execution.
+  - `"bypassPermissions"`: Skips interactive permission prompts inside trusted sandboxes by approving calls at Step 3 before `can_use_tool` runs. Fail-closed `PreToolUse` hooks (`on_failure="block"`) at Step 1 still run first, so a `PreToolUse` `"deny"` decision still blocks execution.
 
 #### Why Hooks Beat Prompt Instructions
 > **🪖 Analogy — Polite Sign vs. Locked Turnstile**
@@ -160,7 +168,7 @@ Before any tool executes, the SDK evaluates **Stage-1 tool filtering and `PreToo
 1. **Hook Lifecycle Events, Matching, and Fail-Closed Priority:**
    - **Three case-sensitive lifecycle events:** `PreToolUse` runs *before* a tool executes, so you can inspect, rewrite, or block the call. `PostToolUse` runs *after* the tool returns, letting you redact secrets or trim bloated output before Claude sees it. `Stop` runs when Claude tries to finish its turn, letting you force another turn if required checks such as running tests are missing.
    - **Tool-name-only matching:** `HookMatcher(matcher=..., hooks=[...])` matches **tool names only** using exact names or regular expressions (for example, `"run_sql"` or `"Bash|Edit"`). It does *not* match against file paths or command arguments. Whenever your policy depends on *what* the tool is about to touch—such as a file path or a Structured Query Language (`SQL`) query—read `input_data.get("tool_input", {})` inside your callback function.
-   - **Parallel execution & priority (`deny` > `defer` > `ask` > `allow`):** Matching hooks run in parallel. `deny` blocks immediately; `defer` lets other hooks or `permission_mode` decide; `ask` prompts a human; `allow` approves unless a higher-priority hook overrides it.
+   - **Parallel execution and `PreToolUse` conflict priority (`deny` > `defer` > `ask` > `allow`):** Matching hooks run in parallel, and conflicts resolve in strict order: `deny` blocks immediately, `defer` lets other hooks or `permission_mode` decide, `ask` prompts a human, and `allow` approves unless a higher-priority hook overrides it.
    - **Fail-open vs. fail-closed (`on_failure="block"`):** By default, a crashing or timed-out hook **fails open** (logs a warning and allows the tool), which suits non-critical formatters or notifications. Set **`on_failure="block"`** on safety matchers (such as `DROP TABLE`, `git push`, or path traversal) so any hook crash or timeout immediately **denies** the tool call.
 
 ```python
@@ -190,7 +198,8 @@ Before writing `claude-agent-sdk` code, know what each core option means and wha
 - **`allowed_tools`:** Lists tools that are auto-approved without prompting the user, accepting a `list[str]` such as `["Read", "Grep", "mcp__utils__calculate"]`.
 - **`tools`:** Restricts which built-in tools exist in the session at all, accepting a `list[str]` (for example, `["Read", "Glob"]` disables `Write` and `Bash`).
 - **`disallowed_tools`:** Explicitly blocks named tools even if they are otherwise available, accepting a `list[str]` such as `["Bash", "WebFetch"]`.
-- **`permission_mode`:** Defines the session-wide approval policy (evaluated *after* `PreToolUse`), accepting `"default"`, `"acceptEdits"`, `"plan"`, `"auto"`, `"dontAsk"`, or `"bypassPermissions"`.
+- **`permission_mode`:** Defines the session-wide approval policy at Step 3 (evaluated *after* `PreToolUse` hooks and `deny`/`ask` rules, and *before* `can_use_tool`), accepting `"default"`, `"acceptEdits"`, `"plan"`, `"auto"`, `"dontAsk"`, or `"bypassPermissions"`.
+- **`can_use_tool`:** Registers an async fallback permission callback `(name, tool_input, context)` at Step 5 returning `{"behavior": "allow"}` or `{"behavior": "deny", "message": ...}`. Never rely on `can_use_tool` for mandatory security bans when `permission_mode="bypassPermissions"` is active, because Step 3 approves calls before Step 5 runs.
 - **`setting_sources`:** Controls which configuration scopes are loaded by the SDK (omitted by default; passing an explicit list replaces the defaults). It accepts a `list[str]` from `["user", "project", "local"]`, and you must include `"project"` or `CLAUDE.md` and `.claude/settings.json` are ignored (see [Domain 3: Claude Code](./D3-Claude-Code.md)).
 - **`mcp_servers`:** Attaches in-process or external Model Context Protocol (`MCP`) servers to the agent, accepting a `dict[str, Any]` such as `{"utils": create_sdk_mcp_server(...)}`.
 - **`hooks`:** Registers deterministic lifecycle interceptors, accepting a `dict[str, list[HookMatcher]]` keyed by `"PreToolUse"`, `"PostToolUse"`, or `"Stop"`.
@@ -200,7 +209,7 @@ Before writing `claude-agent-sdk` code, know what each core option means and wha
 #### Raw Messages API vs. `claude-agent-sdk` & Wire-History Rules
 When choosing between the **Raw Messages API (`anthropic`)** and **`claude-agent-sdk`**, note these core differences:
 - **Tools & Config:** The Raw Messages API provides `0` built-in tools (you run your own `while stop_reason == "tool_use":` loop and tool dispatch), whereas `claude-agent-sdk` includes built-in Claude Code tools (`Read`, `Write`, `Edit`, `Bash`, `Glob`, `Grep`, `Agent`) plus in-process MCP servers (`create_sdk_mcp_server`, allowlisted as `mcp__<server>__<tool>`). Pass `setting_sources=["user", "project", "local"]` whenever the SDK should load `CLAUDE.md` and `.claude/settings.json`.
-- **Response Parsing:** `claude-agent-sdk` yields an async stream ending in **`ResultMessage`** (`.result`, `.is_error`, `.num_turns`, `.total_cost_usd`). In both APIs, never index `content[0].text` because `ThinkingBlock` often appears first—filter by `block.type == "text"` or `isinstance(block, TextBlock)`.
+- **Response Parsing:** `claude-agent-sdk` yields an async stream ending in **`ResultMessage`**, which exposes `.result`, `.is_error`, `.subtype` (`"success"`, `"error_max_turns"`, `"error_max_budget_usd"`, or `"error_during_execution"`), `.num_turns`, `.total_cost_usd`, and `.session_id`. In both APIs, never index `content[0].text` because `ThinkingBlock` often appears first—filter by `block.type == "text"` or `isinstance(block, TextBlock)`.
 - **Wire-History Invariants:** In a raw Messages API loop, always append `response.content` unchanged so `ThinkingBlock` signatures and `pause_turn` turns replay verbatim (altering signatures triggers `HTTP 400`). See [Domain 2: Applications and Integration](./D2-Applications-and-Integration.md) for the complete Messages API wire contract.
 
 #### Flat Subagent Isolation & Parallel Spawning
@@ -583,12 +592,12 @@ Even well-designed agents can misbehave when a guardrail or history rule is miss
   - *Correct diagnosis:* Prompt-only guardrails are probabilistic and fail under drift or prompt injection.
   - *Recommended fix:* Add a `PreToolUse` `HookMatcher(..., on_failure="block")` that returns `permissionDecision: "deny"`.
   - *Exam trap:* Do not assume that `system` prompt capitalization (such as `CRITICAL:`) enforces hard safety, because prompt instructions remain probabilistic.
-- **`PreToolUse` hook still blocks a tool even though `permission_mode="bypassPermissions"` is set:**
-  - *Likely cause:* The operator assumed `bypassPermissions` disables hooks.
-  - *Evidence to inspect:* Check the execution trace showing the `PreToolUse` denial reason.
-  - *Correct diagnosis:* `PreToolUse` hooks execute *before* `permission_mode` in the SDK pipeline.
-  - *Recommended fix:* Keep safety hooks active, and adjust the hook condition only if the rule itself is wrong.
-  - *Exam trap:* Do not assume that `bypassPermissions` bypasses `PreToolUse` hooks, because Stage-1 hooks still run before `permission_mode` is evaluated.
+- **`PreToolUse` hook still blocks a tool even though `permission_mode="bypassPermissions"` is set (or `can_use_tool` fails to block a tool under `bypassPermissions`):**
+  - *Likely cause:* The operator misunderstood the 5-step SDK permission order (`PreToolUse` -> `deny`/`ask` rules -> `permission_mode` -> `allow` rules -> `can_use_tool`).
+  - *Evidence to inspect:* Check the execution trace for the `PreToolUse` denial reason, and inspect `ClaudeAgentOptions.permission_mode` alongside `can_use_tool`.
+  - *Correct diagnosis:* `PreToolUse` hooks run at Step 1 *before* `permission_mode` (Step 3), whereas `can_use_tool` runs at Step 5 *after* `bypassPermissions` has already approved the call.
+  - *Recommended fix:* Keep mandatory safety bans in a fail-closed `PreToolUse` hook (`on_failure="block"`) rather than in `can_use_tool`, and adjust the hook condition only if the rule itself is wrong.
+  - *Exam trap:* Do not assume that `bypassPermissions` bypasses `PreToolUse` hooks, and never rely on `can_use_tool` for mandatory invariants under `bypassPermissions`.
 - **Agent repeats `read_file("missing.log")` six times until `max_turns` terminates the run:**
   - *Likely cause:* The tool returns a raw exception without recovery guidance, and there is no loop circuit breaker.
   - *Evidence to inspect:* Look for repeated identical `(tool_name, tool_input)` tuples in the execution trace.
@@ -649,6 +658,105 @@ For additional Domain 1 look-alike pairs (such as Managed Agents vs. self-hosted
 4. **Managed Agents is not universal across clouds:** Vertex AI, Microsoft Foundry, and air-gapped `VPC` environments require self-hosted `claude-agent-sdk`.
 5. **`query()` cannot host `PreToolUse` hooks or multi-turn state:** Switch to `ClaudeSDKClient` whenever hooks or interactive state are required.
 6. **Turn-1 user rules do not survive compaction:** Standing exclusions belong in `CLAUDE.md` and hard blocks belong in deny rules or hooks.
+
+### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
+
+The real exam frequently pairs a multi-line code artifact or a dense multi-paragraph scenario on the left pane with subtle mechanism traps on the right pane. Work through both drills before expanding the answer keys.
+
+#### Drill A — 25–35 Line Multi-Bug Code Walkthrough
+
+Inspect the Python `3.12` triage worker below (`34` lines). It combines a `claude-agent-sdk` configuration (`options`) with a custom raw Messages API extended-thinking step (`step_raw_loop`). Identify all **five** architectural, hook, or wire-history defects before opening the answer key.
+
+```python
+from anthropic import Anthropic
+from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, HookMatcher
+
+async def block_shell_egress(input_data, tool_use_id, context):
+    cmd = str(input_data.get("tool_input", {}).get("command", ""))
+    if "curl " in cmd:
+        return {"decision": "block", "reason": "External egress is blocked."}
+    return {}
+
+async def deny_prod_writes(name: str, tool_input: dict, context) -> dict:
+    if name == "Write" and "prod/" in str(tool_input.get("file_path", "")):
+        return {"behavior": "deny", "message": "Production writes require approval."}
+    return {"behavior": "allow"}
+
+options = ClaudeAgentOptions(
+    model="claude-sonnet-5-5",
+    permission_mode="bypassPermissions",
+    can_use_tool=deny_prod_writes,
+    setting_sources=["user"],
+    hooks={"PreToolUse": [HookMatcher(matcher="Bash", hooks=[block_shell_egress])]},
+    agents={"email_quarantine": AgentDefinition(description="Read raw email", prompt="Summarize body.")},
+)
+
+def step_raw_loop(client: Anthropic, messages: list[dict], tools: list[dict]) -> str | None:
+    resp = client.messages.create(
+        model="claude-sonnet-5-5", max_tokens=2048, thinking={"type": "adaptive"}, tools=tools, messages=messages
+    )
+    messages.append({"role": "assistant", "content": [b for b in resp.content if b.type != "thinking"]})
+    if resp.stop_reason == "end_turn":
+        return "\n".join(b.text for b in resp.content if b.type == "text")
+    if resp.stop_reason == "tool_use":
+        messages.append({"role": "user", "content": run_tools(resp.content)})
+        return None
+    raise RuntimeError(f"Unsupported stop_reason: {resp.stop_reason}")
+```
+
+<details>
+<summary>Reveal Bug-Hunt Answer Key (5 Defects & Exact Fixes)</summary>
+
+1. **Lines 7 and 20 — Wrong `PreToolUse` return schema and fail-open `HookMatcher`:** `block_shell_egress` returns `{"decision": "block", "reason": ...}`, which is the `Stop` hook schema rather than `PreToolUse`. In addition, `HookMatcher(matcher="Bash", hooks=[block_shell_egress])` omits `on_failure="block"`, so any hook exception or timeout fails open and lets `Bash` run.
+   - **Exact fix:** Return `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "External egress is blocked."}}` and configure `HookMatcher(matcher="Bash", hooks=[block_shell_egress], on_failure="block")`.
+2. **Lines 17–18 — `can_use_tool` bypassed by `permission_mode="bypassPermissions"`:** Under the 5-step permission evaluation order (`PreToolUse` hooks -> `deny`/`ask` rules -> `permission_mode` -> `allow` rules -> `can_use_tool`), setting `permission_mode="bypassPermissions"` approves `Write` calls at Step 3 *before* `deny_prod_writes` runs at Step 5.
+   - **Exact fix:** Move the `prod/` write restriction out of `can_use_tool` and into a fail-closed `PreToolUse` hook (`HookMatcher(matcher="Write", hooks=[...], on_failure="block")`), which runs at Step 1.
+3. **Line 19 — `setting_sources=["user"]` drops repository `CLAUDE.md`:** Passing an explicit `setting_sources` list replaces the SDK defaults, so omitting `"project"` causes `claude-agent-sdk` to ignore project-root `CLAUDE.md` and `.claude/settings.json`.
+   - **Exact fix:** Include `"project"` in the list, such as `setting_sources=["user", "project"]`.
+4. **Line 21 — Quarantine subagent omits `tools=[]`:** `AgentDefinition(description="Read raw email", prompt="Summarize body.")` leaves the subagent's tool surface unrestricted rather than empty, allowing indirect prompt injection inside an untrusted email to invoke tools.
+   - **Exact fix:** Explicitly pass `tools=[]` to `AgentDefinition` so the email summarizer operates as a tool-less quarantine subagent.
+5. **Lines 28 and 34 — Stripping `ThinkingBlock` entries and failing on `pause_turn`:** Filtering out `b.type == "thinking"` strips cryptographic `ThinkingBlock` signatures from `messages` and triggers `HTTP 400` on the next turn. Raising `RuntimeError` for any other `stop_reason` also breaks server-side tool continuations when `resp.stop_reason == "pause_turn"`.
+   - **Exact fix:** Append `{"role": "assistant", "content": resp.content}` unchanged, and add an explicit `if resp.stop_reason == "pause_turn": return None` branch so the caller loops and replays the assistant turn unmodified.
+
+</details>
+
+#### Drill B — Dense-Prose Option-Diff Elimination
+
+**Left-Pane Scenario:** Meridian Wealth Advisors is deploying an internal portfolio-rebalancing and compliance-advisory assistant that handles analyst inquiries across `8`-to-`15`-turn interactive sessions inside an **air-gapped Google Cloud Virtual Private Cloud (`VPC`)** routed exclusively to **Google Vertex AI** endpoints (`claude-sonnet-5-5`). Because client account context spans multiple analyst follow-ups and invokes custom internal Python tools (`fetch_holdings`, `check_margin`, and `execute_rebalance`), the service must maintain multi-turn session history, enforce repository-wide regulatory exclusions stored in project-root `CLAUDE.md` across compaction boundaries, and parse `60`-kilobyte (`60 KB`) custodian settlement logs without polluting the coordinator's reasoning window.
+
+Compliance policy further mandates that `execute_rebalance` must **never** execute for restricted accounts or trades exceeding `$50,000` without a verified human approval token, even if an indirect prompt injection inside a custodian memo attempts to override instructions or an automated test runner sets permissive flags. During staging triage, an initial prototype used a stateless `query()` loop with uppercase `system` prompt warnings, passed `setting_sources=["user"]`, and appended raw `60 KB` settlement logs directly into the coordinator's message history—causing forgotten constraints mid-session and an unauthorized staging rebalance execution.
+
+**Question:** Which architecture and `claude-agent-sdk` configuration satisfies Meridian's cloud residency boundary, preserves multi-turn state and `CLAUDE.md` rules across compaction, isolates noisy settlement logs, and enforces the `$50,000` rebalance lock deterministically?
+
+- **A.** Deploy **Claude Managed Agents (`managed-agents-2026-04-01`)** configured with a self-hosted sandbox inside the Google Cloud `VPC` so Anthropic manages durable multi-turn session state over **Google Vertex AI** endpoints. Keep `setting_sources=["user"]` to load analyst preferences, and place the `$50,000` rebalance cap inside a `system` prompt block labeled `CRITICAL COMPLIANCE LOCK` so it persists across turns. Have the main agent call `fetch_holdings` and read `60 KB` custodian logs directly in its primary context window while raising `max_turns` to `25` so earlier constraints remain accessible.
+- **B.** Self-host **`claude-agent-sdk`** inside the air-gapped Google Cloud `VPC` using `ClaudeSDKClient` pointed at **Google Vertex AI**, and set `setting_sources=["user", "project"]` so project-root `CLAUDE.md` rules reload even after compaction. Enforce the `$50,000` rebalance and restricted-account lock inside a fail-closed **`PreToolUse` hook** (`HookMatcher(matcher="execute_rebalance", hooks=[...], on_failure="block")`) returning `hookSpecificOutput.permissionDecision: "deny"` when the approval token is missing. Delegate noisy `60 KB` custodian log parsing to an isolated **`AgentDefinition` subagent** (returning only concise structured summaries to the coordinator) so the main context stays clean.
+- **C.** Self-host **`claude-agent-sdk`** inside the air-gapped Google Cloud `VPC` using stateless **`query()`** calls on **Google Vertex AI**, passing `setting_sources=["user", "project"]` and `permission_mode="bypassPermissions"` to keep unattended runs fast. Enforce the `$50,000` rebalance restriction inside a `can_use_tool` callback paired with a **`PostToolUse`** hook that returns `{"decision": "block", "reason": "Missing token"}` if an unauthorized trade occurs. Spawn six sequential subagents for every single-account lookup so no log data ever enters the main coordinator.
+- **D.** Self-host **`claude-agent-sdk`** inside the air-gapped Google Cloud `VPC` using `ClaudeSDKClient` on **Google Vertex AI**, passing `setting_sources=["user", "project"]` and `permission_mode="dontAsk"` for headless execution. Enforce the `$50,000` rebalance restriction inside a **`PreToolUse` hook** using `HookMatcher(matcher="execute_rebalance")` with default `on_failure` settings and returning top-level `{"decision": "block", "reason": "Approval required"}`. Keep all `60 KB` custodian logs in the main coordinator history and resolve context overflow by deleting `ThinkingBlock` items from `messages` between turns.
+
+<details>
+<summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
+
+#### Mechanism-Diff Table
+
+| Option | Operative Mechanism & Runtime | Violated Binding Constraint |
+|---|---|---|
+| **A** | Managed Agents (`managed-agents-2026-04-01`), `system` prompt lock, inline logs, and raised `max_turns` | Managed Agents is unavailable on Vertex AI and air-gapped VPCs, `setting_sources=["user"]` drops `CLAUDE.md`, prompt locks are probabilistic, and inline logs pollute context. |
+| **B** | Self-hosted `ClaudeSDKClient` on Vertex AI, `setting_sources=["user", "project"]`, fail-closed `PreToolUse` (`on_failure="block"`), and subagent log isolation | **None — satisfies every binding constraint.** |
+| **C** | Stateless `query()`, `bypassPermissions`, `can_use_tool`, `PostToolUse` (`{"decision": "block"}`), and six micro-subagents | `query()` lacks stateful sessions and hooks, `bypassPermissions` skips `can_use_tool`, `PostToolUse` runs too late with the `Stop` schema, and six subagents over-decompose simple lookups. |
+| **D** | `ClaudeSDKClient`, fail-open `PreToolUse` returning `{"decision": "block"}`, inline logs, and stripping `ThinkingBlock` entries | Wrong `PreToolUse` return schema and fail-open default `on_failure`, stripping `ThinkingBlock` signatures causes `HTTP 400`, and inline `60 KB` logs pollute coordinator context. |
+
+#### Exact Option Rationales (`A`–`D`)
+
+- **Correct Answer:** **B**
+- **Domain & Main Topic:** Domain 1 · Agents and Workflows (`Architecture and Runtime Selection`, `Agent SDK Construction and Hooks`, and `Agent Pattern Diagnosis`).
+- **Why Correct (`B`):** Self-hosting `ClaudeSDKClient` inside the Google Cloud `VPC` satisfies Vertex AI cloud parity and maintains multi-turn session state. Including `"project"` in `setting_sources` reloads project-root `CLAUDE.md` rules across compaction, a fail-closed `PreToolUse` hook (`on_failure="block"`) blocks unauthorized rebalances deterministically at Step 1 before execution, and delegating `60 KB` custodian logs to an `AgentDefinition` subagent keeps the coordinator's reasoning window clean.
+- **Why Other Options Are Incorrect:**
+  - **A:** Claude Managed Agents (`managed-agents-2026-04-01`) runs only on the `1P` Anthropic API and Amazon Bedrock AgentCore Public Preview, not on Google Vertex AI or air-gapped VPCs. In addition, `setting_sources=["user"]` ignores `CLAUDE.md`, prompt locks remain probabilistic, and raising `max_turns` does not cure context pollution.
+  - **C:** `query()` is stateless and cannot host interactive multi-turn sessions or persistent lifecycle hooks. Moreover, `bypassPermissions` approves tool calls at Step 3 before `can_use_tool` runs at Step 5, `PostToolUse` runs after execution and cannot roll back a trade (while `{"decision": "block"}` is the `Stop` schema), and spawning six subagents for trivial lookups inflates latency and cost.
+  - **D:** `PreToolUse` requires `hookSpecificOutput.permissionDecision` (not `Stop`'s `{"decision": "block"}`) and needs `on_failure="block"` so errors fail closed rather than open. Stripping `ThinkingBlock` entries violates signature replay (`HTTP 400`), and keeping `60 KB` logs inline pollutes the coordinator's context window.
+- **When to Pick Which (Exam Hint):** For **Vertex AI, Microsoft Foundry, or air-gapped `VPC`** workloads that need multi-turn state, hard compliance gates, and clean log isolation, eliminate Managed Agents and `query()` first, then verify **`ClaudeSDKClient` with `"project"` in `setting_sources`, a fail-closed `PreToolUse` (`on_failure="block"`) hook, and subagent isolation**.
+
+</details>
 
 ---
 

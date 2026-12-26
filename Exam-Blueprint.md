@@ -2,7 +2,9 @@
 
 This blueprint records the exact domain weights and all 24 named skill objectives from the official [Claude Certified Developer – Foundations Exam Guide v1.1](./official-guides/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) (effective **December 7, 2026**).
 
-> 📌 **Version Note:** `Version 1.0` (53 items, effective July 2026 through December 6, 2026) was superseded on **December 7, 2026** by `Version 1.1` (70 items: 60 scored, 10 unscored). All study guides, scenarios, diagnostics, and practice items in this folder target **`v1.1`** exclusively.
+> 📌 **Version Note:** `Version 1.0` (53 items, effective July 2026 through December 6, 2026) was superseded on **December 7, 2026** by `Version 1.1` (70 items: 60 scored, 10 unscored; `120` minutes; scaled score `100`–`1,000` with **`720`** passing cut; includes single-select 4-option `A`–`D` items and `Select TWO` 5-option `A`–`E` items rendered in a Pearson VUE split-pane format). All study guides, scenarios, diagnostics, and practice items in this repository target **`v1.1`** exclusively.
+>
+> 🔗 **Companion Maps:** See [V1.0-to-V1.1-Delta.md](./V1.0-to-V1.1-Delta.md) for blueprint changes, [Coverage-Matrix.md](./Coverage-Matrix.md) for asset coverage across all 24 skills, [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`AD01`–`AD24`) for trace debugging, and [Mock-Exams/](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) (`Mock-Exam-1`–`Mock-Exam-13`) for timed practice.
 
 ---
 

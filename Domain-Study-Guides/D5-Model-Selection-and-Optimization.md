@@ -114,12 +114,13 @@ response = client.messages.create(
 ```
 
 **Why valid is better:** `4.7+` and `5.x` models reject manual `budget_tokens` and `temperature` with `HTTP 400`; using `thinking={"type": "adaptive"}` with `output_config={"effort": "low"}` avoids request errors and keeps thinking-token output costs bounded.
-- **Cache interaction:** Changing `output_config.effort` between turns alters prefix framing and invalidates downstream cached blocks—keep `effort` constant across a cached conversation.
+- **Cache interaction:** Changing `output_config.effort` between turns alters prefix framing and invalidates downstream cached blocks, so pin `output_config.effort` to a constant value across cached turns.
 
 #### `max_tokens` & Thinking-Token Billing
 `max_tokens` sets the hard upper bound on generated tokens for a single response, up to the model's **`128K`** maximum output cap (note that `128K` output capacity is distinct from the `200K`/`1M` total context window). Two billing and budgeting rules trip up developers most often:
-- **Thinking tokens bill as output tokens:** Internal thinking tokens bill at the **output token rate** (`~3x–5x` input rate) and count toward `max_tokens` and the `128K` output cap. Too-tight `max_tokens` can trigger `stop_reason="max_tokens"` before any `text` block emits; hidden thinking is still billed, so set `thinking={"type": "adaptive", "display": "summarized"}` when debugging.
-- **Pre-flight budgeting with `client.messages.count_tokens()`:** Before dispatching large or variable-length prompts, call `client.messages.count_tokens()` to measure exact input token counts offline from billing. This lets you detect whether a `claude-haiku-5-5` prompt would cross the `100K` price cliff. It also confirms that a static prefix meets the model's minimum cache floor and reserves enough headroom under `max_tokens` and context limits.
+- **Thinking tokens bill as output tokens (`display="summarized"` vs. omitted):** Internal thinking tokens bill at the **output token rate** (`~3x–5x` input rate) and share the single `max_tokens` cap (`128K` max output) together with visible response text. When thinking display is omitted (default on configurations that hide reasoning text), `thinking` blocks carry no readable summary text, yet every internal reasoning token is still billed at the output rate and still consumes `max_tokens` headroom. A too-tight `max_tokens` can trigger `stop_reason="max_tokens"` before any `text` block emits, so set `thinking={"type": "adaptive", "display": "summarized"}` when debugging reasoning traces without altering output billing.
+- **Zero-cost pre-flight budgeting with `client.messages.count_tokens()`:** Before dispatching large or variable-length prompts, call `client.messages.count_tokens()` at **zero inference cost** (no token billing) to measure exact input token counts ahead of execution. This lets you catch whether a `claude-haiku-5-5` prompt would cross the `> 100K` `5x` price cliff, verify that a static prefix meets the model's minimum cache floor (`512`, `1,024`, `2,048`, or `4,096` tokens), and reserve enough headroom under `max_tokens` and context limits.
+- **Post-Blueprint `5.6` Delta (Dec 2026):** While `CCDV-F v1.1` tests `5.5` models as its baseline, **`claude-sonnet-5-6`** enables adaptive thinking by default (so pinning `output_config.effort` and sizing `max_tokens` matter even when `thinking` is omitted), and the **`thinking-display-titles-2026-12-01`** beta header streams compact thinking titles instead of full reasoning summaries for lightweight trace visibility.
 
 *References: [Models Overview](https://platform.claude.com/docs/en/models/overview) · [Adaptive Thinking & Effort](https://platform.claude.com/docs/en/build-with-claude/thinking)*
 
@@ -207,13 +208,14 @@ Cumulative tokens from the start of the request up to a breakpoint must meet the
 
 #### Cache-Aware Rate Limits and Parameter Invalidation
 - **Cache-aware Input Tokens Per Minute (`ITPM`):** On Anthropic's API, cached read tokens (`cache_read_input_tokens`) do **not** count against your `ITPM` rate limit on `4.x`/`5.x` models—only uncached input tokens and `cache_creation_input_tokens` count. That means fixing a broken cache both cuts spend and unlocks higher throughput.
-- **Parameter-driven cache invalidation:** Changing `output_config.effort`, toggling `citations` on or off, or switching `tool_choice` mid-session alters internal prefix framing and invalidates downstream cached blocks. Keep those settings constant across cached turns.
+- **Parameter-driven cache invalidation:** Changing `output_config.effort`, toggling `citations` on or off, or switching `tool_choice` mid-session alters internal prefix framing and invalidates downstream cached blocks. Pin `output_config.effort` and keep those settings constant across cached turns rather than toggling them per turn.
 
 #### Single vs. Layered vs. Rolling Breakpoints (and Automatic Caching)
 - **Single Breakpoint:** Place one `cache_control` at the end of your static `Tools + System` block when user turns are short and single-turn.
 - **Layered Breakpoints:** Place Breakpoint 1 after `Tools + System` (changes rarely) and Breakpoint 2 after shared policy docs or few-shot examples (changes hourly/daily). Even if the policy doc updates, `Tools + System` remains a cache hit.
 - **Rolling Multi-Turn Breakpoint:** In a 20-turn conversation, a static breakpoint after `System` alone still re-bills turns 1–19 at full `1.0x` input cost on turn 20 (quadratic cost growth). Advancing a single rolling `cache_control` breakpoint onto the latest stable turn keeps all prior turns warm at `0.05x`–`0.1x` while only the newest user message pays full price.
-- **Top-Level Automatic Caching:** You can pass a top-level `cache_control={"type": "ephemeral"}` parameter on the request instead of moving block markers manually. Anthropic's API then automatically places and advances the cache breakpoint on the last cacheable block in multi-turn conversations. Keep explicit block-level `cache_control` breakpoints when you need deterministic layered separation between static `Tools + System` and periodic policy documents.
+- **Top-Level Automatic Caching:** You can pass a top-level `cache_control={"type": "ephemeral"}` parameter on the request instead of moving block markers manually. Anthropic's API then automatically places and advances the cache breakpoint on the last cacheable block in multi-turn conversations (defaulting to `ttl: "5m"` unless specified). Keep explicit block-level `cache_control` breakpoints when you need deterministic layered separation between static `Tools + System` and periodic policy documents.
+- **Non-Increasing Cache TTL Ordering Rule (`HTTP 400` Trap):** When combining `1h` and `5m` cache lifetimes across prefix breakpoints, TTL values must appear in **non-increasing order from the start of the prefix to the end** (`1h` blocks must precede `5m` blocks in `Tools -> System -> Messages` order). Placing a `5m` block before a `1h` block—or mixing top-level automatic caching (`ttl: "5m"`) with an explicit block-level `"ttl": "1h"` breakpoint in conflicting order—fails request validation with **`HTTP 400`**.
 
 ```python
 # INVALID: placing cache_control on the dynamic user message yields a 0% cache hit rate
@@ -552,12 +554,18 @@ Once your implementation moves into testing and production, most Domain 5 debugg
   - **Correct diagnosis:** The team selected a model by benchmark reputation rather than workload fit.
   - **Recommended fix:** Benchmark `claude-haiku-5-5` (`<=100K` tokens) or `claude-sonnet-5-5` on your golden dataset first.
   - **Exam trap:** Teams often pick the flagship model when a faster, cheaper tier passes the same evaluation.
-- **Token bill spikes after fixing `stop_reason="max_tokens"`:**
-  - **Likely cause:** The developer raised `max_tokens` blindly without inspecting token usage.
-  - **Evidence to inspect:** Inspect `usage.output_tokens`, the `output_config.effort` setting, and prompt verbosity.
+- **Token bill spikes after fixing `stop_reason="max_tokens"` (or with empty thinking blocks):**
+  - **Likely cause:** The developer raised `max_tokens` blindly without inspecting token usage, or assumed omitted thinking display produces zero thinking tokens.
+  - **Evidence to inspect:** Inspect `usage.output_tokens`, `output_config.effort`, and prompt verbosity, and remember that omitted thinking display still bills all reasoning tokens at output rates alongside visible text inside `max_tokens`.
   - **Correct diagnosis:** Increasing `max_tokens` masked why the model rambled or over-thought instead of fixing the root cause.
-  - **Recommended fix:** Inspect `usage` logs, lower `output_config.effort`, or enforce concise `output_config.format` schemas.
-  - **Exam trap:** Developers often treat `max_tokens` as a free fix instead of diagnosing output or thinking-token bloat.
+  - **Recommended fix:** Inspect `usage` logs, set `thinking={"type": "adaptive", "display": "summarized"}` during debugging, lower `output_config.effort`, or enforce concise `output_config.format` schemas.
+  - **Exam trap:** Developers often treat `max_tokens` as a free fix or assume omitted thinking blocks are unbilled.
+- **HTTP `400` when mixing `5m` and `1h` cache breakpoints (or automatic caching):**
+  - **Likely cause:** A `5m` breakpoint (or top-level automatic caching defaulting to `ttl: "5m"`) appears before—or conflicts with—an explicit `"ttl": "1h"` breakpoint along the `Tools -> System -> Messages` prefix.
+  - **Evidence to inspect:** Inspect all `cache_control` `ttl` values from `tools` through `system` to `messages`, plus any top-level `cache_control` field.
+  - **Correct diagnosis:** Cache TTLs violated the **non-increasing ordering rule** (`1h` blocks must precede `5m` blocks from prefix start to end).
+  - **Recommended fix:** Place `"ttl": "1h"` on earlier static blocks and `"ttl": "5m"` only on later shorter-lived blocks, or standardize on one TTL without mixing automatic `5m` caching and explicit `1h` blocks in conflicting order.
+  - **Exam trap:** Engineers assume each breakpoint's TTL is independent rather than constrained to non-increasing prefix order.
 
 ---
 
@@ -575,7 +583,7 @@ Even after mastering individual API flags, exam scenarios often pair two similar
 1. **Identify the binding constraint:** Check for latency `SLA` (`< 5s` vs. `24h` batch), prompt length (`<= 100K` vs. `> 100K`), or accuracy floor.
 2. **Isolate the dominant cost driver:** Inspect whether uncached static prefixes, growing multi-turn history, excessive thinking effort, or oversized tier selection drives spend.
 3. **Select the targeted optimization:** Apply layered/rolling cache breakpoints, `output_config.effort`, Message Batches (`0.5x`), or tier routing (`Haiku`/`Sonnet`/`Opus`).
-4. **Verify release and cache invariants:** Confirm the prefix meets the model's exact token floor (`512` / `1,024` / `2,048` / `4,096`) and gate any model upgrade with golden regression evals.
+4. **Verify release and cache invariants:** Confirm the prefix meets the model's exact token floor (`512`, `1,024`, `2,048`, or `4,096`) via zero-cost `client.messages.count_tokens()`, verify non-increasing cache TTL order (`1h` before `5m`), keep `output_config.effort` pinned across cached turns, and gate any model upgrade with golden regression evals.
 
 ### 8.2 Common Mistakes That Cost Marks
 
@@ -584,6 +592,94 @@ Even after mastering individual API flags, exam scenarios often pair two similar
 3. **Static breakpoints do not cache growing chat turns:** Multi-turn sessions need a rolling breakpoint on the latest stable turn.
 4. **Deprecated `thinking.budget_tokens` should be migrated:** On `4.6+` and `5.x`, use `thinking={"type": "adaptive"}` paired with `output_config.effort`.
 5. **Never swap model tiers in production without regression evals:** Behavior shifts across releases must be measured against your golden evaluation suite first.
+
+### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
+
+Exam items in Domain 5 frequently test your ability to spot multiple interacting API, caching, and pricing defects inside a single request handler or distinguish four nearly identical multi-sentence FinOps proposals. Practice both skills below before moving to Active Recall.
+
+#### Drill A — 25–35 Line Multi-Bug Cost & Cache Walkthrough
+
+Read the 32-line Python escalation handler below as if it appeared in the left pane of an exam question. Identify every defect that causes an `HTTP 400` validation failure, a silent `0%` cache hit rate, prefix invalidation across turns, or a `5x` pricing cliff before opening the Answer Key.
+
+```python
+import anthropic
+
+
+def handle_escalation_turn(
+    client: anthropic.Anthropic,
+    tools: list[dict],
+    policy_doc: str,
+    history: list[dict],
+    user_query: str,
+    turn_index: int,
+    utc_timestamp: str,
+    estimated_tokens: int,
+):
+    # Route large escalation payloads to Haiku 5.5 to minimize token spend
+    model = "claude-haiku-5-5" if estimated_tokens > 100_000 else "claude-sonnet-5-5"
+    effort = "high" if turn_index % 2 == 1 else "low"
+    system_blocks = [
+        {"type": "text", "text": f"Request time: {utc_timestamp}", "cache_control": {"type": "ephemeral", "ttl": "5m"}},
+        {"type": "text", "text": policy_doc, "cache_control": {"type": "ephemeral", "ttl": "1h"}},
+    ]
+    cached_tools = [*tools[:-1], {**tools[-1], "cache_control": {"type": "ephemeral", "ttl": "5m"}}]
+    messages = [*history, {"role": "user", "content": user_query}]
+    return client.messages.create(
+        model=model,
+        max_tokens=2048,
+        temperature=0.0,
+        thinking={"type": "enabled", "budget_tokens": 1024},
+        output_config={"effort": effort},
+        tools=cached_tools,
+        system=system_blocks,
+        messages=messages,
+    )
+```
+
+<details>
+<summary>Reveal Bug-Hunt Answer Key (5 Defects & Exact Fixes)</summary>
+
+| Line(s) | Defect | Exact Mechanism & Impact | Required Fix |
+|---|---|---|---|
+| **Line 15** | Inverted tier routing (`claude-haiku-5-5` for `> 100K` payloads) without preflight check | Sending more than `100K` input tokens to `claude-haiku-5-5` triggers its **`5x` input price cliff**, and trusting `estimated_tokens` risks surprise cliff hits. | Call zero-cost `client.messages.count_tokens()` first; route `> 100K` payloads to `claude-sonnet-5-5` (or trim/retrieve under `100K`) and reserve `claude-haiku-5-5` for `<= 100K` routing/triage. |
+| **Lines 16 & 28** | Toggling `output_config.effort` on alternating turns | Changing `output_config.effort` between turns alters internal prefix framing and invalidates downstream cached blocks on every turn. | Pin a single constant `output_config={"effort": "low"}` (or `"medium"` per golden evals) across all cached turns in the conversation. |
+| **Line 18** | Dynamic `utc_timestamp` placed ahead of `policy_doc` in `system_blocks` | Prompt caching hashes byte-for-byte in `Tools -> System -> Messages` order; mutating `system_blocks[0]` on every call forces `0%` cache hits on `policy_doc` and `history`. | Keep `tools` and static `system` blocks invariant, and move `utc_timestamp` into the uncached dynamic user message at the tail of `messages`. |
+| **Lines 18–19 & 21** | Placing `"ttl": "5m"` on `cached_tools` / `system_blocks[0]` before `"ttl": "1h"` on `system_blocks[1]` | Violates the **non-increasing cache TTL ordering rule** (`1h` blocks must precede `5m` blocks from prefix start to end), failing validation with **`HTTP 400`** (just like mixing top-level automatic `5m` caching with explicit `1h` blocks in conflicting order). | Put `"ttl": "1h"` on earlier static `tools` and `policy_doc` blocks (when traffic cadence justifies `2.0x` writes) and `"ttl": "5m"` only on later shorter-lived blocks (such as a rolling `history` breakpoint), or use `"5m"` throughout. |
+| **Lines 26–27** | Passing `temperature=0.0` and manual `thinking={"type": "enabled", "budget_tokens": 1024}` on `5.x` | Sampling controls (`temperature`, `top_p`, `top_k`) and manual `budget_tokens` are both rejected with **`HTTP 400 invalid_request_error`** on `4.7+` and `5.x` models. | Remove `temperature=0.0` (use `output_config.format` plus code-level validation for structure) and set `thinking={"type": "adaptive"}` alongside pinned `output_config.effort`. |
+
+*Bonus verification:* After applying all five fixes, confirm via `client.messages.count_tokens()` that `tools + policy_doc` meets the `512`-token minimum cache floor for `5.5` models, and place a rolling `cache_control` breakpoint on the latest stable turn in `history` so multi-turn costs stay linear rather than quadratic.
+
+</details>
+
+#### Drill B — Dense-Prose Option-Diff Elimination
+
+**Scenario:** A FinOps audit flags a human-in-the-loop compliance review agent still pinned to **`claude-sonnet-4-5-20250929`** (retired on **`2026-11-30`** on Anthropic's first-party API, causing `404 not_found_error` on cutover attempts), configured with `temperature=0.0` and `thinking={"type": "enabled", "budget_tokens": 2048}`. Telemetry from `response.usage` shows each turn averages **`900` input tokens** (a `900`-token static `Tools -> System` prefix) and **`3,100` output tokens**—mostly hidden internal reasoning because thinking display is omitted—meaning output tokens billed at `5x` input pricing drive **`94.5%`** of total spend. An external verification tool takes **`6–9` minutes** between turns before returning results to a waiting analyst who expects an interactive response under `5` seconds once tool output arrives. Which remediation plan satisfies all operational, cost, and migration constraints?
+
+- **A.** Migrate the service directly to `claude-haiku-5-5`, drop `temperature=0.0` and `budget_tokens` in favor of `thinking={"type": "adaptive"}` with `output_config={"effort": "low"}`, and submit turns through the Message Batches API (`0.5x`) to halve both input and output spend immediately. Enable top-level automatic caching (`cache_control={"type": "ephemeral"}`) with its default `5m` Time-To-Live (`TTL`) while keeping an explicit `"ttl": "1h"` block on the static `system` policy so long-lived instructions stay warm across `6–9` minute tool gaps. Because `claude-haiku-5-5` offers the lowest per-token rate, cut over traffic immediately after confirming the `900`-token static prefix exceeds Haiku's `512`-token floor via `client.messages.count_tokens()`.
+- **B.** Gate the migration off `claude-sonnet-4-5-20250929` behind your golden regression evaluation suite by benchmarking `claude-sonnet-5-5` (evaluating `claude-haiku-5-5` only if accuracy holds), replacing `temperature=0.0` and manual `budget_tokens` with `thinking={"type": "adaptive"}` and a pinned `output_config={"effort": "low"}` constant across turns. Enforce concise `output_config.format` schemas (using `thinking={"type": "adaptive", "display": "summarized"}` during staging diagnostics to inspect reasoning bloat) while keeping `max_tokens` bounded to cut the dominant `3,100`-token output bill. Verify prefix lengths with zero-cost `client.messages.count_tokens()`, and place explicit `"ttl": "1h"` (`2.0x`) breakpoints on the static `Tools -> System` prefix ahead of any `"ttl": "5m"` rolling block so cached prefixes survive `6–9` minute tool gaps in valid non-increasing TTL order.
+- **C.** Upgrade from `claude-sonnet-4-5-20250929` to `claude-sonnet-5-5` after running your golden regression evaluation suite, keeping `temperature=0.0` to preserve deterministic structured outputs and switching thinking to `thinking={"type": "adaptive"}` with `output_config={"effort": "high"}` so accuracy never drops. Because `3,100` output tokens risk hitting truncation, double `max_tokens` and add explicit `"ttl": "1h"` breakpoints on the `Tools -> System` prefix so cached reads at `0.05x` survive the `6–9` minute inter-turn tool latency. Verify with `client.messages.count_tokens()` that the `900`-token prefix meets the `512`-token floor, and rely on `1h` cache savings to cut total monthly spend by roughly `90%`.
+- **D.** Upgrade immediately from `claude-sonnet-4-5-20250929` to `claude-sonnet-5-6` without running regression evaluations, omitting both `thinking` and `output_config.effort` on simple turns while setting `output_config={"effort": "max"}` on complex turns so thinking tokens are only billed when thinking display is `"summarized"`. Place a single explicit `"ttl": "5m"` (`1.25x`) cache breakpoint after the `900`-token `system` prefix to avoid the `2.0x` write surcharge of a `1h` cache, and enable `thinking-display-titles-2026-12-01` to eliminate hidden thinking-token billing. Preflight the static prefix with `client.messages.count_tokens()` and inspect `response.usage` after cutover to confirm cache hits across turns.
+
+<details>
+<summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
+
+| Option | Operative Mechanism & Cost Impact | Violated Binding Constraint |
+|---|---|---|
+| **A** | Submits turns via Message Batches (`0.5x`), mixes top-level automatic caching (`5m`) with explicit `1h` `system` block, and cuts straight to `claude-haiku-5-5`. | Breaks interactive `< 5s` analyst latency (`24h` Batch SLA), triggers **`HTTP 400`** by mixing automatic `5m` caching with explicit `1h` in conflicting order, and skips golden regression evals. |
+| **B** | Gates `claude-sonnet-5-5` cutover on golden evals, removes `temperature`/`budget_tokens`, pins `effort="low"` plus concise `output_config.format`, and uses `1h` (`2.0x`) ahead of any `5m` block. | **None** — preserves synchronous latency, slashes the `94.5%` output cost driver, survives `6–9` minute tool latency with valid TTL order, and prevents `HTTP 400` or silent regressions. |
+| **C** | Runs golden evals on `claude-sonnet-5-5`, retains `temperature=0.0`, sets `effort="high"`, doubles `max_tokens`, and adds `1h` caching assuming `~90%` total savings. | Triggers **`HTTP 400`** (`temperature=0.0` rejected on `5.x`), worsens the `94.5%` output bill via `effort="high"`, and mistakes `90%` input-prefix savings for total bill reduction. |
+| **D** | Jumps unvalidated to `claude-sonnet-5-6`, omits `thinking`/`effort` on simple turns and toggles `effort="max"` on hard turns, uses `5m` (`1.25x`), and relies on `thinking-display-titles-2026-12-01`. | Triggers unbudgeted thinking on `sonnet-5-6` (adaptive thinking is on by default), misreads omitted/title display as unbilled, expires `5m` cache across `6–9` min gaps, busts cache via `effort` toggling, and skips evals. |
+
+- **Correct Answer:** **`B`**
+- **Domain & Main Topic:** `D5` — `Model Selection and Optimization` / `D5.1`–`D5.3` (`Generation Mechanics`, `Release Planning`, and `Cost Diagnosis`)
+- **Why Correct:** Option **B** resolves all three binding constraints together. First, it retires `claude-sonnet-4-5-20250929` safely by gating `claude-sonnet-5-5` behind golden regression evaluations and migrating `temperature=0.0` and `budget_tokens` to `thinking={"type": "adaptive"}` plus pinned `output_config.effort`. Second, because `3,100` output tokens represent `94.5%` of spend, pinning `effort="low"`, tightening `output_config.format`, and bounding `max_tokens` (while inspecting `display="summarized"` in staging) cuts the dominant output driver without sacrificing synchronous latency. Third, placing explicit `"ttl": "1h"` (`2.0x`) ahead of any `"5m"` rolling block keeps the `900`-token static prefix (`>= 512` floor verified by zero-cost `count_tokens()`) warm across `6–9` minute tool gaps in valid non-increasing TTL order.
+- **Why Other Options Are Incorrect:**
+  - **A:** Message Batches (`0.5x`) is asynchronous (up to `24` hours) and cannot serve an interactive `< 5s` analyst workflow; combining top-level automatic `5m` caching with an explicit `"ttl": "1h"` block in conflicting order fails validation with **`HTTP 400`**; and swapping straight to `claude-haiku-5-5` without golden regression evals risks silent accuracy or schema drift.
+  - **C:** Keeping `temperature=0.0` on `claude-sonnet-5-5` returns **`HTTP 400 invalid_request_error`**, raising `output_config.effort` to `"high"` and doubling `max_tokens` inflates the `94.5%` output cost driver, and caching a `900`-token input prefix cannot reduce total monthly spend by `90%` when input represents only `5.5%` of cost.
+  - **D:** `claude-sonnet-5-6` enables adaptive thinking by default even when `thinking` is omitted, and neither omitted thinking display nor `thinking-display-titles-2026-12-01` eliminates output-rate billing for reasoning tokens; toggling `effort` per turn invalidates downstream caches; a `5m` TTL (`1.25x`) expires before every `6–9` minute tool return (`2 * 1.25x = 2.5x > 2.0x`); and skipping regression evaluations violates safe cutover practice.
+- **When to Pick Which (Exam Hint):** Whenever `usage` shows `output_tokens` outnumbering `input_tokens` at `5x` output rates, ignore proposals whose main lever is input caching or raising `max_tokens`—look for pinned low `output_config.effort` plus concise `output_config.format`, paired with `1h` TTLs (`1h` before `5m`) only when inter-turn gaps exceed `5` minutes (`6–9` minutes) and interactive latency rules out Batch (`0.5x`).
+
+</details>
 
 ---
 
@@ -637,7 +733,7 @@ Practice every Domain 5 calculation and guard offline (zero API spend) or with a
 - **Official requirement (`CCDV-F` `v1.1`):** The [Exam Blueprint](../Exam-Blueprint.md) assigns Domain 5 a 12% weight across three named skills (`Generation Mechanics and Model Options`, `Model Tier Selection and Release Planning`, and `Cost Diagnosis and Optimization`), and certification details are hosted on the official Anthropic Academy portal at [https://academy.claude.com](https://academy.claude.com).
 - **Officially documented behavior:**
   - Review model capabilities, output caps, and `1M` extended-context options in the [Models Overview](https://platform.claude.com/docs/en/models/overview) documentation.
-  - Track lifecycle dates—such as `claude-sonnet-4-5` retiring on `2026-11-30` and `claude-opus-4-5` retiring on `2027-01-22`—in the [Model Deprecations](https://platform.claude.com/docs/en/about-claude/models/model-deprecations) guide.
+  - Track lifecycle dates—such as `claude-sonnet-4-5-20250929` retiring on `2026-11-30` and `claude-opus-4-5-20251101` retiring on `2027-01-22`—in the [Model Deprecations](https://platform.claude.com/docs/en/about-claude/models/model-deprecations) guide.
   - Verify per-token rates and the `Haiku 5.5` `>100K` `5x` pricing cliff in the [Pricing](https://platform.claude.com/docs/en/models-and-pricing/pricing) documentation.
   - Confirm adaptive thinking (`thinking={"type": "adaptive"}`) and `output_config.effort` behavior in the [Adaptive Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) guide.
   - Check minimum cacheable prefix floors, cache-read multipliers, and cache-aware ITPM rules in the [Prompt Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) documentation.

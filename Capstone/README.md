@@ -44,11 +44,11 @@ flowchart TD
 Run the full offline `unittest` suite from inside `Capstone/` (zero API spend):
 
 ```bash
-cd CERTIFICATION-PREP/anthropic/claude-certified-developer-foundations/Capstone
+cd Capstone
 python -m unittest discover -v
 ```
 
-Or run from the parent `claude-certified-developer-foundations/` directory:
+Or run from the repository root:
 
 ```bash
 python -m unittest discover -s Capstone -t Capstone -v
@@ -67,7 +67,7 @@ In production, teams package this assistant's conventions and guardrails using s
   "permissions": {
     "allow": [
       "Bash(python -m unittest *)",
-      "Read(CERTIFICATION-PREP/**)"
+      "Read(Domain-Study-Guides/**)"
     ],
     "deny": [
       "Read(.env*)",

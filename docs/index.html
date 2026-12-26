@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261225f" />
+  <link rel="stylesheet" href="./styles.css?v=20261226b" />
 </head>
 <body>
   <header class="topbar">
@@ -82,7 +82,7 @@
         <div>
           <h2>Interactive Browser Exam &amp; Study Simulator</h2>
           <p class="muted">
-            382 blueprint-aligned items parsed directly from the repository Markdown files.
+            <span id="totalItemsCount">592</span> blueprint-aligned items parsed directly from the repository Markdown files.
             Scaled scoring (100–1,000, passing cut score 720) matches <code>cert_diagnostics.py</code>.
           </p>
         </div>
@@ -120,12 +120,13 @@
 
       <div class="domain-drill-card">
         <div>
-          <h3>Custom Domain Drill</h3>
-          <p class="muted">Practice all questions for a specific blueprint domain across the 382-item pool.</p>
+          <h3>Custom Domain &amp; Cluster Drills</h3>
+          <p class="muted">Practice a specific blueprint domain or drill high-impact engineering clusters across the <span id="poolItemsCount">592</span>-item pool.</p>
         </div>
         <div class="domain-drill-controls">
           <select id="domainSelect" aria-label="Select domain"></select>
           <button id="startDomainDrillBtn" class="btn btn-secondary" type="button">Start Domain Drill</button>
+          <button id="startClusterDrillBtn" class="btn btn-primary" type="button" title="Practice D6 (Prompt &amp; Context), D4 (Eval &amp; Debugging), and D2 (Integration) together">🎯 Core Cluster Drill (D6+D4+D2)</button>
         </div>
       </div>
 
@@ -153,6 +154,7 @@
             <span class="timer-label">Time Left</span>
             <strong id="timerDisplay">60:00</strong>
           </div>
+          <button id="toggleMapBtn" class="btn btn-ghost btn-sm" type="button" title="Hide/show Question Map for wider split pane">🗺️ Map</button>
           <button id="pausePracticeBtn" class="btn btn-secondary hidden" type="button" title="Pause practice session (P)">⏸ Pause</button>
           <button id="submitExamBtn" class="btn btn-primary" type="button">Submit Exam</button>
         </div>
@@ -171,6 +173,18 @@
       </div>
 
       <div id="runnerLayout" class="runner-layout">
+        <aside id="scenarioPane" class="scenario-pane hidden" aria-label="Shared case study scenario and code">
+          <div class="scenario-pane-header">
+            <span class="badge badge-accent">📄 Scenario &amp; Code (Left Pane)</span>
+            <span id="scenarioCaseBadge" class="badge">Case Study</span>
+          </div>
+          <details class="scenario-scratchpad">
+            <summary>📝 Cluster Constraint Notes (Platform · Corpus · SLA · Security)</summary>
+            <textarea id="scenarioScratchpad" rows="3" placeholder="Jot down immutable constraints for this cluster (e.g., Vertex AI, 45K static, <3s SLA, ZDR, PreToolUse hook)..."></textarea>
+          </details>
+          <div id="scenarioBody" class="scenario-body wiki-body"></div>
+        </aside>
+
         <article class="question-card">
           <div class="question-top">
             <div class="question-tags">
@@ -287,9 +301,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261225d"></script>
-  <script src="./exams-data.js?v=20261225d"></script>
+  <script src="./wiki-data.js?v=20261226b"></script>
+  <script src="./exams-data.js?v=20261226b"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261225h" defer></script>
+  <script src="./app.js?v=20261226b" defer></script>
 </body>
 </html>

@@ -86,13 +86,16 @@ Without active management, those symptoms trace back to two distinct root causes
 # INVALID: compact-2026-01-12 + context-management-2025-06-27 returns HTTP 400
 # bad = client.beta.messages.create(..., betas=["context-management-2025-06-27", "compact-2026-01-12"])
 
-# VALID: pair tool-output pruning with on-demand compaction (compact-2026-09-04)
+# VALID: pair tool-output pruning with on-demand compaction ("compact-2026-09-04" header / "compact_20260904" edit)
 response = client.beta.messages.create(
     model="claude-haiku-5-5",
     max_tokens=1024,
     betas=["context-management-2025-06-27", "compact-2026-09-04"],
     context_management={
-        "edits": [{"type": "clear_tool_uses_20250919", "trigger": {"type": "input_tokens", "value": 40_000}}]
+        "edits": [
+            {"type": "clear_tool_uses_20250919", "trigger": {"type": "input_tokens", "value": 40_000}},
+            {"type": "compact_20260904"},
+        ]
     },
     messages=messages,
 )
@@ -112,8 +115,8 @@ When `clear_tool_uses_20250919` or compaction runs on a multi-turn session, insp
 }
 ```
 
-- **`context-management-2025-06-27`:** This beta header enables server-side tool-output pruning via `clear_tool_uses_20250919`. It is compatible with `compact-2026-09-04`, but it is **incompatible** with `compact-2026-01-12` in the same request (`HTTP 400`).
-- **`compact-2026-09-04`:** This beta header enables explicit, on-demand conversation compaction. It is safe to pair with `clear_tool_uses_20250919` in the same API call.
+- **`context-management-2025-06-27`:** This beta header enables server-side context editing via `clear_tool_uses_20250919` (pruning old tool outputs) and `clear_thinking_20251015` (pruning earlier thinking blocks while optionally retaining recent turns via `keep={"type": "thinking_turns", "value": N}` or `"all"`). When combining both edits in `context_management["edits"]`, **`clear_thinking_20251015` must come first** ahead of `clear_tool_uses_20250919` (otherwise the API returns `HTTP 400`), and clearing earlier blocks invalidates prompt caches at the clearing point unless recent turns are preserved via `keep`. This beta is compatible with `compact-2026-09-04`, but **incompatible** with `compact-2026-01-12` in the same request (`HTTP 400`).
+- **`compact-2026-09-04` (`"type": "compact_20260904"`):** Notice the exact identifier distinction: the beta header uses hyphens (`"compact-2026-09-04"`), whereas the `context_management["edits"]` item uses underscores (`{"type": "compact_20260904"}`). It enables explicit, on-demand conversation compaction and pairs safely with `clear_tool_uses_20250919`, unlike threshold compaction (`compact-2026-01-12`), which returns `HTTP 400` when paired with `clear_tool_uses_20250919`.
 - **`client.beta.files.upload()`:** This method uploads large PDFs or documents once so you can reuse them by `file_id` on the First-Party (`1P`) Anthropic API. Pass `file=(filename, bytes, mime_type)`, and note that this endpoint is rejected with `HTTP 400` on Microsoft Foundry.
 
 > **Exam Perspective:** Never combine `compact-2026-01-12` with `clear_tool_uses_20250919` in the same request—it returns `HTTP 400`. Pair pruning with `compact-2026-09-04`, or isolate noisy reads inside a subagent.
@@ -174,10 +177,10 @@ Downstream code (databases, billing APIs, user interfaces) breaks when a model w
 
 #### Verified Anthropic Behavior and Constraints
 - **Constrained Decoding via `output_config={"format": ...}` or `.parse(output_format=...)`:** On `anthropic>=2.14.0`, pass `output_config={"format": ...}` to `messages.create()` (Generally Available) or `output_format=PydanticModel` to `messages.parse()` / `messages.stream()`. Under the hood, Anthropic compiles your JSON Schema into a finite-state grammar, which is cached for 24 hours per unique schema. It then applies **constrained decoding** at token-generation time. Any token that would violate the schema is masked out, so the output is guaranteed to parse cleanly.
-- **`additionalProperties: false` Requirement:** Every `object` node in an `output_config.format` JSON Schema, including nested objects, **must** explicitly set `"additionalProperties": false`. Omitting it causes the API to reject the request with **HTTP `400`**. Using `messages.parse()` with a Pydantic `BaseModel` sets this automatically, while raw schema dicts must include it.
+- **`additionalProperties: false` & `transform_schema()` Requirement:** Every `object` node in an `output_config.format` JSON Schema, including nested objects, **must** explicitly set `"additionalProperties": false`, and unsupported JSON Schema constraints (`minimum`, `maximum`, `minLength`, `maxLength`) trigger **`HTTP 400`** in raw schemas unless stripped into field descriptions by `anthropic.transform_schema()` (or `messages.parse(output_format=PydanticModel)`, which sets `additionalProperties: false` automatically). Even after `anthropic.transform_schema()`, constrained decoding checks syntax and types only, so you must still enforce numeric bounds and string lengths with post-parse Python validation.
 - **`output_config.format` vs. `strict: true` on Tools:** Use `output_config.format` for constrained decoding on **assistant text responses** that return a final structured payload. Use `strict: true` on a tool definition for constrained decoding on **tool-call `input_schema` arguments**.
 - **Never Use Assistant Prefill on `4.6+` / `5.x`:** Pre-filling an assistant turn (`{"role": "assistant", "content": "{"}`) returns **Hypertext Transfer Protocol (`HTTP`) `400`** on Claude `4.6+` and `5.x`.
-- **Schema Validation vs. Business-Rule Validation (`stop_reason` & Range Checks):** Structured outputs guarantee schema-valid JSON **only** when `stop_reason` completes normally (`end_turn` or `tool_use`), so always check `stop_reason` for `max_tokens`, `refusal`, or `schema_enforcement_failed` (introduced in Dec 2026 `5.6` Structured Outputs v2) before calling `json.loads()`. Furthermore, constrained decoding guarantees structure and types, **not** semantic business rules. Range keywords such as `minimum: 1` or `format: date` are not enforced as business logic, so they will not prevent `quantity: -3` or a past `delivery_date` like `2019`. Always validate numeric ranges and dates in application code after parsing.
+- **Schema Validation vs. Business-Rule Validation (`stop_reason` & Range Checks):** Structured outputs guarantee schema-valid JSON **only** when `stop_reason` completes normally (`end_turn` or `tool_use`), so always inspect `response.stop_reason` for `max_tokens`, `refusal`, or `schema_enforcement_failed` (introduced in Dec 2026 `5.6` Structured Outputs v2, which still returns `HTTP 200` and bills `usage` tokens) before calling `json.loads()`. Furthermore, constrained decoding guarantees structure and types, **not** semantic business rules. Range keywords such as `minimum: 1` or `format: date` are not enforced as business logic, so they will not prevent `quantity: -3` or a past `delivery_date` like `2019`. Always validate numeric ranges and dates in application code after parsing.
 
 | Output Guarantee Layer | What It Enforces | What It Does Not Guarantee |
 |---|---|---|
@@ -188,7 +191,7 @@ Downstream code (databases, billing APIs, user interfaces) breaks when a model w
 
 - **Defensive Parsing for Legacy Free-Text JSON:** Use this pattern when a legacy integration cannot yet adopt `output_config.format`. First extract the JSON object from any surrounding Markdown fences or preamble, then validate it against your schema in code. Run a single bounded retry with the validation error before falling back.
 - **Citations API Incompatibility:** You cannot enable `output_config.format` and the Citations API in the same request because the API rejects that combination with `HTTP 400`. Use the two-step **Cite-then-Extract** pipeline ([Section 4.4](#44-grounding-and-source-citation)) whenever you need both verified citations and strict JSON.
-- **Anti-Hallucination Schema Design:** Allow `[]` for empty lists, `["string", "null"]` (`str | None`) for missing fields, and `"unclear"` for ambiguous or sarcastic sentiment. Forcing required non-null strings on missing document fields pressures Claude into fabricating values.
+- **Anti-Hallucination Schema Design:** Allow `[]` for empty lists, `["string", "null"]` (`str | None`) for missing fields, and `"unclear"` or `"other"` enum values for ambiguous, sarcastic, or out-of-taxonomy inputs. Forcing required non-null strings on missing document fields pressures Claude into fabricating values.
 - **Conflicting Sources:** When two supplied sources disagree (for example, `$1.2B` in a 2024 filing vs. `$1.4B` in a 2025 filing), **never average them** (`$1.3B`) and never let Claude silently pick a winner from memory. Instead, present both claims side-by-side with dates and citations, and render multi-year shifts as a timeline.
 
 ```python
@@ -227,7 +230,8 @@ Enterprise knowledge tasks require every claim to trace back to an authorized so
 
 #### Grounding Rules, Citations API, and Application Abstention
 - **📄 Strict grounding:** Instruct Claude to answer **strictly from supplied `<document>` blocks** and cite exact document IDs or page numbers. This prevents Claude from filling gaps with unverified training-data memory.
-- **🔢 Coordinate indexing:** Anthropic's Citations API uses **1-indexed pages** for PDFs (`page_location`, where `start_page_number` is inclusive and `end_page_number` is an **exclusive** end bound) and **0-indexed character offsets** for plain text (`char_location`, where `start_char_index` is inclusive and `end_char_index` is an **exclusive** end bound). To cite smaller, finer-grained passages in plain text, split the source into smaller text `document` blocks rather than sending one monolithic block. Knowing which coordinate system applies ensures your UI highlights the exact page or character span without off-by-one errors.
+- **🔢 Coordinate indexing & zero output billing:** Anthropic's Citations API uses **1-indexed pages** for PDFs (`page_location`, where `start_page_number` is inclusive and `end_page_number` is an **exclusive** end bound) and **0-indexed character offsets** for plain text (`char_location`, where `start_char_index` is inclusive and `end_char_index` is an **exclusive** end bound). To cite smaller, finer-grained passages in plain text, split the source into smaller text `document` blocks rather than sending one monolithic block. Knowing which coordinate system applies ensures your UI highlights the exact page or character span without off-by-one errors. Verbatim `cited_text` strings echoed inside `citations` blocks do **not** count toward `usage.output_tokens`, so grounded citations give you traceable evidence without inflating output token billing.
+- **📊 Tabular `.csv` arithmetic routing:** Do not send `.csv` files inside `"type": "document"` blocks when exact totals or aggregations are required, because doing so either triggers `HTTP 400` (`invalid file type`) or forces approximate arithmetic. Instead, upload the `.csv` via the Files API and pass its `file_id` inside a **`container_upload`** block with code execution enabled so Python computes exact figures (see [Domain 2](./D2-Applications-and-Integration.md)).
 - **✋ Explicit abstention (`"not_found"`) & conflicting sources:** Prompting for `"not_found"` is only half the contract. Your **application code must inspect that status** and escalate or suppress the answer (for example, route to a human or secondary search instead of displaying raw `"not_found"`). When two retrieved documents conflict, instruct Claude to surface the conflict and cite both sources side-by-side rather than silently picking or averaging values ([Section 4.3](#43-structured-output-and-defensive-parsing)).
 
 When you use the native Citations API, pass each source as a `"type": "document"` content block with `"citations": {"enabled": True}`. Plain-text sources emit `char_location` citations (`start_char_index` / `end_char_index`, 0-indexed), PDF sources emit `page_location` citations (`start_page_number` / `end_page_number`, 1-indexed), and custom content-block sources emit `content_block_location` citations (`start_block_index` / `end_block_index`, 0-indexed):
@@ -538,6 +542,87 @@ Use this quick-reference comparison for Domain 6-specific distinctions. For the 
 4. **Citations and `output_config.format` cannot share one request:** Combining them returns `HTTP 400`, so always use a two-step Cite-then-Extract pipeline.
 5. **RAG is not automatically better than full context:** A stable `<= 80K`-token corpus is simpler and more accurate in a cached `system` prompt than in chunked retrieval.
 6. **Citations do not prove grounding:** Application code must still verify that the cited passage supports the claim and handle `"not found"` abstentions cleanly.
+
+### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
+
+#### Drill A — 31-Line Multi-Bug Context, Schema & Citations Walkthrough
+
+Inspect the Python `beta.messages.create` workflow below. It attempts to compact a long Retrieval-Augmented Generation (`RAG`) session, extract a strict JavaScript Object Notation (`JSON`) claim payload, and map Portable Document Format (`PDF`) citations back to 0-indexed page strings in `pdf_pages`. Identify all **5 defects** before expanding the answer key.
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+CLAIM_SCHEMA = {
+    "type": "object",
+    "properties": {"policy_id": {"type": "string"}, "claim_amount": {"type": "number", "minimum": 1}, "summary": {"type": ["string", "null"]}},
+    "required": ["policy_id", "claim_amount", "summary"],
+    "additionalProperties": False,
+}
+
+def extract_cited_claim(messages: list[dict], pdf_b64: str, pdf_pages: list[str]) -> dict:
+    user_blocks = [
+        {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_b64}, "citations": {"enabled": True}},
+        {"type": "text", "text": "Extract claim_amount and cite supporting pages."},
+    ]
+    response = client.beta.messages.create(
+        model="claude-sonnet-5-5",
+        max_tokens=1024,
+        betas=["context-management-2025-06-27", "compact-2026-01-12"],
+        context_management={"edits": [
+            {"type": "clear_thinking_20251015", "keep": {"type": "thinking_turns", "value": 2}},
+            {"type": "clear_tool_uses_20250919", "trigger": {"type": "input_tokens", "value": 40_000}},
+        ]},
+        output_config={"format": {"type": "json_schema", "schema": CLAIM_SCHEMA}},
+        messages=[*messages, {"role": "user", "content": user_blocks}],
+    )
+    text_out = next(b.text for b in response.content if b.type == "text")
+    payload = json.loads(text_out)
+    cited = [pdf_pages[c.start_page_number : c.end_page_number + 1] for b in response.content if b.type == "text" for c in (b.citations or [])]
+    return {"payload": payload, "cited_pages": cited}
+```
+
+<details>
+<summary>Reveal Bug-Hunt Answer Key (5 Defects & Exact Fixes)</summary>
+
+1. **Line 20 — Compaction beta conflict (`compact-2026-01-12` paired with `clear_tool_uses_20250919`):** Threshold compaction (`compact-2026-01-12`) cannot be combined with `context-management-2025-06-27` (`clear_tool_uses_20250919`) in the same request and returns `HTTP 400`. **Exact fix:** Change `betas` to `["context-management-2025-06-27", "compact-2026-09-04"]` and add `{"type": "compact_20260904"}` (using underscores in `edits`, while keeping `clear_thinking_20251015` first so thinking clearing preserves the `keep` boundary).
+2. **Lines 14 and 25 — Citations enabled alongside `output_config.format`:** Passing `"citations": {"enabled": True}` on a `"document"` block and `output_config={"format": ...}` in a single `beta.messages.create()` call triggers `HTTP 400`. **Exact fix:** Split the call into a two-step **Cite-then-Extract** pipeline where Step 1 runs with PDF `"document"` citations only and Step 2 extracts strict `JSON` via `output_config.format` (or `.parse()`).
+3. **Line 7 — Raw `"minimum": 1` in `output_config.format` schema without `anthropic.transform_schema()` and Python validation:** Raw `output_config.format` schemas reject `"minimum": 1` with `HTTP 400`, and constrained decoding never enforces numeric ranges. **Exact fix:** Transform the schema with `anthropic.transform_schema(CLAIM_SCHEMA)` (moving `"minimum": 1` into the field description while preserving `"additionalProperties": False`) and validate `if payload["claim_amount"] < 1: raise ValueError("claim_amount must be at least 1")` in Python after parsing.
+4. **Line 29 — Calling `json.loads()` without checking `response.stop_reason`:** Structured output guarantees valid `JSON` only on normal completion, whereas `max_tokens`, `refusal`, or `5.6` `schema_enforcement_failed` (which still returns `HTTP 200` and bills tokens) produce partial or unparsed responses. **Exact fix:** Guard parsing with `if response.stop_reason != "end_turn": raise RuntimeError(f"Unexpected stop_reason: {response.stop_reason}")` before calling `json.loads(text_out)`.
+5. **Line 30 — Off-by-one and inclusive-end slicing on PDF `page_location` citations:** PDF `page_location` coordinates use **1-indexed** `start_page_number` and an **exclusive** `end_page_number`, so slicing `pdf_pages[c.start_page_number : c.end_page_number + 1]` shifts the start page forward by one and reads two extra pages at the end. **Exact fix:** Convert both bounds to 0-indexed Python list slices via `pdf_pages[c.start_page_number - 1 : c.end_page_number - 1]` (so `start=4, end=5` slices `pdf_pages[3:4]`, returning page 4 only).
+
+</details>
+
+#### Drill B — Dense-Prose Option-Diff Elimination
+
+A legal compliance team is building an internal assistant over two document sets: a static `45K`-token corporate compliance handbook updated annually, and a `3M`-token Human Resources (`HR`) and vendor contract repository updated daily with strict Access Control List (`ACL`) permissions per department. Addenda frequently state conflicting monetary liability caps (such as `$120,000` in a 2024 master agreement versus `$150,000` in a 2025 addendum), and downstream workflows require strict schema-validated `JSON` alongside verbatim `PDF` page verification for every extracted clause. Which architecture satisfies all binding constraints?
+
+- A. Keep the static `45K`-token compliance handbook in a cached `system` prefix, and query the `3M`-token `HR` and contract store through Hybrid `RAG` (`BM25`, vector search, and reranking) with pre-retrieval `ACL` metadata filtering before passing authorized `PDF` `"document"` blocks into the prompt. Enable `"citations": {"enabled": True}` on those `"document"` blocks alongside `output_config.format` in a single `messages.create()` call so every extracted field carries verbatim `page_location` citations inside strict `JSON`. Instruct Claude to resolve conflicting addendum caps by averaging or selecting the highest amount, and require non-null strings on every monetary field.
+- B. Load both the `45K`-token compliance handbook and the full `3M`-token `HR` and contract store into a `1M`-token model across multi-turn sessions using `compact-2026-01-12` and `clear_tool_uses_20250919`, stripping unauthorized `HR` clauses in application post-processing after Claude inspects them. Execute a two-step Cite-then-Extract workflow where Step 1 gathers verbatim `PDF` `page_location` citations and Step 2 enforces strict `JSON` via `output_config.format` with nullable fields. Instruct Claude to present conflicting addendum figures side-by-side with dates and return `"not_found"` when evidence is absent.
+- C. Keep the static `45K`-token compliance handbook in a cached `system` prefix, and query the `3M`-token `HR` and contract store through Hybrid `RAG` (`BM25`, vector search, and reranking) with pre-retrieval `ACL` metadata filtering so only authorized chunks enter context. Run a two-step Cite-then-Extract pipeline where Step 1 uses `PDF` `"document"` blocks with `"citations": {"enabled": True}` to verify verbatim `page_location` spans (noting that `cited_text` adds zero `output_tokens` billing), and Step 2 extracts strict `JSON` via `output_config.format` (`additionalProperties: false` and nullable fields) after checking `stop_reason`. Instruct Claude to report conflicting addendum dollar caps side-by-side with dates and citations rather than averaging them, and to emit `null` or `"not_found"` when a clause is missing.
+- D. Keep the static `45K`-token compliance handbook in a cached `system` prefix, and query the `3M`-token `HR` and contract store through Hybrid `RAG` with pre-retrieval `ACL` metadata filtering to restrict retrieved chunks. Execute a two-step Cite-then-Extract flow using `output_config.format` in Step 2 with raw `"minimum": 0` in the `JSON` Schema, while passing accompanying `.csv` fee schedules inside `"type": "document"` blocks for inline arithmetic verification. Instruct Claude to reconcile conflicting addendum caps by averaging historical and amended values into a single numeric field, and parse `response.content[0].text` directly with `json.loads()`.
+
+<details>
+<summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
+
+| Option | Operative Architecture & Grounding | Violated Binding Constraint |
+|---|---|---|
+| **A** | Cached `45K` policy, Hybrid `RAG` with pre-retrieval `ACL`, single-call Citations and `output_config.format`, averages conflicts, required non-null strings. | Combines Citations with `output_config.format` (`HTTP 400`), averages conflicting figures, and forces non-null strings on missing fields. |
+| **B** | Full `3M` corpus in `1M` window with `compact-2026-01-12` and `clear_tool_uses_20250919`, post-retrieval `ACL` filtering, two-step Cite-then-Extract. | Exceeds `80K–100K` `TTFT` and `1M` capacity, leaks unauthorized `HR` rows before `ACL` filtering, and pairs `compact-2026-01-12` with `clear_tool_uses_20250919` (`HTTP 400`). |
+| **C** | Cached `45K` policy, Hybrid `RAG` with pre-retrieval `ACL`, two-step Cite-then-Extract (`stop_reason` check, nullable fields), side-by-side conflict reporting. | **None.** Satisfies scale, `ACL` isolation, Citations and `JSON` separation, and conflict grounding. |
+| **D** | Cached `45K` policy, Hybrid `RAG` with pre-retrieval `ACL`, raw `"minimum": 0` schema, `.csv` in `"document"` blocks, averages conflicts, skips `stop_reason` check. | Raw `"minimum": 0` triggers `HTTP 400` without `anthropic.transform_schema()`, `.csv` arithmetic requires `container_upload` with code execution, averages conflicts, and omits `stop_reason` checking. |
+
+- **Correct Answer:** **`C`**
+- **Domain & Main Topic:** `D6` — Prompt and Context Engineering (`Context Management for Long-Running Sessions`, `Structured Output and Defensive Parsing`, `Grounding and Source Citation`)
+- **Why Correct:** Option `C` matches each corpus to the right grounding tier (`45K`-token static handbook in a cached `system` prefix, `3M`-token live `ACL`-gated store in Hybrid `RAG` with pre-retrieval `ACL` filtering), separates Citations from `output_config.format` via Cite-then-Extract (taking advantage of zero output-token billing on `cited_text`), validates `stop_reason` and nullable schema fields, and preserves conflicting addendum caps side-by-side with dates rather than fabricating averages.
+- **Why Other Options Are Incorrect:**
+  - **A:** Enabling `"citations": {"enabled": True}` and `output_config.format` in one `messages.create()` call returns `HTTP 400`, averaging conflicting caps fabricates a figure absent from both addenda, and non-null required strings pressure Claude to invent missing clauses.
+  - **B:** A `3M`-token repository cannot fit inside a `1M`-token window or `80K–100K` latency target, post-retrieval `ACL` filtering exposes unauthorized `HR` data to the model, and pairing `compact-2026-01-12` with `clear_tool_uses_20250919` triggers `HTTP 400`.
+  - **D:** Passing raw `"minimum": 0` in `output_config.format` without `anthropic.transform_schema()` fails with `HTTP 400`, `.csv` files in `"document"` blocks fail or yield estimated math instead of routing through `container_upload` with code execution, averaging conflicts destroys addendum auditability, and calling `json.loads()` without checking `stop_reason` mishandles `max_tokens`, `refusal`, and `schema_enforcement_failed`.
+- **When to Pick Which (Exam Hint):** When a dense scenario combines a `<= 80K` static policy, a `> 100K` `ACL`-gated repository, strict `JSON`, verbatim page citations, and conflicting documents, eliminate any option that puts Citations and `output_config.format` in one call, pairs `compact-2026-01-12` with `clear_tool_uses_20250919`, filters `ACL` permissions post-retrieval, sends `.csv` arithmetic in `"document"` blocks, or averages disagreeing numbers.
+
+</details>
 
 Test your recall on these distinctions by answering the active-recall drills below before peeking at the answer key.
 

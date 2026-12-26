@@ -341,10 +341,10 @@
   <div class="topic-block">
     <h3>60-Second Triage &amp; Fast Elimination Checklist</h3>
     <ul class="checklist">
-      <li>&#9744; <strong>Underline the binding constraint first:</strong> Look for <code>ZDR</code>, <code>Bedrock/Vertex/Foundry</code>, <code>&lt; 3s</code> latency, <code>audit trail</code>, or <code>must never execute</code>; one constraint usually eliminates 2&ndash;3 options immediately.</li>
+      <li>&#9744; <strong>Read backwards &amp; scan code by bug magnets:</strong> Read the final question sentence first, scan long left-pane snippets for bug magnets (<code>Tools &rarr; System &rarr; Messages</code>, <code>1h &rarr; 5m</code> TTL order, <code>message_stop</code>, <code>betas</code> order, <code>PreToolUse</code>), and compare only the changing mechanism across dense options.</li>
       <li>&#9744; <strong>Reject prompt-only security or compliance:</strong> Never pick bold uppercase prompt warnings when a <code>PreToolUse</code> hook or Python code gate is available.</li>
-      <li>&#9744; <strong>Reject HTTP 400 &amp; fake-flag combos:</strong> Cross out <code>budget_tokens</code> or <code>temperature</code> on <code>5.x</code>, assistant prefill on <code>4.6+</code>, forced <code>tool_choice</code> with thinking, <code>output_config.format</code> + Citations, and fake flags (<code>--batch</code>, <code>CLAUDE_HEADLESS</code>, <code>tool_choice: "required"</code>).</li>
-      <li>&#9744; <strong>Reject silent error suppression &amp; averaging:</strong> Cross out returning <code>[]</code> on timeouts, marking 0 hits as <code>isError: true</code>, averaging conflicting numbers, or trusting aggregate accuracy without stratified audits.</li>
+      <li>&#9744; <strong>Reject HTTP 400 &amp; fake-flag combos:</strong> Cross out <code>budget_tokens</code> or <code>temperature</code> on <code>5.x</code>, assistant prefill on <code>4.6+</code>, forced <code>tool_choice</code> with thinking, <code>output_config.format</code> + Citations, <code>compact-2026-01-12</code> + pruning, and fake flags (<code>--batch</code>, <code>CLAUDE_HEADLESS</code>, <code>tool_choice: "required"</code>).</li>
+      <li>&#9744; <strong>Reject silent error suppression &amp; averaging:</strong> Cross out returning <code>[]</code> on timeouts, marking 0 hits as <code>isError: true</code>, retrying <code>x-should-retry: false</code> or <code>enforced_spend_limit_reached</code>, averaging conflicting numbers, or trusting aggregate accuracy without stratified audits.</li>
       <li>&#9744; <strong>Reject same-chat self-review &amp; blocking Batch API:</strong> Cross out asking the generating session to review its own code, or using the 24-hour Batch API for pre-merge PR gates or live chat.</li>
     </ul>
   </div>
@@ -414,13 +414,13 @@ async with async_client.messages.stream(model="claude-sonnet-5-5", max_tokens=20
     <pre><code>uploaded = client.beta.files.upload(file=("spec.pdf", open("spec.pdf", "rb"), "application/pdf"))
 doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.id}}
 # Error response shape: {"type": "error", "error": {"type": "rate_limit_error" | "enforced_spend_limit_reached", "message": "..."}}</code></pre>
-    <p><strong>Vision &amp; error rules:</strong> Pre-resize images to <code>&lt;= 1568px</code> long edge (<code>2576px</code> high-res on <code>4.7+</code>/<code>5.x</code>); multi-image requests <code>&gt; 2000px</code> or any image <code>&gt; 8000px</code> return <code>HTTP 400</code>. Retry <code>429 rate_limit_error</code>, <code>500</code>, <code>529 overloaded_error</code>, and timeouts with exponential backoff + jitter; never retry <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, or <code>enforced_spend_limit_reached</code>.</p>
+    <p><strong>Vision &amp; error rules:</strong> Pre-resize images to <code>&lt;= 1568px</code> long edge (<code>2576px</code> high-res on <code>4.7+</code>/<code>5.x</code>); multi-image requests <code>&gt; 2000px</code> or any image <code>&gt; 8000px</code> return <code>HTTP 400</code>. Retry <code>429 rate_limit_error</code> (respecting <code>Retry-After</code> and <code>x-should-retry</code>), <code>500</code>, <code>529 overloaded_error</code>, and timeouts with backoff + jitter; never retry <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, <code>x-should-retry: false</code>, <code>refusal</code>, or <code>enforced_spend_limit_reached</code>. Validate Batch items (<code>max_tokens &gt;= 1</code>).</p>
   </div>
 
   <div class="page-break"></div>
   <div class="topic-block">
     <h3>C. Adaptive Thinking, Structured Output Schema &amp; Defensive Parsing (D2.1, D5.1, D6.3)</h3>
-    <p><strong>Basic concept:</strong> Claude <code>4.7+</code> and <code>5.x</code> use adaptive thinking (<code>thinking={"type": "adaptive"}</code> + <code>output_config.effort</code>) and reject manual <code>budget_tokens</code> or sampling parameters (<code>temperature</code>, <code>top_p</code>, <code>top_k</code>) with <code>HTTP 400</code>. Structured outputs enforce exact JSON shape via <code>output_config.format</code> (or <code>output_format=PydanticModel</code> on <code>.parse()</code>).</p>
+    <p><strong>Basic concept:</strong> Claude <code>4.7+</code> and <code>5.x</code> use adaptive thinking (<code>thinking={"type": "adaptive"}</code> + <code>output_config.effort</code>) and reject manual <code>budget_tokens</code> or sampling parameters (<code>temperature</code>, <code>top_p</code>, <code>top_k</code>) with <code>HTTP 400</code>. Structured outputs enforce exact JSON shape via <code>output_config.format</code> (use <code>anthropic.transform_schema()</code> for unsupported keywords like <code>minimum</code>/<code>minLength</code>, or <code>output_format=PydanticModel</code> on <code>.parse()</code>); inspect <code>stop_reason</code> first (<code>5.6</code> <code>schema_enforcement_failed</code> returns <code>HTTP 200</code> billed).</p>
     <div class="flow-wrap">
       <svg class="flow" viewBox="0 0 680 54" xmlns="http://www.w3.org/2000/svg">
         <rect x="2" y="6" width="142" height="42" rx="3" fill="#F8FAFC" stroke="#94A3B8"/>
@@ -491,16 +491,18 @@ quarantine = AgentDefinition(description="Parse untrusted text", prompt="...", t
   <div class="page-break"></div>
   <div class="topic-block">
     <h3>E. Context Management Betas &amp; Grounded Citations (D6.1, D6.4)</h3>
-    <p><strong>Basic concept:</strong> Long agent loops suffer from stale tool outputs and context drift. Use <code>clear_tool_uses_20250919</code> to replace old tool results with placeholders (and optionally <code>clear_tool_inputs: True</code>), paired only with on-demand compaction (<code>compact-2026-09-04</code>)&mdash;never threshold compaction (<code>compact-2026-01-12</code>, which returns <code>HTTP 400</code>).</p>
-    <pre><code># Context management request payload (compatible pair):
+    <p><strong>Basic concept:</strong> Long agent loops suffer from stale tool outputs and context drift. Use <code>clear_tool_uses_20250919</code> to replace old tool results with placeholders (and optionally <code>clear_tool_inputs: True</code>), paired only with on-demand compaction (<code>betas=["context-management-2025-06-27", "compact-2026-09-04"]</code>)&mdash;never threshold compaction (<code>compact-2026-01-12</code>, which returns <code>HTTP 400</code>). When combining <code>clear_thinking_20251015</code>, put it <strong>first</strong> in <code>edits</code> (clearing invalidates cache at that point; use <code>keep</code> to preserve recent turns).</p>
+    <pre><code># Context management request payload (compatible pair + clear_thinking_20251015 first):
+betas = ["context-management-2025-06-27", "compact-2026-09-04"]
 context_management = {
     "edits": [
+        {"type": "clear_thinking_20251015", "keep": {"type": "thinking_turns", "value": 2}},
         {"type": "clear_tool_uses_20250919"},
         {"type": "compact_20260904"},
     ]
 }
 
-# Grounded Citations request + response citation shape (PDF=1-indexed page; text=0-indexed char):
+# Grounded Citations request + response citation shape (PDF=1-indexed page; text=0-indexed char; cited_text NOT output-billed):
 doc = {
     "type": "document",
     "source": {"type": "text", "media_type": "text/plain", "data": policy_text},
@@ -638,7 +640,7 @@ claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --p
 cached_tools = [{**tool_def, "cache_control": {"type": "ephemeral"}} for tool_def in tools]  # 1. Tools (static)
 cached_system = [{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}]  # 2. System
 cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Messages (dynamic last)</code></pre>
-    <p class="hook"><strong>Memory Hook:</strong> Floors: <code>512</code> (<code>5.2</code>/<code>5.5</code>), <code>1,024</code> (<code>sonnet-4-6</code>/<code>4-8</code>/<code>sonnet-5</code>), <code>2,048</code> (<code>opus-4-7</code>), <code>4,096</code> (<code>opus-4-5</code>/<code>4-6</code>/<code>haiku-4-5</code>). <code>5m</code> write (<code>1.25x</code>) breaks even at 1+ read; <code>1h</code> write (<code>2.0x</code>) needs 2+ reads; reads cost <code>0.05x</code> (<code>sonnet-5-5</code>/<code>opus-5-5</code>) or <code>0.1x</code> (<code>haiku-5-5</code>/<code>4.x</code>). Watch <code>claude-haiku-5-5</code>&rsquo;s <code>5x</code> price cliff above <code>100K</code> tokens.</p>
+    <p class="hook"><strong>Memory Hook:</strong> Floors: <code>512</code> (<code>5.2</code>/<code>5.5</code>), <code>1,024</code> (<code>sonnet-4-6</code>/<code>4-8</code>/<code>sonnet-5</code>), <code>2,048</code> (<code>opus-4-7</code>), <code>4,096</code> (<code>opus-4-5</code>/<code>4-6</code>/<code>haiku-4-5</code>) &mdash; verify via zero-cost <code>count_tokens()</code>. Keep TTLs non-increasing (<code>1h</code> before <code>5m</code>) without automatic/explicit conflicts (<code>400</code>). <code>5m</code> write (<code>1.25x</code>) breaks even at 1+ read; <code>1h</code> write (<code>2.0x</code>) needs 2+ reads; reads cost <code>0.05x</code> (<code>sonnet-5-5</code>/<code>opus-5-5</code>) or <code>0.1x</code> (<code>haiku-5-5</code>/<code>4.x</code>). Watch <code>claude-haiku-5-5</code>&rsquo;s <code>5x</code> price cliff above <code>100K</code> tokens.</p>
   </div>
 
   <div class="topic-block">
@@ -822,8 +824,8 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
       <tr><td>MCP Python SDK</td><td><code>FastMCP</code>, <code>streamablehttp_client</code></td><td><code>from mcp.server import MCPServer</code>, <code>streamable_http_client</code></td></tr>
       <tr><td>Thinking &amp; Sampling</td><td><code>budget_tokens</code>, <code>temperature</code>/<code>top_p</code>/<code>top_k</code> (on <code>5.x</code>)</td><td><code>thinking={"type": "adaptive"}</code> + <code>output_config={"effort": ...}</code></td></tr>
       <tr><td><code>tool_choice</code> &amp; Prefill</td><td><code>tool_choice: "required"</code>, forced tool + thinking, prefill (<code>4.6+</code>)</td><td><code>"auto"</code> or <code>"none"</code> when thinking is active; <code>output_config.format</code></td></tr>
-      <tr><td>Context &amp; Citations</td><td><code>compact-2026-01-12</code> + pruning; <code>format</code> + Citations in 1 call</td><td><code>clear_tool_uses_20250919</code> + <code>compact-2026-09-04</code>; 2-step Citations</td></tr>
-      <tr><td>HTTP Status &amp; Errors</td><td>Retrying <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, or <code>enforced_spend_limit_reached</code></td><td>Retry <code>429 rate_limit_error</code> / <code>500</code> / <code>529</code> with jitter; pin Active dated snapshots</td></tr>
+      <tr><td>Context, Cache &amp; Citations</td><td><code>compact-2026-01-12</code> + pruning; <code>clear_thinking_20251015</code> after pruning; <code>5m &rarr; 1h</code> TTL; <code>format</code> + Citations</td><td><code>clear_thinking_20251015</code> first + <code>clear_tool_uses_20250919</code> + <code>compact_20260904</code>; <code>1h &rarr; 5m</code> TTL; 2-step Citations</td></tr>
+      <tr><td>Schemas &amp; HTTP Errors</td><td>Retrying <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, <code>refusal</code>, <code>x-should-retry: false</code>, or <code>enforced_spend_limit_reached</code></td><td>Retry <code>429 rate_limit_error</code>/<code>500</code>/<code>529</code>; <code>transform_schema()</code> + check <code>stop_reason</code> (<code>schema_enforcement_failed</code> is <code>200</code> billed)</td></tr>
     </tbody>
   </table>
 

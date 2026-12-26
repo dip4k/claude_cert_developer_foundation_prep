@@ -2,9 +2,9 @@
 
 **Active Blueprint:** `Version 1.1` (Effective December 7, 2026) · **Exam Code:** `CCDV-F` · **Official Guides:** [v1.1 PDF (Dec 7, 2026)](./official-guides/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) · [v1.0 PDF](./official-guides/Claude_Certified_Developer-Foundations_Exam_Guide_v1_0.pdf) · [v1.0 → v1.1 Delta](./V1.0-to-V1.1-Delta.md)
 
-This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification (**`452` total practice items** across 8 domain guides, 16 trace diagnostics, 4 refreshers/cheat sheets, 32 question-bank items, 8x 35-item sprints, and 2x 70-item full-length simulations).
+This standalone repository is a complete, Python-first preparation suite for the **Claude Certified Developer – Foundations (`CCDV-F`)** certification (**`592` total practice items** across 8 domain guides, 16 trace diagnostics, 4 refreshers/cheat sheets, 32 question-bank items, 10x 35-item sprints, and 3x 70-item full-length simulations).
 
-- **Interactive Practice:** [Start Exam Simulator →](#simulator) to drill all `452` items timed or by domain (or run `python -m http.server 8000 --directory docs` locally; see [docs/README.md](./docs/README.md)).
+- **Interactive Practice:** [Start Exam Simulator →](#simulator) to drill all `592` items timed or by domain (or run `python -m http.server 8000 --directory docs` locally; see [docs/README.md](./docs/README.md)).
 
 ---
 
@@ -13,7 +13,7 @@ This standalone repository is a complete, Python-first preparation suite for the
 | Goal | Best Starting Point | What You Get |
 |---|---|---|
 | **⚡ Quick Refresher** *(Short on time / exam week)* | [Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) → [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) | 1-page `v1.1` rules, `CLAUDE.md` vs. `settings.json` & 6 permission modes, 10-second rules, and [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) ([Complete Refresher](./Refreshers/CCDV-F-Complete-Exam-Refresher.md) · [Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)). |
-| **🎯 Exam Practice & Bug-Fixing Drills** *(Dec 2026 `v1.1` focus)* | [Mock-Exam-10-Shared-Scenarios-Hard.md](./Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md) → [Mock-Exam-9-Troubleshooting-Hard.md](./Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md) | Shared-scenario case studies (`5 × 7 = 35` items / `60` min), lengthy troubleshooting scenarios (`35` items / `60` min), full `70`-item / `120`-min simulations (`Mock-Exam-7` & `8`), [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`16` broken trace/config cases), and [Question-Bank/Questions.md](./Question-Bank/Questions.md) (`32` items). |
+| **🎯 Exam Practice & Split-Pane Drills** *(Dec 2026 `v1.1` focus)* | [Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) → [Mock-Exam-12-Full-Length-Split-Pane-Sim.md](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) | Split-pane case studies with longer code artifacts (`70`-item / `120`-min full mirror `Mock-Exam-12`, `35`-item deep scenarios `Mock-Exam-13` & `Mock-Exam-11`, `Mock-Exam-10` shared clusters, `Mock-Exam-9` troubleshooting, `Mock-Exam-7` & `8` full simulations), [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`16` broken trace/config cases), and [Question-Bank/Questions.md](./Question-Bank/Questions.md) (`32` items). |
 | **📚 Full Guided Study** *(New to Claude API / SDK)* | [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) → [Domain Study Guides](./Domain-Study-Guides/D2-Applications-and-Integration.md) | **14-Day** or **4-Day** track starting with the top 4 domains (`64%` of score: `D2 20%`, `D1 17%`, `D6 15%`, `D5 12%`), paired with [Scenarios.md](./Scenario-Bank/Scenarios.md), [Notebooks/](./Notebooks/README.md), and [Capstone/](./Capstone/README.md). |
 
 ---
@@ -105,18 +105,22 @@ flowchart TD
   11. [Tools, MCP Servers & Capability Selection](./Scenario-Bank/Tools-MCP-Capability-Deep-Dive.md) (`D8.1`–`D8.3`)
 
 ### Diagnostics, Cheat Sheets, Refreshers & Practice Exams
-- 🔬 [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) — 16 log, trace, config, and Python-code debugging cases with root causes and rejected alternatives.
+- 🔬 [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) — 24 log, trace, config, and Python-code debugging cases (`AD01`–`AD24`) with root causes and rejected alternatives.
 - ⚡ [Cheat-Sheets/Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) — 1-page API, CLI, caching-floor, and schema syntax reference.
 - 🎯 [Cheat-Sheets/Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) — Canonical look-alike pairs, incompatible-parameter / HTTP error matrix, and red-flag distractor elimination.
 - 📖 [Refreshers/CCDV-F-Complete-Exam-Refresher.md](./Refreshers/CCDV-F-Complete-Exam-Refresher.md) — Complete study refresher with code/schema patterns, pacing, and 50/50 tie-breakers ([Printable HTML](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.html) · [Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)).
 - 🚀 [Refreshers/Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) — 15-minute exam-day rapid drill (10-second rules, flashcards, pacing cues, and teach-back prompts).
 - ❓ [Question-Bank/Questions.md](./Question-Bank/Questions.md) — 32 weighted, scenario-driven items with full A/B/C/D rationales.
-- **Mock Exams (`7` 35-Item Timed Sprints + `2` Full-Length 70-Item Simulations):**
+- **Mock Exams (`10` 35-Item Timed Sprints + `3` Full-Length 70-Item Simulations):**
   - [Mock Exam 1](./Mock-Exams/Mock-Exam-1.md) · [Mock Exam 2](./Mock-Exams/Mock-Exam-2.md) · [Mock Exam 3](./Mock-Exams/Mock-Exam-3.md) · [Mock Exam 4](./Mock-Exams/Mock-Exam-4.md) · [Mock Exam 5](./Mock-Exams/Mock-Exam-5.md) · [Mock Exam 6](./Mock-Exams/Mock-Exam-6.md)
   - [Mock Exam 7 — Full-Length (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-7-Full-Length.md)
   - [Mock Exam 8 — Full-Length Hard Mode (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md)
   - [Mock Exam 9 — Dec 2026 Lengthy Troubleshooting Sprint (35 Items / 60 Min)](./Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md)
-- 🌐 **Interactive Browser Simulator:** [docs/README.md](./docs/README.md) — Timed exam & study-mode UI for all 417 items (runs locally or via GitHub Pages; rebuilt from `.md` via `python scripts/build_exam_data.py`).
+  - [Mock Exam 10 — Shared-Scenario Clusters (35 Items / 60 Min)](./Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md)
+  - [Mock Exam 11 — Split-Pane Code & Prose Intensive (35 Items / 60 Min)](./Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md)
+  - [Mock Exam 12 — Full-Length Split-Pane Live Exam Mirror (70 Items / 120 Min)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md)
+  - [Mock Exam 13 — Dec 2026 Post-Update Deep Scenarios (35 Items / 60 Min)](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md)
+- 🌐 **Interactive Browser Simulator:** [docs/README.md](./docs/README.md) — Split-pane timed exam & study-mode UI for all `592` items (runs locally or via GitHub Pages; rebuilt from `.md` via `python scripts/build_exam_data.py`).
 
 ### Runnable Python 3.12+ Diagnostics, Agent Patterns & Practice Notebooks
 - 🤖 [Agent-Patterns/README.md](./Agent-Patterns/README.md) — Runnable Python 3.12+ implementations of all **10 exam-tested agent types, workflow patterns, and safety architectures** ([`workflow_patterns.py`](./Agent-Patterns/workflow_patterns.py), [`autonomous_and_guarded_agents.py`](./Agent-Patterns/autonomous_and_guarded_agents.py), and 10 `unittest` cases in [`tests/test_agent_patterns.py`](./tests/test_agent_patterns.py)).
@@ -148,11 +152,11 @@ claude_cert_developer_foundation_prep/
 ├── SESSION-HANDOFF.md / WORKLOG.md
 ├── Domain-Study-Guides/      # D1–D8 study guides (100% blueprint weight)
 ├── Scenario-Bank/            # 24 scenarios + 11 cross-domain deep dives
-├── Artifact-Diagnostics/     # 16 log, trace, config & code debugging cases
+├── Artifact-Diagnostics/     # 24 log, trace, config & code debugging cases (AD01–AD24)
 ├── Cheat-Sheets/             # Quick reference + distractors & look-alikes
 ├── Refreshers/               # Complete refresher + printable HTML/PDF + 15-min drill
 ├── Question-Bank/            # 32 weighted items with full A/B/C/D rationales
-├── Mock-Exams/               # 7x 35-item sprints + 2x 70-item full-length sims
+├── Mock-Exams/               # 10x 35-item sprints + 3x 70-item full-length sims
 ├── Agent-Patterns/           # 10 runnable agent/workflow/safety patterns
 ├── Notebooks/                # D1–D8 Jupyter practice notebooks
 ├── Capstone/                 # Integrated 8-domain assistant + tests

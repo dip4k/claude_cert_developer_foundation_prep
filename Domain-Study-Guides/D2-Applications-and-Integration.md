@@ -119,6 +119,7 @@ An HTTP `200 OK` only means the API server processed your request without a tran
 - `pause_turn`: A server-side tool loop (such as web search or code execution) paused after reaching an internal turn limit. Append the `assistant` response `content` unchanged to `messages`. Then continue the loop so Claude can finish.
 - `stop_sequence`: The model emitted one of your configured `stop_sequences`, which halts generation before the model reaches a natural `end_turn`.
 - `refusal`: A safety classifier or policy boundary refused the request, so your application should surface a safe fallback message rather than retrying.
+- `schema_enforcement_failed` (`5.6` Structured Outputs v2): Returned with **HTTP `200`** when `claude-opus-5-6` or `claude-sonnet-5-6` cannot satisfy a compiled JSON Schema; full generated tokens are still billed, so discard the partial output and fall back or simplify the schema rather than calling `json.loads()`.
 
 ```python
 # INVALID: assumes HTTP 200 means a complete text reply and ignores stop_reason
@@ -142,10 +143,10 @@ elif response.stop_reason == "refusal":
 #### Guaranteed Structured Outputs via Constrained Decoding (`anthropic>=2.14.0`)
 Prompting alone cannot guarantee valid JSON under complex nesting, so Structured Outputs use **constrained decoding**—the sampler masks out any token that would violate your compiled JSON Schema grammar. Setting `additionalProperties: false` on every object schema prevents the model from inventing unrequested keys, ensuring deterministic downstream parsing:
 
-- On `client.messages.create()`, pass `output_config={"format": {"type": "json_schema", "schema": ...}}` (with `strict: true` / `additionalProperties: false`).
-- On `client.messages.parse()` or `client.messages.stream()`, pass `output_format=YourPydanticModel` and read `response.parsed_output`. *(See [D6: Structured Outputs & Schema Design](./D6-Prompt-and-Context-Engineering.md) for deep schema rules, optional fields, and defensive parsing.)*
+- On `client.messages.create()`, pass `output_config={"format": {"type": "json_schema", "schema": ...}}`. Every `object` node (including nested objects) must set `"additionalProperties": false`, and unsupported JSON Schema constraints (`minimum`, `maximum`, `minLength`, `maxLength`) trigger **`HTTP 400`** unless stripped into field descriptions using **`anthropic.transform_schema(schema)`**. Validate numeric ranges and string lengths deterministically in Python after parsing.
+- On `client.messages.parse()` or `client.messages.stream()`, pass `output_format=YourPydanticModel` (which sets `additionalProperties: false` and transforms constraints automatically) and read `response.parsed_output`. *(See [D6: Structured Outputs & Schema Design](./D6-Prompt-and-Context-Engineering.md) for deep schema rules, optional fields, and defensive parsing.)*
 - 🚨 **Verified Anthropic constraint:** `output_config={"format": ...}` is **incompatible with Citations**—combining both in the same request returns HTTP `400`. ([Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs))
-- 📌 **Post-Blueprint `5.6` Delta (Dec 2026):** While `CCDV-F v1.1` targets `5.5`, `claude-opus-5-6` and `claude-sonnet-5-6` introduce Structured Outputs v2 (`stop_reason == "schema_enforcement_failed"` when the schema cannot be satisfied), `thinking-display-titles-2026-12-01` (stream thinking titles), and `resumption-2026-10-08` (resumable messages). Always check `stop_reason` before parsing output.
+- 📌 **Post-Blueprint `5.6` Delta (Dec 2026):** While `CCDV-F v1.1` targets `5.5`, `claude-opus-5-6` and `claude-sonnet-5-6` introduce Structured Outputs v2 (`stop_reason == "schema_enforcement_failed"` when the schema cannot be satisfied, which returns **HTTP `200` and bills full generated tokens** rather than rejecting pre-generation with `HTTP 400`), `thinking-display-titles-2026-12-01` (stream thinking titles), and `resumption-2026-10-08` (resumable messages). Always check `stop_reason` before parsing output or calling `json.loads()`.
 
 ```python
 from pydantic import BaseModel
@@ -215,6 +216,8 @@ batch = client.messages.batches.create(
 ```
 
 ([Batch Processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing))
+
+Every request inside `requests` undergoes per-item parameter validation and must specify **`max_tokens >= 1`**—setting `max_tokens: 0` (for example, to pre-warm prompt caches without output) fails validation for that `custom_id` while valid items still run. Because batch outputs do not return in request submission order, always correlate results by `custom_id` and resubmit only `expired` or fixed `errored` items.
 
 With single-request API mechanics in place, the next question is where your application's code ends and Claude's product scaffolding begins.
 
@@ -289,10 +292,13 @@ Even with clean `CI/CD` gates, live network calls and multi-cloud deployments wi
 
 The official Python SDK (`anthropic>=2.14.0`) defaults to **`max_retries=2`** and **`timeout=600.0`** seconds (and does **not** send an `Idempotency-Key` header on `/v1/messages`). Custom retry wrappers must distinguish permanent client/policy errors from transient capacity errors:
 
-- **`400 BadRequestError`:** This status indicates an invalid request payload, such as sending `budget_tokens` on `4.7+` or `5.x` models, trailing assistant prefill on `4.6+`, an image exceeding `8000px`, a retired model ID, `output_config.format` combined with Citations, or an unsupported cloud feature. **Do not retry**; fix the request construction and alert engineering.
+- **`400 BadRequestError`:** This status indicates an invalid request payload, such as sending `budget_tokens` on `4.7+` or `5.x` models, trailing assistant prefill on `4.6+`, an image exceeding `8000px`, `output_config.format` combined with Citations, untransformed `minimum` or `minLength` keywords, or an unsupported cloud feature. **Do not retry**; fix the request construction and alert engineering.
 - **`401` / `403`:** These statuses indicate an invalid API key or insufficient workspace permissions. **Do not retry**; rotate or fix the credentials and verify the workspace role.
-- **`429 RateLimitError`:** This status indicates either a transient Requests Per Minute (`RPM`), Input Tokens Per Minute (`ITPM`), or Output Tokens Per Minute (`OTPM`) burst, or a hard `enforced_spend_limit_reached` stop. Retry with exponential backoff and jitter **only** for transient rate limits, and **halt and alert immediately** on `enforced_spend_limit_reached`.
-- **`529 overloaded_error` / mid-stream `error`:** These errors indicate upstream capacity saturation. Retry with exponential backoff and jitter, or fail over to a secondary model or region.
+- **`404 NotFoundError`:** This status indicates a missing resource or a **retired model snapshot** (such as `claude-sonnet-4-5-20250929` after `2026-11-30`). **Do not retry**; update the pinned model ID or resource identifier.
+- **`413 Request Too Large`:** This status indicates that the request payload exceeded the endpoint size ceiling. **Do not retry**; chunk inputs, trim attachments, or offload large files through the first-party Files API.
+- **`429 RateLimitError`:** This status indicates either a transient Requests Per Minute (`RPM`), Input Tokens Per Minute (`ITPM`), or Output Tokens Per Minute (`OTPM`) burst (`rate_limit_error`), or a hard `enforced_spend_limit_reached` stop. Retry with exponential backoff and jitter **only** for transient rate limits (honoring `Retry-After`), and **halt and alert immediately** on `enforced_spend_limit_reached`.
+- **`500 api_error` & `529 overloaded_error` / mid-stream `error`:** These errors indicate transient server faults or upstream capacity saturation. Retry with exponential backoff and jitter (or fail over to a secondary model or region), unless the response explicitly suppresses retries.
+- **Response Headers (`x-should-retry` & `Retry-After`) and Policy `refusal`:** Error responses may include **`x-should-retry`** (`"true"` or `"false"`) alongside **`Retry-After`**. Always honor `x-should-retry: false` by **halting retries immediately** (even on `500 api_error`), and honor `Retry-After` plus `x-should-retry: true` with jittered backoff on `429 rate_limit_error`, `500`, and `529 overloaded_error`. Likewise, an HTTP `200` response ending with `stop_reason == "refusal"` is a non-retryable policy boundary.
 - **`APITimeoutError`:** This exception indicates that the request exceeded the configured client timeout. Retry idempotent calls with bounded backoff, and enable `stream=True` for long outputs.
 
 ([Rate Limits](https://platform.claude.com/docs/en/api/rate-limits))
@@ -324,7 +330,7 @@ if "enforced_spend_limit_reached" in str(err):
 When an application asks multiple follow-up questions about the same large PDF, image, or plain-text file, re-sending base64 bytes on every turn wastes upload bandwidth and slows down requests. On the **first-party Anthropic API**, you can upload the file once via the **Files API (`files-api-2025-04-14`, up to `500 MB`)** and reference its `file_id` across subsequent turns.
 
 > **🔐 What `file_id` Is (and Is Not)**
-> `file_id` is an **opaque, workspace-scoped server reference** (`files-api-2025-04-14`, up to `500 MB`)—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it, and it works only inside first-party Anthropic Messages API `document`, `image`, or `container_upload` blocks in the same workspace. Never accept raw `file_id` values from a browser or untrusted client; always map client-facing document or session identifiers to their `file_id` server-side so users cannot access another tenant's uploaded files.
+> `file_id` is an **opaque, workspace-scoped server reference** (`files-api-2025-04-14`, up to `500 MB`)—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it, and it works only inside first-party Anthropic Messages API `document`, `image`, or `container_upload` blocks in the same workspace. Never accept raw `file_id` values from a browser or untrusted client, because doing so creates an Insecure Direct Object Reference (`IDOR`) vulnerability; always map client-facing document or session identifiers to their `file_id` server-side so users cannot access another tenant's uploaded files.
 
 ```python
 uploaded = client.beta.files.upload(file=("contract.pdf", pdf_bytes, "application/pdf"))
@@ -336,7 +342,7 @@ client.beta.files.delete(uploaded.id)  # Clean up workspace-scoped file after pr
 - **Images (`image/png`, `image/jpeg`, `image/webp`):** Use `{"type": "image", "source": {"type": "file", "file_id": ...}}` with images resized to `<= 1568px` on the long edge. Placing an `image/png` `file_id` inside a `"type": "document"` block or exceeding `8000px` per edge triggers `HTTP 400`. Match `"type": "image"` to image MIME types and downscale edges before uploading.
 - **Plain Text / Markdown (`text/plain`):** Use `{"type": "document", "source": {"type": "file", "file_id": ...}}` or inline `<document>` text. Assuming a `file_id` works across different workspaces or passing a `file_id` to Python's `open()` fails immediately. Upload the file inside the target workspace and keep `file_id` strictly inside API `source` blocks.
 - **Unsupported Office Binary (`.docx`, `.xlsx`, `.pptx`):** Pre-extract text or tables, or convert the file to PDF before calling `client.beta.files.upload()`. Uploading raw `.xlsx` or `.docx` files directly into `document` blocks triggers `400 invalid file type`. Convert Office documents to `text/plain`, `application/json`, or `application/pdf` in Python first.
-- **Data Analysis Files (`.csv`, tabular exports):** Pass the `file_id` inside a **`container_upload`** block with code execution enabled. Sending a `.csv` file in a `document` block triggers `400 invalid file type`, or forces the model to estimate arithmetic instead of computing it. Use `container_upload` with code execution to compute exact totals, or send small `.csv` files as `text/plain` when only reading is needed.
+- **Data Analysis Files (`.csv`, tabular exports):** Pass the `file_id` inside a **`container_upload`** block with code execution enabled (**never** inside a `document` block). Sending a `.csv` file in a `document` block triggers `400 invalid file type`, or forces the model to estimate arithmetic instead of computing it. Use `container_upload` with code execution to compute exact totals, or send small `.csv` files as `text/plain` when only reading is needed.
 
 ([Vision & PDF Support](https://platform.claude.com/docs/en/build-with-claude/pdf-support))
 
@@ -633,6 +639,12 @@ Most Domain 2 exam debugging questions show a realistic error log or truncated U
   - **Diagnosis:** The workspace hit a hard spend cap rather than a transient `RPM`, `ITPM`, or `OTPM` burst.
   - **Fix:** Inspect the error body, and halt and page billing or operations immediately when `enforced_spend_limit_reached` appears.
   - **Exam trap:** Do not retry every `429` error blindly with exponential backoff.
+- **Futile retries on `404`, `413`, or `500` carrying `x-should-retry: false`:**
+  - **Cause:** The retry wrapper checks only status codes or retries every `500` without inspecting `x-should-retry`, `404` model retirement, or `413` payload limits.
+  - **Evidence:** Response headers show `x-should-retry: false`, or status codes report `404 not_found_error` (such as a retired model) or `413`.
+  - **Diagnosis:** The server explicitly signaled that retrying will not succeed, or the request targets an invalid model or oversized payload.
+  - **Fix:** Halt immediately when `x-should-retry` equals `"false"` or on `400`/`401`/`403`/`404`/`413`/`stop_reason == "refusal"`, and honor `Retry-After` when retrying `429 rate_limit_error`, `500`, or `529`.
+  - **Exam trap:** Never ignore `x-should-retry: false` on a `500 api_error` or retry `404` model retirements.
 - **`400 BadRequestError` after upgrading to `claude-sonnet-5-5`:**
   - **Cause:** The request payload still sends `thinking={"type": "enabled", "budget_tokens": ...}` or a trailing assistant prefill message.
   - **Evidence:** Inspect the request JSON payload for `thinking` settings and any trailing `assistant` message.
@@ -698,6 +710,92 @@ For additional Domain 2 look-alikes (`Batches vs. ZDR`, `First-Party Files API v
 4. **The Files API (`files-api-2025-04-14`) is first-party only:** Bedrock, Vertex AI, and Foundry reject `file_id` references or enforce the `32 MB` / `100`-page inline limit.
 5. **Every `tool_use` block requires a matching `tool_result`:** Returning partial assistant text when `stop_reason == "tool_use"` leaves the turn incomplete.
 6. **Configuration changes affect `SDLC` environments differently:** Pin model IDs and test `settings.json` / `CLAUDE.md` changes in `CI` before rollout.
+
+### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
+
+Work through both split-pane drills below before checking the hidden walkthroughs. They mirror the two hardest Domain 2 item formats on `CCDV-F`: multi-defect asynchronous code review and near-identical dense-prose architecture options.
+
+#### Drill A — 34-Line Multi-Bug Code Walkthrough (`AsyncAnthropic` Streaming + Tool Loop + Retry)
+
+Inspect the 34-line Python handler below (`INVOICE_SCHEMA` and `execute_tool` are defined elsewhere). Identify **all 5 defects** and write down the exact fix for each line range before opening the answer key.
+
+```python
+async def run_invoice_turn(client: AsyncAnthropic, messages: list[dict], tools: list[dict]) -> dict:
+    try:
+        async with client.messages.stream(
+            model="claude-sonnet-5-6",
+            max_tokens=1024,
+            thinking={"type": "adaptive"},
+            tools=tools,
+            citations={"enabled": True},
+            output_config={"format": {"type": "json_schema", "schema": INVOICE_SCHEMA}},
+            messages=messages,
+        ) as stream:
+            tool_args: dict = {}
+            async for event in stream:
+                if event.type == "content_block_delta" and event.delta.type == "input_json_delta":
+                    tool_args = json.loads(event.delta.partial_json)
+                elif event.type == "content_block_stop":
+                    break
+            final = await stream.get_final_message()
+        if final.stop_reason == "tool_use":
+            for call in [b for b in final.content if b.type == "tool_use"]:
+                res = await execute_tool(call.name, tool_args)
+                messages.append({"role": "user", "content": [
+                    {"type": "text", "text": "Result:"},
+                    {"type": "tool_result", "tool_use_id": call.id, "content": res},
+                ]})
+            return await run_invoice_turn(client, messages, tools)
+        if final.stop_reason != "end_turn":
+            raise RuntimeError(f"Stopped with {final.stop_reason}")
+        return json.loads(next(b for b in final.content if b.type == "text").text)
+    except APIStatusError as err:
+        if err.status_code in (429, 500, 529):
+            await asyncio.sleep(2.0)
+            return await run_invoice_turn(client, messages, tools)
+        raise
+```
+
+<details>
+<summary>Reveal Bug-Hunt Answer Key (5 Defects & Exact Fixes)</summary>
+
+1. **Lines 8–9 (`citations` combined with `output_config.format`):** Passing `citations={"enabled": True}` alongside `output_config={"format": ...}` in the same request returns **`HTTP 400`**. **Fix:** Split the workflow into a two-step **Cite-then-Extract** pipeline—run the first call with `citations={"enabled": True}` on `"type": "document"` blocks, then run a second call with `output_config={"format": ...}` (ensuring `additionalProperties: false` on every object and running `anthropic.transform_schema()` if `INVOICE_SCHEMA` includes bounds such as `minimum`). Note also that on `claude-sonnet-5-6`, `stop_reason == "schema_enforcement_failed"` returns `HTTP 200` and bills full tokens, which Line 27 catches cleanly by requiring `final.stop_reason == "end_turn"`.
+2. **Lines 14–15 (Parsing partial `input_json_delta` chunks immediately):** `event.delta.partial_json` emits incomplete JSON string fragments, and parallel tool calls stream across separate block indexes. Calling `json.loads()` per delta crashes or stores truncated arguments. **Fix:** Buffer fragments in a dictionary keyed by `event.index` (`buffers[event.index].append(event.delta.partial_json)`), parse JSON once when `content_block_stop` fires for that `event.index`, or read the assembled `call.input` dictionary from `final.content`.
+3. **Lines 16–17 (Breaking the stream on `content_block_stop`):** `content_block_stop` ends only a single block (for example, `thinking` at `index=0`), so breaking there truncates subsequent `text` or `tool_use` blocks and skips `message_delta` and `message_stop`. **Fix:** Remove `break` on `content_block_stop`, iterate until `message_stop`, and raise immediately if a mid-stream `event.type == "error"` arrives.
+4. **Lines 19–25 (Missing `assistant` turn, split `tool_result` messages, and `text` before `tool_result`):** The loop never appends `{"role": "assistant", "content": final.content}`, creates a separate `user` message for each `tool_use` call instead of grouping parallel results, and places a `"text"` block ahead of `"tool_result"`, triggering **`HTTP 400`**. **Fix:** Append `{"role": "assistant", "content": final.content}` first, execute every `tool_use` block, and append **one** `user` message containing **all** `tool_result` blocks **before** any optional `text` block.
+5. **Lines 31–33 (Blind retries ignoring `x-should-retry` and `enforced_spend_limit_reached`):** Retrying every `429`, `500`, and `529` indefinitely with a flat 2-second sleep creates retry storms on workspace spend caps (`enforced_spend_limit_reached`) and deterministic `500` errors carrying `x-should-retry: false`. **Fix:** Inspect `err.response.headers.get("x-should-retry") == "false"` and `"enforced_spend_limit_reached" in str(err).lower()` to halt and alert immediately, pass a bounded `attempt` counter, and retry transient `429 rate_limit_error`, `500` (when `x-should-retry` is not `"false"`), and `529` using exponential backoff with jitter while honoring `Retry-After`.
+
+</details>
+
+#### Drill B — Dense-Prose Option-Diff Elimination (Cross-Cloud, `file_id`, `ZDR`, and Streaming)
+
+**Scenario (Left Pane):** Meridian Legal Cloud operates a real-time contract-review assistant (`< 4.0`-second time-to-first-token via Server-Sent Events (`SSE`) streaming with `thinking={"type": "adaptive"}`) under a strict **Zero Data Retention (`ZDR`)** client mandate. Its primary workspace runs on **Microsoft Foundry** with a secondary failover workspace on the **First-Party (`1P`) Anthropic API** (replacing an earlier **Amazon Bedrock** prototype). Multi-tenant analysts upload `42 MB` litigation PDFs and `8 MB` `.csv` billing ledgers from a browser Single-Page Application (`SPA`) and ask interactive follow-up questions about exact ledger totals and contract clauses. Which architecture satisfies **all** platform, security, latency, and `ZDR` constraints?
+
+- **A.** Upload every `42 MB` litigation PDF and `.csv` ledger once via `files-api-2025-04-14` and pass the returned `file_id` directly inside `"type": "document"` blocks across both Microsoft Foundry and the `1P` failover, storing the `file_id` inside the browser `SPA` session state for rapid follow-ups. Stream adaptive thinking responses over `SSE` using `AsyncAnthropic` until `message_stop` arrives while reading `stop_reason` from `message_delta` to meet the `< 4.0`-second latency target under `ZDR`. For multi-tenant `.csv` arithmetic queries, keep `"type": "document"` active on both clouds so the model computes ledger totals uniformly without cloud-specific preprocessing.
+- **B.** Split `42 MB` PDFs into compliant inline segments (`<= 32 MB`) and pre-extract or pre-compute `.csv` ledger tables before sending requests to Microsoft Foundry, while reserving `files-api-2025-04-14` (`file_id` mapped server-side from opaque tenant document Universally Unique Identifiers (`UUIDs`), plus `container_upload` with code execution for `.csv`) strictly for the `1P` Anthropic API failover. Route all interactive `ZDR` queries over the Realtime Messages API with `AsyncAnthropic` streaming (`thinking={"type": "adaptive"}`), accumulating every content block after `thinking` (`index=0`) until `message_stop` rather than breaking on `content_block_stop`. Avoid Message Batches (`24`-hour window and `29`-day output retention) and avoid Programmatic Tool Calling, Agent Skills, and Dynamic Filtering on Foundry so every request satisfies `ZDR`, `< 4.0`-second streaming latency, and cross-cloud parity.
+- **C.** Keep the `42 MB` PDFs unsplit as single inline `"type": "document"` payloads on both Microsoft Foundry and the Amazon Bedrock backup to avoid chunking complexity, and disable `files-api-2025-04-14` on `1P` as well so both environments share identical payload logic. Stream adaptive thinking over `SSE` and close the user interface stream as soon as the first `content_block_stop` arrives so the `< 4.0`-second latency ceiling is never breached by trailing text blocks. Offload multi-document follow-up analytics to the Message Batches API with `cache_control={"type": "ephemeral"}` because batch outputs automatically inherit `ZDR` protection when `thinking` is enabled.
+- **D.** Enable `files-api-2025-04-14`, Programmatic Tool Calling, and Dynamic Filtering on Microsoft Foundry alongside `thinking={"type": "adaptive"}` so Foundry handles `42 MB` PDFs and `.csv` ledgers natively without splitting or server-side `file_id` mapping. Maintain strict `ZDR` and `< 4.0`-second interactive latency by running `client.messages.stream()` until `message_stop` while forwarding client-supplied `file_id` tokens directly from the `SPA` for workspace caching. When `HTTP 400` occurs during peak Foundry traffic, wrap the call in exponential backoff retries (`max_attempts=5`) alongside `x-should-retry` overrides until the file payload clears.
+
+<details>
+<summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
+
+| Option | Operative Mechanism & Platform | Violated Binding Constraint |
+|---|---|---|
+| **A** | Uses `files-api-2025-04-14` on Microsoft Foundry, puts `.csv` in `"type": "document"`, and stores `file_id` in browser `SPA` state. | Triggers **`HTTP 400`** on Foundry (`files-api-2025-04-14` unsupported) and `.csv` in `document`, plus creates an **`IDOR`** vulnerability from client-held `file_id`. |
+| **B** | Splits PDFs for Foundry (`<= 32 MB`), keeps `files-api-2025-04-14`, server-side `UUID` mapping, and `container_upload` for `.csv` on `1P` only, streams via `AsyncAnthropic` until `message_stop`, and stays off Batches. | **None — satisfies all constraints** (`ZDR`, `< 4.0s` `SSE` latency, Foundry parity, `IDOR` prevention, and exact `.csv` execution). |
+| **C** | Sends unsplit `42 MB` PDFs on Bedrock/Foundry, breaks stream on first `content_block_stop`, and routes follow-ups to Message Batches. | Exceeds Bedrock's **`32 MB`** inline cap, truncates responses after `thinking` (`index=0`), and violates **`ZDR`** and **`< 4.0s`** latency (`29`-day Batch retention). |
+| **D** | Enables unsupported beta tools and Files API on Foundry, accepts client `file_id`, and retries `HTTP 400` five times. | Fails on Foundry with **`HTTP 400`** (Files API, Programmatic Tool Calling, Dynamic Filtering), exposes **`IDOR`**, and retries non-retryable **`400`** errors. |
+
+- **Correct Answer:** **`B`**
+- **Domain & Main Topic:** `D2` — Applications and Integration / `D2.1`, `D2.2`, `D2.4`: Multi-Cloud Parity, Files API (`IDOR` and `.csv`), `SSE` Lifecycle, and `ZDR`
+- **Why Correct:** Option **B** respects every cloud boundary and security rule simultaneously: Microsoft Foundry rejects `files-api-2025-04-14`, Programmatic Tool Calling, Agent Skills, and Dynamic Filtering (`HTTP 400`), so PDFs are chunked to compliant inline sizes (`<= 32 MB`) and `.csv` totals are pre-computed on Foundry, whereas the `1P` failover uses `files-api-2025-04-14` with server-side `UUID`-to-`file_id` mapping (preventing `IDOR`) and `container_upload` for `.csv`. Meanwhile, `AsyncAnthropic` streams `thinking={"type": "adaptive"}` until `message_stop` on the Realtime Messages API, preserving `< 4.0`-second latency and strict `ZDR`.
+- **Why Other Options Are Incorrect:**
+  - **A:** Calling `files-api-2025-04-14` on Microsoft Foundry returns `HTTP 400`, sending `.csv` files in `"type": "document"` blocks fails with `HTTP 400` or forces approximate math, and exposing raw `file_id` values in the browser `SPA` allows cross-tenant `IDOR` access.
+  - **C:** Inline `42 MB` PDFs exceed Amazon Bedrock's `32 MB` ceiling, breaking on the first `content_block_stop` cuts off visible text right after the `thinking` block, and the Message Batches API is both too slow (`24`-hour window) and excluded from `ZDR` (`29`-day retention).
+  - **D:** Microsoft Foundry returns `HTTP 400` on the Files API, Programmatic Tool Calling, and Dynamic Filtering, forwarding client-supplied `file_id` tokens creates an `IDOR` exposure, and retrying `HTTP 400` causes futile retry storms because `400` is a permanent client error.
+- **When to Pick Which (Exam Hint):** Eliminate cross-cloud prose options fast by scanning four checkpoints: (1) **`files-api-2025-04-14`, Programmatic Tool Calling, Dynamic Filtering, and Agent Skills are `1P`-only (`HTTP 400` on Foundry, and a `32 MB` cap on Bedrock and Vertex AI)**, (2) **`.csv` belongs in `container_upload` on `1P` (never `document`)**, (3) **`file_id` must be mapped server-side (`IDOR` guard)**, and (4) **`ZDR` paired with `< 4s` latency disqualifies Message Batches**, while **`content_block_stop` never closes an `SSE` stream**.
+
+</details>
 
 Now test your recall on these mechanics and edge cases before checking the answer key.
 
