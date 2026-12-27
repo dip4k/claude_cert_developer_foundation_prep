@@ -1001,7 +1001,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
           const cells = Array.from(els.wikiBody.querySelectorAll(".nb-code-cell"));
           for (const c of cells) {
             const raw = c.dataset.rawSource || "";
-            if (raw.includes("Part 2") && raw.includes("LIVE_MODE")) continue;
+            if (raw.includes("if not LIVE_MODE") || raw.includes("if client is None")) continue;
             await runNotebookCell(c, statusEl);
           }
           runAllBtn.disabled = false;

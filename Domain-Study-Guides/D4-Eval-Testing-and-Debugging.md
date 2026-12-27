@@ -402,7 +402,7 @@ Walk through the trace in three deterministic steps before touching any prompt t
 
 ### Hands-On Labs: Deterministic Gates, Judge Calibration, and Trace Debugging
 
-Practice the Domain 4 evaluation and debugging workflows offline (with optional live API mode) in the companion notebook:
+Practice the Domain 4 evaluation and debugging workflows in the companion notebook (**Part 1 Step 1.1** runs a live fresh-instance LLM judge when `ANTHROPIC_API_KEY` is configured; **Part 2 Steps 2.1–2.11** run 100% offline at the end):
 
 - **D4 Practice Lab: Golden Sets, Judge Calibration, Precision/Recall/F1 & `pass@k` vs. `pass^k`:** Open [D4-Eval-Testing-and-Debugging-Practice.ipynb](../Notebooks/D4-Eval-Testing-and-Debugging-Practice.ipynb). Prerequisites are Python 3.12+, `unittest`, and basic probability (`p^k`). In this lab, you will compute Cohen's κ, run a 2-pass structured LLM judge, classify integration versus model failures, calculate Precision, Recall, and F1, and verify `pass@4` versus `pass^4` divergence via `unittest`.
 

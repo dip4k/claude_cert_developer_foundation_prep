@@ -385,8 +385,8 @@ With those API mechanics, surface boundaries, and cloud parity limits in mind, l
 ### Hands-On Labs: Streaming, Structured Outputs, and Batch API Exercises
 
 - **Lab Notebook:** [`D2-Applications-and-Integration-Practice.ipynb`](../Notebooks/D2-Applications-and-Integration-Practice.ipynb)
-  - **Prerequisites:** This lab requires Python `3.12+`, `anthropic>=2.14.0`, and `python-dotenv`, and it works **100% offline** with an optional `ANTHROPIC_API_KEY` for live cells.
-  - **Expected Outcomes:** You will parse multi-block `SSE` streams without `content_block_stop` truncation, run `AsyncAnthropic` streaming with `response.usage` token accounting, validate `client.messages.parse()` and `output_config.format` schemas, classify retryable `429`/`529` errors against `400` and `enforced_spend_limit_reached`, and pass all `unittest` checks.
+  - **Prerequisites:** This lab requires Python `3.12+`, `anthropic>=2.14.0`, and `python-dotenv`. **Part 1** runs real live API `stream()` and `parse()` calls first when `ANTHROPIC_API_KEY` is set (and skips safely otherwise), while **Part 2** runs **100% offline** at the end.
+  - **Expected Outcomes:** You will run live streaming and `.parse()` checks (Part 1), then offline (Part 2 Steps `2.1–2.11`) parse multi-block `SSE` streams without `content_block_stop` truncation, run `AsyncAnthropic` streaming with `response.usage` token accounting, validate `output_config.format` schemas, classify retryable `429`/`529` errors against `400` and `enforced_spend_limit_reached`, and pass all `unittest` checks.
 
 ### Example 1: Minimal Hello World (`messages.parse()` With Adaptive Thinking & Structured Output)
 

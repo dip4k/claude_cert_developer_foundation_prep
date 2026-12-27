@@ -469,11 +469,11 @@ Bundle skills, hooks, commands, subagents, and `.mcp.json` into a single install
 
 ### Hands-On Labs: Precedence, Hooks, and Headless CI Exercises
 
-Practice all Domain 3 configuration, hook, and CI scenarios directly in the interactive [`D3-Claude-Code-Practice.ipynb`](../Notebooks/D3-Claude-Code-Practice.ipynb) notebook (full source code is also available on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
+Practice all Domain 3 configuration, hook, and CI scenarios directly in the interactive [`D3-Claude-Code-Practice.ipynb`](../Notebooks/D3-Claude-Code-Practice.ipynb) notebook (**Part 1** runs live rule-adherence calls first when configured; **Part 2** runs 100% offline at the end, with full source on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **Lab 1 — Precedence & Headless `CI` Validator:** Merge 4-tier `settings.json` layers and validate `claude -p` command flags (`--bare`, `--output-format json` versus `stream-json --verbose`, and `dontAsk`).
-- **Lab 2 — Path-Scoped Rules, `SKILL.md` Fork & `.mcp.json` Audit:** Match `.claude/rules/*.md` `paths:` globs, check `SKILL.md` `context: fork` and `disable-model-invocation: true`, and audit `.mcp.json` for `"type": "http"` and `${GITHUB_TOKEN}` env expansion.
-- **Lab 3 — Exit-Code-2 `PreToolUse` Hook Execution:** Verify shell exit codes (`0` allow versus `2` deterministic block with `stderr` feedback) against dangerous commands.
+- **Lab 1 — Live Rule Adherence & Offline Precedence / Headless `CI` Validator (Part 1 Step 1.1; Part 2 Steps 2.1, 2.4–2.5, 2.7):** Merge 4-tier `settings.json` layers and validate `claude -p` command flags (`--bare`, `--resume`, `--output-format json` vs. `stream-json --verbose`, and `dontAsk`).
+- **Lab 2 — Path-Scoped Rules, `SKILL.md` Fork & `.mcp.json` Audit (Part 2 Steps 2.2–2.3, 2.8):** Match `.claude/rules/*.md` `paths:` globs, check `SKILL.md` `context: fork` and `disable-model-invocation: true`, and audit `.mcp.json` for `"type": "http"` and `${GITHUB_TOKEN}` env expansion.
+- **Lab 3 — Exit-Code-2 `PreToolUse` Hook & Trace Triage (Part 2 Steps 2.6, 2.9):** Verify shell exit codes (`0` allow vs. `2` deterministic block with `stderr` feedback) and debug headless `CI` config traces.
 
 ---
 

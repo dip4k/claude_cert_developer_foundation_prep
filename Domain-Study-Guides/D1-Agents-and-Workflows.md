@@ -549,13 +549,13 @@ for await (const message of query({
 
 ### Hands-On Labs: Offline & Live Agent Loop Exercises (`D1` Notebook)
 
-Practice all Domain 1 patterns directly in the interactive [D1-Agents-and-Workflows-Practice.ipynb](../Notebooks/D1-Agents-and-Workflows-Practice.ipynb) notebook (full source code and offline verification labs are hosted on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
+Practice all Domain 1 patterns directly in the interactive [D1-Agents-and-Workflows-Practice.ipynb](../Notebooks/D1-Agents-and-Workflows-Practice.ipynb) notebook (Part 1 runs live `Anthropic()` calls first when configured; Part 2 runs 100% offline at the end, with full source on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **1. Architecture & Runtime Selector (Section 1):** Maps fixed Extract, Transform, Load (`ETL`) pipelines to deterministic workflows and `VPC` bug hunts to self-hosted `claude-agent-sdk`.
-- **2. Custom Raw Messages API Agent Loop (Sections 2 & 2A):** Exercises `while stop_reason == "tool_use":` with `max_turns`, `PreToolUse`/`PostToolUse` hooks, and verbatim `ThinkingBlock` preservation.
-- **3. `ClaudeSDKClient` & `HookMatcher` (Section 2B):** Demonstrates `hookSpecificOutput.permissionDecision="deny"` on destructive tool calls with `on_failure="block"`.
-- **4. Subagent Isolation Simulation (Section 3):** Shows orchestrator context dropping from `125,000` tokens to `120` tokens via subagent isolation.
-- **5. Cloud-Parity & Hook Verification Lab (Section 4):** Checks `my_pre_tool_hook`, `detect_infinite_loop`, `Stop` hook blocking, and Managed-Agents cloud-parity rules.
+- **1. Live API Runs (Part 1 Steps 1.1–1.3):** Executes real `tool_use` loops, safe multi-block response parsing, and deterministic prompt chains with programmatic gates.
+- **2. Architecture & 5 Canonical Workflows (Part 2 Steps 2.1–2.2):** Maps fixed Extract, Transform, Load (`ETL`) pipelines to deterministic workflows and `VPC` bug hunts to self-hosted `claude-agent-sdk`.
+- **3. Custom Raw Loop, `ClaudeSDKClient` & `HookMatcher` (Part 2 Steps 2.3–2.7 & 2.10):** Exercises `while stop_reason == "tool_use":`, verbatim `ThinkingBlock` preservation, and fail-closed `PreToolUse` hooks (`permissionDecision="deny"`, `on_failure="block"`).
+- **4. Subagent Isolation & Memory Handoff (Part 2 Steps 2.8–2.9):** Shows orchestrator context dropping from `125,000` tokens to `120` tokens via subagent isolation plus `fork_session`.
+- **5. Verification & Bug-Hunt Labs (Part 2 Steps 2.11–2.12):** Verifies `my_pre_tool_hook`, `detect_infinite_loop`, `Stop` hooks, and 5 trace-triage defects via `unittest`.
 
 ---
 

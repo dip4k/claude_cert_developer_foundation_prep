@@ -364,11 +364,11 @@ exit 0
 
 ### 5.3 Hands-On Labs: Proxy Isolation, Quarantine, and Hook Guardrail Exercises
 
-Practice every Domain 7 guardrail directly in the interactive [D7-Security-and-Safety-Practice.ipynb](../Notebooks/D7-Security-and-Safety-Practice.ipynb) notebook (full source code is also hosted on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
+Practice every Domain 7 guardrail directly in the interactive [D7-Security-and-Safety-Practice.ipynb](../Notebooks/D7-Security-and-Safety-Practice.ipynb) notebook (**Part 1 Step 1.1** runs a live injection-hardened summarization call when configured; **Part 2 Steps 2.1–2.9** run 100% offline at the end, with full source on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **Lab 1: Indirect Injection & Quarantine Subagent** (Notebook Sections 1 & 4): Parse an untrusted email in a simulated tool-less quarantine (`tools=[]`) into a validated schema while ignoring injected `send_email` commands.
-- **Lab 2: `PreToolUse` Blocking, SSRF, Path Traversal & HITL Gate** (Notebook Sections 2 & 4): Block `../` traversal and `169.254.169.254` SSRF, return `on_failure="block"` on destructive SQL, and require `"ask"` plus an out-of-band confirmation token for refunds.
-- **Lab 3: Server-Side API Key Proxy & Output PII Redaction** (Notebook Sections 3 & 4): Reject client-embedded and `admin_key` configurations, route requests through a server-side proxy boundary, and redact leaked PII and tokens from model output.
+- **Lab 1: Indirect Injection & Quarantine Subagent** (Part 1 Step `1.1`; Part 2 Steps `2.1`, `2.5`, `2.9`): Parse an untrusted email in a simulated tool-less quarantine (`tools=[]`) into a validated schema while ignoring injected `send_email` commands.
+- **Lab 2: `PreToolUse` Blocking, SSRF, Path Traversal & HITL Gate** (Part 2 Steps `2.2`, `2.4–2.5`, `2.7–2.9`): Block `../` traversal and `169.254.169.254` SSRF, return `on_failure="block"` on destructive SQL, evaluate permission order, and require `"ask"` plus an out-of-band confirmation token for refunds.
+- **Lab 3: Server-Side API Key Proxy & Output PII Redaction** (Part 2 Steps `2.3`, `2.6`, `2.8–2.9`): Reject client-embedded and `admin_key` configurations, route requests through a server-side proxy boundary, and redact leaked PII and tokens from model output.
 
 ---
 

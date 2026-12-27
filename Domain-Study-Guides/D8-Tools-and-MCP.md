@@ -416,13 +416,13 @@ For committing team-shared `stdio` MCP servers in Claude Code (`.mcp.json` with 
 
 ### 5.6 Hands-On Labs: Strict Schemas, MCPServer, and Tool-Search Exercises
 
-Practice all Domain 8 mechanisms interactively in [D8-Tools-and-MCP-Practice.ipynb](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) (full source code and offline suites are available on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
+Practice all Domain 8 mechanisms interactively in [D8-Tools-and-MCP-Practice.ipynb](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) (**Part 1 Steps 1.1–1.2** run live `tool_use` and `strict: true` calls first when configured; **Part 2 Steps 2.1–2.10** run 100% offline at the end, with full source on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **Lab 1: Capability Selection** ([D8-Tools-and-MCP-Practice.ipynb §1](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Classify four scenarios cleanly across Skill, Built-In Tool, Custom App Tool, and `MCPServer`.
-- **Lab 2: `MCPServer` v2 & `isError`** ([D8-Tools-and-MCP-Practice.ipynb §2–§4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Register `@mcp.tool`, `@mcp.resource`, and `@mcp.prompt`, fix `isError` on zero hits versus timeouts, and select `stdio` versus `streamable_http`.
-- **Lab 3: `tool_use` / `tool_result` + `strict: true`** ([D8-Tools-and-MCP-Practice.ipynb §4.2](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Validate `strict: true` (`additionalProperties: false`), the `is_error` snake_case round-trip, and the `tool_choice="any"` with thinking `400` guard.
-- **Lab 4: Streamable HTTP Client & OAuth 2.1** ([D8-Tools-and-MCP-Practice.ipynb §4.3](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Simulate the `streamable_http_client` and `Client` flow while enforcing an `Origin` allowlist and `RFC 8707` audience validation.
-- **Lab 5: `tool_search` (`defer_loading`)** ([D8-Tools-and-MCP-Practice.ipynb §4.4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Assemble a `tool_search_tool_bm25_20251119` catalog that preserves at least one non-deferred tool while deferring 30 or more specialist tools.
+- **Lab 1: Capability Selection** (Part 2 Step `2.1`): Classify four scenarios cleanly across Skill, Built-In Tool, Custom App Tool, and `MCPServer`.
+- **Lab 2: `MCPServer` v2 & `isError` vs. `is_error`** (Part 2 Steps `2.2–2.3`, `2.8`): Register `@mcp.tool`, `@mcp.resource`, and `@mcp.prompt`, fix `isError` on zero hits vs. timeouts, and select `stdio` vs. `streamable_http`.
+- **Lab 3: `tool_use` / `tool_result` + `strict: true`** (Part 1 Steps `1.1–1.2`; Part 2 Step `2.4`): Validate `strict: true` (`additionalProperties: false`), the `is_error` snake_case round-trip, and the `tool_choice="any"` with thinking `400` guard.
+- **Lab 4: Streamable HTTP Client, OAuth 2.1 & HITL Gate** (Part 2 Steps `2.5`, `2.7`, `2.10`): Simulate the `streamable_http_client` and `Client` flow while enforcing an `Origin` allowlist, `RFC 8707` audience validation, and mutating-tool approval.
+- **Lab 5: `tool_search` (`defer_loading`) & Consolidation** (Part 2 Steps `2.6`, `2.9–2.10`): Deduplicate overlapping tools and assemble a `tool_search_tool_bm25_20251119` catalog preserving at least one non-deferred core tool.
 
 Now that you have implemented both custom tools and `MCPServer` integrations in code, the next step is sharpening your ability to choose the right mechanism when project constraints change.
 

@@ -11,9 +11,11 @@ from typing import Any
 
 def init_notebook(model_id: str = "claude-sonnet-5-5") -> tuple[str, str, bool, Any]:
     """Ensure repo root is on sys.path, load .env, and initialize Anthropic client if configured."""
-    repo_root = str(Path("..").resolve())
-    if repo_root not in sys.path:
-        sys.path.insert(0, repo_root)
+    repo_root_path = Path("..").resolve()
+    for extra in (repo_root_path, repo_root_path / "Agent-Patterns"):
+        extra_str = str(extra)
+        if extra_str not in sys.path:
+            sys.path.insert(0, extra_str)
 
     try:
         from dotenv import find_dotenv, load_dotenv
@@ -35,7 +37,11 @@ def init_notebook(model_id: str = "claude-sonnet-5-5") -> tuple[str, str, bool, 
         except ImportError:
             live_mode = False
 
-    mode = "LIVE API" if live_mode else "OFFLINE SIMULATION (Part 1 runs free; set ANTHROPIC_API_KEY for Part 2)"
+    mode = (
+        "LIVE API (Part 1 active; Part 2 runs offline)"
+        if live_mode
+        else "OFFLINE MODE (Part 1 Live API skipped cleanly; Part 2 runs free with zero API key)"
+    )
     print(f"Notebook initialized | MODEL_ID={resolved_model} | Mode: {mode}")
     return resolved_model, resolved_model, live_mode, client
 

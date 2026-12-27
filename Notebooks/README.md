@@ -3,8 +3,8 @@
 This folder contains **8 domain-aligned Jupyter notebooks** (`.ipynb`) for hands-on code practice across every domain and all **24 named skills** of the **Claude Certified Developer – Foundations (`CCDV-F`)** exam (`v1.1`).
 
 All notebooks are `nbformat 4.5` JSON so they **render directly on GitHub**, and every notebook (`D1`–`D8`) is cleanly split into **two parts** using Python 3.12+ stdlib, [`./_nb_common.py`](./_nb_common.py), and [`../cert_diagnostics.py`](../cert_diagnostics.py):
-1. 🧪 **Part 1 — Offline Simulation Mode (Zero API Key Required):** Runs deterministically out of the box with zero API spend—no `ANTHROPIC_API_KEY` required. All simulators, wire/config JSON schemas, `unittest`-verified labs, and "Try It Yourself" exercises live in Part 1.
-2. ⚡ **Part 2 — Live API Mode (`ANTHROPIC_API_KEY` Required):** Grouped cleanly after Part 1. Uses `_nb_common.init_notebook()` (`load_dotenv(find_dotenv(), override=True)` + `Anthropic()`) inside Cell 2 (ignoring `.env.example` template values). Editing `.env` and re-running Cell 2 enables every Live API cell without restarting the kernel.
+1. ⚡ **Part 1 — Live API Execution (`ANTHROPIC_API_KEY` Required):** Placed **first** right after initialization so learners with an API key can immediately test real `Anthropic()` SDK patterns (`messages.create`, `stream`, `parse`, `count_tokens`, `cache_control`, `output_config`, and `tool_use`). Uses `_nb_common.init_notebook()` inside Cell 2 (ignoring `.env.example` template values) and prints `[SKIP]` safely when no key is configured.
+2. 🧪 **Part 2 — Offline Simulation & Practice Labs (Zero API Key Required):** Grouped cleanly at the **end** of each notebook for zero-cost deterministic practice—focused offline simulators, Spot-the-Bug checks, `unittest`-verified exercises, and Bug-Hunt & Trace Triage labs. Theory tables live in [`../Domain-Study-Guides/D1-Agents-and-Workflows.md`](../Domain-Study-Guides/D1-Agents-and-Workflows.md) through `D8` (mapped in [`../Coverage-Matrix.md`](../Coverage-Matrix.md)) so the notebooks focus purely on runnable code without duplicating guide prose.
 
 > 💡 **Practice Cost Tip:** Keep `ANTHROPIC_MODEL=claude-haiku-5-5` in `.env` while practicing so Live API Mode stays fast and inexpensive.
 
@@ -13,11 +13,11 @@ All notebooks are `nbformat 4.5` JSON so they **render directly on GitHub**, and
 ## Standard 6-Part Notebook Structure
 
 Every domain notebook follows the same active-learning arc:
-1. **Blueprint Checklist & Skill-to-Cell Map** — Exact `v1.1` domain weight, named skills, and expanded Key Exam Terms table.
-2. **Environment & Mode Banner** — `%pip install` + reloadable `.env` setup, plus a clear table of which cells run live API calls vs. offline simulators.
-3. **Visual Mental Model** — Mermaid / ASCII flow diagram of the domain's core architecture or lifecycle.
-4. **Broken vs. Fixed ("Spot the Bug") + Runnable Mechanics** — Side-by-side buggy exam patterns contrasted with production-safe Python code.
-5. **Substantive "Try It Yourself" & Split-Pane Exam Labs (`unittest`-verified)** — Multi-step coding exercises plus broken 25–30 line pipelines and dense JSON trace debugging labs verified by an embedded `unittest.TestCase` runner.
+1. **Skill-to-Cell Map & Domain Guide Link** — Exact `v1.1` domain weight, named skills, and direct links to the companion `Domain-Study-Guides/` section (no duplicated theory walls).
+2. **Environment & Mode Banner** — `%pip install` + reloadable `.env` setup via `_nb_common.init_notebook()`.
+3. **Visual Mental Model** — Compact ASCII flow diagram of the domain's core architecture or lifecycle.
+4. **Part 1: Live API Execution (First)** — Self-contained real Anthropic SDK calls (`if not LIVE_MODE` skips safely offline).
+5. **Part 2: Offline Verification, Spot-the-Bug & Challenge Labs (At End)** — Streamlined offline diagnostics, `Try It Yourself` exercises, and broken-pipeline debugging drills verified by `unittest`.
 6. **2-Question Mini Exam Bridge** — Exam-style 4-option (`A`/`B`/`C`/`D`) items tied to the code you just ran, with `Why Correct`, `Why Other Options Are Incorrect`, and `Exam Hint` inside collapsible `<details>` blocks.
 
 ---

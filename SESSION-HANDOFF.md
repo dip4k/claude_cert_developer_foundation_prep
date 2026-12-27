@@ -11,7 +11,7 @@
 - **Cheat Sheets & Revision:** [CCDV-F-One-Doc-Master-Notes.md](./Refreshers/CCDV-F-One-Doc-Master-Notes.md), [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md), [Technical-Glossary-and-Checklists.md](./Refreshers/Technical-Glossary-and-Checklists.md), and [Error-Notebook.md](./Error-Notebook.md)
 - **Question Bank:** 32 items (`Question-Bank/Questions.md`)
 - **Mock Exams:** `Mock-Exam-11`–`14` (Dec 2026 exhibit-heavy parity) + `Mock-Exam-1`–`10` (earlier warmups) = 595 mock items (`627` total with Question Bank)
-- **Python Labs:** `cert_diagnostics.py`, `Agent-Patterns/`, `Capstone/`, `Notebooks/` (`D1`–`D8`, including `unittest`-verified Split-Pane Broken-Function & Trace Debugging labs), `tests/`
+- **Python Labs:** `cert_diagnostics.py`, `Agent-Patterns/`, `Capstone/`, `Notebooks/` (`D1`–`D8` structured with **Part 1: Live API Execution** first and **Part 2: Offline Verification, `Try It Yourself` & Bug-Hunt Challenge Labs** at the end), `tests/`
 - **Official Guides:** Archived PDFs in `official-guides/` (`v1.0` and `v1.1`)
 - **Study Wiki & Exam Simulator:** `docs/` (`index.html`, `styles.css`, `app.js`, `README.md`) built from `.md`/`.ipynb` sources via `scripts/build_exam_data.py` and `scripts/build_wiki_data.py`, featuring `📘 Master Notes`, per-page `📝 My Notes`, simplified inline case-study exhibits, and always-accessible `🤖 Copy for AI` question analysis, plus `.github/workflows/pages.yml` for GitHub Pages.
 - **Agentic Setup:** `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `TEMPLATES/`, `.agents/skills/`, `.claude/skills/`, `.claude/agents/`, `scripts/validate_repo.py`

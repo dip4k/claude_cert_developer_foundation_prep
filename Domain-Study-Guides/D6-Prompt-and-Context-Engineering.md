@@ -414,7 +414,7 @@ async function classifyClaim(client: Anthropic, prompt: string): Promise<ClaimDe
 
 ### 5.4 Hands-On Labs: Compaction, Structured Extraction, and Citation Exercises
 
-Complete the interactive offline-capable labs in [D6-Prompt-and-Context-Engineering-Practice.ipynb](../Notebooks/D6-Prompt-and-Context-Engineering-Practice.ipynb) (runs with zero API spend when `LIVE_MODE=False`):
+Complete the interactive labs in [D6-Prompt-and-Context-Engineering-Practice.ipynb](../Notebooks/D6-Prompt-and-Context-Engineering-Practice.ipynb) (**Part 1 Steps 1.1–1.2** run live `output_config.format` and `"not found"` checks when `ANTHROPIC_API_KEY` is configured; **Part 2 Steps 2.1–2.8** run 100% offline with zero API spend):
 
 - **Lab 1: Context Pruning & Compaction Payload Builder.** Before starting, review basic Python dictionaries and Messages API beta headers. You will build valid `clear_tool_uses_20250919` and `compact-2026-09-04` payloads while rejecting `compact-2026-01-12` and `context-management-2025-06-27` conflicts using `unittest`.
 - **Lab 2: `output_config.format` & `defensive_json_parse`.** Before starting, review JSON Schema basics along with Python's `json` and `re` modules. You will enforce a strict schema on the initial API call and strip markdown fences safely when parsing fallback text.
