@@ -73,10 +73,10 @@ Full objective breakdown: [Exam-Blueprint.md](./Exam-Blueprint.md) · Skill-by-s
 
 ## 🌐 Official Anthropic Resources & Source Repository
 
-- **Official Documentation & Courses:**
+- **Official Documentation, Courses & Training Portals:**
   - [Claude Platform Documentation](https://platform.claude.com/docs/en/home) — Messages API, Streaming, Prompt Caching, Structured Outputs, Citations, and Context Editing.
   - [Claude Code Documentation](https://code.claude.com/docs/en/) — `CLAUDE.md` memory hierarchy, `settings.json` precedence, Hooks, Skills, Subagents, and MCP config.
-  - [Anthropic Academy](https://academy.claude.com) — Official Anthropic training (*Building with the Claude API*, *Claude Code in Action*, *Model Context Protocol*) and Partner Academy certification prep.
+  - **Anthropic Academy & Skilljar Portals:** [Claude Academy (`academy.claude.com`)](https://academy.claude.com) · [Anthropic Academy on Skilljar (`anthropic.skilljar.com`)](https://anthropic.skilljar.com) (*Building with the Claude API*, *Claude Code in Action*, *Introduction to Model Context Protocol*, *Model Context Protocol: Advanced Topics*, *Claude with Amazon Bedrock*, *Claude with Google Cloud's Vertex AI*) · [Anthropic Partner Academy (`anthropic-partners.skilljar.com`)](https://anthropic-partners.skilljar.com) (official certification tracks and Pearson VUE exam readiness).
   - [Anthropic Engineering: Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents) & [Demystifying Evals for AI Agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
   - [Model Context Protocol (`MCP`) Specification](https://modelcontextprotocol.io/specification/2026-07-28) & [Anthropic Data Retention / Privacy Controls](https://privacy.anthropic.com/en/articles/10023548-how-long-do-you-store-personal-data).
 - **Source Code & Offline Labs:** Browse the full source code, notebooks, and local runner instructions on [GitHub (`dip4k/claude_cert_developer_foundation_prep`)](https://github.com/dip4k/claude_cert_developer_foundation_prep).

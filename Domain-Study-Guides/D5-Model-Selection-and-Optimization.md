@@ -742,7 +742,7 @@ Practice every Domain 5 calculation and guard interactively in the [D5-Model-Sel
 
 *Verified `2026-12-01` against `CCDV-F` `v1.1` and `RESEARCH/SOURCE-LEDGER.md`.*
 
-- **Official requirement (`CCDV-F` `v1.1`):** The [Exam Blueprint](../Exam-Blueprint.md) assigns Domain 5 a 12% weight across three named skills (`Generation Mechanics and Model Options`, `Model Tier Selection and Release Planning`, and `Cost Diagnosis and Optimization`), and certification details are hosted on the official Anthropic Academy portal at [https://academy.claude.com](https://academy.claude.com).
+- **Official requirement (`CCDV-F` `v1.1`):** The [Exam Blueprint](../Exam-Blueprint.md) assigns Domain 5 a 12% weight across three named skills (`Generation Mechanics and Model Options`, `Model Tier Selection and Release Planning`, and `Cost Diagnosis and Optimization`). Official courses (*Building with the Claude API*, *Claude with Amazon Bedrock*, and *Claude with Google Cloud's Vertex AI*) and certification paths are hosted on [Claude Academy](https://academy.claude.com), [Anthropic Skilljar](https://anthropic.skilljar.com), and [Anthropic Partner Academy](https://anthropic-partners.skilljar.com).
 - **Officially documented behavior:**
   - Review model capabilities, output caps, and `1M` extended-context options in the [Models Overview](https://platform.claude.com/docs/en/models/overview) documentation.
   - Track lifecycle dates—such as `claude-sonnet-4-5-20250929` retiring on `2026-11-30` and `claude-opus-4-5-20251101` retiring on `2027-01-22`—in the [Model Deprecations](https://platform.claude.com/docs/en/about-claude/models/model-deprecations) guide.

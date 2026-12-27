@@ -648,7 +648,7 @@ Use your performance on those recall prompts to check off the mastery criteria b
 
 *Verified `2026-12-01` against `CCDV-F` `v1.1` and `RESEARCH/SOURCE-LEDGER.md`.*
 
-- **Official requirement (`CCDV-F` `v1.1`):** The [Exam Blueprint](../Exam-Blueprint.md) defines the 10% domain weight and three named skills (`Tool Design and Response Shaping`, `MCP Server Development and Integration`, and `Capability Mechanism Selection`), alongside [Anthropic Academy](https://academy.claude.com).
+- **Official requirement (`CCDV-F` `v1.1`):** The [Exam Blueprint](../Exam-Blueprint.md) defines the 10% domain weight and three named skills (`Tool Design and Response Shaping`, `MCP Server Development and Integration`, and `Capability Mechanism Selection`). Official courses (*Introduction to Model Context Protocol*, *Model Context Protocol: Advanced Topics*, and *Building with the Claude API*) and partner certification prep live on [Claude Academy](https://academy.claude.com), [Anthropic Skilljar](https://anthropic.skilljar.com), and [Anthropic Partner Academy](https://anthropic-partners.skilljar.com).
 - **Officially documented behavior:**
   - The [Model Context Protocol Specification (`2026-07-28`)](https://modelcontextprotocol.io/specification/2026-07-28) defines OAuth 2.1 with `RFC 8707`, `RFC 9207`, and `Origin` header validation.
   - The [Official MCP Python SDK (`mcp` `2.3.0`)](https://pypi.org/project/mcp/) documents `MCPServer`, `streamable_http_client`, and `Client`.
