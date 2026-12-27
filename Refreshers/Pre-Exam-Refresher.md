@@ -1,6 +1,6 @@
 # 🚀 `CCDV-F` Pre-Exam Refresher (15–30 Minute Rapid Review)
 
-> 🎯 **Before You Sit the Exam:** Use this 15-minute rapid drill alongside [Exam-Distractors-and-Lookalikes.md](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) right before your Pearson VUE session. For full code/CLI syntax and printable formatting, see [CCDV-F-Complete-Exam-Refresher.md](./CCDV-F-Complete-Exam-Refresher.md) ([Printable PDF](./CCDV-F-Pre-Exam-Refresher-Printable.pdf)).
+> 🎯 **Before You Sit the Exam:** Use this 15-minute rapid drill alongside [Exam-Distractors-and-Lookalikes.md](../Cheat-Sheets/Exam-Distractors-and-Lookalikes.md), [Comparison-Matrices.md](../Cheat-Sheets/Comparison-Matrices.md), and [Technical-Glossary-and-Checklists.md](./Technical-Glossary-and-Checklists.md) right before your Pearson VUE session. For the full single-document study read, see [CCDV-F-One-Doc-Master-Notes.md](./CCDV-F-One-Doc-Master-Notes.md) ([Printable PDF](./CCDV-F-Pre-Exam-Refresher-Printable.pdf)).
 
 ---
 
@@ -112,11 +112,14 @@ On the updated `v1.1` exam (**70 lengthy scenario items in 120 minutes**, ~1.7 m
 | **Empty thinking blocks with high output bill** | Thinking display omitted while thinking tokens still bill as output | Set `thinking.display="summarized"` to inspect, or lower `effort` |
 | **Model upgrade, parameter change, or `404` retired model** | Aggregate mean hides cohort drift or `400` legacy params remain | Pin active dated snapshot, clean `budget_tokens`/`temp`, and gate on **golden + per-slice evals** |
 | **`settings.json` model pin ignored or `@file` bypasses hook** | Exported `ANTHROPIC_MODEL` overrides config, and `@file` makes no tool call | Unset `ANTHROPIC_MODEL`, and enforce file access via permissions or a sandbox |
+| **CI exits `0` with missing MCP tools / ignored plugin patch** | Missing `"type": "http"` (`url_missing_type`) or bare `v2.1.6` tag | Add `"type": "http"` + assert `mcp_server_errors == []`; tag `<plugin-name>--v<version>` |
+| **`stdio` MCP JSON parse crash / `history[-N:]` `HTTP 400`** | `print()` to `stdout` or slicing mid-tool-pair | Log to `stderr`; trim message history on a **complete turn boundary** |
+| **Markdown image leak / `claude.ai/code` missing `~/.claude/`** | `sanitizeHtml` doesn't block `![](url)`; cloud starts from fresh clone | Restrict **`imageSources` / CSP `img-src`**; use cloud env **setup script** |
 
 ---
 
 ## 🧾 6. Code, Response & CLI Syntax Check (External Reference)
 
 To avoid duplicating code blocks here, do your final 2-minute syntax scan in:
-- [CCDV-F-Complete-Exam-Refresher.md — Section 2](./CCDV-F-Complete-Exam-Refresher.md#2-key-terms-concepts-flows--essential-codeschema-patterns) (complete Messages API, `SSE`, `claude-agent-sdk`, Claude Code CLI, and `MCPServer` patterns + [Printable PDF](./CCDV-F-Pre-Exam-Refresher-Printable.pdf))
-- [Quick-Reference.md — Section 8](../Cheat-Sheets/Quick-Reference.md#-8-high-yield-code-response--cli-patterns-d1d8) (compact 1-page code & flag snippets)
+- [CCDV-F-One-Doc-Master-Notes.md](./CCDV-F-One-Doc-Master-Notes.md) (consolidated domain mechanics + [Printable PDF](./CCDV-F-Pre-Exam-Refresher-Printable.pdf))
+- [Quick-Reference.md — Section 9](../Cheat-Sheets/Quick-Reference.md#-9-high-yield-code-response--cli-patterns-d1d8) (compact 1-page code & flag snippets)

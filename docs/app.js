@@ -8,8 +8,9 @@
   const STORAGE_THEME_KEY = "ccdvf_theme_v1";
   const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
   const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
-  const STORAGE_NOTES_KEY = "ccdvf_cluster_notes_v1";
+  const STORAGE_WIKI_NOTES_KEY = "ccdvf_wiki_notes_v1";
   const STORAGE_MAP_HIDDEN_KEY = "ccdvf_map_hidden_v1";
+  const MASTER_NOTES_PATH = "Refreshers/CCDV-F-One-Doc-Master-Notes.md";
 
   const state = {
     workspace: "wiki", // "wiki" | "sim"
@@ -24,10 +25,12 @@
     secondsElapsed: 0,
     timerId: null,
     paused: false,
-    scenarioView: "both", // "both" | "code" | "scenario"
+    lastScenarioKey: "",
   };
 
   const els = {
+    navHomeBtn: document.getElementById("navHomeBtn"),
+    navNotesBtn: document.getElementById("navNotesBtn"),
     navWikiBtn: document.getElementById("navWikiBtn"),
     navSimBtn: document.getElementById("navSimBtn"),
     sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
@@ -43,6 +46,11 @@
     wikiNavTree: document.getElementById("wikiNavTree"),
     wikiBreadcrumb: document.getElementById("wikiBreadcrumb"),
     wikiCompleteBtn: document.getElementById("wikiCompleteBtn"),
+    wikiNotesToggleBtn: document.getElementById("wikiNotesToggleBtn"),
+    wikiNotesPanel: document.getElementById("wikiNotesPanel"),
+    wikiNotesInput: document.getElementById("wikiNotesInput"),
+    wikiNotesStatus: document.getElementById("wikiNotesStatus"),
+    wikiNotesClearBtn: document.getElementById("wikiNotesClearBtn"),
     wikiDomainPracticeBtn: document.getElementById("wikiDomainPracticeBtn"),
     wikiBody: document.getElementById("wikiBody"),
     wikiPager: document.getElementById("wikiPager"),
@@ -61,12 +69,9 @@
     toggleMapBtn: document.getElementById("toggleMapBtn"),
     minimizeMapBtn: document.getElementById("minimizeMapBtn"),
     expandMapBtn: document.getElementById("expandMapBtn"),
-    scenarioPane: document.getElementById("scenarioPane"),
-    scenarioModeBadge: document.getElementById("scenarioModeBadge"),
-    scenarioCaseBadge: document.getElementById("scenarioCaseBadge"),
-    scenarioViewTabs: document.getElementById("scenarioViewTabs"),
-    scenarioScratchpad: document.getElementById("scenarioScratchpad"),
-    scenarioBody: document.getElementById("scenarioBody"),
+    inlineScenarioBox: document.getElementById("inlineScenarioBox"),
+    inlineScenarioTitle: document.getElementById("inlineScenarioTitle"),
+    inlineScenarioBody: document.getElementById("inlineScenarioBody"),
     resumeBanner: document.getElementById("resumeBanner"),
     resumeSummary: document.getElementById("resumeSummary"),
     resumeBtn: document.getElementById("resumeBtn"),
@@ -614,6 +619,55 @@
     els.sidebarToggleBtn.textContent = isOpen ? "‹" : "›";
   }
 
+  function updateTopbarNavState(ws) {
+    const isWiki = ws === "wiki";
+    const isHome = isWiki && state.currentWikiPath === "README.md";
+    const isNotes = isWiki && state.currentWikiPath === MASTER_NOTES_PATH;
+    if (els.navHomeBtn) {
+      els.navHomeBtn.className = `btn btn-sm ${isHome ? "btn-primary" : "btn-ghost"}`;
+    }
+    if (els.navNotesBtn) {
+      els.navNotesBtn.className = `btn btn-sm ${isNotes ? "btn-primary" : "btn-ghost"}`;
+    }
+    els.navWikiBtn.className = `btn btn-sm ${isWiki && !isHome && !isNotes ? "btn-primary" : "btn-ghost"}`;
+    els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
+  }
+
+  function loadWikiNote(path) {
+    if (!path) return "";
+    try {
+      const map = JSON.parse(localStorage.getItem(STORAGE_WIKI_NOTES_KEY) || "{}");
+      return map[path] || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function saveWikiNote(path, text) {
+    if (!path) return;
+    try {
+      const map = JSON.parse(localStorage.getItem(STORAGE_WIKI_NOTES_KEY) || "{}");
+      if (text && text.trim()) map[path] = text;
+      else delete map[path];
+      localStorage.setItem(STORAGE_WIKI_NOTES_KEY, JSON.stringify(map));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function syncWikiNotesUI(path) {
+    const text = loadWikiNote(path);
+    const hasNotes = Boolean(text.trim());
+    if (els.wikiNotesInput) els.wikiNotesInput.value = text;
+    if (els.wikiNotesToggleBtn) {
+      els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
+      els.wikiNotesToggleBtn.classList.toggle("has-notes", hasNotes);
+    }
+    if (els.wikiNotesStatus) {
+      els.wikiNotesStatus.textContent = hasNotes ? "Saved locally in browser" : "No notes yet for this page";
+    }
+  }
+
   function switchWorkspace(ws) {
     state.workspace = ws;
     els.wikiShell.classList.toggle("hidden", ws !== "wiki");
@@ -624,8 +678,7 @@
     if (ws !== "wiki") {
       setMobileSidebarOpen(false);
     }
-    els.navWikiBtn.className = `btn btn-sm ${ws === "wiki" ? "btn-primary" : "btn-ghost"}`;
-    els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
+    updateTopbarNavState(ws);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -861,6 +914,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
 
     state.currentWikiPath = path;
     switchWorkspace("wiki");
+    syncWikiNotesUI(path);
     if (pushHash) {
       const hashSuffix = anchor ? `#${encodeURIComponent(anchor)}` : "";
       window.location.hash = `#wiki/${encodeURIComponent(path)}${hashSuffix}`;
@@ -877,9 +931,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiDomainPracticeBtn.onclick = () => startDomainDrill(dom);
     } else if (
       path === "README.md" ||
-      path === "practice_exam_bank_300/README.md" ||
+      path === "LEARNING-ACTION-PLAN.md" ||
       path === "Mock-Exams/README.md" ||
-      path === "Question-Bank/README.md"
+      path === "Question-Bank/README.md" ||
+      path === "Scenario-Bank/Progressive-Exercises.md" ||
+      path === "Refreshers/CCDV-F-One-Doc-Master-Notes.md"
     ) {
       els.wikiDomainPracticeBtn.classList.remove("hidden");
       els.wikiDomainPracticeBtn.textContent = "📝 Start Exam Simulator →";
@@ -1190,6 +1246,9 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               primaryColor: "#1a2e4c",
               primaryTextColor: "#dbeafe",
               primaryBorderColor: "#60a5fa",
+              clusterBkg: "#161b22",
+              clusterBorder: "#3b4252",
+              titleColor: "#e2e8f0",
               lineColor: "#94a3b8",
               edgeLabelBackground: "#1e2024",
               fontFamily: "Inter, -apple-system, sans-serif",
@@ -1201,6 +1260,9 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               primaryColor: "#dbeafe",
               primaryTextColor: "#1e3a8a",
               primaryBorderColor: "#2563eb",
+              clusterBkg: "#f8fafc",
+              clusterBorder: "#cbd5e1",
+              titleColor: "#0f172a",
               lineColor: "#475569",
               edgeLabelBackground: "#ffffff",
               fontFamily: "Inter, -apple-system, sans-serif",
@@ -1325,6 +1387,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     state.checked = {};
     state.secondsLeft = (examObj.timeLimitMinutes || 60) * 60;
     state.secondsElapsed = 0;
+    state.lastScenarioKey = "";
     saveSession();
     openRunner();
   }
@@ -1520,109 +1583,44 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     `;
   }
 
-  function getClusterNoteKey(q) {
-    const exId = state.exam?.id || "exam";
-    const cTitle = q.caseTitle || "default";
-    return `${exId}::${cTitle}`;
-  }
-
-  function loadClusterNote(q) {
-    try {
-      const map = JSON.parse(localStorage.getItem(STORAGE_NOTES_KEY) || "{}");
-      return map[getClusterNoteKey(q)] || "";
-    } catch {
-      return "";
-    }
-  }
-
-  function saveClusterNote(q, text) {
-    try {
-      const map = JSON.parse(localStorage.getItem(STORAGE_NOTES_KEY) || "{}");
-      map[getClusterNoteKey(q)] = text;
-      localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(map));
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  function applyMapHidden(hidden) {
-    if (!els.runnerLayout) return;
-    els.runnerLayout.classList.toggle("map-hidden", Boolean(hidden));
-    if (els.toggleMapBtn) {
-      els.toggleMapBtn.textContent = hidden ? "🗺️ Show Map" : "🗺️ Map";
-    }
-    if (els.expandMapBtn) {
-      els.expandMapBtn.classList.toggle("hidden", !hidden);
-    }
-    try {
-      localStorage.setItem(STORAGE_MAP_HIDDEN_KEY, hidden ? "1" : "0");
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  function renderLeftScenarioPane(q, force = false) {
-    const hasSplit = Boolean(q.sharedContext && q.sharedContext.trim());
-    if (els.runnerLayout) els.runnerLayout.classList.toggle("has-split-pane", hasSplit);
-    if (!els.scenarioPane) return;
-    els.scenarioPane.classList.toggle("hidden", !hasSplit);
-    if (!hasSplit) return;
-
-    const proseMd = (q.scenarioProse || q.sharedContext || "").trim();
-    const codeMd = (q.scenarioCode || "").trim();
-    const needsCode = Boolean(q.requiresCode && codeMd);
-
-    if (els.scenarioModeBadge) {
-      els.scenarioModeBadge.textContent = needsCode
-        ? "📄 Scenario & Code (Left Pane)"
-        : "📄 Scenario (Left Pane)";
-    }
-    if (els.scenarioCaseBadge) {
-      els.scenarioCaseBadge.textContent = q.caseTitle || "Case Study";
-    }
-    if (els.scenarioViewTabs) {
-      els.scenarioViewTabs.classList.toggle("hidden", !needsCode);
-      if (needsCode) {
-        els.scenarioViewTabs.querySelectorAll("[data-sc-view]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.scView === state.scenarioView);
-        });
-      }
+  function renderInlineScenario(q) {
+    if (!els.inlineScenarioBox) return;
+    const hasContext = Boolean(q.sharedContext && q.sharedContext.trim());
+    els.inlineScenarioBox.classList.toggle("hidden", !hasContext);
+    if (!hasContext) {
+      state.lastScenarioKey = "";
+      return;
     }
 
-    if (els.scenarioBody) {
-      const viewKey = needsCode ? state.scenarioView : "scenario_only";
-      const curKey = `${state.exam.id}::${q.id}::${viewKey}`;
-      if (force || els.scenarioPane.dataset.renderedKey !== curKey) {
-        if (!needsCode) {
-          els.scenarioBody.innerHTML = renderMarkdown(proseMd, "", null);
-        } else if (state.scenarioView === "code") {
-          els.scenarioBody.innerHTML = `
+    const clusterKey = `${state.exam?.id || "exam"}::${q.caseTitle || "default"}`;
+    if (state.lastScenarioKey !== clusterKey) {
+      els.inlineScenarioBox.open = true;
+      state.lastScenarioKey = clusterKey;
+    }
+
+    if (els.inlineScenarioTitle) {
+      els.inlineScenarioTitle.textContent = q.caseTitle || "Shared Scenario & Code";
+    }
+
+    if (els.inlineScenarioBody) {
+      const renderKey = `${state.exam?.id || "exam"}::${q.id}`;
+      if (els.inlineScenarioBox.dataset.renderedKey !== renderKey) {
+        const proseMd = (q.scenarioProse || q.sharedContext || "").trim();
+        const codeMd = (q.scenarioCode || "").trim();
+        const needsCode = Boolean(q.requiresCode && codeMd);
+        if (needsCode) {
+          els.inlineScenarioBody.innerHTML = `
+            ${renderMarkdown(proseMd, "", null)}
             <div class="scenario-code-section">
-              <div class="scenario-code-heading">💻 Code / Telemetry Referenced by ${escapeHtml(q.id)}</div>
+              <div class="scenario-code-heading">💻 Referenced Code / Telemetry (${escapeHtml(q.id)})</div>
               ${renderMarkdown(codeMd, "", null)}
             </div>
           `;
-        } else if (state.scenarioView === "scenario") {
-          els.scenarioBody.innerHTML = renderMarkdown(proseMd, "", null);
         } else {
-          els.scenarioBody.innerHTML = `
-            <details class="scenario-prose-details" open>
-              <summary>📄 Shared Scenario Context (click to collapse)</summary>
-              <div class="scenario-prose-body">${renderMarkdown(proseMd, "", null)}</div>
-            </details>
-            <div class="scenario-code-section">
-              <div class="scenario-code-heading">💻 Code / Telemetry Referenced by ${escapeHtml(q.id)}</div>
-              ${renderMarkdown(codeMd, "", null)}
-            </div>
-          `;
+          els.inlineScenarioBody.innerHTML = renderMarkdown(proseMd, "", null);
         }
-        els.scenarioPane.scrollTop = 0;
-        els.scenarioPane.dataset.renderedKey = curKey;
+        els.inlineScenarioBox.dataset.renderedKey = renderKey;
       }
-    }
-
-    if (els.scenarioScratchpad) {
-      els.scenarioScratchpad.value = loadClusterNote(q);
     }
   }
 
@@ -1632,7 +1630,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     const userAns = state.answers[q.id] || [];
     const isChecked = state.mode === "practice" && Boolean(state.checked[q.id]);
 
-    renderLeftScenarioPane(q);
+    renderInlineScenario(q);
 
     els.qNumberBadge.textContent = `Q${state.currentIndex + 1} / ${total}`;
     els.qIdBadge.textContent = q.id;
@@ -1873,12 +1871,20 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     DATA.exams.forEach((exam) => {
       const card = document.createElement("div");
       card.className = "exam-card";
+      const isParity = /^mock-(11|12|13|14)$/.test(exam.id);
+      const hasSharedContext = exam.questions.some((q) => Boolean(q.sharedContext && q.sharedContext.trim()));
+      const styleBadge = isParity
+        ? '<span class="badge badge-accent">Dec 2026 Parity</span>'
+        : hasSharedContext
+        ? '<span class="badge">Case Study</span>'
+        : "";
       card.innerHTML = `
         <div>
           <h4>${escapeHtml(exam.title)}</h4>
           <div class="exam-card-meta">
             <span class="badge">${exam.questionCount} items</span>
             <span class="badge">${exam.timeLimitMinutes} min</span>
+            ${styleBadge}
           </div>
         </div>
       `;
@@ -1964,9 +1970,15 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       openWikiPage("README.md");
     };
     const brandHomeLink = document.getElementById("brandHomeLink");
-    const navHomeBtn = document.getElementById("navHomeBtn");
     if (brandHomeLink) brandHomeLink.addEventListener("click", goHome);
-    if (navHomeBtn) navHomeBtn.addEventListener("click", goHome);
+    if (els.navHomeBtn) els.navHomeBtn.addEventListener("click", goHome);
+    if (els.navNotesBtn) {
+      els.navNotesBtn.addEventListener("click", () => {
+        els.wikiShell.classList.remove("sidebar-collapsed");
+        localStorage.setItem(STORAGE_SIDEBAR_KEY, "0");
+        openWikiPage(MASTER_NOTES_PATH);
+      });
+    }
 
     els.navWikiBtn.addEventListener("click", () => {
       if (state.workspace !== "wiki") {
@@ -2046,6 +2058,35 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         else map[state.currentWikiPath] = true;
         localStorage.setItem(STORAGE_COMPLETED_KEY, JSON.stringify(map));
         renderWikiSidebar();
+      });
+    }
+    if (els.wikiNotesToggleBtn && els.wikiNotesPanel) {
+      els.wikiNotesToggleBtn.addEventListener("click", () => {
+        const isHidden = els.wikiNotesPanel.classList.toggle("hidden");
+        els.wikiNotesToggleBtn.setAttribute("aria-expanded", String(!isHidden));
+        if (!isHidden && els.wikiNotesInput) els.wikiNotesInput.focus();
+      });
+    }
+    if (els.wikiNotesInput) {
+      els.wikiNotesInput.addEventListener("input", () => {
+        if (!state.currentWikiPath) return;
+        saveWikiNote(state.currentWikiPath, els.wikiNotesInput.value);
+        const hasNotes = Boolean(els.wikiNotesInput.value.trim());
+        if (els.wikiNotesToggleBtn) {
+          els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
+          els.wikiNotesToggleBtn.classList.toggle("has-notes", hasNotes);
+        }
+        if (els.wikiNotesStatus) {
+          els.wikiNotesStatus.textContent = hasNotes ? "Saved ✓" : "Cleared";
+        }
+      });
+    }
+    if (els.wikiNotesClearBtn && els.wikiNotesInput) {
+      els.wikiNotesClearBtn.addEventListener("click", () => {
+        if (!state.currentWikiPath) return;
+        els.wikiNotesInput.value = "";
+        saveWikiNote(state.currentWikiPath, "");
+        syncWikiNotesUI(state.currentWikiPath);
       });
     }
     document.addEventListener("keydown", (e) => {
@@ -2199,21 +2240,6 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.expandMapBtn.addEventListener("click", () => applyMapHidden(false));
     }
     applyMapHidden(localStorage.getItem(STORAGE_MAP_HIDDEN_KEY) === "1");
-    if (els.scenarioViewTabs) {
-      els.scenarioViewTabs.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-sc-view]");
-        if (!btn) return;
-        state.scenarioView = btn.dataset.scView || "both";
-        const q = state.exam?.questions?.[state.currentIndex];
-        if (q) renderLeftScenarioPane(q, true);
-      });
-    }
-    if (els.scenarioScratchpad) {
-      els.scenarioScratchpad.addEventListener("input", () => {
-        const q = state.exam?.questions?.[state.currentIndex];
-        if (q) saveClusterNote(q, els.scenarioScratchpad.value);
-      });
-    }
     if (els.simShell) {
       els.simShell.addEventListener("click", (e) => {
         const copyBtn = e.target.closest(".copy-code-btn");

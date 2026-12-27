@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261226c" />
+  <link rel="stylesheet" href="./styles.css?v=20261227a" />
 </head>
 <body>
   <header class="topbar">
@@ -19,6 +19,7 @@
       </a>
       <nav class="topbar-nav" aria-label="Primary sections">
         <button id="navHomeBtn" class="btn btn-sm btn-ghost" type="button" title="Go to Home page">🏠 Home</button>
+        <button id="navNotesBtn" class="btn btn-sm btn-ghost" type="button" title="Open One-Doc Master Notes">📘 Master Notes</button>
         <button id="navWikiBtn" class="btn btn-sm btn-primary" type="button">📚 Study Wiki</button>
         <button id="navSimBtn" class="btn btn-sm btn-ghost" type="button">📝 Exam Simulator</button>
         <a class="btn btn-sm btn-ghost" href="https://github.com/dip4k/claude_cert_developer_foundation_prep" target="_blank" rel="noopener">↗ GitHub</a>
@@ -57,12 +58,23 @@
             <div id="wikiBreadcrumb" class="wiki-breadcrumb muted"></div>
             <div class="wiki-header-actions">
               <button id="wikiCompleteBtn" class="btn btn-ghost btn-sm" type="button">○ Mark as Read</button>
+              <button id="wikiNotesToggleBtn" class="btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="wikiNotesPanel">📝 My Notes</button>
               <button id="tocToggleBtn" class="btn btn-ghost btn-sm" type="button" title="Toggle right sidebar">📑 TOC</button>
               <button id="wikiDomainPracticeBtn" class="btn btn-secondary btn-sm hidden" type="button">
                 Practice Domain Questions →
               </button>
             </div>
           </div>
+          <section id="wikiNotesPanel" class="wiki-notes-panel hidden" aria-label="Personal study notes for this page">
+            <div class="wiki-notes-header">
+              <strong>📝 Study Notes for This Page</strong>
+              <div class="wiki-notes-meta">
+                <span id="wikiNotesStatus" class="muted">Saved locally in browser</span>
+                <button id="wikiNotesClearBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+              </div>
+            </div>
+            <textarea id="wikiNotesInput" rows="4" placeholder="Write key formulas, exam traps, or personal reminders for this guide..."></textarea>
+          </section>
           <div id="wikiBody" class="wiki-body"></div>
           <div id="wikiPager" class="wiki-pager"></div>
         </article>
@@ -82,7 +94,7 @@
         <div>
           <h2>Interactive Browser Exam &amp; Study Simulator</h2>
           <p class="muted">
-            <span id="totalItemsCount">592</span> blueprint-aligned items parsed directly from the repository Markdown files.
+            <span id="totalItemsCount">627</span> blueprint-aligned items parsed directly from the repository Markdown files.
             Scaled scoring (100–1,000, passing cut score 720) matches <code>cert_diagnostics.py</code>.
           </p>
         </div>
@@ -116,12 +128,13 @@
       </div>
 
       <h3 class="section-title">Select an Exam or Question Bank</h3>
+      <p class="muted sim-section-note">Use <strong>Mock-Exam-1–10</strong> for warmups and topic drills, or <strong>Mock-Exam-11–14</strong> to train on full Dec 2026 exhibit-heavy reading pressure.</p>
       <div id="examGrid" class="exam-grid"></div>
 
       <div class="domain-drill-card">
         <div>
           <h3>Custom Domain &amp; Cluster Drills</h3>
-          <p class="muted">Practice a specific blueprint domain or drill high-impact engineering clusters across the <span id="poolItemsCount">592</span>-item pool.</p>
+          <p class="muted">Practice a specific blueprint domain or drill high-impact engineering clusters across the <span id="poolItemsCount">627</span>-item pool.</p>
         </div>
         <div class="domain-drill-controls">
           <select id="domainSelect" aria-label="Select domain"></select>
@@ -154,7 +167,7 @@
             <span class="timer-label">Time Left</span>
             <strong id="timerDisplay">60:00</strong>
           </div>
-          <button id="toggleMapBtn" class="btn btn-ghost btn-sm" type="button" title="Hide/show Question Map for wider split pane">🗺️ Map</button>
+          <button id="toggleMapBtn" class="btn btn-ghost btn-sm" type="button" title="Show or hide the Question Map">🗺️ Map</button>
           <button id="pausePracticeBtn" class="btn btn-secondary hidden" type="button" title="Pause practice session (P)">⏸ Pause</button>
           <button id="submitExamBtn" class="btn btn-primary" type="button">Submit Exam</button>
         </div>
@@ -173,23 +186,6 @@
       </div>
 
       <div id="runnerLayout" class="runner-layout">
-        <aside id="scenarioPane" class="scenario-pane hidden" aria-label="Shared case study scenario and code">
-          <div class="scenario-pane-header">
-            <span id="scenarioModeBadge" class="badge badge-accent">📄 Scenario (Left Pane)</span>
-            <span id="scenarioCaseBadge" class="badge">Case Study</span>
-            <div id="scenarioViewTabs" class="scenario-view-tabs hidden" role="tablist" aria-label="Left pane view">
-              <button class="scenario-tab-btn active" data-sc-view="both" type="button">Scenario + Code</button>
-              <button class="scenario-tab-btn" data-sc-view="code" type="button">💻 Code Only</button>
-              <button class="scenario-tab-btn" data-sc-view="scenario" type="button">📄 Scenario Only</button>
-            </div>
-          </div>
-          <details class="scenario-scratchpad">
-            <summary>📝 Cluster Constraint Notes (Platform · Corpus · SLA · Security)</summary>
-            <textarea id="scenarioScratchpad" rows="3" placeholder="Jot down immutable constraints for this cluster (e.g., Vertex AI, 45K static, <3s SLA, ZDR, PreToolUse hook)..."></textarea>
-          </details>
-          <div id="scenarioBody" class="scenario-body wiki-body"></div>
-        </aside>
-
         <article class="question-card">
           <div class="question-top">
             <div class="question-tags">
@@ -203,6 +199,17 @@
               <button id="flagBtn" class="btn btn-ghost btn-sm" type="button">⚑ Flag</button>
             </div>
           </div>
+
+          <details id="inlineScenarioBox" class="inline-scenario-box hidden" open>
+            <summary class="inline-scenario-summary">
+              <span class="inline-scenario-summary-text">
+                <span class="badge badge-accent">Case Study</span>
+                <span id="inlineScenarioTitle" class="inline-scenario-title">Shared Scenario &amp; Code</span>
+              </span>
+              <span class="inline-scenario-hint muted">Collapse / expand</span>
+            </summary>
+            <div id="inlineScenarioBody" class="inline-scenario-body wiki-body"></div>
+          </details>
 
           <div id="qPrompt" class="question-prompt"></div>
 
@@ -312,9 +319,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261226c"></script>
-  <script src="./exams-data.js?v=20261226c"></script>
+  <script src="./wiki-data.js?v=20261227a"></script>
+  <script src="./exams-data.js?v=20261227a"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261226c" defer></script>
+  <script src="./app.js?v=20261227a" defer></script>
 </body>
 </html>

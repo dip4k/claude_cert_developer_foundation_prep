@@ -1,6 +1,6 @@
 # 🧪 Domain 4: Eval, Testing, and Debugging (`10%`)
 
-🎯 **Blueprint Target:** ~6 of 60 scored items · 🔑 **Named Skills (`v1.1`):** `Evaluation Design`, `Failure-Mode Diagnosis` · 📚 **Core Modules:** [M07](../../../../07-EVALUATION-ENGINEERING/README.md), [M09](../../../../09-OBSERVABILITY-AND-SRE/README.md)
+🎯 **Blueprint Target:** ~6 of 60 scored items · 🔑 **Named Skills (`v1.1`):** `Evaluation Design`, `Failure-Mode Diagnosis` · 🗺️ [Coverage Matrix](../Coverage-Matrix.md)
 
 ---
 
@@ -543,6 +543,7 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 3. **Do not rewrite prompts for integration bugs:** Empty `retrieved_chunks`, dropped `tool_result` blocks, and `max_tokens` truncation are integration-layer fixes.
 4. **Run deterministic checks before LLM-as-judge:** Schema, key, and citation-ID checks belong in fast Tier 1 `unittest` assertions.
 5. **Pairwise judges suffer from position bias:** Always swap A/B order across passes or switch to calibrated rubric scoring.
+6. **Instrument before guessing fixes for truncated replies:** When logs only keep final text, record `stop_reason`, `usage`, `request_id`, and any SSE `error` event first to distinguish `max_tokens`, `refusal`, stream errors, and dropped connections.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 
@@ -656,7 +657,7 @@ def evaluate_payment_router(client, traces: list[dict], tuning_set: list[dict], 
 - [ ] ✅ **Consistency Metrics:** I know the exact formulas and use cases for **`pass@k`** (at least 1 of `k`) vs. **`pass^k`** (all `k` succeed). *(If missed, review [Section 4.1](#41-evaluation-design-tiered-checks-passk-vs-passk-and-judge-calibration) and [Section 6](#6-decision-frameworks--constraint-flip-scenarios).)*
 - [ ] ✅ **Layer Isolation:** I isolate integration-layer bugs (empty retrieval, stream/`max_tokens` truncation, missing schema) from model-output bugs using the execution trace before editing prompts. *(If missed, review [Section 4.2](#42-failure-mode-diagnosis-isolating-integration-defects-from-model-errors) and [Section 7](#7-failure-modes--troubleshooting).)*
 
-> **Timed `D4` Debugging Practice:** Test your split-pane trace diagnosis, metric selection (`pass^k` vs. `pass@k`), and `inconsistent_output` triage under exam timing in [Mock-Exam-12](../Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) and [Mock-Exam-11](../Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md), as well as the scenario drills across [Mock-Exam-9](../Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md), [Mock-Exam-10](../Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md), and [Mock-Exam-13](../Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md).
+> **Timed `D4` Debugging Practice:** Test your split-pane trace diagnosis, metric selection (`pass^k` vs. `pass@k`), and `inconsistent_output` triage under exam timing in [Mock-Exam-12](../Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md), [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md), and [Mock-Exam-11](../Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md), as well as [Comparison-Matrices.md](../Cheat-Sheets/Comparison-Matrices.md) (#3–#4), [Question-Analysis-Framework.md](../Scenario-Bank/Question-Analysis-Framework.md), and [Mock-Exam-9](../Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md), [Mock-Exam-10](../Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md), and [Mock-Exam-13](../Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md).
 
 ---
 

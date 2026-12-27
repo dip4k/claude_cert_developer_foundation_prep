@@ -1,6 +1,6 @@
 # 🛠️ Domain 8: Tools and MCP (`10%`)
 
-🎯 **Blueprint Target:** ~6 of 60 scored items (`CCDV-F` `v1.1`) · 🔑 **Named Skills (`v1.1`):** `Tool Design and Response Shaping`, `MCP Server Development and Integration`, `Capability Mechanism Selection` · 📚 **Core Modules:** [M05](../../../../05-TOOLS-API-AND-MCP/README.md), [M12](../../../../12-CODING-AGENTS-AND-AI-SDLC/README.md)
+🎯 **Blueprint Target:** ~6 of 60 scored items (`CCDV-F` `v1.1`) · 🔑 **Named Skills (`v1.1`):** `Tool Design and Response Shaping`, `MCP Server Development and Integration`, `Capability Mechanism Selection` · 🗺️ [Coverage Matrix](../Coverage-Matrix.md)
 
 ---
 
@@ -39,10 +39,15 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart TD
-    LOCAL["Claude Code /\nLocal IDE"] -->|"stdio\n(Local Subprocess)"| MCPL["MCPServer (Local)"]
-    REMOTE["Shared Enterprise\nClaude App"] -->|"Streamable HTTP\n(streamable_http_client)"| AUTH["OAuth 2.1 (RFC 8707\n/ 9207) + Origin Check"]
-    AUTH --> MCPR["MCPServer (Remote)"]
+flowchart LR
+    subgraph LOC["Local Single-User"]
+        direction TB
+        L1["Claude Code / IDE"] -->|"stdio (stderr logs)"| L2["Local MCPServer"]
+    end
+    subgraph REM["Shared Multi-App"]
+        direction TB
+        R1["Remote Clients"] -->|"Streamable HTTP +\nOAuth 2.1 + Origin"| R2["Hosted MCPServer"]
+    end
 ```
 
 This transport split sets the stage for the three core technical areas tested on the exam: designing reliable tool schemas, building secure MCP servers, and picking the right capability mechanism.
@@ -527,6 +532,8 @@ For additional Domain 8 look-alike pairs (`isError` vs. `is_error`, `MCPServer` 
 3. **Do not build an MCP server for pure prompt guidance:** A portable checklist with no external I/O belongs in a `SKILL.md` file.
 4. **Remote HTTP MCP servers require OAuth 2.1 and `Origin` checks:** `stdio` is for local subprocesses, whereas multi-user HTTP endpoints need proper authentication and origin validation.
 5. **More tools do not improve accuracy:** Stuffing 40+ overlapping tool schemas into one context degrades selection; split into focused specialists or use `tool_search`.
+6. **Never `print()` to `stdout` in a `stdio` MCP server:** `stdout` carries the JSON-RPC protocol stream, so stray prints cause client JSON parse errors; always log diagnostics to `stderr`.
+7. **Always include `"type": "http"` on remote `.mcp.json` entries:** Omitting it triggers `url_missing_type` in `system/init` `mcp_server_errors` while headless `claude -p` can still exit `0`.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 
@@ -638,6 +645,11 @@ Use your performance on those recall prompts to check off the mastery criteria b
 - [ ] I know `tool_choice` modes (and the `"any"` with thinking `400` trap), limit specialists to 4–5 tools (or `tool_search`), and use `.mcp.json` vs. `~/.claude.json` correctly *(if missed, review [Section 4.1](#41-tool-design-and-response-shaping))*.
 - [ ] I build `MCPServer` (`mcp>=2.3.0`) with Tools, Resources, and Prompts, pick `stdio` vs. `streamable_http_client`, and secure remote MCP with OAuth 2.1 (`RFC 8707` and `RFC 9207`) and `Origin` header checks *(if missed, review [Section 4.2](#42-mcp-server-development-and-integration-mcp230))*.
 - [ ] I choose cleanly among Built-In Tools, Custom App Tools, Skills (`SKILL.md`), and MCP Servers *(if missed, review [Section 4.3](#43-capability-mechanism-selection-choosing-between-tools-mcp-skills-hooks-and-subagents))*.
+
+> **Diagnostics, Reliable Approach & Exam Perspective:**
+> - **Diagnostics:** Review [`AD01`](../Artifact-Diagnostics/Diagnostics.md), [`AD04`](../Artifact-Diagnostics/Diagnostics.md), [`AD06`](../Artifact-Diagnostics/Diagnostics.md), and [`AD16`](../Artifact-Diagnostics/Diagnostics.md) for tool-result error shaping, `stdio` vs. Streamable HTTP transport, `input_json_delta` buffering, and capability selection.
+> - **Reliable Approach:** Shape/paginate responses server-side, return `isError: false` on valid `0`-hit searches, log `stdio` diagnostics strictly to `stderr`, add `"type": "http"` in `.mcp.json`, and scale `45+`–`140` tools via consolidation, namespacing, and `tool_search` + `defer_loading`.
+> - **Exam Perspective:** Use Matrix #5 (`Tools vs. MCP Resources vs. MCP Prompts vs. Skills`) in [Comparison-Matrices.md](../Cheat-Sheets/Comparison-Matrices.md) and practice [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md).
 
 ---
 

@@ -1,129 +1,56 @@
-# 🧭 `CCDV-F` Course Content Review & Learning Action Plan
+# 🧭 `CCDV-F` Simplified Action Plan (`v1.1`, Effective Dec 7, 2026)
 
-This guide gives you a **complete content review** of the `CCDV-F` (`v1.1`, Effective December 7, 2026) preparation suite and an **exact, file-by-file learning sequence** so you always know which file to open next and why.
+Stop guessing what to open next. Pick **one track** below based on your exam date, follow the table day by day, and log every missed question or post-mortem in [Error-Notebook.md](./Error-Notebook.md).
 
----
-
-## 1. Course Content Review (How Every Asset Fits Together)
-
-The `CCDV-F` directory is **100% aligned to all 8 Domains and 24 Named Skills (`D1.1`–`D8.3`)** of the `v1.1` blueprint. Rather than reading files randomly, understand the distinct role of each layer:
-
-| Layer | Files | Purpose & When to Use |
-|---|---|---|
-| **1. Blueprint & Tracking** | [Exam-Blueprint.md](./Exam-Blueprint.md), [Coverage-Matrix.md](./Coverage-Matrix.md), [Error-Notebook.md](./Error-Notebook.md) | Know the exact `v1.1` weights (`D2 20%`, `D1 17%`, `D6 15%`, `D5 12%` = **64%** of the exam) and track every missed question. |
-| **2. Domain Study Guides (`8` files)** | [D1](./Domain-Study-Guides/D1-Agents-and-Workflows.md)–[D8](./Domain-Study-Guides/D8-Tools-and-MCP.md) | **Canonical rulebook.** Read these first in weight order to learn every API parameter, threshold, and `v1.1` invariant. |
-| **3. Cross-Domain Deep-Dives (`11` guides)** | [Scenario-Bank/*-Deep-Dive.md](./Scenario-Bank/Scenarios.md) | **Plain-English synthesis.** Each guide weaves 2–5 domains into one real architecture with analogies, Mermaid decision trees, and `<details>` self-tests. |
-| **4. Case Bank & Diagnostics** | [Scenarios.md](./Scenario-Bank/Scenarios.md) (`S01`–`S24`), [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`AD01`–`AD25`) | **Trap-spotting drills.** Practice eliminating plausible distractors (`A`/`B`/`C`/`D`) and debugging broken SSE/cache/hook/streaming traces. |
-| **5. Hands-On Code & Capstone** | [Agent-Patterns/README.md](./Agent-Patterns/README.md) (`10` patterns), [Notebooks/README.md](./Notebooks/README.md) (`D1`–`D8`), [Capstone/README.md](./Capstone/README.md), [cert_diagnostics.py](./cert_diagnostics.py) | **Verify by running.** Run `unittest` offline (zero API spend) or with `.env` live mode to lock in all 10 agent architectures and SDK invariants. |
-| **6. Exam Drilling & Final Review** | [Questions.md](./Question-Bank/Questions.md) (`32`), [Mock-Exam-1](./Mock-Exams/Mock-Exam-1.md)–[6](./Mock-Exams/Mock-Exam-6.md) (`210`), [Mock-Exam-7-Full-Length.md](./Mock-Exams/Mock-Exam-7-Full-Length.md) & [Mock-Exam-8-Full-Length-Hard.md](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md) (`140`), [Mock-Exam-9](./Mock-Exams/Mock-Exam-9-Troubleshooting-Hard.md)–[13](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) (`210`, split-pane & deep troubleshooting), [Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md), [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md), [CCDV-F-Complete-Exam-Refresher.md](./Refreshers/CCDV-F-Complete-Exam-Refresher.md) ([PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)), [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) | **Timed stamina & recall.** Simulate both 60-minute sprints and full 120-minute / 70-item split-pane exam pacing (`~1.71 min/item`), eliminate look-alike traps, and lock in 10-second rules. |
-
-### Content Audit Verdict
-- **Strengths:** Complete `24/24` skill coverage, zero stale `4.5`-era traps (`4.6+`/`5.x` adaptive thinking, `output_config.format`, `MCPServer` v2, and `v1.1` weights are consistent across guides, mocks, and diagnostics), plus `11` cross-domain deep-dives bridging individual rules into end-to-end systems.
-- **How to Avoid Redundancy:** Do **not** read `Domain-Study-Guides/`, `Scenarios.md`, and `Notebooks/` linearly back-to-back for the same domain on day 1. Follow the **paired sequence** below: learn the domain rules → read the matching Deep-Dive → run the Notebook/Diagnostic → test yourself.
+> **⚡ Short on time?** Start directly with the single-file [CCDV-F One-Document Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md), then jump straight to timed practice in [Mock-Exam-14](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) and [Mock-Exam-12](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md).
 
 ---
 
-## 2. Visual Learning Sequence
+## 1. Pick Your Track
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    P1["Phase 1: Orientation\nExam-Blueprint +\nQuick-Reference"] --> P2["Phase 2: High-Weight\nCore (64%): D2, D1,\nD6, and D5"]
-    P2 --> P3["Phase 3: Remaining\nDomains (36%): D4,\nD8, D3, and D7"]
-    P3 --> P4["Phase 4: Case Bank\nScenarios + Diagnostics\n+ Capstone"]
-    P4 --> P5["Phase 5: Timed Mocks\nQuestions + Mock 1..6\n+ Error-Notebook"]
-    P5 --> P6["Phase 6: Exam-Day\nPre-Exam-Refresher.md"]
-```
+| Track | Time Available | Best For | Primary Files |
+|---|---|---|---|
+| **🗓️ 14-Day Standard** | `60–90 min/day` | Building deep mastery across all `8` domains and `24` skills | One-Doc Notes → `D1`–`D8` Guides → `AD01`–`AD25` → Mocks |
+| **🚀 4-Day Sprint** | `3–4 hrs/day` | Developers who already know Claude API / Python basics | One-Doc Notes + Comparison Matrices + `Mock-11`, `13`, `14`, `12` |
+| **⏱️ Exam-Day Warmup** | `15–30 min` | Morning of the exam | [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) + [Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) |
 
 ---
 
-## 3. Exact File-by-File Action Sequence (14-Day Standard Track)
+## 2. 14-Day Standard Track (High-Weight Domains First)
 
-### Phase 1: Orientation (Day 1 · ~45 mins)
-1. Open [Exam-Blueprint.md](./Exam-Blueprint.md) — Review the 8 domain weights and 24 named skills.
-2. Skim [Cheat-Sheets/Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) — Preview the key numbers (`512`/`1,024`/`2,048`/`4,096` cache floors, `100K` Haiku cliff, `100K`/`256 MB` batch ceiling) so you recognize them while studying.
-3. Open [Error-Notebook.md](./Error-Notebook.md) — Read the 8 pre-populated high-yield traps before touching any practice questions.
+Start with the top 4 domains (**`D2 20%`, `D1 17%`, `D6 15%`, `D5 12%` = `64%` of scored exam**), then cover the remaining `36%`, then drill under real clock pressure (`~1m40s` per item).
 
-### Phase 2: High-Weight Domains First — `64%` of Exam (Days 2–6)
-For each domain, read the **Domain Study Guide**, then the paired **Cross-Domain Deep-Dive(s)**, and optionally run the matching **Notebook** (`Notebooks/D*.ipynb`) in Offline Mode:
-
-1. **Days 2–3 — Domain 2 (`20%`: Applications & Integration):**
-   - Read [D2-Applications-and-Integration.md](./Domain-Study-Guides/D2-Applications-and-Integration.md)
-   - Read [Streaming-Resilience-Context-Deep-Dive.md](./Scenario-Bank/Streaming-Resilience-Context-Deep-Dive.md)
-   - Read [Surface-Parity-Model-Lifecycle-Deep-Dive.md](./Scenario-Bank/Surface-Parity-Model-Lifecycle-Deep-Dive.md)
-   - Run [D2-Applications-and-Integration-Practice.ipynb](./Notebooks/D2-Applications-and-Integration-Practice.ipynb)
-2. **Day 4 — Domain 1 (`17%`: Agents & Workflows):**
-   - Read [D1-Agents-and-Workflows.md](./Domain-Study-Guides/D1-Agents-and-Workflows.md)
-   - Read [Agent-Runtime-Isolation-Deep-Dive.md](./Scenario-Bank/Agent-Runtime-Isolation-Deep-Dive.md)
-   - Read [Multi-Turn-Tool-Loop-Escalation-Deep-Dive.md](./Scenario-Bank/Multi-Turn-Tool-Loop-Escalation-Deep-Dive.md)
-   - Run [D1-Agents-and-Workflows-Practice.ipynb](./Notebooks/D1-Agents-and-Workflows-Practice.ipynb)
-3. **Day 5 — Domain 6 (`15%`: Prompt & Context Engineering):**
-   - Read [D6-Prompt-and-Context-Engineering.md](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md)
-   - Read [Structured-Extraction-Deep-Dive.md](./Scenario-Bank/Structured-Extraction-Deep-Dive.md)
-   - Read [Prompt-Grounding-RAG-Deep-Dive.md](./Scenario-Bank/Prompt-Grounding-RAG-Deep-Dive.md)
-   - Run [D6-Prompt-and-Context-Engineering-Practice.ipynb](./Notebooks/D6-Prompt-and-Context-Engineering-Practice.ipynb)
-4. **Day 6 — Domain 5 (`12%`: Model Selection & Optimization):**
-   - Read [D5-Model-Selection-and-Optimization.md](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md)
-   - Read [Prompt-Caching-Cost-Deep-Dive.md](./Scenario-Bank/Prompt-Caching-Cost-Deep-Dive.md)
-   - Run [D5-Model-Selection-and-Optimization-Practice.ipynb](./Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb)
-
-### Phase 3: Remaining 4 Domains — `36%` of Exam (Days 7–9)
-5. **Day 7 — Domain 4 (`10%`: Eval, Testing & Debugging):**
-   - Read [D4-Eval-Testing-and-Debugging.md](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md)
-   - Read [Eval-Judge-Diagnosis-Deep-Dive.md](./Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md)
-   - Run [D4-Eval-Testing-and-Debugging-Practice.ipynb](./Notebooks/D4-Eval-Testing-and-Debugging-Practice.ipynb)
-6. **Day 8 — Domain 8 (`10%`: Tools & MCP):**
-   - Read [D8-Tools-and-MCP.md](./Domain-Study-Guides/D8-Tools-and-MCP.md)
-   - Read [Tools-MCP-Capability-Deep-Dive.md](./Scenario-Bank/Tools-MCP-Capability-Deep-Dive.md)
-   - Run [D8-Tools-and-MCP-Practice.ipynb](./Notebooks/D8-Tools-and-MCP-Practice.ipynb)
-7. **Day 9 — Domain 3 (`8%`: Claude Code) + Domain 7 (`8%`: Security & Safety):**
-   - Read [D3-Claude-Code.md](./Domain-Study-Guides/D3-Claude-Code.md) + [Claude-Code-SDLC-Deep-Dive.md](./Scenario-Bank/Claude-Code-SDLC-Deep-Dive.md)
-   - Read [D7-Security-and-Safety.md](./Domain-Study-Guides/D7-Security-and-Safety.md) + [Security-Hooks-Isolation-Deep-Dive.md](./Scenario-Bank/Security-Hooks-Isolation-Deep-Dive.md)
-   - Run [D3-Claude-Code-Practice.ipynb](./Notebooks/D3-Claude-Code-Practice.ipynb) and [D7-Security-and-Safety-Practice.ipynb](./Notebooks/D7-Security-and-Safety-Practice.ipynb)
-
-### Phase 4: Case Bank, Trace Debugging & Capstone (Day 10)
-8. Work through [Scenario-Bank/Scenarios.md](./Scenario-Bank/Scenarios.md) (`S01`–`S24`), covering the answer first and practicing the **Follow-Up Twisters**.
-9. Solve all 25 cases in [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`AD01`–`AD25`).
-10. Review [Capstone/README.md](./Capstone/README.md) and run its offline verification suite (`python -m unittest discover -s Capstone -t Capstone -v`) to see all 8 domains working together.
-
-### Phase 5: Timed Mock Exams & Error-Notebook Loop (Days 11–13)
-11. **Day 11:** Complete [Question-Bank/Questions.md](./Question-Bank/Questions.md) (`32` items, untimed focus on distractor analysis) and sit **[Mock-Exam-1.md](./Mock-Exams/Mock-Exam-1.md)** (`35` items, strict `60`-minute timer). Log every miss in [Error-Notebook.md](./Error-Notebook.md).
-12. **Day 12:** Remediate weak domains using [Coverage-Matrix.md](./Coverage-Matrix.md), then sit **[Mock-Exam-2.md](./Mock-Exams/Mock-Exam-2.md)** and **[Mock-Exam-3.md](./Mock-Exams/Mock-Exam-3.md)** (`60` min each).
-13. **Day 13:** Sit **[Mock-Exam-4.md](./Mock-Exams/Mock-Exam-4.md)**, **[Mock-Exam-5.md](./Mock-Exams/Mock-Exam-5.md)**, and **[Mock-Exam-6.md](./Mock-Exams/Mock-Exam-6.md)** (`60` min each), then complete **[Mock-Exam-7-Full-Length.md](./Mock-Exams/Mock-Exam-7-Full-Length.md)** or **[Mock-Exam-12-Full-Length-Split-Pane-Sim.md](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md)** (`70` items, strict `120`-minute full-stamina simulation). For extra deep-scenario and split-pane practice, add **[Mock-Exam-8](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md)**–**[13](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md)**. Target **>= 80%** consistently before exam day.
-
-### Phase 6: Final 30 Minutes Before Sitting the Exam (Day 14)
-14. Read [Refreshers/Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md), [Cheat-Sheets/Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md), and your personal entries in [Error-Notebook.md](./Error-Notebook.md) (or keep [CCDV-F-Pre-Exam-Refresher-Printable.pdf](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf) handy for offline review).
+| Day | Focus | What to Read / Do | Check Yourself |
+|---|---|---|---|
+| **1** | **Orientation** | Skim [CCDV-F One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) + [Exam-Blueprint.md](./Exam-Blueprint.md) | Know all `8` weights & the `5` builder rules |
+| **2–3** | **D2: Apps & Integration (`20%`)** | [D2 Guide](./Domain-Study-Guides/D2-Applications-and-Integration.md) + [Streaming Deep Dive](./Scenario-Bank/Streaming-Resilience-Context-Deep-Dive.md) | Run `D2` Notebook (offline) + `AD03`, `AD05`, `AD21` |
+| **4** | **D1: Agents & Workflows (`17%`)** | [D1 Guide](./Domain-Study-Guides/D1-Agents-and-Workflows.md) + [Agent-Patterns/](./Agent-Patterns/README.md) | Run `D1` Notebook + `AD01`, `AD02`, `AD13`, `AD20` |
+| **5** | **D6: Prompt & Context (`15%`)** | [D6 Guide](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) + [Grounding Deep Dive](./Scenario-Bank/Prompt-Grounding-RAG-Deep-Dive.md) | Run `D6` Notebook + `AD09`, `AD12`, `AD17`, `AD19` |
+| **6** | **D5: Model Selection & Cost (`12%`)** | [D5 Guide](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) + [Caching Deep Dive](./Scenario-Bank/Prompt-Caching-Cost-Deep-Dive.md) | Run `D5` Notebook + `AD08`, `AD15`, `AD18` |
+| **7** | **D4: Eval & Debugging (`10%`)** | [D4 Guide](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md) + [Eval Deep Dive](./Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | Run `D4` Notebook + `AD07`, `AD16`, `AD24`, `AD25` |
+| **8** | **D8: Tools & MCP (`10%`)** | [D8 Guide](./Domain-Study-Guides/D8-Tools-and-MCP.md) + [Tools/MCP Deep Dive](./Scenario-Bank/Tools-MCP-Capability-Deep-Dive.md) | Run `D8` Notebook + `Capstone/` tests |
+| **9** | **D3: Claude Code (`8%`)** | [D3 Guide](./Domain-Study-Guides/D3-Claude-Code.md) + [SDLC Deep Dive](./Scenario-Bank/Claude-Code-SDLC-Deep-Dive.md) | Run `D3` Notebook + `AD06`, `AD14`, `AD23` |
+| **10** | **D7: Security & Safety (`8%`)** | [D7 Guide](./Domain-Study-Guides/D7-Security-and-Safety.md) + [Security Deep Dive](./Scenario-Bank/Security-Hooks-Isolation-Deep-Dive.md) | Run `D7` Notebook + `AD10`, `AD22` |
+| **11** | **Trade-Offs & Frameworks** | [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) + [6-Step Framework](./Scenario-Bank/Question-Analysis-Framework.md) | Complete [Progressive-Exercises.md](./Scenario-Bank/Progressive-Exercises.md) (`L1`–`L3`) |
+| **12** | **Timed Reading-Pressure Sprints** | Run in [Browser Simulator](./docs/README.md): [Mock-Exam-14 (35Q)](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) + [Mock-Exam-13 (35Q)](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) | Log every miss & lucky guess in [Error-Notebook.md](./Error-Notebook.md) |
+| **13** | **Full-Length 70Q / 120m Sim** | Sit [Mock-Exam-12 (70Q Split-Pane)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) strictly timed at `120` min | Target `>= 720` scaled (`>= 51/70` raw) |
+| **14** | **Light Review & Rest** | Skim [One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) + [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) | Check ID, room/camera, and sleep early |
 
 ---
 
-## 4. Weekend Intensive Track (4-Day Fast Path for Experienced Claude Builders)
+## 3. 4-Day Fast-Track Sprint
 
-If you already build with the Anthropic Messages API and Claude Code daily:
-- **Day 1 (Foundations & Traps):** [Exam-Blueprint.md](./Exam-Blueprint.md) → [Error-Notebook.md](./Error-Notebook.md) → all 5 high-yield Deep-Dives (`Structured-Extraction`, `Prompt-Caching-Cost`, `Streaming-Resilience-Context`, `Surface-Parity-Model-Lifecycle`, `Agent-Runtime-Isolation`).
-- **Day 2 (Remaining Deep-Dives + Diagnostics):** Remaining 6 Deep-Dives → [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`AD01`–`AD25`) → [Questions.md](./Question-Bank/Questions.md).
-- **Day 3 (Timed Mocks 1–3 & Troubleshooting Sprints):** Sit [Mock-Exam-1](./Mock-Exams/Mock-Exam-1.md)–[3](./Mock-Exams/Mock-Exam-3.md) (or split-pane sprints [Mock-Exam-10](./Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md), [Mock-Exam-11](./Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md), [Mock-Exam-13](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md), `60` min each), logging every miss in [Error-Notebook.md](./Error-Notebook.md) and reviewing the exact `Domain-Study-Guides/` section for any domain below `75%`.
-- **Day 4 (Timed Mocks 4–12 + Refresher):** Sit [Mock-Exam-4](./Mock-Exams/Mock-Exam-4.md)–[6](./Mock-Exams/Mock-Exam-6.md) (`60` min) + [Mock-Exam-7-Full-Length.md](./Mock-Exams/Mock-Exam-7-Full-Length.md), [Mock-Exam-8-Full-Length-Hard.md](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md), or [Mock-Exam-12-Full-Length-Split-Pane-Sim.md](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) (`120` min) → final pass over [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md).
+- **Day 1 (`D2`, `D1`, `D6`, `D5`):** Read [CCDV-F One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) end-to-end + [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) + [Questions.md](./Question-Bank/Questions.md) (`32` items).
+- **Day 2 (`D4`, `D8`, `D3`, `D7` + Traces):** Work through [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`AD01`–`AD25`) and [Progressive-Exercises.md](./Scenario-Bank/Progressive-Exercises.md) (`L2`–`L3`).
+- **Day 3 (Hard Sprints):** Take [Mock-Exam-11](./Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md), [Mock-Exam-13](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md), and [Mock-Exam-14](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) timed (`60` min each). Review every wrong option.
+- **Day 4 (Full Sim + Final Polish):** Sit [Mock-Exam-12 (70Q / 120m)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md), review [Error-Notebook.md](./Error-Notebook.md), and finish with [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md).
 
 ---
 
-## 5. 14-Day Split-Pane, Long-Code & Core-Domain Intensive Track
+## 4. How to Beat the `70Q / 120 Min` Reading Pressure
 
-To master the **Pearson VUE split-pane format** (dense scenarios and longer code blocks in the left pane paired with prose-dense questions and options in the right pane), follow this focused 14-day practice schedule emphasizing **Prompt & Context Engineering (`D6`)**, **Eval, Testing & Debugging (`D4`)**, **Applications & Integration (`D2`)**, and **Model Optimization (`D5`)**:
-
-### Step A: Split-Pane & Long-Code Reading Protocol (`<= 90s / item`)
-1. **Right Pane First (`10s`):** Read the final question line first so you know whether you are diagnosing a `400` parameter conflict, an SSE loop exit bug, an eval metric mismatch, or a grounding defect.
-2. **Left Pane Constraint Scan (`30s` on Q1 of cluster, `5s` delta on Q2–Q7):** Extract 5 immutable facts into the cluster scratchpad: `Platform` (`1P` vs. `Bedrock`/`Vertex`/`Foundry`), `Corpus Size & Freshness`, `SLA / ZDR`, `Security Boundary`, and `Code Bug-Magnet Lines` (`tools -> system -> messages`, `cache_control`, `content_block_stop` vs. `message_stop`, `input_json_delta`, `max_tokens` vs. `thinking`, `output_config.format` + `citations`, `retrieved_chunks`, `PreToolUse`).
-3. **Dense-Option Diff Elimination (`35s`):** Compare only the changing mechanism across options `A`–`D` (`E`) and eliminate any option violating a left-pane constraint or using a red-flag shortcut (prompt-only security, `pass@k` for live automation, tuning-set judge gating, or `temperature=0` on `5.x`).
-
-### Step B: Targeted 14-Day Schedule (`D6` + `D4` + `D2` + `D5` Focus)
-- **Days 1–3 (`D6: Prompt & Context Engineering`):** Master [D6-Prompt-and-Context-Engineering.md](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md), [Structured-Extraction-Deep-Dive.md](./Scenario-Bank/Structured-Extraction-Deep-Dive.md), and [Prompt-Grounding-RAG-Deep-Dive.md](./Scenario-Bank/Prompt-Grounding-RAG-Deep-Dive.md). Drill all `D6` items in the interactive simulator's `Core Cluster Drill` mode.
-- **Days 4–5 (`D4: Eval, Testing, and Debugging`):** Master [D4-Eval-Testing-and-Debugging.md](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md) and [Eval-Judge-Diagnosis-Deep-Dive.md](./Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md). Practice tracing `retrieved_chunks == []`, `Outcome` vs. `Transcript` grading, `pass^k`, and held-out `Cohen's κ >= 0.70` calibration.
-- **Days 6–8 (`D2: Applications & Integration` + `D5: Optimization`):** Master [D2](./Domain-Study-Guides/D2-Applications-and-Integration.md) and [D5](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md), then solve all 25 cases in [Artifact-Diagnostics/Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md).
-- **Days 9–10 (`Split-Pane Code & Prose Sprints`):** Sit [Mock-Exam-11-Split-Pane-Code-Prose-Hard.md](./Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md) (`35` items / `60` min), [Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) (`35` items / `60` min), and [Mock-Exam-10-Shared-Scenarios-Hard.md](./Mock-Exams/Mock-Exam-10-Shared-Scenarios-Hard.md) (`35` items / `60` min) in the split-pane browser simulator; log every miss in [Error-Notebook.md](./Error-Notebook.md).
-- **Days 11–13 (`Full-Length 120-Minute Stamina`):** Sit [Mock-Exam-12-Full-Length-Split-Pane-Sim.md](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) (`70` items / `120` min) and [Mock-Exam-8-Full-Length-Hard.md](./Mock-Exams/Mock-Exam-8-Full-Length-Hard.md) (`70` items / `120` min) under strict exam timing (`Target >= 80%`).
-- **Day 14 (`Final Triage`):** Review [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md), [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md), and your [Error-Notebook.md](./Error-Notebook.md) entries.
+1. **Read the final question line first** (*"Which change fixes the root cause?"*) before reading a half-page scenario.
+2. **Use the 5-Step Trace Reading Order:** request → context → response/`stop_reason` → tool calls → final answer.
+3. **Skip unchanged boilerplate:** On shared-scenario clusters (`4–7` Qs), read the shared brief once; on Q2–Q7, scan only for the **new constraint or exhibit line**.
+4. **Compare options by operative verb + mechanism:** When options are 10–15 lines long, cross out anything that relies on a prompt for security, retries `400`/`404`/spend caps, or violates a stated cloud/`ZDR`/latency rule.
+5. **Flag & move at 90 seconds:** Never stare at one item for 4 minutes. Mark it, pick your best hypothesis, and keep moving so you see all 70 questions.

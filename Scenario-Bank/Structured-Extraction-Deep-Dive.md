@@ -47,23 +47,14 @@ config:
     padding: 16
 ---
 flowchart TD
-    Doc["Messy Document\n(PDF / Scan / Receipt)"] --> Lane{"SLA >= 1h AND\nNo ZDR Required?"}
-    Lane -->|"Yes"| Batch["Message Batches API\n(50% Off, custom_id,\n100k / 256MB max)"]
-    Lane -->|"No (Live / ZDR)"| RT["Realtime Messages API\n(Haiku 5.5 <= 100K,\nSonnet 5.5 > 100K)"]
-    Batch --> Mode{"Need Span-Level\nCitations API?"}
+    Doc["Messy Document"] --> Lane{"SLA >= 1h &\nNo ZDR?"}
+    Lane -->|Yes| Batch["Batch API (50% off)"]
+    Lane -->|No| RT["Realtime Messages API"]
+    Batch --> Mode["1-Step Schema OR\n2-Step Cite -> JSON"]
     RT --> Mode
-    Mode -->|"Yes (2-Step)"| Step1["Step 1: Cite First\n(citations enabled)\n-> Step 2: output_config"]
-    Mode -->|"No (1-Step)"| Step2["output_config.format\n(Nullable fields +\nother/unclear enum)"]
-    Step1 --> Parse["Defensive JSON Parse\n+ Schema Validation"]
-    Step2 --> Parse
-    Parse --> Math{"Layer 2: Python Math\nsubtotal + tax == total?"}
-    Math -->|"Fixable Error\n(retries < 2)"| Retry["3-Part Closed-Loop\nRetry (Doc + Bad JSON\n+ Exact Math Delta)"]
-    Retry --> Parse
-    Math -->|"Unfixable / Absent"| Human["Human Triage Queue"]
-    Math -->|"Pass"| Conf{"Confidence Router"}
-    Conf -->|"High (>= 0.90)"| Auto["Auto-Save to ERP\n+ 10% Stratified Audit"]
-    Conf -->|"Medium (0.70-0.89)"| Spot["Spot-Check Queue"]
-    Conf -->|"Low (< 0.70)"| Human
+    Mode --> Check["Defensive Parse +\nPython Math Check"]
+    Check -->|Pass| Save["Auto-Save / Spot Audit"]
+    Check -->|Fail| Retry["Bounded Retry or\nHuman Queue"]
 ```
 
 ### Four-Stage Extraction Flow

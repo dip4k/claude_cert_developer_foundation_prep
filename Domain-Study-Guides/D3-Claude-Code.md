@@ -1,6 +1,6 @@
 # 💻 Domain 3: Claude Code (`8%`)
 
-🎯 **Blueprint Target:** ~5 of 60 scored items · 🔑 **Named Skills (`v1.1`):** `Claude Code Operation`, `Claude Code Customization and Extension` · 📚 **Core Module:** [M12](../../../../12-CODING-AGENTS-AND-AI-SDLC/README.md)
+🎯 **Blueprint Target:** ~5 of 60 scored items · 🔑 **Named Skills (`v1.1`):** `Claude Code Operation`, `Claude Code Customization and Extension` · 🗺️ [Coverage Matrix](../Coverage-Matrix.md)
 
 ---
 
@@ -578,6 +578,8 @@ For core Domain 3 look-alikes (`/clear` vs. `/compact`, `dontAsk` vs. `bypassPer
 3. **`/compact` is for continuing the same task, not switching tasks:** Run `/clear` before starting an unrelated task so stale assumptions do not leak.
 4. **`~/.claude/settings.json` and `~/.claude.json` serve different roles:** Global preferences and hooks live in `settings.json`, while auth and user-scoped `MCP` configs live in `~/.claude.json`.
 5. **Copy-pasting `.claude/` files across 15 repos creates drift:** Package shared Skills, Hooks, Commands, and `.mcp.json` into a versioned Plugin.
+6. **Cloud sessions (`claude.ai/code`) do not read local `~/.claude/`:** Cloud runs start from a fresh repository clone; commit shared team rules and write personal preferences from the cloud environment's setup script.
+7. **Missing `"type": "http"` in `.mcp.json` fails silently with exit `0`:** Inspect the `system/init` event in `--output-format stream-json --verbose` and fail `CI` whenever `mcp_server_errors` is non-empty (such as `url_missing_type`).
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 
@@ -698,6 +700,11 @@ Which configuration and workflow design satisfies **all** requirements?
 - [ ] ✅ **Permission Modes:** I know all 6 permission modes (`default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`) and when `dontAsk` vs. `bypassPermissions` is safe. *(If missed, review [Section 4.1](#41-claude-code-operation-memory-hygiene-plan-mode-and-permission-modes).)*
 - [ ] ✅ **Headless `CI` & Sessions:** I use `-p` with `--output-format json` or `stream-json --verbose`, `--allowedTools` vs. `--tools`, `/clear` vs. `/compact`, and `--worktree` for parallel branches. *(If missed, review [Section 4.1](#41-claude-code-operation-memory-hygiene-plan-mode-and-permission-modes) and [Section 5](#5-progressive-worked-examples-cli-json--python-312).)*
 - [ ] ✅ **Extension Selection & Authoring:** I can choose and author a **Hook** (exit code `2`), **Skill** (`SKILL.md`, including `context: fork`), and **Rules** (`.claude/rules/*.md` with `paths:`). I can also configure a **Subagent** (`.claude/agents/*.md`), **Slash Command** (`.claude/commands/*.md` with `$ARGUMENTS`), `.mcp.json`, and **Plugin** (`.claude-plugin/plugin.json`). *(If missed, review [Section 4.2](#42-claude-code-customization-and-extension-hooks-rules-skills-subagents-and-plugins) and [Section 5](#5-progressive-worked-examples-cli-json--python-312).)*
+
+> **Diagnostics, Reliable Approach & Exam Perspective:**
+> - **Diagnostics:** Inspect [`AD06`](../Artifact-Diagnostics/Diagnostics.md), [`AD14`](../Artifact-Diagnostics/Diagnostics.md), and [`AD23`](../Artifact-Diagnostics/Diagnostics.md) for settings precedence, `ANTHROPIC_MODEL` overrides, `@filename` hook bypasses, clean CI plugin installs, and `url_missing_type`.
+> - **Reliable Approach:** Separate advisory guidance (`CLAUDE.md`) from deterministic blocks (exit code `2` hooks, `settings.json` `deny` rules), use `--permission-mode dontAsk` in CI, assert `mcp_server_errors == []`, and use setup scripts for `claude.ai/code` personal prefs.
+> - **Exam Perspective:** Practice `S10`, `S11`, `S24`, and `S25` in [Scenarios.md](../Scenario-Bank/Scenarios.md) plus Case Study 1 in [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md).
 
 ---
 

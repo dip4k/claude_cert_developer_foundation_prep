@@ -1,6 +1,6 @@
 # 🌐 Domain 2: Applications and Integration (`20%`)
 
-🎯 **Blueprint Target:** ~12 of 60 scored items (highest-weighted domain) · 🔑 **Named Skills (`v1.1`):** `Messages API Mechanics`, `Application Boundary and Surface Behavior`, `Configuration and SDLC Integration` (Software Development Life Cycle, `SDLC`), `Integration Resilience` · 📚 **Core Modules:** [M01](../../../../01-LLM-FOUNDATIONS/README.md), [M05](../../../../05-TOOLS-API-AND-MCP/README.md), [M09](../../../../09-OBSERVABILITY-AND-SRE/README.md), [M12](../../../../12-CODING-AGENTS-AND-AI-SDLC/README.md), [M13](../../../../13-MULTIMODAL-AI/README.md)
+🎯 **Blueprint Target:** ~12 of 60 scored items (highest-weighted domain) · 🔑 **Named Skills (`v1.1`):** `Messages API Mechanics`, `Application Boundary and Surface Behavior`, `Configuration and SDLC Integration` (Software Development Life Cycle, `SDLC`), `Integration Resilience` · 🗺️ [Coverage Matrix](../Coverage-Matrix.md)
 
 ---
 
@@ -710,6 +710,8 @@ For additional Domain 2 look-alikes (`Batches vs. ZDR`, `First-Party Files API v
 4. **The Files API (`files-api-2025-04-14`) is first-party only:** Bedrock, Vertex AI, and Foundry reject `file_id` references or enforce the `32 MB` / `100`-page inline limit.
 5. **Every `tool_use` block requires a matching `tool_result`:** Returning partial assistant text when `stop_reason == "tool_use"` leaves the turn incomplete.
 6. **Configuration changes affect `SDLC` environments differently:** Pin model IDs and test `settings.json` / `CLAUDE.md` changes in `CI` before rollout.
+7. **Never slice message history blindly (`history[-N:]`):** Trimming by raw count can cut between an assistant `tool_use` and its `user` `tool_result`, triggering `HTTP 400`. Always trim on a complete turn boundary.
+8. **Plugin dependency tags require `<plugin-name>--v<version>`:** Bare `v2.1.6` tags are ignored by semver dependency resolution; generate compliant tags with `claude plugin tag`.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 
@@ -830,6 +832,11 @@ Use the mastery checklist below to verify your readiness across every Domain 2 s
 - [ ] ✅ **Vision & Batches:** I pre-resize Vision inputs to `<= 1568px` (`8000px` hard limit) and know Batch limits (`100K` req / `256 MB`, `24h`, `50%` off, `29d` retention, no `ZDR`). *(If missed, review [Section 4.1](#41-messages-api-mechanics).)*
 - [ ] ✅ **Resilience & Cloud Parity:** I never retry `400`, `401`/`403`, or `enforced_spend_limit_reached` `429` errors, and I account for Bedrock/Vertex `32 MB` caps and Foundry `400` exclusions. *(If missed, review [Section 4.4](#44-integration-resilience-files-api--cloud-parity) and [Section 7](#7-failure-modes--troubleshooting).)*
 - [ ] ✅ **SDLC & Surfaces:** I pin model snapshots, track retirements (`claude-sonnet-4-5-20250929` retired `2026-11-30`), and manage surface vs. raw API boundaries explicitly. *(If missed, review [Section 4.2](#42-application-boundary-and-surface-behavior-first-party-api-vs-managed-surfaces) and [Section 4.3](#43-configuration-and-sdlc-integration-versioning-prompts-schemas-and-model-pins).)*
+
+> **Diagnostics, Reliable Approach & Exam Perspective:**
+> - **Diagnostics:** Work through [`AD03`](../Artifact-Diagnostics/Diagnostics.md), [`AD04`](../Artifact-Diagnostics/Diagnostics.md), [`AD05`](../Artifact-Diagnostics/Diagnostics.md), [`AD11`](../Artifact-Diagnostics/Diagnostics.md), [`AD16`](../Artifact-Diagnostics/Diagnostics.md), [`AD19`](../Artifact-Diagnostics/Diagnostics.md), [`AD21`](../Artifact-Diagnostics/Diagnostics.md), and [`AD22`](../Artifact-Diagnostics/Diagnostics.md) covering SSE `message_stop`, `input_json_delta`, `pause_turn`, `429` spend caps, Batch `custom_id`, and `file_id` `IDOR`.
+> - **Reliable Approach:** Wait for `message_stop`, inspect `stop_reason` before parsing JSON (`schema_enforcement_failed`, `max_tokens`, `refusal`), retry only transient errors (`x-should-retry != "false"`), and trim message history strictly on turn boundaries.
+> - **Exam Perspective:** Review Streaming vs. Batch trade-offs in [Comparison-Matrices.md](../Cheat-Sheets/Comparison-Matrices.md), drill [Progressive-Exercises.md](../Scenario-Bank/Progressive-Exercises.md), and practice verbose split-pane scenarios in [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md).
 
 All technical claims, SDK defaults, and retirement dates in this guide trace back to the verified Tier-1 sources listed below.
 

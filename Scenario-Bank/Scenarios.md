@@ -17,7 +17,14 @@ Use each case study below to practice spotting the **binding constraint**, recal
 > 10. [Indirect Prompt Injection, Hooks & Credential Security (`D1.2`, `D7.1`–`D7.3`, `D8.1`)](./Security-Hooks-Isolation-Deep-Dive.md)
 > 11. [Tools, MCP Servers & Capability Selection (`D8.1`–`D8.3`)](./Tools-MCP-Capability-Deep-Dive.md)
 
-> 📋 **Wire-Format & CLI Reference:** Keep [Quick-Reference.md](../Cheat-Sheets/Quick-Reference.md) open for exact Messages API, `claude-agent-sdk`, and Claude Code CLI contracts while working through `S01`–`S24`.
+> 📋 **Wire-Format & CLI Reference:** Keep [Quick-Reference.md](../Cheat-Sheets/Quick-Reference.md) open for exact Messages API, `claude-agent-sdk`, and Claude Code CLI contracts while working through `S01`–`S25`.
+
+> ⏱️ **Prose-Heavy Exam Strategy (5-Step Trace Reading Order):** Real `CCDV-F` candidates report that reading half-page scenarios and 10–15 line options under `120` minutes (`~1m40s` per item) is the #1 hurdle. Read every exhibit in this fixed order instead of skimming randomly:
+> 1. **The request:** What was sent (`system`, `history`, `tools`, `model`, `effort`, `max_tokens`)?
+> 2. **The context:** What did the app assemble—anything missing, stale, oversized, or untrusted?
+> 3. **The response:** Which content blocks returned, and what is `stop_reason`?
+> 4. **Tool calls:** Are arguments valid, and did the tool return `is_error` / `isError` with actionable guidance?
+> 5. **The final answer:** Does it match the tool results, or invent facts?
 
 ---
 
@@ -667,3 +674,29 @@ Use each case study below to practice spotting the **binding constraint**, recal
   - ✅ *Option D (Winning Answer):* Use committed `CLAUDE.md` / `.claude/settings.json` / remote HTTP MCP for web & mobile cloud sessions, and resume in local `CLI` / `IDE` / `desktop` for local `stdio` MCP and workstation access.
 - 🔄 **Follow-Up Twisters:**
   1. *IT Security blocks a dangerous `Bash` command in `managed-settings.json`?* That Enterprise Managed Policy `deny` rule applies across local surfaces (`CLI`/`IDE`/`desktop`) and cannot be overridden by `.claude/settings.local.json` or `CLI` flags.
+
+---
+
+### `S25` — Headless CI Shared Checkout, Plugin Tags, `url_missing_type` & Side-Effecting Skills (`D1.2`, `D2.3`, `D3.1`, `D8.2`)
+- 📖 **Realistic Situation:** A 90-engineer platform team runs nightly headless Claude Code jobs (`analyse` → 15-minute `test_gate` → `fix`) inside one shared CI checkout `/srv/ci/monorepo` alongside lint and docs jobs. Three silent failures surfaced during a December 2026 audit: (1) `fix` uses `--continue` and occasionally resumes the lint job's conversation instead of `analyse`; (2) `.mcp.json` defines a remote HTTP server with `"url"` and `"headers"` but omits `"type": "http"`, causing `claude -p` to exit `0` while silently dropping the server (`url_missing_type`); and (3) a plugin dependency `"~2.1.0"` never picks up the latest patch tag `v2.1.6`, while a side-effecting `/release` skill triggered autonomously after an engineer typed `"looks ready to ship"`.
+- 📦 **Scenario Artifact (`Config` + `Log`):**
+  ```json
+  // .mcp.json (missing "type": "http" -> silent skip in CI!)
+  { "mcpServers": { "billing": { "url": "https://mcp.corp.example/billing", "headers": { "Authorization": "Bearer ${TOKEN}" } } } }
+
+  // claude -p ... --output-format stream-json --verbose (system/init event)
+  { "mcp_servers": [], "mcp_server_errors": [{ "name": "billing", "type": "url_missing_type" }] }
+
+  // policy-guard repo git tags:
+  //   policy-guard--v2.1.4   policy-guard--v2.2.0   v2.1.6
+  ```
+- 🎯 **Binding Constraint & Winning Decision:** Every defect has a deterministic config/CLI fix: (1) capture `session_id` from `analyse`'s `--output-format json` output and pass **`--resume <session_id>`** in `fix` (never `--continue` on shared directories); (2) add **`"type": "http"`** to `.mcp.json` and fail CI whenever `system/init`'s **`mcp_server_errors`** is non-empty; (3) tag plugin releases as **`<plugin-name>--v<version>`** via `claude plugin tag`; and (4) set **`disable-model-invocation: true`** in `/release/SKILL.md` frontmatter so only explicit human `/release` calls trigger it.
+  → See [Claude-Code-SDLC-Deep-Dive.md](./Claude-Code-SDLC-Deep-Dive.md)
+  🔗 **Cross-Links:** [Domain 3 Study Guide](../Domain-Study-Guides/D3-Claude-Code.md) · [`AD23`](../Artifact-Diagnostics/Diagnostics.md) · [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md)
+- 🧪 **Exam Options & Distractor Breakdown:**
+  - ❌ *Option A (Tempting Distractor):* Keep `--continue` with a 20-minute mutex lock, widen `~2.1.0` to `^2.1.0`, pass `--bare` in CI so `.mcp.json` loads without `"type"`, and write `"NEVER auto-run"` in `/release/SKILL.md`. -> **Why it fails:** Mutexes stall/deadlock CI, `^2.1.0` still ignores bare `v2.1.6` tags, `--bare` skips `.mcp.json` discovery entirely, and description text remains probabilistic.
+  - ❌ *Option B (Tempting Distractor):* Merge `analyse` and `fix` into one `claude -p` run, copy the skill into `CLAUDE.md`, and raise `MCP_TIMEOUT`. -> **Why it fails:** Violates the required `test_gate` separation, bloats every session with 140 lines of release steps, and timeouts do not fix `url_missing_type`.
+  - ❌ *Option C (Tempting Distractor):* Move `.mcp.json` into committed `.claude/settings.local.json` and use `--plugin-dir` in CI. -> **Why it fails:** `.claude/settings.local.json` is personal/gitignored and not where MCP servers live, and `--plugin-dir` bypasses marketplace versioning.
+  - ✅ *Option D (Winning Answer):* Pass `--resume <session_id>` from JSON output, add `"type": "http"` and fail CI on non-empty `mcp_server_errors`, tag plugins as `<plugin-name>--v<version>`, and set `disable-model-invocation: true` on `/release/SKILL.md`.
+- 🔄 **Follow-Up Twisters:**
+  1. *The same engineer opens a cloud session on `claude.ai/code` and wonders why `~/.claude/` hooks didn't run?* Cloud sessions start from a fresh repo clone and never read local `~/.claude/`; commit shared rules and configure personal preferences in the cloud environment's setup script.

@@ -10,7 +10,7 @@ from scripts.build_wiki_data import build_wiki_data
 class BuildWikiDataTests(unittest.TestCase):
     def test_wiki_bundles_all_expected_pages_and_notebooks(self) -> None:
         data = build_wiki_data()
-        self.assertEqual(data["pageCount"], 46)
+        self.assertEqual(data["pageCount"], 50)
         self.assertEqual(len(data["sections"]), 6)
 
         notebooks = [p for p in data["pages"].values() if p["kind"] == "notebook"]
@@ -24,7 +24,7 @@ class BuildWikiDataTests(unittest.TestCase):
             self.assertTrue(py["content"].strip(), py["path"])
 
         markdowns = [p for p in data["pages"].values() if p["kind"] == "markdown"]
-        self.assertEqual(len(markdowns), 34)
+        self.assertEqual(len(markdowns), 38)
         for md in markdowns:
             self.assertTrue(md["content"].strip(), md["path"])
 

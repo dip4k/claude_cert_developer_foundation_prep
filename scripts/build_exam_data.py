@@ -341,6 +341,7 @@ def build_all_exams() -> dict[str, Any]:
         ("mock-11", ROOT / "Mock-Exams" / "Mock-Exam-11-Split-Pane-Code-Prose-Hard.md"),
         ("mock-12", ROOT / "Mock-Exams" / "Mock-Exam-12-Full-Length-Split-Pane-Sim.md"),
         ("mock-13", ROOT / "Mock-Exams" / "Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md"),
+        ("mock-14", ROOT / "Mock-Exams" / "Mock-Exam-14-Verbose-Reading-Pressure-Hard.md"),
     ]
 
     exams = [parse_exam_markdown(path, eid) for eid, path in sources]

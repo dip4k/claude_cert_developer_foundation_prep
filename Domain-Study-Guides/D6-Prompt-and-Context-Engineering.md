@@ -1,6 +1,6 @@
 # ✍️ Domain 6: Prompt and Context Engineering (`15%`)
 
-🎯 **Blueprint Target:** ~9 of 60 scored items (`CCDV-F` `v1.1`) · 🔑 **Named Skills (`v1.1`):** `Context Management for Long-Running Sessions`, `Prompt Revision`, `Structured Output and Defensive Parsing`, `Grounding and Source Citation` · 📚 **Core Modules:** [M02](../../../../02-PROMPT-ENGINEERING/README.md), [M03](../../../../03-CONTEXT-ENGINEERING/README.md), [M04](../../../../04-RAG-AND-KNOWLEDGE-SYSTEMS/README.md), [M06](../../../../06-AGENTS-AND-ORCHESTRATION/README.md)
+🎯 **Blueprint Target:** ~9 of 60 scored items (`CCDV-F` `v1.1`) · 🔑 **Named Skills (`v1.1`):** `Context Management for Long-Running Sessions`, `Prompt Revision`, `Structured Output and Defensive Parsing`, `Grounding and Source Citation` · 🗺️ [Coverage Matrix](../Coverage-Matrix.md)
 
 ---
 
@@ -44,7 +44,7 @@ flowchart TD
     IN["User Input + Retrieved\nDocs + History"] --> CTX{"Healthy Context?"}
     CTX -->|"Tool Bloat"| PRUNE["Tool-Output Pruning\n(clear_tool_uses_20250919)"]
     CTX -->|"Goal Drift / Noise"| ISOLATE["Subagent Isolation\nor Fresh Session"]
-    CTX -->|"Long Continuity\nNeeded"| COMP["Compaction\n(compact-2026-01-12 / 09-04)"]
+    CTX -->|"Long Continuity\nNeeded"| COMP["Compaction\n(compact-2026-09-04)"]
     CTX -->|"Clean"| PROMPT["Structured Prompt\n(Rules + Escaped XML)"]
     PROMPT --> OUT{"Needs Citations\n+ Strict JSON?"}
     OUT -->|"Strict JSON Only"| STRUCT["output_config.format /\n.parse(output_format=...)"]
@@ -654,6 +654,11 @@ Finally, use the mastery checklist below to audit your readiness and jump direct
 - [ ] I revise failing prompts via instruction clarity, `system`-vs-`user` XML boundaries, targeted few-shot examples, input escaping, and golden-eval regression locking *(if missed, review [Section 4.2](#42-prompt-revision-evidence-driven-iteration-and-instruction-hierarchy))*.
 - [ ] I use `output_config.format` / `.parse()` instead of assistant prefill (`400` on `4.6+`/`5.x`), design nullable anti-hallucination schemas, handle conflicting sources without averaging, and wrap fallbacks in defensive parsing *(if missed, review [Section 4.3](#43-structured-output-and-defensive-parsing))*.
 - [ ] I enforce `"not found"` abstention, respect the Citations + `output_config.format` separation, and choose Full-Corpus Caching vs. Hybrid RAG using corpus size, cost, and freshness *(if missed, review [Section 4.4](#44-grounding-and-source-citation))*.
+
+> **Diagnostics, Reliable Approach & Exam Perspective:**
+> - **Diagnostics:** Work through [`AD02`](../Artifact-Diagnostics/Diagnostics.md), [`AD09`](../Artifact-Diagnostics/Diagnostics.md), [`AD12`](../Artifact-Diagnostics/Diagnostics.md), [`AD17`](../Artifact-Diagnostics/Diagnostics.md), [`AD19`](../Artifact-Diagnostics/Diagnostics.md), and [`AD24`](../Artifact-Diagnostics/Diagnostics.md) covering `clear_thinking_20251015` edit ordering, `compact_20260904`, `transform_schema()`, `schema_enforcement_failed`, and zero-billed `cited_text`.
+> - **Reliable Approach:** Match the context lever to the bloat source (pruning vs. compaction vs. subagent vs. `/clear`), make absent fields nullable, validate structured outputs in Python post-parse, and avoid copying eval cases into prompts.
+> - **Exam Perspective:** Review Matrix #1 (`Compaction vs. Summarization vs. Pruning vs. Isolation`) in [Comparison-Matrices.md](../Cheat-Sheets/Comparison-Matrices.md) and drill [Progressive-Exercises.md](../Scenario-Bank/Progressive-Exercises.md) and [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md).
 
 ---
 

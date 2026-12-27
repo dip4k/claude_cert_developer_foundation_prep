@@ -2,7 +2,7 @@
 
 🎯 **Blueprint Target:** Domain 5 accounts for approximately 7 of the 60 scored items on the Claude Certified Developer — Foundations (`CCDV-F` `v1.1`) exam.
 🔑 **Named Skills (`v1.1`):** This domain tests `Generation Mechanics and Model Options`, `Model Tier Selection and Release Planning`, and `Cost Diagnosis and Optimization`.
-📚 **Core Modules:** Review [M01](../../../../01-LLM-FOUNDATIONS/README.md), [M03](../../../../03-CONTEXT-ENGINEERING/README.md), [M07](../../../../07-EVALUATION-ENGINEERING/README.md), and [M10](../../../../10-COST-LATENCY-AND-SCALE/README.md) for foundational module coverage.
+🗺️ **Reference Map:** See [Coverage Matrix](../Coverage-Matrix.md) and [One-Doc Master Notes](../Refreshers/CCDV-F-One-Doc-Master-Notes.md).
 
 ---
 
@@ -724,6 +724,11 @@ Practice every Domain 5 calculation and guard offline (zero API spend) or with a
 - [ ] I select model tiers using workload, latency SLA, and the `Haiku 5.5` `>100K` `5x` price cliff. I manage the 4 lifecycle stages (`Active -> Legacy -> Deprecated -> Retired`) with dated IDs and golden evals *(if missed, review [Section 4.2](#42-model-tier-selection-and-release-planning))*.
 - [ ] I place cache breakpoints in `Tools -> System -> Messages` order and use rolling breakpoints for multi-turn chat. I know all four floors (`512`, `1,024`, `2,048`, `4,096`) and stack caching with the Batch API *(if missed, review [Section 4.3](#43-cost-diagnosis-and-layered-prompt-caching))*.
 - [ ] I attribute token spend by `tenant_id`/`feature`/workspace key and benchmark `TTFT` separately from total latency *(if missed, review [Section 4.4](#44-cost-attribution-and-latency-measurement))*.
+
+> **Diagnostics, Reliable Approach & Exam Perspective:**
+> - **Diagnostics:** Drill [`AD05`](../Artifact-Diagnostics/Diagnostics.md), [`AD08`](../Artifact-Diagnostics/Diagnostics.md), [`AD15`](../Artifact-Diagnostics/Diagnostics.md), [`AD17`](../Artifact-Diagnostics/Diagnostics.md), [`AD18`](../Artifact-Diagnostics/Diagnostics.md), and [`AD25`](../Artifact-Diagnostics/Diagnostics.md) to trace `0%` cache hits, TTL ordering clashes (`1h` before `5m`), `Haiku 5.5` `>100K` cliffs, output-dominated cost (`5x`), and retired-model `404` migrations.
+> - **Reliable Approach:** Measure `usage` first to isolate input vs. output cost drivers, order prefixes `Tools -> System -> Messages`, verify floors with `count_tokens()`, size `max_tokens` for thinking plus text, and stack Batch + `1h` caching on async jobs.
+> - **Exam Perspective:** Compare Caching vs. Context Management and Batch vs. Realtime in [Comparison-Matrices.md](../Cheat-Sheets/Comparison-Matrices.md), and practice cost/tier triage in [Question-Analysis-Framework.md](../Scenario-Bank/Question-Analysis-Framework.md) and [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md).
 
 ---
 

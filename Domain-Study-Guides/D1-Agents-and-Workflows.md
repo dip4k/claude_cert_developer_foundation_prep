@@ -1,6 +1,6 @@
 # 🤖 Domain 1: Agents and Workflows (`17%`)
 
-🎯 **Blueprint Target:** ~10 of 60 scored items · 🔑 **Named Skills (`v1.1`):** `Architecture and Runtime Selection`, `Agent SDK Construction and Hooks`, `Agent Pattern Diagnosis` · 📚 **Core Modules:** [M06](../../../../06-AGENTS-AND-ORCHESTRATION/README.md), [M11](../../../../11-ADVANCED-AGENTS-AND-DURABILITY/README.md), [M12](../../../../12-CODING-AGENTS-AND-AI-SDLC/README.md)
+🎯 **Blueprint Target:** ~10 of 60 scored items · 🔑 **Named Skills (`v1.1`):** `Architecture and Runtime Selection`, `Agent SDK Construction and Hooks`, `Agent Pattern Diagnosis` · 🗺️ [Coverage Matrix](../Coverage-Matrix.md)
 
 ---
 
@@ -47,15 +47,17 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart TD
-    REQ["New Task Requirement"] --> Q1{"Are steps known & fixed\nat design time?"}
-    Q1 -->|Yes| WF["Canonical Workflow\n(Code-Driven Control)"]
-    Q1 -->|No| Q2{"Are side effects reversible\nor approval-guarded?"}
-    Q2 -->|Yes| AGT["Use Bounded Agent Loop"]
-    Q2 -->|No| HITL["Insert HITL Gate\nBefore Side Effect"]
-    AGT --> ENV{"Self-hosted infra or\nmanaged sandbox?"}
-    ENV -->|"Custom VPC or\nVertex AI / Foundry"| SELF["Self-Hosted Harness\n(claude-agent-sdk)"]
-    ENV -->|"1P Anthropic API or\nBedrock AgentCore"| CMA["Claude Managed Agents\n(2026-04-01)"]
+flowchart LR
+    subgraph WF["Fixed Steps -> Workflow"]
+        direction TB
+        W1["Python owns sequence"] --> W2["Audit log + low variance"]
+    end
+    subgraph AG["Dynamic Steps -> Agent"]
+        direction TB
+        A1["Bounded loop (max_turns)"] --> A2["PreToolUse / HITL guard"]
+    end
+    AG -->|"Vertex / Foundry / VPC"| SELF["Self-Hosted\n(claude-agent-sdk)"]
+    AG -->|"1P API / Bedrock"| CMA["Managed Agents\n(2026-04-01)"]
 ```
 
 > **🧭 Second Fork — Where Does the Agent Loop Run?**
@@ -658,6 +660,7 @@ For additional Domain 1 look-alike pairs (such as Managed Agents vs. self-hosted
 4. **Managed Agents is not universal across clouds:** Vertex AI, Microsoft Foundry, and air-gapped `VPC` environments require self-hosted `claude-agent-sdk`.
 5. **`query()` cannot host `PreToolUse` hooks or multi-turn state:** Switch to `ClaudeSDKClient` whenever hooks or interactive state are required.
 6. **Turn-1 user rules do not survive compaction:** Standing exclusions belong in `CLAUDE.md` and hard blocks belong in deny rules or hooks.
+7. **Do not use `--continue` on shared `CI` runners:** When multiple jobs share a checkout directory, `--continue` resumes whichever session ran most recently. Capture `session_id` from `--output-format json` and pass `--resume <session_id>`.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 
@@ -787,6 +790,11 @@ Compliance policy further mandates that `execute_rebalance` must **never** execu
 - [ ] ✅ **SDK & Hook Contract:** I can wire `ClaudeSDKClient`, `allowed_tools`/`disallowed_tools`, `permission_mode`, and `HookMatcher(..., on_failure="block")` using the exact `PreToolUse` (`hookSpecificOutput.permissionDecision`), `PostToolUse`, and `Stop` schemas. *(If missed, review [Section 4.2](#42-agent-sdk-construction-and-hooks) and [Section 5](#5-progressive-worked-examples-python-312).)*
 - [ ] ✅ **History & Subagent Rules:** I preserve `ThinkingBlock` signatures verbatim, handle `pause_turn`, isolate subagents with empty initial memory, and spawn independent subagents in parallel. *(If missed, review [Section 4.2](#42-agent-sdk-construction-and-hooks).)*
 - [ ] ✅ **Trace Diagnosis:** I can diagnose runaway loops, missing subagent isolation, missing persistent memory, and context-window pollution from a production trace. *(If missed, review [Section 4.3](#43-agent-pattern-diagnosis-isolating-loop-context-and-tooling-defects) and [Section 7](#7-failure-modes--troubleshooting).)*
+
+> **Diagnostics, Reliable Approach & Exam Perspective:**
+> - **Diagnostics:** Drill [`AD01`](../Artifact-Diagnostics/Diagnostics.md), [`AD02`](../Artifact-Diagnostics/Diagnostics.md), [`AD13`](../Artifact-Diagnostics/Diagnostics.md), and [`AD20`](../Artifact-Diagnostics/Diagnostics.md) to trace runaway loops, `PreToolUse` vs. `can_use_tool` (`bypassPermissions`) ordering, and context bloat.
+> - **Reliable Approach:** Keep fixed auditable flows in Python workflows; bound dynamic loops with `stop_reason == "tool_use"` + `MAX_TURNS`; enforce mandatory invariants in fail-closed `PreToolUse` hooks; and pass `--resume <session_id>` on shared CI runners.
+> - **Exam Perspective:** Compare patterns in [Comparison-Matrices.md](../Cheat-Sheets/Comparison-Matrices.md), apply the [6-Step Question Analysis Framework](../Scenario-Bank/Question-Analysis-Framework.md), and test under clock pressure in [Mock-Exam-14](../Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) and [Mock-Exam-12](../Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md).
 
 ---
 

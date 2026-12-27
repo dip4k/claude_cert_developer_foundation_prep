@@ -94,6 +94,10 @@ Real `CCDV-F` questions rarely test whether you recognize a feature name—they 
 | **`HTTP 400`** (Microsoft Foundry) | Foundry rejects the Files API, Agent Skills, dynamic filtering, and programmatic tool calling. | Pass document content inline (base64 or text) and use standard self-hosted tools. |
 | **`HTTP 404 not_found_error`** | The target model ID has reached the **`Retired`** lifecycle stage. | Migrate to a pinned **`Active`** snapshot after validating on your golden-set regression eval. |
 | **`HTTP 429 enforced_spend_limit_reached`** | The organization hit its hard monthly Console spend cap. | **Do NOT retry**—halt requests immediately and alert billing. |
+| **`HTTP 400`** (`unexpected tool_use_id in tool_result`) | History trimming (`history[-N:]`) cut between a `tool_use` and its `tool_result`. | Trim strictly on a **complete turn boundary** so the first kept message is plain user text. |
+| **Silent exit `0` (`url_missing_type`)** | Remote HTTP entry in `.mcp.json` omits `"type": "http"`. | Add `"type": "http"` and fail `CI` if `system/init` `mcp_server_errors` is non-empty. |
+| **JSON parse error on `stdio` MCP** | `print()` wrote plain text to `stdout`, corrupting the JSON-RPC stream. | Route all diagnostic logging to **`stderr`**. |
+| **Plugin patch version ignored** | Git tag is bare `v2.1.6` instead of `<plugin-name>--v<version>`. | Generate compliant tags with **`claude plugin tag`**. |
 
 ---
 
@@ -142,6 +146,8 @@ If an option contains any of these phrases, cross it out right away:
 | **Tool Error Flag (`D8`)** | MCP `CallToolResult` uses **`isError`** (`camelCase`), whereas Messages API `tool_result` uses **`is_error`** (`snake_case`); both return `false` on `0` valid search hits. | Mixing `isError`/`is_error` or returning `true` on `0` search hits. |
 | **Citations Offsets (`D6`)** | PDF documents emit **`page_location`** (**1-indexed** `start_page_number`, **exclusive** `end_page_number`), whereas plain text emits **`char_location`** (**0-indexed** `start_char_index`, **exclusive** `end_char_index`). Split plain text into **smaller `document` blocks** for finer citations. | Treating PDF page numbers as 0-indexed, treating end bounds as inclusive, or combining Citations with `output_config.format` (`HTTP 400`). |
 | **`file_id` & `ANTHROPIC_MODEL` (`D2`, `D3`, `D7`)** | Map client doc UUIDs to **`file_id`** server-side; unset exported **`ANTHROPIC_MODEL`** when `settings.json` pins are ignored; remember **`@filename`** makes no tool call (hooks never see it). | Accepting raw `file_id` from browsers (Insecure Direct Object Reference, `IDOR`) or expecting `PreToolUse` hooks to intercept `@filename` mentions. |
+| **Markdown Image Exfil (`D7`)** | Restrict **`imageSources` / CSP `img-src`** to trusted hosts; browsers auto-fetch `![](https://...)` with zero clicks. | Relying on `sanitizeHtml: true` or prompt rules alone to block Markdown image leaks. |
+| **Cloud Session & Narrow Tools (`D3`, `D8`)** | Use an environment **setup script** for personal prefs in `claude.ai/code`, and **narrow session-scoped tools** (no `employee_id` arg) over raw SQL. | Expecting `claude.ai/code` to sync `~/.claude/` or trusting keyword filters on `query_hr(sql)`. |
 
 ---
 
