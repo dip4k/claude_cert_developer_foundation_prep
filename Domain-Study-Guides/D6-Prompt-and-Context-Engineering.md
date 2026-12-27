@@ -40,16 +40,13 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph CTX["Column A: Match Bloat to Fix"]
-        direction TB
-        C1["Tool Bloat ->\nclear_tool_uses_20250919"] --> C2["Long Dialogue ->\ncompact_20260904 (clear_thinking 1st)"]
-        C2 --> C3["Noisy Side Task -> Subagent\nNew Topic -> /clear"]
-    end
-    subgraph OUT["Column B: Output & Grounding"]
-        direction TB
-        O1["JSON Only -> output_config.format\n+ nullable [string, null]"] --> O2["Citations + JSON -> 2-Step\n(Cite First -> Extract JSON)"]
-    end
+flowchart TD
+    ROOT{"Prompt & Context\nDesign Decision"} -->|"1. Manage Context Bloat"| C1["Step 1: Tool Bloat ->\nclear_tool_uses_20250919"]
+    C1 --> C2["Step 2: Long Dialogue ->\nclear_thinking then compact_20260904"]
+    C2 --> C3["Step 3: Noisy Task -> Subagent\nNew Topic -> /clear"]
+    ROOT -->|"2. Enforce Output Schema"| OUT{"Need Verified\nCitations Too?"}
+    OUT -->|"JSON Only"| O1["1-Step: output_config.format\n+ nullable [string, null]"]
+    OUT -->|"Citations + JSON"| O2["2-Step Pipeline:\nCite First -> Extract JSON"]
 ```
 
 Now that you can see how context health, prompting, and output validation connect end to end, let's examine the exact mechanics and constraints for each of the four Domain 6 skills.

@@ -38,15 +38,11 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph TIER["Column A: Tier & Size"]
-        direction TB
-        T1["<= 100K Prompt ->\nHaiku 5.5 (1x Base)"] --> T2["> 100K Prompt ->\nSonnet 5.5 (Skip 5x Cliff)"]
-    end
-    subgraph CACHE["Column B: Cache Invariants"]
-        direction TB
-        C1["Tools -> System -> Messages\n+ Meet Model Floor"] --> C2["Pin effort + citations\n-> 0.1x / 0.05x + 50% Batch"]
-    end
+flowchart TD
+    P1["1. Assemble Cacheable Prefix\nTools -> System -> Messages\n+ Meet Model Floor"] --> P2["2. Pin Effort & Citations\nSave 0.1x / 0.05x Reads\n(+ 50% Batch if Async)"]
+    P2 --> TIER{"3. Total Prompt\n<= 100K Tokens?"}
+    TIER -->|"Yes (Simple / Routing)"| H["Haiku 5.5\n(1x Base Rate)"]
+    TIER -->|"No (> 100K Threshold)"| S["Sonnet 5.5\n(Avoid 5x Haiku Cliff)"]
 ```
 
 ---

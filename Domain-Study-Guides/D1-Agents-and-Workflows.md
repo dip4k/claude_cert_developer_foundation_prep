@@ -47,17 +47,11 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph WF["Fixed Steps -> Workflow"]
-        direction TB
-        W1["Python owns sequence"] --> W2["Audit log + low variance"]
-    end
-    subgraph AG["Dynamic Steps -> Agent"]
-        direction TB
-        A1["Bounded loop (max_turns)"] --> A2["PreToolUse / HITL guard"]
-    end
-    AG -->|"Vertex / Foundry / VPC"| SELF["Self-Hosted\n(claude-agent-sdk)"]
-    AG -->|"1P API / Bedrock"| CMA["Managed Agents\n(2026-04-01)"]
+flowchart TD
+    TASK{"Are Task Steps Known\nUpfront?"} -->|"Yes (Fixed Steps)"| WF["Workflow Patterns\nPython owns sequence;\naudit log + low variance"]
+    TASK -->|"No (Dynamic Steps)"| AG["Bounded Agent Loop\nModel picks tools (max_turns)\n+ PreToolUse / HITL guard"]
+    AG -->|"Vertex / Foundry / VPC"| SELF["Self-Hosted Runtime\n(claude-agent-sdk)"]
+    AG -->|"1P API / Bedrock Preview"| CMA["Claude Managed Agents\n(managed-agents-2026-04-01)"]
 ```
 
 | State / Config Invariant | Required Pattern | What Breaks Otherwise |

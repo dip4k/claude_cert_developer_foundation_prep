@@ -68,15 +68,9 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph MEM["Advisory Memory (Concatenates)"]
-        direction TB
-        M1["Managed CLAUDE.md\n+ ./CLAUDE.md (Git)"] --> M2["CLAUDE.local.md + ~/.claude\n+ .claude/rules (paths:)"]
-    end
-    subgraph SET["Enforced Settings (Overrides)"]
-        direction TB
-        S1["1. Enterprise Policy\n2. CLI Flags / ANTHROPIC_MODEL"] --> S2["3. settings.local.json\n4. settings.json  5. ~/.claude\n(deny > ask > allow)"]
-    end
+flowchart TD
+    CFG["Claude Code Configuration"] -->|"Advisory Guidance (Appends)"| MEM["CLAUDE.md & Rules Concatenation\nManaged + ./CLAUDE.md +\nCLAUDE.local.md + ~/.claude\n+ .claude/rules (paths: globs)"]
+    CFG -->|"Enforced Policy (Precedence)"| SET["settings.json Hierarchy\n1. Managed > 2. CLI Flags\n> 3. settings.local.json\n> 4. settings.json > 5. ~/.claude"]
 ```
 
 ### Configuration Files & Paths Inventory

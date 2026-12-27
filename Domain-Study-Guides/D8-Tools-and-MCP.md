@@ -39,15 +39,11 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph LOC["Local Single-User"]
-        direction TB
-        L1["Claude Code / IDE"] -->|"stdio (stderr logs)"| L2["Local MCPServer"]
-    end
-    subgraph REM["Shared Multi-App"]
-        direction TB
-        R1["Remote Clients"] -->|"Streamable HTTP +\nOAuth 2.1 + Origin"| R2["Hosted MCPServer"]
-    end
+flowchart TD
+    SCOPE{"MCP Deployment Scope"} -->|"Local Single-User"| L1["Claude Code / IDE"]
+    L1 -->|"stdio (stderr logs)"| L2["Local MCPServer"]
+    SCOPE -->|"Shared Multi-App"| R1["Remote Clients"]
+    R1 -->|"Streamable HTTP +\nOAuth 2.1 + Origin"| R2["Hosted MCPServer"]
 ```
 
 This transport split sets the stage for the three core technical areas tested on the exam: designing reliable tool schemas, building secure MCP servers, and picking the right capability mechanism.
@@ -226,15 +222,15 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph CAP["Column A: Mechanism Selection"]
-        direction TB
-        C1["No I/O SOP -> Skill (SKILL.md)\nHosted -> Built-In Tool"] --> C2["Single App -> Custom Tool\nShared Live I/O -> MCPServer"]
-    end
-    subgraph SCL["Column B: Scaling & Wire Rules"]
-        direction TB
-        S1["45-140 Tools -> Consolidate\n+ Prefix + tool_search"] --> S2["stdio -> logs to stderr only\n.mcp.json -> type: http"]
-    end
+flowchart TD
+    NEED{"What Capability Is Needed?"} -->|"No External I/O"| SK["Skill (SKILL.md)\nProcedural Playbook"]
+    NEED -->|"Hosted Anthropic Tool"| BI["Built-In Tool\n(Web Search, Bash, Editor)"]
+    NEED -->|"Single App Live I/O"| CT["Custom App Tool\nIn-Process Function"]
+    NEED -->|"Shared Live I/O Across Teams"| MCP["MCPServer (mcp.server.MCPServer)"]
+    MCP --> TR{"Transport & Scaling Rules"}
+    TR -->|"Local Subprocess"| ST["stdio Transport\nLogs to stderr Only"]
+    TR -->|"Remote Team Service"| HT["Streamable HTTP\n.mcp.json uses type: http"]
+    TR -->|"45-140+ Tools"| SC["Consolidate + Prefix\n+ tool_search (Defer Rare)"]
 ```
 
 | Mechanism | Where It Lives | Who Maintains It | How Claude Discovers / Invokes It |

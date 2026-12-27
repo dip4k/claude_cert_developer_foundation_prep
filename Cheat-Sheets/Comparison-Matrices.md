@@ -11,19 +11,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph CC["Context & Cost"]
-        direction TB
-        CC1["#1 Compaction vs\nPruning vs Isolation"] --> CC2["#2 Cache vs Context\n#7-#8 Stream vs Batch"]
-    end
-    subgraph EQ["Eval & Quality"]
-        direction TB
-        EQ1["#3 Offline Eval vs\nProd Monitoring"] --> EQ2["#4 Deterministic vs\nLLM-as-Judge"]
-    end
-    subgraph AS["Architecture & Safety"]
-        direction TB
-        AS1["#5 Tools vs MCP vs\nSkills"] --> AS2["#6 Workflow vs Agent\n#9 Prompt vs Hook"]
-    end
+flowchart TD
+    HUB["Nine CCDV-F Trade-Off Matrices"] -->|"Context & Spend"| CC["1. Context & Cost\n#1 Compaction vs Pruning\n#2 Cache vs Context\n#7-#8 Stream vs Batch"]
+    HUB -->|"Testing & Triage"| EQ["2. Eval & Quality\n#3 Offline Eval vs Monitoring\n#4 Deterministic vs LLM Judge"]
+    HUB -->|"Design & Guardrails"| AS["3. Architecture & Safety\n#5 Tools vs MCP vs Skills\n#6 Workflow vs Agent\n#9 Prompt vs Hook"]
 ```
 
 ---

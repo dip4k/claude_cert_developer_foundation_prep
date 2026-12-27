@@ -32,15 +32,9 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph WF["Column A: Fixed Workflow"]
-        direction TB
-        W1["Python owns order"] --> W2["Predictable & auditable"]
-    end
-    subgraph AG["Column B: Bounded Agent"]
-        direction TB
-        A1["Claude picks tools"] --> A2["stop_reason + MAX_TURNS"]
-    end
+flowchart TD
+    TASK{"Steps Known\nUpfront?"} -->|"Yes"| WF["Fixed Workflow\nPython owns order;\nPredictable & auditable"]
+    TASK -->|"No"| AG["Bounded Agent\nClaude picks tools;\nstop_reason + MAX_TURNS"]
     AG -->|"Must never fail"| H["PreToolUse Hook\n(Step 1: before mode)"]
 ```
 
@@ -91,11 +85,11 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    S["message_start"] --> D["content_block_delta\n(Buffer input_json_delta)"]
-    D --> B["content_block_stop\n(1 block only)"]
-    B --> M["message_delta\n(Read stop_reason)"]
-    M --> E["message_stop\n(Terminal event)"]
+flowchart TD
+    S["1. message_start"] --> D["2. content_block_delta\n(Buffer input_json_delta)"]
+    D --> B["3. content_block_stop\n(Closes 1 block only)"]
+    B --> M["4. message_delta\n(Read stop_reason)"]
+    M --> E["5. message_stop\n(Terminal event)"]
 ```
 
 - **Stateless API & Cloud Parity:** Raw Messages API has `0` built-in tools and **never** auto-loads `CLAUDE.md`—send `system`, `tools`, and `messages` explicitly. Cloud SDK clients (`AnthropicBedrock`, `AnthropicVertex`, `AnthropicFoundry`) share core Messages API mechanics, though **`AnthropicFoundry`** rejects the Files API, Agent Skills, and programmatic tool calling (`HTTP 400`).
@@ -133,15 +127,9 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph CM["CLAUDE.md (Concatenates)"]
-        direction TB
-        C1["User + Project + Local\nall append"] --> C2["Advisory guidance only"]
-    end
-    subgraph SJ["settings.json (Overrides)"]
-        direction TB
-        S1["Managed > CLI > Local\n> Project > User"] --> S2["deny > ask > allow\n(Any deny wins)"]
-    end
+flowchart TD
+    CFG["Claude Code Configuration"] -->|"Advisory (Appends)"| CM["CLAUDE.md (Concatenates)\nUser + Project + Local\nall append guidance"]
+    CFG -->|"Enforced (Precedence)"| SJ["settings.json (Overrides)\nManaged > CLI > Local\n> Project > User\n(deny > ask > allow wins)"]
 ```
 
 - **5 Surfaces:** `CLI`, `desktop`, `IDE`, `web` (`claude.ai/code`), and `mobile`. Cloud sessions start from a **fresh repo clone** and **do not read local `~/.claude/`**—commit shared team rules and write personal prefs from the cloud environment's **setup script**.
@@ -186,9 +174,9 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    P["Tools -> System ->\nStatic Docs [1h / 5m]"] --> Q["Dynamic User\n(No Breakpoint)"]
-    Q --> T{"Haiku <= 100K?"}
+flowchart TD
+    P["1. Prefix Assembly:\nTools -> System -> Static Docs\n[Cache 1h / 5m]"] --> Q["2. Dynamic User Query\n(No Breakpoint)"]
+    Q --> T{"3. Haiku <= 100K?"}
     T -->|Yes| H["Haiku 5.5\n(1x Base Rate)"]
     T -->|No| S["Sonnet 5.5\n(Avoid 5x Cliff)"]
 ```
@@ -259,10 +247,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    U["Untrusted Input\n(Web / PDF / DB)"] --> X["html.escape() XML\n+ tools=[] Quarantine"]
-    X --> G["PreToolUse Hook /\nHost Allowlist"]
-    G --> T["Narrow Session Tool\n(Server Proxy Key)"]
+flowchart TD
+    U["1. Untrusted Input\n(Web / PDF / DB)"] --> X["2. html.escape() XML\n+ tools=[] Quarantine"]
+    X --> G["3. PreToolUse Hook /\nHost Allowlist"]
+    G --> T["4. Narrow Session Tool\n(Server Proxy Key)"]
 ```
 
 - **Indirect prompt injection & jailbreaks:** Never put untrusted text in `system`. Return fetched content in `tool_result` with `html.escape()` XML tags, process it inside a **tool-less quarantine subagent (`tools=[]`)**, enforce **domain allowlists** inside `fetch_url` in code, and block private/metadata IPs (`169.254.169.254` SSRF). Canonicalize file paths with **`Path.resolve()`** against `../` traversal, and isolate bash execution with **`srt`** sandboxing. For jailbreaks, layer a lightweight classifier + clear `system` boundaries + repeat-attempt monitoring.
@@ -284,19 +272,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph T["MCP Tools"]
-        direction TB
-        T1["Model calls"] --> T2["Actions & live I/O"]
-    end
-    subgraph R["MCP Resources"]
-        direction TB
-        R1["Host attaches"] --> R2["Read-only URI context"]
-    end
-    subgraph P["MCP Prompts"]
-        direction TB
-        P1["User picks"] --> P2["Reusable templates"]
-    end
+flowchart TD
+    MCP["MCPServer v2 Primitives"] -->|"Model-Controlled"| T["MCP Tools\nActions & live I/O"]
+    MCP -->|"App-Controlled"| R["MCP Resources\nRead-only URI context"]
+    MCP -->|"User-Invoked"| P["MCP Prompts\nReusable templates"]
 ```
 
 - **Tool design:** Sharp descriptions with parameter constraints + format examples. Return minimal **shaped results** (aggregate/paginate server-side instead of dumping `212K` raw rows). Return `is_error: true` / `isError: true` with an actionable hint (`"Expected YYYY-MM-DD"`) on failures, and **`false`** on valid `0`-hit searches. Enforce dollar/approval thresholds in code, not descriptions.

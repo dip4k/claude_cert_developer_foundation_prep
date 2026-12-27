@@ -48,6 +48,7 @@ flowchart TD
     Q3 -->|"No (Always-on)"| Claude["CLAUDE.md\n(Keep concise)"]
     Skill --> Share{"Share across\n10+ repos/squads?"}
     Share -->|"Yes"| Plugin["Versioned Plugin\n(.claude-plugin/\nplugin.json)"]
+    Share -->|"No"| LocalSkill["Keep in .claude/skills/\n(Single Repo)"]
 ```
 
 1. **Hard security or compliance gate:** Enforce via **Enterprise Managed `settings.json`** (`deny`) or a **`PreToolUse` hook** returning exit code `2`.

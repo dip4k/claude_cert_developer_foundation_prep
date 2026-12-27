@@ -34,16 +34,12 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph EV["Column A: 3-Tier Eval Gate"]
-        direction TB
-        E1["1. Deterministic Checks\n(Schema, Keys, Cited IDs)"] --> E2["2. Calibrated Judge\n(Held-Out k >= 0.70)"]
-        E2 --> E3["3. Slice Gate (pass^k /\npass@k) + 5-10% Audit"]
-    end
-    subgraph ISO["Column B: Trace-First Isolation"]
-        direction TB
-        I1["1. Check Data / Retrieval"] --> I2["2. Check Tools / SSE /\nstop_reason -> Prompt Last"]
-    end
+flowchart TD
+    E1["1. Tier 1 Deterministic Checks\n(Schema, Keys, Cited IDs)"] --> E2["2. Calibrated LLM Judge\n(Held-Out kappa >= 0.70)"]
+    E2 --> E3{"3. Slice Gate (pass^k /\npass@k) + 5-10% Audit"}
+    E3 -->|"Pass"| SHIP["Promote Release /\nMonitor Live Drift"]
+    E3 -->|"Fail -> Isolate Layer First"| I1["1. Check Data / Retrieval\n(Retrieved Chunks, ACLs)"]
+    I1 --> I2["2. Check Tools / SSE / stop_reason\n(Revise Prompt Last)"]
 ```
 
 > **📊 Watch Out — Simpson's Paradox in Release Evals:** An overall `93%` pass rate across `1,000` evals can hide a `-12%` regression inside a critical niche cohort (such as storm claims or non-English tickets). Always gate releases **per slice/segment** and pair automated scores with `5–10%` stratified human audits.

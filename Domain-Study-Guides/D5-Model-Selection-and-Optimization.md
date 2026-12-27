@@ -51,6 +51,7 @@ flowchart TD
     CACHE -->|"Yes\n(0.05x or 0.1x)"| TIER["2. Model Tier &\nWindow Check"]
     CACHE -->|"No\n(1.0x or 1.25x)"| TIER
     TIER -->|"Haiku 5.5 > 100K?"| CLIFF["5x Input Price Cliff\n-> Trim or Sonnet 5.5"]
+    CLIFF --> THINK
     TIER -->|"Within Budget"| THINK["3. Adaptive Thinking\n+ Effort Level"]
     THINK --> OUT["4. Bounded Output\n(max_tokens + format)"]
 ```

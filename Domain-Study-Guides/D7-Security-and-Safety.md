@@ -42,16 +42,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph UN["Column A: Untrusted Zone"]
-        direction TB
-        U1["Web / PDF / DB Input"] --> U2["html.escape XML +\nQuarantine (tools=[])"]
-    end
-    subgraph PR["Column B: Deterministic Perimeter"]
-        direction TB
-        P1["PreToolUse (exit 2 / block)\n+ Narrow Session Tools"] --> P2["imageSources CSP + SSRF IP\n+ Path.resolve + Server Keys"]
-    end
-    UN -->|"Summarized Data Only"| PR
+flowchart TD
+    U1["1. Untrusted Web / PDF / DB Input"] --> U2["2. Escape XML (html.escape)\n+ Quarantine (tools=[])"]
+    U2 -->|"Summarized Data Only"| P1["3. PreToolUse Hook (exit 2 / block)\n+ Narrow Session Tools"]
+    P1 --> P2["4. Server Perimeter:\nSSRF IP, Path.resolve,\nimageSources CSP & Server Keys"]
 ```
 
 With this end-to-end defense-in-depth pipeline in mind, we can now examine each of the three official `CCDV-F` security skills in detail, starting with how attackers attempt to hijack model reasoning.

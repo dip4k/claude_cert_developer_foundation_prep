@@ -39,6 +39,7 @@ config:
 flowchart TD
     Fail["Observed Production Failure"] --> Layer{"Where did it fail?"}
     Layer -->|"400 error, blank SSE,\nmissing tool_result,\nschema forbids null"| Integ["Integration Layer Bug\n(Fix Python code / schema;\nnever blame model tier)"]
+    Integ --> Gate
     Layer -->|"Refusal, hallucination,\nformat drift, under-acting"| Model["Model / Prompt Layer\n(Revise prompt, add examples,\nor add grounding)"]
     Model --> Gate["Run Golden-Set Eval\n(Deterministic Checks\n+ Calibrated LLM Judge)"]
     Gate --> Rel{"Production SLA?"}

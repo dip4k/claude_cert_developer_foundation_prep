@@ -35,15 +35,14 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph CORPUS["Column A: Corpus Choice"]
-        direction TB
-        G1["<= 80K Static + No ACLs ->\nCached Full-Context (<document>)"] --> G2["> 100K / Live / ACLs ->\nHybrid RAG + Pre-Filter ACLs"]
-    end
-    subgraph PIPE["Column B: Grounding & Output"]
-        direction TB
-        P1["Cite Sections + 'not found'"] --> P2["Citations + JSON ->\n2-Step (Cite -> Extract)"]
-    end
+flowchart TD
+    CORP{"Corpus Size &\nFreshness / ACLs?"} -->|"<= 80K Static, No ACLs"| G1["Cached Full-Context\n(<document> XML)"]
+    CORP -->|"> 100K, Live, or ACLs"| G2["Hybrid RAG +\nPre-Filter ACLs"]
+    G1 --> CITE["Cite Sections +\n'not found' Abstention"]
+    G2 --> CITE
+    CITE --> OUT{"Need Strict JSON\nSchema Too?"}
+    OUT -->|"Yes"| O2["2-Step Pipeline:\nCite First -> Extract JSON"]
+    OUT -->|"No"| O1["Direct Cited Answer"]
 ```
 
 1. **Size and classify the corpus (`D6.4`):** Use **cached full-context** when the corpus is `<= 80K` tokens, stable, and shared; use **Hybrid `RAG` with pre-filter `ACL`s** when it exceeds `100K` tokens, updates rapidly, or requires per-user permissions (never fine-tune for factual Q&A or post-filter `ACL`s after generation).

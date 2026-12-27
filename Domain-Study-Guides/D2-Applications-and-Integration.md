@@ -65,15 +65,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph RET["Retry With Backoff + Jitter"]
-        direction TB
-        R1["429 rate_limit_error\n500 / 504 / 529"] --> R2["SSE event: error\n(after HTTP 200)"]
-    end
-    subgraph STOP["Never Retry Blindly"]
-        direction TB
-        S1["400 / 404 retired model\n429 spend_limit_reached"] --> S2["stop_reason:\nmax_tokens / refusal\n/ schema_enforcement_failed"]
-    end
+flowchart TD
+    ERR{"API Status or\nStream Outcome?"} -->|"Transient / Rate Limit"| RET["Retry With Backoff + Jitter\n429 rate_limit_error, 500/504/529;\nmid-stream SSE error (discard partial)"]
+    ERR -->|"Client Error / Spend Cap"| STOP["Halt Immediately (Never Retry)\n400 / 404 retired model;\n429 enforced_spend_limit_reached"]
+    ERR -->|"HTTP 200 Terminal Reason"| TERM["Handle Explicit stop_reason\nmax_tokens / refusal /\nschema_enforcement_failed (billed)"]
 ```
 
 Now that the core streaming and turn-taking mental model is clear, let us examine the exact headers, payload rules, schemas, and cloud boundaries you must implement in production.
