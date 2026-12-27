@@ -58,6 +58,24 @@ sequenceDiagram
     API-->>App: "message_stop (Terminal Event)"
 ```
 
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    subgraph RET["Retry With Backoff + Jitter"]
+        direction TB
+        R1["429 rate_limit_error\n500 / 504 / 529"] --> R2["SSE event: error\n(after HTTP 200)"]
+    end
+    subgraph STOP["Never Retry Blindly"]
+        direction TB
+        S1["400 / 404 retired model\n429 spend_limit_reached"] --> S2["stop_reason:\nmax_tokens / refusal\n/ schema_enforcement_failed"]
+    end
+```
+
 Now that the core streaming and turn-taking mental model is clear, let us examine the exact headers, payload rules, schemas, and cloud boundaries you must implement in production.
 
 ---
@@ -432,7 +450,7 @@ import time
 from typing import Any
 from anthropic import Anthropic, APIStatusError, APITimeoutError, RateLimitError
 
-# Also see ../cert_diagnostics.py (`parse_sse_stream`) for a pure-stdlib SSE event parser.
+# Reference SSE parser source is available in the GitHub repository.
 
 
 def call_with_resilience(
@@ -510,9 +528,7 @@ data: {"type":"message_stop"}    <-- Terminal event: full response is complete
 1. **Terminal boundary:** Never break on `content_block_stop`; require `message_stop` (and discard partial buffers if `event: error` arrives).
 2. **`stop_reason` branching:** Read `stop_reason` from `message_delta` (streaming) or `response.stop_reason` (non-streaming). Only `"end_turn"` means Claude finished normally; `"tool_use"` requires executing tools and sending a `user` turn with `tool_result` blocks, `"pause_turn"` requires replaying the assistant turn unchanged, and `"max_tokens"` signals truncation.
 3. **Multi-turn alternation & IDs:** Keep `messages` strictly alternating (`user -> assistant -> user`), preserve `ThinkingBlock` objects verbatim, and answer **every** `tool_use_id` in the immediate next `user` turn before any `text` block.
-4. **Full token accounting & `429` body inspection:** Sum `usage.input_tokens`, `cache_creation_input_tokens`, and `cache_read_input_tokens` to measure total prompt size. On HTTP `429`, inspect `error.type`—retry `"rate_limit_error"` with jittered backoff, but **halt immediately** on `"enforced_spend_limit_reached"`.
-
-*(For a pure-stdlib unit-testable `SSE` parser used by the repo's verification suite, see [`cert_diagnostics.py`](../cert_diagnostics.py) `parse_sse_stream`.)*
+4. **Full token accounting & `429` body inspection:** Sum `usage.input_tokens`, `cache_creation_input_tokens`, and `cache_read_input_tokens` to measure total prompt size. On HTTP `429`, inspect `error.type`—retry `"rate_limit_error"` with jittered backoff, but **halt immediately** on `"enforced_spend_limit_reached"`. On `schema_enforcement_failed` (`HTTP 200`, billed), check `stop_reason` before calling `json.loads()`.
 
 ### Example 3: `AsyncAnthropic` Async Streaming & `response.usage` Token Accounting
 
@@ -853,4 +869,4 @@ All technical claims, SDK defaults, and retirement dates in this guide trace bac
 - **Officially documented behavior:** Rate limits (`RPM`, `ITPM`, and `OTPM`), `enforced_spend_limit_reached`, and retry semantics are documented in [Rate Limits](https://platform.claude.com/docs/en/api/rate-limits).
 - **Officially documented behavior:** The Message Batches API supports up to `100K` requests or `256 MB` within a `24h` window at a `50%` discount with `29d` retention and no `ZDR`, as documented in [Batch Processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing).
 - **Officially documented behavior:** Cloud parity differences (the `500 MB` Files API, Bedrock and Vertex `32 MB` caps, and Foundry `400` exclusions) and model deprecations (`claude-sonnet-4-5-20250929` retired `2026-11-30`) are documented in [Claude on Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock) and [Model Deprecations](https://platform.claude.com/docs/en/about-claude/models/model-deprecations).
-- **Engineering best practice:** Resize images client-side to `<= 1568px` on the long edge and gate `SDLC` prompt and schema changes in `CI/CD` using `unittest`.
+- **Engineering best practice:** Resize images client-side to `<= 1568px` on the long edge, check `stop_reason` before parsing structured JSON, and gate `SDLC` prompt and schema changes in `CI/CD` ([GitHub Source Repository](https://github.com/dip4k/claude_cert_developer_foundation_prep)).

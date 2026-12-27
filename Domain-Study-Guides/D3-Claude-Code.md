@@ -68,11 +68,15 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart TD
-    ENT["1. Enterprise Policy\n(managed-settings.json)\nHighest Precedence"] --> CLI["2. CLI Session Flags\n(--settings,\n--permission-mode)\nRuntime Override"]
-    CLI --> LOCAL["3. Local Overrides\n(.claude/\nsettings.local.json)"]
-    LOCAL --> PROJ["4. Shared Project\n(.claude/settings.json)"]
-    PROJ --> USER["5. User Global\n(~/.claude/\nsettings.json)\nLowest (deny wins)"]
+flowchart LR
+    subgraph MEM["Advisory Memory (Concatenates)"]
+        direction TB
+        M1["Managed CLAUDE.md\n+ ./CLAUDE.md (Git)"] --> M2["CLAUDE.local.md + ~/.claude\n+ .claude/rules (paths:)"]
+    end
+    subgraph SET["Enforced Settings (Overrides)"]
+        direction TB
+        S1["1. Enterprise Policy\n2. CLI Flags / ANTHROPIC_MODEL"] --> S2["3. settings.local.json\n4. settings.json  5. ~/.claude\n(deny > ask > allow)"]
+    end
 ```
 
 ### Configuration Files & Paths Inventory
@@ -465,11 +469,11 @@ Bundle skills, hooks, commands, subagents, and `.mcp.json` into a single install
 
 ### Hands-On Labs: Precedence, Hooks, and Headless CI Exercises
 
-Complete the offline-first exercises and `unittest` checks in [`D3-Claude-Code-Practice.ipynb`](../Notebooks/D3-Claude-Code-Practice.ipynb) (runs with zero API spend):
+Practice all Domain 3 configuration, hook, and CI scenarios directly in the interactive [`D3-Claude-Code-Practice.ipynb`](../Notebooks/D3-Claude-Code-Practice.ipynb) notebook (full source code is also available on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **Lab 1 — Precedence & Headless `CI` Validator:** Using Python 3.12+ and basic CLI flags (`-p`, `--allowedTools`, `--tools`, and `dontAsk`), you will merge 4-tier `settings.json` layers and validate `claude -p` command flags (`--output-format json` versus `stream-json --verbose`). The `unittest` suite confirms that Enterprise precedence wins and flags invalid headless commands.
-- **Lab 2 — Path-Scoped Rules, `SKILL.md` Fork & `.mcp.json` Audit:** Using YAML frontmatter (`paths:` and `context: fork`) and `${ENV_VAR}` syntax, you will match `.claude/rules/sql.md` globs, validate `SKILL.md` `context: fork`, and audit `.mcp.json` for literal secrets. The `unittest` suite passes after replacing literal tokens with `${GITHUB_TOKEN}` and adding `context: fork`.
-- **Lab 3 — Exit-Code-2 `PreToolUse` Hook Execution:** Using shell exit codes (`0` versus `2`) and `stderr`, you will execute a Python 3.12+ `PreToolUse` hook script against `git push --force` and `python -m unittest`. The force-push returns exit code `2` with a `stderr` block reason, while the safe test command returns exit code `0`.
+- **Lab 1 — Precedence & Headless `CI` Validator:** Merge 4-tier `settings.json` layers and validate `claude -p` command flags (`--bare`, `--output-format json` versus `stream-json --verbose`, and `dontAsk`).
+- **Lab 2 — Path-Scoped Rules, `SKILL.md` Fork & `.mcp.json` Audit:** Match `.claude/rules/*.md` `paths:` globs, check `SKILL.md` `context: fork` and `disable-model-invocation: true`, and audit `.mcp.json` for `"type": "http"` and `${GITHUB_TOKEN}` env expansion.
+- **Lab 3 — Exit-Code-2 `PreToolUse` Hook Execution:** Verify shell exit codes (`0` allow versus `2` deterministic block with `stderr` feedback) against dangerous commands.
 
 ---
 
@@ -713,6 +717,7 @@ Which configuration and workflow design satisfies **all** requirements?
 *Verified against `RESEARCH/SOURCE-LEDGER.md` and `Exam-Blueprint.md` (`CCDV-F v1.1`) on `2026-12-01`.*
 
 - **Official requirement (`CCDV-F v1.1`):** Domain 3 (`8%`, ~5 scored items) covers `Claude Code Operation` and `Claude Code Customization and Extension` — [CCDV-F Exam Blueprint](../Exam-Blueprint.md).
-- **Officially documented behavior:** `settings.json` precedence (4 persistent scopes plus CLI session flags, `deny` wins), `CLAUDE.md` directory-walk concatenation, 6 permission modes, Hooks (exit code `2`), and Skills (`SKILL.md` and `context: fork`). It also covers Rules (`.claude/rules/`), Subagents (`.claude/agents/*.md`), Slash Commands (`$ARGUMENTS`), `--worktree`, `-p` headless mode (`--allowedTools`, `--tools`), and Plugins. See the [Claude Code Official Documentation](https://code.claude.com/docs/en/).
-- **Official training & applied workflows:** Explore official Anthropic courses on Claude Code and `MCP` at [Claude Academy](https://academy.claude.com).
+- **Officially documented behavior:** `settings.json` precedence (4 persistent scopes plus CLI session flags, `deny` wins), `CLAUDE.md` directory-walk concatenation, 6 permission modes, Hooks (exit code `2`), and Skills (`SKILL.md`, `context: fork`, `disable-model-invocation: true`). It also covers Rules (`.claude/rules/`), Subagents (`.claude/agents/*.md`), Slash Commands (`$ARGUMENTS`), `--worktree`, `-p` headless mode (`--bare`, `--allowedTools`, `--tools`, `--json-schema`, `--resume`, `--from-pr`), and Plugins. See the [Claude Code Official Documentation](https://code.claude.com/docs/en/).
+- **MCP specification & team sharing:** Team `.mcp.json` formatting (`"type": "http"`, `${ENV_VAR}`) aligns with [Model Context Protocol Specification (`2026-07-28`)](https://modelcontextprotocol.io/specification/2026-07-28).
+- **Official training & applied workflows:** Explore *Claude Code in Action* and official Anthropic workflows at [Anthropic Academy](https://academy.claude.com).
 - **Engineering best practice:** Follow engineering best practices by keeping `./CLAUDE.md` lean, scoping language conventions with `paths:` globs, and packaging multi-repo workflows as versioned Plugins.

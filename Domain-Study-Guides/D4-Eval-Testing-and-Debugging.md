@@ -34,15 +34,19 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart TD
-    GS["Golden Dataset\n(Human-Labeled)"] --> RUN["Run Candidate\nPrompt or Model"]
-    RUN --> DET["1. Deterministic Checks\n(unittest, Schema, Args)"]
-    DET --> JDG["2. Calibrated LLM Judge\n(Pinned + Human Kappa)"]
-    JDG --> MET["3. Compute pass@k\nor pass^k"]
-    MET --> GATE{"CI Release Gate\nPassed?"}
-    GATE -->|Yes| SHIP["Promote Change"]
-    GATE -->|No| DIAG["Isolate Integration Layer\nvs. Model Output"]
+flowchart LR
+    subgraph EV["Column A: 3-Tier Eval Gate"]
+        direction TB
+        E1["1. Deterministic Checks\n(Schema, Keys, Cited IDs)"] --> E2["2. Calibrated Judge\n(Held-Out k >= 0.70)"]
+        E2 --> E3["3. Slice Gate (pass^k /\npass@k) + 5-10% Audit"]
+    end
+    subgraph ISO["Column B: Trace-First Isolation"]
+        direction TB
+        I1["1. Check Data / Retrieval"] --> I2["2. Check Tools / SSE /\nstop_reason -> Prompt Last"]
+    end
 ```
+
+> **📊 Watch Out — Simpson's Paradox in Release Evals:** An overall `93%` pass rate across `1,000` evals can hide a `-12%` regression inside a critical niche cohort (such as storm claims or non-English tickets). Always gate releases **per slice/segment** and pair automated scores with `5–10%` stratified human audits.
 
 > **🏆 Two Golden Rules at the End of the Funnel**
 > 1. **Verify the integration layer before rewriting prompts:** Adding `"NEVER HALLUCINATE"` to fix a broken Retrieval-Augmented Generation (`RAG`) filter only masks the real bug, because prompt wording cannot supply documents that the retriever never fetched.
@@ -666,7 +670,7 @@ def evaluate_payment_router(client, traces: list[dict], tuning_set: list[dict], 
 *Verified against `RESEARCH/SOURCE-LEDGER.md` and `Exam-Blueprint.md` (`CCDV-F v1.1`) on `2026-12-01`.*
 
 - **Official requirement (`CCDV-F v1.1`):** Domain 4 (`10%`, ~6 scored items) covers `Evaluation Design` and `Failure-Mode Diagnosis`, as specified in the [CCDV-F Exam Blueprint](../Exam-Blueprint.md).
-- **Officially documented behavior:** Structured outputs (`output_config.format` and `.parse(output_format=...)`) and `stop_reason` inspection are documented in [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
-- **Officially documented behavior:** Anthropic engineering guidance on building agentic evaluations (`pass@k` vs. `pass^k`, deterministic graders, and calibrated LLM judges) is covered in [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
-- **Official learning portal:** Applied Claude workflows and developer training are available through [Claude Academy](https://academy.claude.com).
+- **Officially documented behavior:** Prompt structure and evaluation guidance are covered in [Claude Prompting Best Practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
+- **Officially documented behavior:** Anthropic engineering guidance on building agentic evaluations (`pass@k` vs. `pass^k`, deterministic graders, and calibrated LLM judges) is covered in [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) and [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents).
+- **Official learning portal:** Applied Claude workflows, evaluation, and developer training are available through [Anthropic Academy](https://academy.claude.com).
 - **Engineering best practice:** Teams should compute Cohen's `κ >= 0.70` on human-labeled golden sets, pin judge model snapshots, and isolate integration-layer failures before making prompt edits.

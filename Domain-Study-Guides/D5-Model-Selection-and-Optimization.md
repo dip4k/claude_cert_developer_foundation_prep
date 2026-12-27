@@ -55,6 +55,12 @@ flowchart TD
     THINK --> OUT["4. Bounded Output\n(max_tokens + format)"]
 ```
 
+| Dominant Spend Pattern | What `usage` Shows | Right Fix |
+|---|---|---|
+| **Output-dominated (`5x` rate)** | `2,300` thinking + `420` prose + `80` JSON on small inputs | Lower `output_config.effort`, trim verbose prose, keep `max_tokens` sized for thinking + text |
+| **Input-dominated (shared prefix)** | Large static system/tools repeated across requests | Order `Tools -> System -> Messages`, meet floor (`512`/`1,024`/`2,048`/`4,096`), use `1h` before `5m` TTL |
+| **`Haiku 5.5` `> 100K` spike** | Base input crosses `100K` tokens (`5x` price jump) | Prune/retrieve below `100K` tokens or route long context to `claude-sonnet-5-5` |
+
 The central habit to build for the exam is **prefix-first thinking**: think of Claude's prompt cache like reading a book from page 1—Claude hashes bytes from the start of `tools`, then `system`, then `messages`. Any byte that changes early in that chain forces Claude to re-read everything after it from scratch, invalidating all downstream cached blocks.
 
 ---
@@ -710,12 +716,12 @@ Once you can answer those prompts without peeking, cement each calculation in co
 
 ### 10.1 Hands-On Labs: Adaptive Thinking, Cache Breakpoints, and Batch Cost Exercises
 
-Practice every Domain 5 calculation and guard offline (zero API spend) or with an optional live check in the Domain 5 notebook:
+Practice every Domain 5 calculation and guard interactively in the [D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb) notebook (source code also hosted on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **Adaptive Thinking & Prefill Guard** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Section 1): Requires Python 3.12+ and `cert_diagnostics.py`, and validates `thinking={"type": "adaptive"}` with `output_config.effort` while catching `budget_tokens` and prefill `400` traps.
-- **Tier Router & `Haiku 5.5` `>100K` Cliff** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Section 2): Applies the Section 4.2 tier rules to route workloads across `claude-haiku-5-5`, `claude-sonnet-5-5`, and `claude-opus-5-5` while enforcing the `>100K` pricing cliff.
-- **Layered & Rolling Cache Breakpoints** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Section 3): Uses the Section 4.3 cache floors (`512`, `1,024`, `2,048`, and `4,096` tokens) to verify `Tools -> System -> Messages` ordering, model floors, and optional live `usage` cache counters.
-- **Batch `0.5x` + Cache Cost Attribution & TTFT Lab** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Sections 4–5): Uses Python's stdlib `unittest` module to verify per-tenant `usage` cost attribution (`0.5x` batch plus `0.05x`/`0.1x` cache multipliers) and `TTFT`/total latency simulation.
+- **Adaptive Thinking & Prefill Guard** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Section 1): Validates `thinking={"type": "adaptive"}` with `output_config.effort` while catching `budget_tokens` and prefill `HTTP 400` traps.
+- **Tier Router & `Haiku 5.5` `>100K` Cliff** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Section 2): Routes workloads across `claude-haiku-5-5`, `claude-sonnet-5-5`, and `claude-opus-5-5` while enforcing the `>100K` pricing cliff.
+- **Layered & Rolling Cache Breakpoints** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Section 3): Verifies `Tools -> System -> Messages` ordering, model floors (`512`, `1,024`, `2,048`, `4,096`), and optional live `usage` cache counters.
+- **Batch `0.5x` + Cache Cost Attribution & TTFT Lab** ([D5-Model-Selection-and-Optimization-Practice.ipynb](../Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb), Sections 4–5): Models per-tenant `usage` cost attribution (`0.5x` batch plus `0.05x`/`0.1x` cache multipliers) and `TTFT` versus total latency.
 
 ### 10.2 Mastery Checklist
 
@@ -744,4 +750,4 @@ Practice every Domain 5 calculation and guard offline (zero API spend) or with a
   - Confirm adaptive thinking (`thinking={"type": "adaptive"}`) and `output_config.effort` behavior in the [Adaptive Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) guide.
   - Check minimum cacheable prefix floors, cache-read multipliers, and cache-aware ITPM rules in the [Prompt Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) documentation.
   - Review the `0.5x` asynchronous discount and batch operational limits in the [Message Batches API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) documentation.
-- **Engineering best practice:** Production teams should pin dated model IDs, gate model cutovers behind golden evaluations, and validate cache breakpoints locally with `cert_diagnostics.py` before deployment.
+- **Engineering best practice:** Production teams should pin dated model IDs, gate model cutovers behind golden evaluations, and validate cache breakpoints before deployment ([GitHub Source Repository](https://github.com/dip4k/claude_cert_developer_foundation_prep)).

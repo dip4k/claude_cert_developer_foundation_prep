@@ -60,6 +60,12 @@ flowchart LR
     AG -->|"1P API / Bedrock"| CMA["Managed Agents\n(2026-04-01)"]
 ```
 
+| State / Config Invariant | Required Pattern | What Breaks Otherwise |
+|---|---|---|
+| **Loop exit & `pause_turn`** | Exit only on `stop_reason != "tool_use"`; replay `pause_turn` verbatim without a new user message. | Text-phrase polling loops forever; editing `pause_turn` breaks server continuation. |
+| **Thinking signature & `tool_result`** | Keep `ThinkingBlock` verbatim in assistant history; send all `tool_result`s in one immediate `user` turn before any text. | Stripping signatures or splitting `tool_result` blocks causes `HTTP 400`. |
+| **SDK `setting_sources` & permissions** | Include `"project"` in `setting_sources` to load `./CLAUDE.md`; use fail-closed `PreToolUse` (`on_failure="block"`). | `setting_sources=["user"]` ignores repo rules; `bypassPermissions` skips `can_use_tool` (Step 5). |
+
 > **🧭 Second Fork — Where Does the Agent Loop Run?**
 > Choose between **Self-Hosted (`claude-agent-sdk`)** and **Claude Managed Agents (`managed-agents-2026-04-01`)** based on your cloud and networking boundary. See [Section 4.1](#41-architecture-and-runtime-selection) for the exact cloud-parity rule comparing the `1P` Anthropic API and Amazon Bedrock Preview against Google Vertex AI, Microsoft Foundry, and air-gapped Virtual Private Clouds (`VPCs`).
 
@@ -543,13 +549,13 @@ for await (const message of query({
 
 ### Hands-On Labs: Offline & Live Agent Loop Exercises (`D1` Notebook)
 
-Practice all Domain 1 patterns offline (zero API spend) or in live mode using [D1-Agents-and-Workflows-Practice.ipynb](../Notebooks/D1-Agents-and-Workflows-Practice.ipynb):
+Practice all Domain 1 patterns directly in the interactive [D1-Agents-and-Workflows-Practice.ipynb](../Notebooks/D1-Agents-and-Workflows-Practice.ipynb) notebook (full source code and offline verification labs are hosted on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **1. Architecture & Runtime Selector (Section 1):** Requires Python 3.12+ and a basic understanding of workflows versus agents as well as `1P` versus `VPC` constraints. When complete, `recommend_architecture()` maps fixed Extract, Transform, Load (`ETL`) pipelines to a deterministic workflow and `VPC` bug hunts to self-hosted `claude-agent-sdk`.
-- **2. Custom Raw Messages API Agent Loop (Sections 2 & 2A):** Requires an understanding of `stop_reason`, `ThinkingBlock` signatures, and `tool_result` ordering. When complete, the offline loop runs `while stop_reason == "tool_use":` with `max_turns`, `PreToolUse`/`PostToolUse` hooks, and verbatim `ThinkingBlock` preservation.
-- **3. `ClaudeSDKClient` & `HookMatcher` (Section 2B):** Requires `claude-agent-sdk` (`0.2.x`) installed (`%pip install claude-agent-sdk`). When complete, `block_destructive_sql` returns `hookSpecificOutput.permissionDecision="deny"` on `DROP TABLE` with `on_failure="block"`.
-- **4. Subagent Isolation Simulation (Section 3):** Requires familiarity with context-window token accumulation. When complete, the simulation shows orchestrator context dropping from `125,000` tokens to `120` tokens via subagent isolation.
-- **5. `unittest` Verification & Cloud-Parity Lab (Section 4):** Requires completion of Exercises 1–4. When complete, the `unittest` suite passes `my_pre_tool_hook`, `detect_infinite_loop`, `Stop` hook blocking, and Managed-Agents cloud-parity checks.
+- **1. Architecture & Runtime Selector (Section 1):** Maps fixed Extract, Transform, Load (`ETL`) pipelines to deterministic workflows and `VPC` bug hunts to self-hosted `claude-agent-sdk`.
+- **2. Custom Raw Messages API Agent Loop (Sections 2 & 2A):** Exercises `while stop_reason == "tool_use":` with `max_turns`, `PreToolUse`/`PostToolUse` hooks, and verbatim `ThinkingBlock` preservation.
+- **3. `ClaudeSDKClient` & `HookMatcher` (Section 2B):** Demonstrates `hookSpecificOutput.permissionDecision="deny"` on destructive tool calls with `on_failure="block"`.
+- **4. Subagent Isolation Simulation (Section 3):** Shows orchestrator context dropping from `125,000` tokens to `120` tokens via subagent isolation.
+- **5. Cloud-Parity & Hook Verification Lab (Section 4):** Checks `my_pre_tool_hook`, `detect_infinite_loop`, `Stop` hook blocking, and Managed-Agents cloud-parity rules.
 
 ---
 

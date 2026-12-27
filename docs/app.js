@@ -96,8 +96,10 @@
     qDomainBadge: document.getElementById("qDomainBadge"),
     qMultiBadge: document.getElementById("qMultiBadge"),
     flagBtn: document.getElementById("flagBtn"),
+    topCopyQuestionBtn: document.getElementById("topCopyQuestionBtn"),
     qPrompt: document.getElementById("qPrompt"),
     qOptions: document.getElementById("qOptions"),
+    aiCopyBanner: document.getElementById("aiCopyBanner"),
     practiceCheckRow: document.getElementById("practiceCheckRow"),
     checkAnswerBtn: document.getElementById("checkAnswerBtn"),
     copyQuestionPromptBtn: document.getElementById("copyQuestionPromptBtn"),
@@ -1493,7 +1495,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
   }
 
-  function formatQuestionPromptForAI(q, userAns) {
+  function formatQuestionPromptForAI(q, userAns, includeAnswer = true) {
     const certLabel = DATA.version || "Claude Certification";
     const optionsXml = Object.entries(q.options || {})
       .map(([letter, text]) => `  <option label="${letter}">${text}</option>`)
@@ -1502,22 +1504,39 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       .map(([letter, text]) => `    <option label="${letter}">${text}</option>`)
       .join("\n");
 
+    const intentSteps = includeAnswer
+      ? [
+          "Analyze the question below in this exact 5-part structure without diverging from the question:",
+          "1. **Question & Options:** Restate the exact question and list all available options (`A`, `B`, `C`, ...) verbatim.",
+          "2. **Question Breakdown:** Explain the scenario, binding constraints, and what capability or decision is being tested.",
+          "3. **Correct Option & Why:** Identify the correct option(s) and explain in depth why it satisfies every constraint (incorporating the exam hint).",
+          "4. **Incorrect Options & Why:** Explain each incorrect option one by one and why it fails or violates a constraint.",
+          "5. **Underlying Topics & Core Concepts:** Explain the core Anthropic API/Claude Code/MCP concepts behind this question (grounded in `<topic_info>`) and key practical takeaways.",
+        ]
+      : [
+          "Analyze this certification practice question in detail without needing a pre-supplied answer key:",
+          "1. **Scenario & Binding Constraints:** Identify the key architectural, latency, cost, security, or API constraints in the scenario.",
+          "2. **Option-by-Option Analysis:** Evaluate every option (`A`, `B`, ...) individually, explaining what each one does well or which constraint it violates.",
+          "3. **Recommended Answer & Reasoning:** State the best option(s) and why it beats the closest distractor.",
+          "4. **Core Anthropic Concept & Exam Trap:** Explain the underlying Claude API/SDK/Claude Code rule to remember for the exam.",
+        ];
+
     const lines = [
       "<role>",
-      `You are an expert Anthropic Claude Certification (${certLabel}) instructor and systems architect. Teach clearly, stay strictly anchored to the question, and use the reference rationale as ground truth.`,
+      `You are an expert Anthropic Claude Certification (${certLabel}) instructor and systems architect. Teach clearly, stay strictly anchored to the scenario and official Anthropic docs${includeAnswer ? ", and use the reference rationale as ground truth" : ""}.`,
       "</role>",
       "",
       "<intent>",
-      "Analyze the question below in this exact 5-part structure without diverging from the question:",
-      "1. **Question & Options:** Restate the exact question and list all available options (`A`, `B`, `C`, ...) verbatim without revealing the answer yet.",
-      "2. **Question Breakdown:** Explain the scenario, key constraints, and what capability or decision is being tested.",
-      "3. **Correct Option & Why:** Identify the correct option(s) and explain in depth why it satisfies every constraint (incorporating the exam hint).",
-      "4. **Incorrect Options & Why:** Explain each incorrect option one by one and why it fails or violates a constraint.",
-      "5. **Underlying Topics & Core Concepts:** Explain the core architectural/API concepts behind this question (grounded in `<topic_info>`) and key practical takeaways.",
+      ...intentSteps,
       "</intent>",
       "",
       ...(q.sharedContext
-        ? ["<scenario_context>", q.sharedContext, "</scenario_context>", ""]
+        ? [
+            `<scenario_context title="${q.caseTitle || "Case Study"}">`,
+            q.sharedContext,
+            "</scenario_context>",
+            "",
+          ]
         : []),
       "<question>",
       q.prompt || "",
@@ -1531,40 +1550,50 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       `  <domain>${q.domain}: ${q.domainName}</domain>`,
     ];
     if (q.topic) lines.push(`  <topic>${q.topic}</topic>`);
-    lines.push(
-      "</topic_info>",
-      "",
-      "<answer_and_rationale>",
-      `  <correct_answer>${(q.answer || []).join(", ")}</correct_answer>`
-    );
     if (userAns && userAns.length) {
-      lines.push(`  <selected_answer>${userAns.join(", ")}</selected_answer>`);
+      lines.push(`  <user_selected_answer>${userAns.join(", ")}</user_selected_answer>`);
     }
-    lines.push(`  <why_correct>${q.whyCorrect || ""}</why_correct>`);
-    if (whyIncorrectXml) {
-      lines.push("  <why_incorrect>", whyIncorrectXml, "  </why_incorrect>");
+    lines.push("</topic_info>");
+
+    if (includeAnswer) {
+      lines.push(
+        "",
+        "<answer_and_rationale>",
+        `  <correct_answer>${(q.answer || []).join(", ")}</correct_answer>`
+      );
+      if (userAns && userAns.length) {
+        lines.push(`  <selected_answer>${userAns.join(", ")}</selected_answer>`);
+      }
+      lines.push(`  <why_correct>${q.whyCorrect || ""}</why_correct>`);
+      if (whyIncorrectXml) {
+        lines.push("  <why_incorrect>", whyIncorrectXml, "  </why_incorrect>");
+      }
+      if (q.examHint) {
+        lines.push(`  <exam_hint>${q.examHint}</exam_hint>`);
+      }
+      lines.push("</answer_and_rationale>");
     }
-    if (q.examHint) {
-      lines.push(`  <exam_hint>${q.examHint}</exam_hint>`);
-    }
-    lines.push("</answer_and_rationale>");
     return lines.join("\n");
   }
 
-  async function triggerCopyPrompt(btn, q, userAns) {
+  async function triggerCopyPrompt(btn, q, userAns, includeAnswer = true, showRunnerBanner = false) {
     if (!btn || !q) return;
     const originalText = btn.dataset.originalLabel || btn.textContent;
     btn.dataset.originalLabel = originalText;
-    const promptText = formatQuestionPromptForAI(q, userAns);
+    const promptText = formatQuestionPromptForAI(q, userAns, includeAnswer);
     const ok = await copyTextToClipboard(promptText);
-    btn.textContent = ok ? "✓ Copied Prompt!" : "Copy failed";
+    btn.textContent = ok ? (includeAnswer ? "✓ Copied Q + Rationale!" : "✓ Copied for AI!") : "Copy failed";
     if (ok) btn.classList.add("btn-copied");
+    if (ok && showRunnerBanner && els.aiCopyBanner) {
+      els.aiCopyBanner.innerHTML = `<span>✓ Copied ${includeAnswer ? "question, options, and rationale" : "question, scenario, and options"} to clipboard for AI analysis.</span> <a href="https://claude.ai/new" target="_blank" rel="noopener">Ask Claude ↗</a>`;
+      els.aiCopyBanner.classList.remove("hidden");
+    }
     window.clearTimeout(Number(btn.dataset.copyTimer || 0));
     btn.dataset.copyTimer = String(
       window.setTimeout(() => {
         btn.textContent = originalText;
         btn.classList.remove("btn-copied");
-      }, 1600)
+      }, 1800)
     );
   }
 
@@ -1686,6 +1715,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       item.appendChild(body);
       els.qOptions.appendChild(item);
     });
+
+    if (els.aiCopyBanner) {
+      els.aiCopyBanner.classList.add("hidden");
+      els.aiCopyBanner.innerHTML = "";
+    }
 
     els.practiceCheckRow.classList.toggle("hidden", state.mode !== "practice");
     if (isChecked) {
@@ -1870,7 +1904,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       `;
       const copyBtn = card.querySelector(".review-copy-btn");
       if (copyBtn) {
-        copyBtn.addEventListener("click", () => triggerCopyPrompt(copyBtn, q, userAns));
+        copyBtn.addEventListener("click", () => triggerCopyPrompt(copyBtn, q, userAns, true, false));
       }
       els.reviewList.appendChild(card);
     });
@@ -2317,11 +2351,19 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       renderQuestion();
       renderNavigator();
     });
+    if (els.topCopyQuestionBtn) {
+      els.topCopyQuestionBtn.addEventListener("click", () => {
+        const q = state.exam?.questions?.[state.currentIndex];
+        if (!q) return;
+        const includeAnswer = state.mode === "practice" && Boolean(state.checked[q.id]);
+        triggerCopyPrompt(els.topCopyQuestionBtn, q, state.answers[q.id] || [], includeAnswer, true);
+      });
+    }
     if (els.copyQuestionPromptBtn) {
       els.copyQuestionPromptBtn.addEventListener("click", () => {
         const q = state.exam?.questions?.[state.currentIndex];
         if (!q) return;
-        triggerCopyPrompt(els.copyQuestionPromptBtn, q, state.answers[q.id] || []);
+        triggerCopyPrompt(els.copyQuestionPromptBtn, q, state.answers[q.id] || [], true, true);
       });
     }
     els.prevBtn.addEventListener("click", () => {

@@ -14,7 +14,7 @@ A standalone, Python 3.12+ preparation suite for **`CCDV-F`**. Every guide, diag
 | **🎯 Timed Practice** *(Reading stamina & hard traps)* | [Mock-Exam-14 (Verbose Traps, 35Q)](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) | [Mock-Exam-12 (Full 70Q Split-Pane)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) → [Diagnostics `AD01`–`AD25`](./Artifact-Diagnostics/Diagnostics.md) |
 | **📚 Full Guided Study** *(New to Claude API / SDK)* | [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) | Study top 4 domains first (`64%` of score): [D2 (20%)](./Domain-Study-Guides/D2-Applications-and-Integration.md) → [D1 (17%)](./Domain-Study-Guides/D1-Agents-and-Workflows.md) → [D6 (15%)](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) → [D5 (12%)](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) |
 
-> **⏱️ Candidate Reality Check (`70` Items / `120` Min):** Real exam candidates report **~1m40s per question** with half-page scenarios and 10–15 line options. Practice reading constraints **first** using the [6-Step Question Analysis Framework](./Scenario-Bank/Question-Analysis-Framework.md) and the **5-Step Trace Reading Order** in [Scenarios.md](./Scenario-Bank/Scenarios.md), and run timed drills in the [Browser Exam Simulator](./docs/README.md) (`python -m http.server 8000 --directory docs`).
+> **⏱️ Candidate Reality Check (`70` Items / `120` Min):** Real exam candidates report **~1m40s per question** with half-page scenarios and 10–15 line options. Practice reading constraints **first** using the [6-Step Question Analysis Framework](./Scenario-Bank/Question-Analysis-Framework.md) and the **5-Step Trace Reading Order** in [Scenarios.md](./Scenario-Bank/Scenarios.md), and run timed drills directly in the **Exam Simulator** tab (`627` items).
 
 ---
 
@@ -56,41 +56,28 @@ Full objective breakdown: [Exam-Blueprint.md](./Exam-Blueprint.md) · Skill-by-s
 
 ---
 
-## 🗂️ Directory & Navigation Guide
+## 🗂️ Study Wiki & Exam Guide Map
 
-| Folder / Area | What It Contains | Best Starting File |
+| Resource Area | What You Learn | Start Here |
 |---|---|---|
-| **[Domain-Study-Guides/](./Domain-Study-Guides/D2-Applications-and-Integration.md)** | `8` deep-dive guides (`D1`–`D8`, 100% weight) with diagrams, Python 3.12+ examples, and split-pane bug-hunt drills (`§8.3`). | [D2](./Domain-Study-Guides/D2-Applications-and-Integration.md) · [D1](./Domain-Study-Guides/D1-Agents-and-Workflows.md) · [D6](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) · [D5](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) · [D4](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md) · [D8](./Domain-Study-Guides/D8-Tools-and-MCP.md) · [D3](./Domain-Study-Guides/D3-Claude-Code.md) · [D7](./Domain-Study-Guides/D7-Security-and-Safety.md) |
-| **[Mock-Exams/](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md)** | **`595` mock items:** **`Mock-11`–`14`** (`175` items, Dec 2026 exhibit-heavy parity) + `Mock-1`–`10` (earlier warmups). | [Mock-14 (Verbose Traps)](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) · [Mock-13 (Dec 2026)](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) · [Mock-12 (70Q Split-Pane)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) |
-| **[Question-Bank/](./Question-Bank/Questions.md)** | `32` weighted standalone items (`Q01`–`Q32`) with full per-letter rationales. | [Questions.md](./Question-Bank/Questions.md) |
-| **[Scenario-Bank/](./Scenario-Bank/Scenarios.md)** | `25` realistic case studies (`S01`–`S25`) with code/config artifacts, `11` cross-domain deep dives, 6-step framework, and `Level 1`–`3` exercises. | [Scenarios.md](./Scenario-Bank/Scenarios.md) · [Question-Analysis-Framework.md](./Scenario-Bank/Question-Analysis-Framework.md) · [Progressive-Exercises.md](./Scenario-Bank/Progressive-Exercises.md) |
-| **[Artifact-Diagnostics/](./Artifact-Diagnostics/Diagnostics.md)** | `25` broken log, trace, config, and Python-code debugging cases (`AD01`–`AD25`). | [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) |
-| **[Cheat-Sheets/](./Cheat-Sheets/Quick-Reference.md)** | 1-page syntax reference, `9` trade-off comparison matrices, and look-alike distractor eliminator. | [Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) · [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) · [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) |
-| **[Refreshers/](./Refreshers/CCDV-F-One-Doc-Master-Notes.md)** | Single-document master notes, 15-min exam-day drill, A–Z glossary, checklists, top 12 mistakes, and printable HTML/PDF. | [One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) · [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) · [Technical-Glossary-and-Checklists.md](./Refreshers/Technical-Glossary-and-Checklists.md) |
-| **Mistake Log** | Unified pre-populated exam traps + engineering post-mortem journal. | [Error-Notebook.md](./Error-Notebook.md) |
-| **[Agent-Patterns/](./Agent-Patterns/README.md) · [Capstone/](./Capstone/README.md) · [Notebooks/](./Notebooks/README.md)** | `10` runnable agent/safety patterns, integrated 8-domain assistant, `cert_diagnostics.py`, and `8` offline/live Jupyter notebooks (`D1`–`D8`). | [Agent-Patterns/README.md](./Agent-Patterns/README.md) · [Notebooks/README.md](./Notebooks/README.md) · [Capstone/README.md](./Capstone/README.md) |
-| **[docs/](./docs/README.md)** | Interactive browser Study Wiki (`50` pages + per-page notes) & Simplified Exam Simulator (`627` items). | [docs/README.md](./docs/README.md) |
+| **Domain Study Guides (`D1`–`D8`)** | Full coverage of all `8` domains and `24` blueprint skills (`100%` weight), diagrams, Python patterns, and diagnostics. | [D2](./Domain-Study-Guides/D2-Applications-and-Integration.md) · [D1](./Domain-Study-Guides/D1-Agents-and-Workflows.md) · [D6](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) · [D5](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) · [D4](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md) · [D8](./Domain-Study-Guides/D8-Tools-and-MCP.md) · [D3](./Domain-Study-Guides/D3-Claude-Code.md) · [D7](./Domain-Study-Guides/D7-Security-and-Safety.md) |
+| **Timed Mock Exams (`595` Items)** | `Mock-11`–`14` (`175` items, Dec 2026 exhibit-heavy parity) + `Mock-1`–`10` warmups, all playable in the **Exam Simulator**. | [Mock-14 (Verbose Traps)](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) · [Mock-13 (Dec 2026)](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) · [Mock-12 (70Q Full-Length)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) |
+| **Question Bank (`32` Items)** | Standalone weighted drills (`Q01`–`Q32`) with full per-letter rationales and exam hints. | [Questions.md](./Question-Bank/Questions.md) |
+| **Scenarios & Deep Dives** | `25` engineering case studies (`S01`–`S25`), `11` cross-domain deep dives, 6-step framework, and `Level 1`–`3` exercises. | [Scenarios.md](./Scenario-Bank/Scenarios.md) · [Question-Analysis-Framework.md](./Scenario-Bank/Question-Analysis-Framework.md) · [Progressive-Exercises.md](./Scenario-Bank/Progressive-Exercises.md) |
+| **Artifact Diagnostics (`25` Cases)** | Broken logs, traces, configs, and Python snippets to debug (`AD01`–`AD25`). | [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) |
+| **Cheat Sheets & Notes** | 1-page syntax reference, `9` trade-off matrices, distractor eliminator, glossary, and single-doc master notes. | [One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) · [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) · [Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) · [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) |
+| **Mistake Log & Checklists** | Unified exam traps + engineering post-mortem log, A–Z glossary, and exam-day checklists. | [Error-Notebook.md](./Error-Notebook.md) · [Technical-Glossary-and-Checklists.md](./Refreshers/Technical-Glossary-and-Checklists.md) · [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) |
+| **Interactive Code Labs & Simulator** | Browser-runnable Python notebooks (`D1`–`D8`), architecture patterns, Capstone reference engine, and the `627`-item Exam Simulator. | [Notebooks Overview](./Notebooks/README.md) · [Agent Patterns](./Agent-Patterns/README.md) · [Capstone Architecture](./Capstone/README.md) · [Simulator Guide](./docs/README.md) |
 
 ---
 
-## 🚀 Quick Start (Local Labs & Tests)
+## 🌐 Official Anthropic Resources & Source Repository
 
-```powershell
-# 1. Run diagnostics & agent-pattern unit tests (Python 3.12+, stdlib unittest)
-python -m unittest discover -s tests -t . -v
-
-# 2. Run integrated 8-domain Capstone tests
-python -m unittest discover -s Capstone -t Capstone -v
-
-# 3. Validate links & required files
-python scripts/validate_repo.py
-
-# 4. Launch the interactive Study Wiki & Exam Simulator locally
-python -m http.server 8000 --directory docs
-```
-
----
-
-## 📝 Notes & Maintenance
-- **Agentic setup:** Shared rules in [AGENTS.md](./AGENTS.md), [GEMINI.md](./GEMINI.md), [CLAUDE.md](./CLAUDE.md), [SESSION-HANDOFF.md](./SESSION-HANDOFF.md), and [WORKLOG.md](./WORKLOG.md); templates in [TEMPLATES/](./TEMPLATES/); validation in `scripts/validate_repo.py`.
-- **Attribution & currency:** Official exam content, weights, and policies belong to Anthropic. Always verify post-December 2026 updates in Anthropic Partner Academy before booking.
+- **Official Documentation & Courses:**
+  - [Claude Platform Documentation](https://platform.claude.com/docs/en/home) — Messages API, Streaming, Prompt Caching, Structured Outputs, Citations, and Context Editing.
+  - [Claude Code Documentation](https://code.claude.com/docs/en/) — `CLAUDE.md` memory hierarchy, `settings.json` precedence, Hooks, Skills, Subagents, and MCP config.
+  - [Anthropic Academy](https://academy.claude.com) — Official Anthropic training (*Building with the Claude API*, *Claude Code in Action*, *Model Context Protocol*) and Partner Academy certification prep.
+  - [Anthropic Engineering: Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents) & [Demystifying Evals for AI Agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
+  - [Model Context Protocol (`MCP`) Specification](https://modelcontextprotocol.io/specification/2026-07-28) & [Anthropic Data Retention / Privacy Controls](https://privacy.anthropic.com/en/articles/10023548-how-long-do-you-store-personal-data).
+- **Source Code & Offline Labs:** Browse the full source code, notebooks, and local runner instructions on [GitHub (`dip4k/claude_cert_developer_foundation_prep`)](https://github.com/dip4k/claude_cert_developer_foundation_prep).
+- **Attribution & Currency:** Official exam objectives, weights, and policies belong to Anthropic. Always verify post-December 2026 updates in Anthropic Partner Academy before booking.

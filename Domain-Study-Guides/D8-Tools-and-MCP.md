@@ -226,14 +226,15 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart TD
-    NEED["New Agent Capability\nNeeded"] --> Q1{"Portable playbook with\nno external I/O?"}
-    Q1 -->|Yes| SKILL["Use a Skill\n(SKILL.md)"]
-    Q1 -->|No| Q2{"Standard Anthropic-\nhosted capability?"}
-    Q2 -->|Yes| BUILTIN["Use Built-In Tool"]
-    Q2 -->|No| Q3{"Shared across apps or\nmaintained separately?"}
-    Q3 -->|Yes| MCP["Build an MCP Server\n(MCPServer)"]
-    Q3 -->|No| CUSTOM["Define a Custom\nApp Tool"]
+flowchart LR
+    subgraph CAP["Column A: Mechanism Selection"]
+        direction TB
+        C1["No I/O SOP -> Skill (SKILL.md)\nHosted -> Built-In Tool"] --> C2["Single App -> Custom Tool\nShared Live I/O -> MCPServer"]
+    end
+    subgraph SCL["Column B: Scaling & Wire Rules"]
+        direction TB
+        S1["45-140 Tools -> Consolidate\n+ Prefix + tool_search"] --> S2["stdio -> logs to stderr only\n.mcp.json -> type: http"]
+    end
 ```
 
 | Mechanism | Where It Lives | Who Maintains It | How Claude Discovers / Invokes It |
@@ -415,23 +416,13 @@ For committing team-shared `stdio` MCP servers in Claude Code (`.mcp.json` with 
 
 ### 5.6 Hands-On Labs: Strict Schemas, MCPServer, and Tool-Search Exercises
 
-Practice all Domain 8 mechanisms offline (zero API spend) with `unittest` verification in the Domain 8 notebook:
+Practice all Domain 8 mechanisms interactively in [D8-Tools-and-MCP-Practice.ipynb](../Notebooks/D8-Tools-and-MCP-Practice.ipynb) (full source code and offline suites are available on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **Lab 1: Capability Selection** ([D8-Tools-and-MCP-Practice.ipynb §1](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
-  - *Prerequisites:* You need Python 3.12+ and `cert_diagnostics.py` to run this lab.
-  - *Expected outcome:* You will classify four scenarios cleanly across Skill, Built-In Tool, Custom App Tool, and `MCPServer`.
-- **Lab 2: `MCPServer` v2 & `isError`** ([D8-Tools-and-MCP-Practice.ipynb §2–§4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
-  - *Prerequisites:* You need `mcp>=2.3.0` and Python's built-in `unittest` module.
-  - *Expected outcome:* You will register `@mcp.tool`, `@mcp.resource`, and `@mcp.prompt`, fix `isError` on zero hits versus timeouts, and select `stdio` versus `streamable_http`.
-- **Lab 3: `tool_use` / `tool_result` + `strict: true`** ([D8-Tools-and-MCP-Practice.ipynb §4.2](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
-  - *Prerequisites:* You need Python 3.12+ and `unittest`.
-  - *Expected outcome:* You will validate `strict: true` (`additionalProperties: false`), the `is_error` snake_case round-trip, and the `tool_choice="any"` with thinking `400` guard.
-- **Lab 4: Streamable HTTP Client & OAuth 2.1** ([D8-Tools-and-MCP-Practice.ipynb §4.3](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
-  - *Prerequisites:* You need Python 3.12+ and `unittest`.
-  - *Expected outcome:* You will simulate the `streamable_http_client` and `Client` flow while enforcing an `Origin` allowlist and `RFC 8707` audience validation.
-- **Lab 5: `tool_search` (`defer_loading`)** ([D8-Tools-and-MCP-Practice.ipynb §4.4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb))
-  - *Prerequisites:* You need Python 3.12+ and `unittest`.
-  - *Expected outcome:* You will assemble a `tool_search_tool_bm25_20251119` catalog that preserves at least one non-deferred tool while deferring 30 or more specialist tools.
+- **Lab 1: Capability Selection** ([D8-Tools-and-MCP-Practice.ipynb §1](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Classify four scenarios cleanly across Skill, Built-In Tool, Custom App Tool, and `MCPServer`.
+- **Lab 2: `MCPServer` v2 & `isError`** ([D8-Tools-and-MCP-Practice.ipynb §2–§4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Register `@mcp.tool`, `@mcp.resource`, and `@mcp.prompt`, fix `isError` on zero hits versus timeouts, and select `stdio` versus `streamable_http`.
+- **Lab 3: `tool_use` / `tool_result` + `strict: true`** ([D8-Tools-and-MCP-Practice.ipynb §4.2](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Validate `strict: true` (`additionalProperties: false`), the `is_error` snake_case round-trip, and the `tool_choice="any"` with thinking `400` guard.
+- **Lab 4: Streamable HTTP Client & OAuth 2.1** ([D8-Tools-and-MCP-Practice.ipynb §4.3](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Simulate the `streamable_http_client` and `Client` flow while enforcing an `Origin` allowlist and `RFC 8707` audience validation.
+- **Lab 5: `tool_search` (`defer_loading`)** ([D8-Tools-and-MCP-Practice.ipynb §4.4](../Notebooks/D8-Tools-and-MCP-Practice.ipynb)): Assemble a `tool_search_tool_bm25_20251119` catalog that preserves at least one non-deferred tool while deferring 30 or more specialist tools.
 
 Now that you have implemented both custom tools and `MCPServer` integrations in code, the next step is sharpening your ability to choose the right mechanism when project constraints change.
 
@@ -663,6 +654,7 @@ Use your performance on those recall prompts to check off the mastery criteria b
   - The [Official MCP Python SDK (`mcp` `2.3.0`)](https://pypi.org/project/mcp/) documents `MCPServer`, `streamable_http_client`, and `Client`.
   - **Post-Blueprint Dec 2026 Beta:** The `mcp-client-2026-11-21` beta header adds support for returning images from MCP tools through the MCP connector.
   - The [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) outlines the security baseline for MCP servers and clients.
-  - The [Structured Outputs Documentation](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) explains `strict: true` schema enforcement.
+  - The [Structured Outputs Documentation](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) explains `strict: true` schema enforcement, and [Prompt Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) covers `Tools -> System -> Messages` caching with `defer_loading`.
+  - The [Claude Code Documentation](https://code.claude.com/docs/en/) explains `.mcp.json` scoping, `${ENV_VAR}` expansion, and `stdio` versus HTTP config validation.
   - The [Building Effective Agents Guide](https://www.anthropic.com/engineering/building-effective-agents) covers agent tool design and `tool_search`.
 - **Engineering best practice:** Limit each specialist to 4–5 focused tools, return minimal shaped tool payloads, and follow the 3-stage `Edit` Fallback Protocol.

@@ -23,14 +23,14 @@ Start with the top 4 domains (**`D2 20%`, `D1 17%`, `D6 15%`, `D5 12%` = `64%` o
 | Day | Focus | What to Read / Do | Check Yourself |
 |---|---|---|---|
 | **1** | **Orientation** | Skim [CCDV-F One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) + [Exam-Blueprint.md](./Exam-Blueprint.md) | Know all `8` weights & the `5` builder rules |
-| **2–3** | **D2: Apps & Integration (`20%`)** | [D2 Guide](./Domain-Study-Guides/D2-Applications-and-Integration.md) + [Streaming Deep Dive](./Scenario-Bank/Streaming-Resilience-Context-Deep-Dive.md) | Run `D2` Notebook (offline) + `AD03`, `AD05`, `AD21` |
-| **4** | **D1: Agents & Workflows (`17%`)** | [D1 Guide](./Domain-Study-Guides/D1-Agents-and-Workflows.md) + [Agent-Patterns/](./Agent-Patterns/README.md) | Run `D1` Notebook + `AD01`, `AD02`, `AD13`, `AD20` |
-| **5** | **D6: Prompt & Context (`15%`)** | [D6 Guide](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) + [Grounding Deep Dive](./Scenario-Bank/Prompt-Grounding-RAG-Deep-Dive.md) | Run `D6` Notebook + `AD09`, `AD12`, `AD17`, `AD19` |
-| **6** | **D5: Model Selection & Cost (`12%`)** | [D5 Guide](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) + [Caching Deep Dive](./Scenario-Bank/Prompt-Caching-Cost-Deep-Dive.md) | Run `D5` Notebook + `AD08`, `AD15`, `AD18` |
-| **7** | **D4: Eval & Debugging (`10%`)** | [D4 Guide](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md) + [Eval Deep Dive](./Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | Run `D4` Notebook + `AD07`, `AD16`, `AD24`, `AD25` |
-| **8** | **D8: Tools & MCP (`10%`)** | [D8 Guide](./Domain-Study-Guides/D8-Tools-and-MCP.md) + [Tools/MCP Deep Dive](./Scenario-Bank/Tools-MCP-Capability-Deep-Dive.md) | Run `D8` Notebook + `Capstone/` tests |
-| **9** | **D3: Claude Code (`8%`)** | [D3 Guide](./Domain-Study-Guides/D3-Claude-Code.md) + [SDLC Deep Dive](./Scenario-Bank/Claude-Code-SDLC-Deep-Dive.md) | Run `D3` Notebook + `AD06`, `AD14`, `AD23` |
-| **10** | **D7: Security & Safety (`8%`)** | [D7 Guide](./Domain-Study-Guides/D7-Security-and-Safety.md) + [Security Deep Dive](./Scenario-Bank/Security-Hooks-Isolation-Deep-Dive.md) | Run `D7` Notebook + `AD10`, `AD22` |
+| **2–3** | **D2: Apps & Integration (`20%`)** | [D2 Guide](./Domain-Study-Guides/D2-Applications-and-Integration.md) + [Streaming Deep Dive](./Scenario-Bank/Streaming-Resilience-Context-Deep-Dive.md) | [D2 Practice Notebook](./Notebooks/D2-Applications-and-Integration-Practice.ipynb) + `AD03`, `AD05`, `AD21` |
+| **4** | **D1: Agents & Workflows (`17%`)** | [D1 Guide](./Domain-Study-Guides/D1-Agents-and-Workflows.md) + [Agent Patterns](./Agent-Patterns/README.md) | [D1 Practice Notebook](./Notebooks/D1-Agents-and-Workflows-Practice.ipynb) + `AD01`, `AD02`, `AD13`, `AD20` |
+| **5** | **D6: Prompt & Context (`15%`)** | [D6 Guide](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) + [Grounding Deep Dive](./Scenario-Bank/Prompt-Grounding-RAG-Deep-Dive.md) | [D6 Practice Notebook](./Notebooks/D6-Prompt-and-Context-Engineering-Practice.ipynb) + `AD09`, `AD12`, `AD17`, `AD19` |
+| **6** | **D5: Model Selection & Cost (`12%`)** | [D5 Guide](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) + [Caching Deep Dive](./Scenario-Bank/Prompt-Caching-Cost-Deep-Dive.md) | [D5 Practice Notebook](./Notebooks/D5-Model-Selection-and-Optimization-Practice.ipynb) + `AD08`, `AD15`, `AD18` |
+| **7** | **D4: Eval & Debugging (`10%`)** | [D4 Guide](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md) + [Eval Deep Dive](./Scenario-Bank/Eval-Judge-Diagnosis-Deep-Dive.md) | [D4 Practice Notebook](./Notebooks/D4-Eval-Testing-and-Debugging-Practice.ipynb) + `AD07`, `AD16`, `AD24`, `AD25` |
+| **8** | **D8: Tools & MCP (`10%`)** | [D8 Guide](./Domain-Study-Guides/D8-Tools-and-MCP.md) + [Tools/MCP Deep Dive](./Scenario-Bank/Tools-MCP-Capability-Deep-Dive.md) | [D8 Practice Notebook](./Notebooks/D8-Tools-and-MCP-Practice.ipynb) + [Capstone Reference](./Capstone/README.md) |
+| **9** | **D3: Claude Code (`8%`)** | [D3 Guide](./Domain-Study-Guides/D3-Claude-Code.md) + [SDLC Deep Dive](./Scenario-Bank/Claude-Code-SDLC-Deep-Dive.md) | [D3 Practice Notebook](./Notebooks/D3-Claude-Code-Practice.ipynb) + `AD06`, `AD14`, `AD23` |
+| **10** | **D7: Security & Safety (`8%`)** | [D7 Guide](./Domain-Study-Guides/D7-Security-and-Safety.md) + [Security Deep Dive](./Scenario-Bank/Security-Hooks-Isolation-Deep-Dive.md) | [D7 Practice Notebook](./Notebooks/D7-Security-and-Safety-Practice.ipynb) + `AD10`, `AD22` |
 | **11** | **Trade-Offs & Frameworks** | [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) + [6-Step Framework](./Scenario-Bank/Question-Analysis-Framework.md) | Complete [Progressive-Exercises.md](./Scenario-Bank/Progressive-Exercises.md) (`L1`–`L3`) |
 | **12** | **Timed Reading-Pressure Sprints** | Run in [Browser Simulator](./docs/README.md): [Mock-Exam-14 (35Q)](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) + [Mock-Exam-13 (35Q)](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) | Log every miss & lucky guess in [Error-Notebook.md](./Error-Notebook.md) |
 | **13** | **Full-Length 70Q / 120m Sim** | Sit [Mock-Exam-12 (70Q Split-Pane)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) strictly timed at `120` min | Target `>= 720` scaled (`>= 51/70` raw) |
@@ -45,9 +45,7 @@ Start with the top 4 domains (**`D2 20%`, `D1 17%`, `D6 15%`, `D5 12%` = `64%` o
 - **Day 3 (Hard Sprints):** Take [Mock-Exam-11](./Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md), [Mock-Exam-13](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md), and [Mock-Exam-14](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) timed (`60` min each). Review every wrong option.
 - **Day 4 (Full Sim + Final Polish):** Sit [Mock-Exam-12 (70Q / 120m)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md), review [Error-Notebook.md](./Error-Notebook.md), and finish with [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md).
 
----
-
-## 4. How to Beat the `70Q / 120 Min` Reading Pressure
+> Full source code, runnable Python labs, and local repository instructions live on [GitHub (`dip4k/claude_cert_developer_foundation_prep`)](https://github.com/dip4k/claude_cert_developer_foundation_prep).
 
 1. **Read the final question line first** (*"Which change fixes the root cause?"*) before reading a half-page scenario.
 2. **Use the 5-Step Trace Reading Order:** request → context → response/`stop_reason` → tool calls → final answer.

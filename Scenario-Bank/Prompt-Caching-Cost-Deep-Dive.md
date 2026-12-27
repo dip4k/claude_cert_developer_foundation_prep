@@ -38,17 +38,15 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart TD
-    Req["Incoming Request"] --> Tier{"Prompt > 100K\ntokens?"}
-    Tier -->|"Yes"| Sonnet["Use claude-sonnet-5-5\n(Avoid Haiku 5x cliff)"]
-    Tier -->|"No (<= 100K)"| Haiku["claude-haiku-5-5\nfor fast routing/QA"]
-    Sonnet --> Order["Verify Prefix Order:\nTools -> System ->\nMessages"]
-    Haiku --> Order
-    Order --> Floor{"Static Prefix >=\nModel Token Floor?"}
-    Floor -->|"No"| Expand["Pad Static Context\nor Move to 5.5 (512)"]
-    Floor -->|"Yes"| Params{"Toggling effort\nor citations?"}
-    Params -->|"Yes"| Pin["Keep effort & citations\nconstant across turns"]
-    Params -->|"No"| Hit["Cache Hit (0.1x / 0.05x)\n+ Optional 50% Batch"]
+flowchart LR
+    subgraph TIER["Column A: Tier & Size"]
+        direction TB
+        T1["<= 100K Prompt ->\nHaiku 5.5 (1x Base)"] --> T2["> 100K Prompt ->\nSonnet 5.5 (Skip 5x Cliff)"]
+    end
+    subgraph CACHE["Column B: Cache Invariants"]
+        direction TB
+        C1["Tools -> System -> Messages\n+ Meet Model Floor"] --> C2["Pin effort + citations\n-> 0.1x / 0.05x + 50% Batch"]
+    end
 ```
 
 ---

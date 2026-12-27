@@ -1588,6 +1588,31 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
   color: var(--success) !important;
 }
 
+.ai-copy-banner {
+  margin-top: 0.85rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--success);
+  background: var(--success-soft);
+  color: var(--text);
+  font-size: 0.88rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ai-copy-banner a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ai-copy-banner a:hover {
+  text-decoration: underline;
+}
+
 .rationale-panel {
   margin-top: 1.1rem;
   padding: 1rem 1.1rem;

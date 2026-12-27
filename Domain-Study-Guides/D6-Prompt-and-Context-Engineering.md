@@ -40,15 +40,16 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart TD
-    IN["User Input + Retrieved\nDocs + History"] --> CTX{"Healthy Context?"}
-    CTX -->|"Tool Bloat"| PRUNE["Tool-Output Pruning\n(clear_tool_uses_20250919)"]
-    CTX -->|"Goal Drift / Noise"| ISOLATE["Subagent Isolation\nor Fresh Session"]
-    CTX -->|"Long Continuity\nNeeded"| COMP["Compaction\n(compact-2026-09-04)"]
-    CTX -->|"Clean"| PROMPT["Structured Prompt\n(Rules + Escaped XML)"]
-    PROMPT --> OUT{"Needs Citations\n+ Strict JSON?"}
-    OUT -->|"Strict JSON Only"| STRUCT["output_config.format /\n.parse(output_format=...)"]
-    OUT -->|"Both Citations\n& JSON"| PIPE["2-Step Pipeline:\nCite First -> Extract JSON"]
+flowchart LR
+    subgraph CTX["Column A: Match Bloat to Fix"]
+        direction TB
+        C1["Tool Bloat ->\nclear_tool_uses_20250919"] --> C2["Long Dialogue ->\ncompact_20260904 (clear_thinking 1st)"]
+        C2 --> C3["Noisy Side Task -> Subagent\nNew Topic -> /clear"]
+    end
+    subgraph OUT["Column B: Output & Grounding"]
+        direction TB
+        O1["JSON Only -> output_config.format\n+ nullable [string, null]"] --> O2["Citations + JSON -> 2-Step\n(Cite First -> Extract JSON)"]
+    end
 ```
 
 Now that you can see how context health, prompting, and output validation connect end to end, let's examine the exact mechanics and constraints for each of the four Domain 6 skills.
