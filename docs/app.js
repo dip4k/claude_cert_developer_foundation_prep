@@ -1583,6 +1583,22 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     `;
   }
 
+  function applyMapHidden(hidden) {
+    if (!els.runnerLayout) return;
+    els.runnerLayout.classList.toggle("map-hidden", Boolean(hidden));
+    if (els.toggleMapBtn) {
+      els.toggleMapBtn.textContent = hidden ? "🗺️ Show Map" : "🗺️ Map";
+    }
+    if (els.expandMapBtn) {
+      els.expandMapBtn.classList.toggle("hidden", !hidden);
+    }
+    try {
+      localStorage.setItem(STORAGE_MAP_HIDDEN_KEY, hidden ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   function renderInlineScenario(q) {
     if (!els.inlineScenarioBox) return;
     const hasContext = Boolean(q.sharedContext && q.sharedContext.trim());
