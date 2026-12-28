@@ -768,6 +768,7 @@ strong, b {
 .code-body-grid pre {
   flex: 1;
   min-width: 0;
+  color: var(--code-text);
 }
 
 .code-tabs-wrap {
