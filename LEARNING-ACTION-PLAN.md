@@ -40,7 +40,7 @@ Start with the top 4 domains (**`D2 20%`, `D1 17%`, `D6 15%`, `D5 12%` = `64%` o
 
 ## 3. 4-Day Fast-Track Sprint
 
-- **Day 1 (`D2`, `D1`, `D6`, `D5`):** Read [CCDV-F One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) end-to-end + [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) + [Questions.md](./Question-Bank/Questions.md) (`32` items).
+- **Day 1 (`D2`, `D1`, `D6`, `D5`):** Read [CCDV-F One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) end-to-end + [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) + [Questions.md](./Question-Bank/Questions.md) (`47` items).
 - **Day 2 (`D4`, `D8`, `D3`, `D7` + Traces):** Work through [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) (`AD01`–`AD25`) and [Progressive-Exercises.md](./Scenario-Bank/Progressive-Exercises.md) (`L2`–`L3`).
 - **Day 3 (Hard Sprints):** Take [Mock-Exam-11](./Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md), [Mock-Exam-13](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md), and [Mock-Exam-14](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) timed (`60` min each). Review every wrong option.
 - **Day 4 (Full Sim + Final Polish):** Sit [Mock-Exam-12 (70Q / 120m)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md), review [Error-Notebook.md](./Error-Notebook.md), and finish with [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md).

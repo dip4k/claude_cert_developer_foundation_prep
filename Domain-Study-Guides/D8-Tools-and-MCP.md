@@ -126,7 +126,18 @@ To guarantee schema-valid arguments, set `strict: true` (which requires `additio
 
 Resist handing one agent dozens of overlapping tools. For example, `140` tools across five `MCP` servers can add `~48,000` input tokens per request and accuracy drops sharply past **30–50 tools**:
 - **🎯 Target size:** Keep each specialist focused on **3–5 core tools** loaded upfront so the model selects the right action reliably without wasting prefix tokens.
-- **🗂️ Large catalogs (`~10+` tools or `10K` definition tokens):** Merge overlapping tools, prefix names with their service, and enable `tool_search` (`tool_search_tool_bm25_20251119` or `_regex_20251119`) with `defer_loading: true` on rarely used tools.
+- **🗂️ Large catalogs (`~10+` tools or `10K` definition tokens):** Merge overlapping tools, prefix names with their service, and enable `tool_search` (`tool_search_tool_bm25_20251119` or `_regex_20251119`) with `defer_loading: true` on rarely used tools. In **Claude Code** specifically, when MCP tool descriptions exceed roughly **10% of the context window**, Claude Code can also **lazy-load** deferred MCP tools via tool search—use `/context` to inspect MCP token spend and `permissions.deny` (e.g., `"mcp__slack__*"`) or `--disallowedTools` to actually remove tool access.
+
+#### Reusing One Tool vs. Splitting Focused Tools Over a Shared Backend
+One tool *can* support multiple behaviors, and sharing backend code does **not** force you to expose one giant generic tool. Choose among three interface patterns based on cohesion, schema size, and security boundaries:
+
+| Design Pattern | Example Interface | When to Prefer It |
+|---|---|---|
+| **A. Single multi-operation tool (`operation` enum)** | `manage_user(operation="create\|update\|disable\|get", user_id, user_data)` | Best when variations belong to one cohesive capability with small, shared inputs. |
+| **B. Multiple focused tools sharing one backend** | `create_user`, `update_user`, `disable_user`, `get_user` calling the same internal service | Best when schemas grow bloated with optional fields, tool choice becomes ambiguous, or **different operations need separate permissions**. |
+| **C. Same backend exposed differently per agent** | Support agent: `get_user`, `update_user`; Admin: `+ disable_user`; Audit: `get_user` only | Best when different roles or subagents need different least-privilege access over shared functionality. |
+
+> **Exam Hint:** If a single generic tool accumulates many optional parameters or mixes read-only and destructive actions under one name, **split it into focused tools sharing the same backend function** so descriptions stay sharp and permissions (`allow`/`deny`) can be applied per action.
 
 When a client-side tool raises an input validation error (such as receiving `"next Tuesday"` instead of an ISO date), never return a bare `"failed"` string or a full Python stack traceback. Return a `tool_result` with **`is_error: true`** and an **actionable message stating the expected format** (for example, `"Invalid date; expected YYYY-MM-DD"`) so Claude can self-correct and retry cleanly.
 
@@ -464,6 +475,16 @@ Now that you have implemented both custom tools and `MCPServer` integrations in 
   - 🎯 *Decision:* Split into focused specialists with **4–5 tools each**, or enable **`tool_search`** (`tool_search_tool_regex_20251119` / `_bm25_20251119`) instead of stuffing all 45 schemas into every request.
 
 ### 6.3 Exam-Day Scenario-to-Action Triage
+
+Start long scenario stems by identifying **what the question is trying to control**:
+
+| What the Scenario Controls | Primary Mechanism | Key Exam Distinction |
+|---|---|---|
+| **Where** the agent can read or write files | `Read` / `Edit` permission rules (+ OS sandbox for `Bash`) | `Edit` deny keeps a path read-only; `Read` deny blocks both reading and editing. |
+| **Which tools** the agent can see or call | `disallowedTools`, `permissions.deny` (`mcp__server__*`), `tools`, subagent allowlists | `allowedTools` pre-approves but does **not** hide unlisted tools; use lazy loading / `tool_search` for context size, not access control. |
+| **When** a guardrail or check runs | Sync `PreToolUse` (block before) vs. async `PostToolUse` (run after) vs. `asyncRewake` | Async hooks cannot block an action and return on the next turn when idle. |
+| **How** a long-running external job returns | Background-job MCP tool (`job_id`) + separate status-polling tool | Returning a `job_id` does not keep the tool call open or auto-deliver results. |
+| **Whether** one tool serves multiple cases | Single `operation` enum vs. focused tools sharing a backend | Share implementation freely, but split tool interfaces when schemas bloat or permissions differ. |
 
 | Exam Scenario Clue | Exact `v1.1` Engineering Direction |
 |---|---|

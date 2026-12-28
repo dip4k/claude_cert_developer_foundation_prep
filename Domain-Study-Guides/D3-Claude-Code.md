@@ -132,12 +132,12 @@ Because `./CLAUDE.md` is loaded into **every** session's context window, keep it
 
 - **`/init`:** Bootstraps a starter `./CLAUDE.md` by inspecting the repository's build, test, and lint setup so every session begins with accurate project commands without manual boilerplate. Keep `./CLAUDE.md` lean (**~200 lines max**); remember that **auto memory** stays local on your machine (never reaches cloud sessions), while **server-managed settings** propagate org policy to cloud sessions.
 - **`/clear`, `/branch`, `/rewind`, and `/compact [focus]`:** Use `/clear` to wipe conversation history when switching to an **unrelated** task. Use `/branch` (or `--fork-session`) to fork a session so you never corrupt a shared transcript by resuming the same session ID simultaneously in two terminals. Use `/rewind` to step back to an earlier checkpoint, and `/compact [focus]` to summarize older turns in place while keeping what you name (such as `/compact keep the definitions and result ids`).
-- **`/status`, `/memory`, `/context all`, `/permissions`, `/mcp`, `/config`, `/cost`, `/model`, and `-n`:** Inspects which settings sources loaded (`/status`), opens instruction files (`/memory`), lists all loaded files (`/context all`), or names sessions (`claude -n <name>`).
+- **`/status`, `/memory`, `/context`, `/permissions`, `/mcp`, `/config`, `/cost`, `/model`, and `-n`:** Inspects which settings sources loaded (`/status`), opens instruction files (`/memory`), checks remaining context and **Model Context Protocol (`MCP`) tool token usage** (`/context` or `/context all`), inspects **MCP server connections and OAuth sign-in** (`/mcp`), or names sessions (`claude -n <name>`).
 - **`--continue` (`-c`), `--resume` (`-r`), `--cloud`, `--teleport`, `/desktop`, and `remote-control`:** Resumes the most recent local session (`--continue`), opens the local picker (`--resume`—excludes `-p` sessions unless you pass their session ID explicitly), launches a cloud session from a pushed GitHub branch (`claude --cloud "task"`), pulls a cloud session locally (`claude --teleport`), hands off to Desktop (`/desktop`), or keeps files local while controlling from web/mobile (`claude remote-control` / `/remote-control`). On a shared `CI` runner, extract `session_id` from `--output-format json` and pass `--resume <session_id>` instead of `--continue`.
 - **`--worktree` (`-w`):** Spins up an isolated Git worktree so parallel Claude Code sessions can edit and test branches without file collisions.
 - **`-p` (`--print`), `--include-partial-messages`, and `--input-format stream-json`:** Runs **headless, non-interactive mode** for Continuous Integration (`CI`) scripts (for example, `claude -p "Review diff" --output-format json`). Pair with `--json-schema '{...}'` for structured JSON, or `--include-partial-messages` / `--input-format stream-json` for streaming. **Critical `-p` gotchas:** (1) running `-p` on an untrusted folder **still executes project `hooks` and connects to `.mcp.json` servers without asking**—pass `--bare` (loads only settings files, skipping `CLAUDE.md`, hooks, skills, and plugins) or `--setting-sources user` on contributor branches; (2) `-p` **exits with code `0` even when tools were denied**—inspect **`permission_denials`** in the JSON `result` message.
-- **`--allowedTools`:** Auto-approves matching tool patterns for the session without prompting (for example, `--allowedTools "Read,Bash(python -m unittest *)"`).
-- **`--tools`:** Restricts which built-in tools exist in the session at all (for example, `--tools "Read,Grep,Glob"` disables `Edit` and `Bash`).
+- **`--allowedTools`:** Auto-approves matching tool patterns for the session without prompting (for example, `--allowedTools "Read,Bash(python -m unittest *)"`). **Exam trap:** `--allowedTools` is **not** an exclusive allowlist by itself—unlisted tools remain visible and follow normal permission evaluation.
+- **`--tools` and `--disallowedTools`:** `--tools` restricts which built-in tools exist in the session at all (for example, `--tools "Read,Grep,Glob"` disables `Edit` and `Bash`). `--disallowedTools` explicitly removes named tools or MCP actions from model availability (for example, `--disallowedTools "mcp__github__push_files"`).
 - **`--output-format stream-json --verbose`:** Emits Newline-Delimited JSON (`NDJSON`) streaming events for automated dashboards and log parsers. You must include `--verbose` whenever `stream-json` is paired with `-p`.
 - **`claude plugin install` in fresh `CI` runners:** Declaring `enabledPlugins` or plugin references in `.claude/settings.json` activates plugins that are already installed, whereas a clean ephemeral `CI` container starts with an empty plugin cache. When a pipeline intentionally depends on team plugins (and therefore omits `--bare`), run `claude plugin install <plugin-name>` (after registering any private marketplace if needed) before running `claude -p`.
 
@@ -313,9 +313,9 @@ claude mcp add --scope project postgres-readonly -- uvx mcp-server-postgres --re
 claude mcp add --scope user personal-notes -- uv run notes_mcp.py
 claude mcp list
 
-# 5. Disable all tools (--tools "") or block specific subcommands (--disallowedTools)
+# 5. Disable all tools (--tools "") or block specific subcommands and MCP tools (--disallowedTools)
 claude -p "Explain this function" --tools "" --permission-mode dontAsk
-claude -p "Run tests" --allowedTools "Read,Bash(python -m unittest *)" --disallowedTools "Bash(rm *)" --permission-mode dontAsk
+claude -p "Run tests" --allowedTools "Read,Bash(python -m unittest *)" --disallowedTools "Bash(rm *),mcp__github__push_files" --permission-mode dontAsk
 ```
 
 **Interactive session hygiene commands:**
@@ -348,20 +348,25 @@ When a `CI` script runs `claude -p ... --output-format json`, stdout emits a sin
 
 ### Example 2: Production `.claude/settings.json` (Permissions + Exit-Code-2 Hook), `.mcp.json`, `SKILL.md`, and Plugin Manifest
 
-#### 1. `.claude/settings.json` (Deterministic `PreToolUse` Hook + Deny/Allow Rules)
-This configuration blocks `git push --force` deterministically via a `PreToolUse` hook (using exit code `2` with a `stderr` message) and allows safe test execution in `dontAsk` mode:
+#### 1. `.claude/settings.json` (Path Permissions, MCP Filtering, Sync `PreToolUse` & Async `PostToolUse` Hooks)
+This configuration demonstrates four distinct controls in one file: read-only access to `config/**` (`Read` allowed, `Edit` denied), hiding specific or wildcard MCP tools (`mcp__slack__*`), blocking `git push --force` synchronously via a `PreToolUse` hook (exit code `2` with `stderr`), and running tests asynchronously in a background `PostToolUse` hook (`"async": true`):
 
 ```json
 {
   "permissions": {
     "allow": [
-      "Read",
-      "Glob",
+      "Read(src/**)",
+      "Edit(src/**)",
+      "Read(config/**)",
       "Bash(python -m unittest *)"
     ],
     "deny": [
+      "Edit(config/**)",
+      "Read(.env*)",
       "Bash(rm -rf *)",
-      "Bash(curl * | bash)"
+      "Bash(curl * | bash)",
+      "mcp__github__delete_file",
+      "mcp__slack__*"
     ]
   },
   "hooks": {
@@ -375,10 +380,27 @@ This configuration blocks `git push --force` deterministically via a `PreToolUse
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./run-tests.sh",
+            "async": true
+          }
+        ]
+      }
     ]
   }
 }
 ```
+
+**Three high-yield exam distinctions in this config:**
+- **Read-only vs. inaccessible paths:** `Read(config/**)` in `allow` paired with `Edit(config/**)` in `deny` lets Claude *inspect* configuration files while blocking built-in edits. By contrast, `Read(.env*)` in `deny` blocks **both reading and editing**. Remember that Claude Code's built-in Operating System (`OS`) sandbox covers `Bash` commands only, so pair permission rules with sandboxing when defending against arbitrary shell scripts.
+- **MCP filtering vs. lazy loading:** Denied MCP rules (`mcp__github__delete_file` and wildcard `mcp__slack__*`) **hide tools from the model** instead of prompting for approval. Disconnecting an entire server just to hide two tools is too broad—prefer per-tool deny rules when some tools remain useful, or subagent `tools:` allowlists when only specialized agents need access. When MCP tool definitions grow large (~10% of the context window in Claude Code), Claude Code can also **lazy-load** deferred MCP tool schemas and discover them on demand via tool search; use `/context` to inspect MCP token usage and `/mcp` to check server connections.
+- **Sync `PreToolUse` vs. async `PostToolUse` & `asyncRewake`:** Leave `"async"` unset (synchronous) on `PreToolUse` when the hook must block or modify an action before it runs. Set `"async": true` on `PostToolUse` command hooks when work (such as test suites) should run in the background without blocking Claude. Async hooks **cannot retroactively block** an action; their output arrives on the next conversation turn (and normally waits if the session is idle). If a background hook must wake Claude immediately on failure, use `asyncRewake` (which wakes Claude when the hook exits with code `2`).
 
 And the accompanying Python 3.12+ hook script (`.claude/hooks/block_force_push.py`), invoked via `$CLAUDE_PROJECT_DIR` so subdirectory working-directory changes do not break the path:
 

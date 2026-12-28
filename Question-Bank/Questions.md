@@ -1,6 +1,6 @@
-# ❓ `CCDV-F` Question Bank (32 Weighted Items)
+# ❓ `CCDV-F` Question Bank (47 Weighted Items)
 
-All 32 items below are original scenario-based questions aligned with **`CCDV-F` v1.1** (`17% / 20% / 8% / 10% / 12% / 15% / 8% / 10%`), including **4 multi-select (`Select TWO`)** items matching the official exam format:
+All 47 items below are original scenario-based questions aligned with **`CCDV-F` v1.1** (`17% / 20% / 8% / 10% / 12% / 15% / 8% / 10%`), including **7 multi-select (`Select TWO`)** items matching the official exam format:
 - **D1 Agents & Workflows:** `Q01`–`Q05` (5 items)
 - **D2 Applications & Integration:** `Q06`–`Q11` (6 items)
 - **D3 Claude Code:** `Q12`–`Q14` (3 items)
@@ -9,6 +9,7 @@ All 32 items below are original scenario-based questions aligned with **`CCDV-F`
 - **D6 Prompt & Context Engineering:** `Q22`–`Q26` (5 items)
 - **D7 Security & Safety:** `Q27`–`Q29` (3 items)
 - **D8 Tools & MCP:** `Q30`–`Q32` (3 items)
+- **Cross-Domain Drill (Permissions, MCP Filtering, Async Hooks & Tool Design):** `Q33`–`Q47` (15 items)
 
 ---
 
@@ -235,6 +236,103 @@ All 32 items below are original scenario-based questions aligned with **`CCDV-F`
 - B. A distributed `SKILL.md` file that executes authenticated REST calls against the ERP.
 - C. A shared **`MCPServer`** exposing ERP tools and resources.
 - D. Anthropic's built-in `web_fetch` tool configured with internal ERP bearer tokens.
+
+---
+
+### Cross-Domain Drill: Permissions, MCP Filtering, Async Hooks & Tool Design (`Q33`–`Q47`)
+
+**Q33 (D3).** A platform team wants Claude Code to inspect repository files under `config/` when debugging, edit source files under `src/`, and never modify files under `config/`. Which `permissions` configuration enforces this exact requirement?
+- A. Add `Read(config/**)` to `deny` and add `Read(src/**)` and `Edit(src/**)` to `allow`.
+- B. Add `Read(src/**)`, `Edit(src/**)`, and `Read(config/**)` to `allow`, and add `Edit(config/**)` to `deny`.
+- C. Add `Read(src/**)` and `Edit(src/**)` to `allow` and place a warning inside `CLAUDE.md` telling Claude not to edit `config/`.
+- D. Add `Edit(config/**)` to `ask` while leaving `Read(config/**)` out of `allow`.
+
+**Q34 (D7).** A developer configures `"deny": ["Edit(config/**)"]` in `.claude/settings.json` to protect deployment settings, and also puts `"Read(.env*)"` in `deny`. A teammate asks how those two rules behave and whether they block shell commands too. Which statement is accurate?
+- A. `Edit(config/**)` blocks both reading and editing `config/`, while `Read(.env*)` only hides `.env` files from `Grep`.
+- B. `Edit(config/**)` keeps `config/` readable while blocking built-in edits, `Read(.env*)` blocks both reading and editing `.env*`, and Claude Code's built-in OS sandbox applies to `Bash` commands rather than hooks or MCP servers.
+- C. Both rules automatically wrap every hook, MCP server, and built-in file tool inside an OS-level Linux namespace.
+- D. `Read(.env*)` in `deny` prevents editing `.env*` only if `Edit(.env*)` is also listed in `deny`.
+
+**Q35 (D3).** A repository runs `claude -p "Review PR" --allowedTools "Read,Grep" --output-format json` in CI, assuming that omitting `Bash` and `mcp__github__push_files` from `--allowedTools` hides them from the model. Which correction actually prevents the model from seeing or calling `mcp__github__push_files`?
+- A. Rely on `--allowedTools` alone because it always acts as an exclusive allowlist in Claude Code.
+- B. Move the GitHub MCP server out of `.mcp.json` into `~/.claude.json` so the tool disappears for all users.
+- C. Add `--disallowedTools "mcp__github__push_files"` (or a `permissions.deny` entry) to remove the tool from model availability.
+- D. Add a `PostToolUse` hook with `"async": true` that logs whenever `mcp__github__push_files` runs.
+
+**Q36 (D8).** A team connects Claude Code to five MCP servers exposing 55 tools total: GitHub (12), Jira (10), Database (8), Slack (15), and Browser (10). Developers want to inspect how many tokens those MCP definitions consume and hide all Slack tools from this repository without disconnecting the GitHub read tools. Which approach fits best?
+- A. Run `/context` to inspect MCP token usage, `/mcp` to check server connections, and add `"mcp__slack__*"` to `permissions.deny`.
+- B. Disconnect all five MCP servers globally and paste their API documentation into `CLAUDE.md`.
+- C. Add a `PreToolUse` hook with `"async": true` that prints a warning after any Slack tool finishes.
+- D. Rename every Slack tool to start with `deprecated_` so the model chooses GitHub tools instead.
+
+**Q37 (D8).** An enterprise workspace runs 10 MCP servers with dozens of tools, pushing MCP tool descriptions past roughly 10% of the context window. Developers want to reduce upfront context consumption without removing useful integrations. Which mechanism addresses this requirement?
+- A. Add every MCP tool name to `permissions.deny` so none of the servers consume context tokens.
+- B. Replace the MCP servers with a single generic `run_anything(command)` tool.
+- C. Rely on MCP lazy loading and tool search (`defer_loading: true` with `tool_search` on the Messages API) so rare tool schemas load only when needed.
+- D. Switch to `--permission-mode bypassPermissions` so tool schemas are skipped during startup.
+
+**Q38 (D3).** *(Select TWO)* A team runs a specialized read-only code-review subagent and a separate database-analyst subagent in a repository connected to GitHub, Jira, Slack, and Database MCP servers. Which **TWO** actions enforce least privilege while minimizing unnecessary tool exposure? *(Select TWO.)*
+- A. Restrict the code-review subagent's `tools` configuration to GitHub read tools only.
+- B. Restrict the database-analyst subagent's `tools` configuration to Database read tools only.
+- C. Pre-approve all 55 tools with `--allowedTools` so neither subagent ever prompts for approval.
+- D. Rely on `ToolAnnotations(read_only_hint=True)` as the sole enforcement boundary against write calls.
+- E. Disconnect the entire GitHub MCP server even though the code reviewer needs GitHub read tools.
+
+**Q39 (D1).** A security team wants to inspect every `Bash` command before it executes and block unauthorized deployments deterministically. An engineer proposes adding `"async": true` to the `PreToolUse` command hook so the hook does not slow down the agent. What is wrong with that proposal?
+- A. `PreToolUse` cannot execute shell scripts unless `permissions.defaultMode` is set to `bypassPermissions`.
+- B. An async hook lets the `Bash` command execute without waiting, so it cannot retroactively block an unauthorized deployment; use a synchronous `PreToolUse` hook that exits with code `2` (or returns `"deny"`).
+- C. `"async": true` automatically converts `PreToolUse` into a `Stop` hook that exits with code `1`.
+- D. Adding `"async": true` disables `PostToolUse` logging for all future turns in the session.
+
+**Q40 (D3).** Developers want Claude Code to run `./run-tests.sh` after every `Write` or `Edit` call **without** stalling Claude while tests run. Which hook configuration achieves this behavior?
+- A. Configure a `PostToolUse` command hook with matcher `"Write|Edit"` and `"async": true`.
+- B. Configure a synchronous `PreToolUse` command hook with matcher `"Write|Edit"` that runs `./run-tests.sh`.
+- C. Configure a synchronous `PostToolUse` hook without `"async": true` so Claude waits for every test run to exit.
+- D. Place `"Run ./run-tests.sh in the background after edits"` inside `./CLAUDE.md`.
+
+**Q41 (D1).** An async `PostToolUse` background hook runs a test suite after Claude edits a file, and the session becomes idle before the tests finish. When does a standard async hook's output reach Claude, and what option wakes Claude immediately on failure?
+- A. Standard async output automatically interrupts an idle session the instant the process starts; `async: false` delays delivery.
+- B. Standard async output is delivered on the next conversation turn (waiting while the session is idle); `asyncRewake` can wake Claude when the background hook exits with code `2`.
+- C. Standard async output is permanently discarded whenever a hook takes longer than two seconds to finish.
+- D. Standard async output requires calling `tool_search` on the next turn to locate the hook's `stderr`.
+
+**Q42 (D8).** An MCP server exposes `start_deployment(environment, version)`, which triggers a five-minute rollout and immediately returns `{"job_id": "job-123", "status": "running"}`. Later in the same task, the agent assumes the final deployment result will appear automatically without making another call. What is the correct architectural fix?
+- A. Change `start_deployment` to set `"async": true` in its MCP schema so the platform holds the tool call open for five minutes.
+- B. Instruct the model in the system prompt to sleep mentally until `"status": "completed"` arrives inside the previous `tool_result`.
+- C. Expose a companion status-retrieval tool such as `get_deployment_status(job_id)` (or an explicit notification mechanism) so the agent can fetch the eventual result.
+- D. Mark the initial `"running"` response with `isError: true` so the agent retries `start_deployment` every second.
+
+**Q43 (D8).** An engineering team has a shared internal user-management service supporting `create`, `update`, `disable`, and `get`. Initially they expose one generic tool `manage_user` with a large list of optional fields and an `operation` enum. The model frequently supplies wrong optional fields, and security needs `disable` restricted to admins while support can call `get` and `update`. Which design fixes both issues?
+- A. Keep the single `manage_user` tool and add a `confirmed: true` boolean parameter for the model to set before disabling users.
+- B. Split the interface into focused tools (`create_user`, `update_user`, `disable_user`, `get_user`) calling the same shared backend function, with narrower schemas and distinct per-tool permissions.
+- C. Duplicate the entire user-management database separately for each agent role so tools share no backend code.
+- D. Remove all parameter descriptions from `manage_user` so the model infers required fields from the enum name.
+
+**Q44 (D8).** When is keeping a single multi-operation tool (with an `operation` enum parameter) a reasonable choice instead of splitting into separate tools?
+- A. When operations have completely different security boundaries requiring distinct `allow` and `deny` rules.
+- B. When the single generic tool has grown dozens of optional parameters that cause frequent model selection errors.
+- C. When all operations belong to one cohesive capability with small shared inputs and identical permission requirements.
+- D. When one operation is read-only and another permanently deletes production databases.
+
+**Q45 (D7).** *(Select TWO)* A healthcare platform shares one user-service backend across three roles: Support (`get_user`, `update_user`), Admin (`get_user`, `update_user`, `disable_user`), and Audit (`get_user` only). Which **TWO** design practices enforce clean separation and least privilege? *(Select TWO.)*
+- A. Reuse the shared backend implementation internally instead of duplicating business logic across services.
+- B. Give all three agents access to `disable_user` and rely on system-prompt reminders for Support and Audit.
+- C. Scope each agent's exposed tool list and permissions to only the actions required for its role.
+- D. Combine all actions into one `manage_user` tool and pass `caller_role` as a model-filled string argument.
+- E. Set `disable_user`'s MCP `ToolAnnotations.destructiveHint` to `false` so Audit cannot misuse it.
+
+**Q46 (D3).** A long exam scenario asks: *"We want Claude to inspect files in `infra/`, never modify `infra/`, run a policy check that blocks risky `Terraform` commands before execution, and run a slow formatting check after edits without pausing the conversation."* Which combination maps each requirement to the right mechanism?
+- A. `Read(infra/**)` deny, async `PreToolUse`, and synchronous `PostToolUse`.
+- B. `Edit(infra/**)` deny (with `Read(infra/**)` allowed), synchronous `PreToolUse` (exit `2`), and async `PostToolUse` (`"async": true`).
+- C. `Edit(infra/**)` ask, `tool_search`, and a `Stop` hook exiting with code `1`.
+- D. `CLAUDE.md` guidance for `infra/`, `PostToolUse` with `"async": true` for blocking `Terraform`, and `start_deployment` polling.
+
+**Q47 (D8).** *(Select TWO)* A developer reviews a failing MCP integration where (1) an agent sees 14 unnecessary Slack tools alongside 8 needed GitHub tools, and (2) `PreToolUse` hooks never trigger on the GitHub tools because the matcher was written as `"delete_file"`. Which **TWO** fixes resolve both problems? *(Select TWO.)*
+- A. Use `permissions.deny` with `"mcp__slack__*"` (or `--disallowedTools`) to hide the unneeded Slack tools.
+- B. Update the `HookMatcher` pattern to use the full MCP tool name (for example, `"mcp__github__delete_file"` or `"^mcp__github__"`).
+- C. Disconnect the GitHub MCP server completely so no MCP tools appear in context.
+- D. Rely on `allowedTools` containing GitHub tools to hide all Slack tools automatically.
+- E. Add `"async": true` to the `"delete_file"` matcher so it intercepts MCP tool names asynchronously.
 
 ---
 
@@ -499,3 +597,123 @@ All 32 items below are original scenario-based questions aligned with **`CCDV-F`
     - **B:** A `SKILL.md` file provides procedural instructions and playbooks rather than hosting live authenticated REST integrations.
     - **D:** Anthropic's built-in `web_fetch` tool is for public web retrieval and does not replace a private authenticated internal ERP `MCPServer`.
   - 💡 **When to Pick Which (Exam Hint):** Choose a shared `MCPServer` for live external I/O reused across apps; choose a Skill (`SKILL.md`) for pure procedural checklists without external APIs, or a custom tool for app-specific single-app logic.
+
+- **Q33: B** — **Domain 3 · Claude Code (Path Permissions: Read-Only vs. Editable)**
+  - ✅ **Why Correct:** Allowing `Read(src/**)`, `Edit(src/**)`, and `Read(config/**)` while placing `Edit(config/**)` in `deny` lets Claude inspect configuration files and edit source code while deterministically blocking edits to `config/` through built-in editing tools.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** Putting `Read(config/**)` in `deny` makes `config/` completely inaccessible (blocking both reading and editing), violating the debugging requirement.
+    - **C:** A warning inside `CLAUDE.md` is advisory prose, not an enforced permission rule.
+    - **D:** Putting `Edit(config/**)` in `ask` still permits edits after approval and omits explicit `Read(config/**)` access.
+  - 💡 **When to Pick Which (Exam Hint):** Map *"inspect but never modify"* to `Read` allow plus `Edit` deny; map *"must never see confidential files"* to `Read` deny.
+
+- **Q34: B** — **Domain 7 · Security and Safety (Read vs. Edit Deny & Sandbox Scope)**
+  - ✅ **Why Correct:** `Edit` deny prevents modifications while keeping files readable, `Read` deny blocks both reading and editing on the matched path, and Claude Code's built-in OS sandbox covers `Bash` commands only (not hooks, MCP servers, or built-in file tools).
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** `Edit(config/**)` does not block reading, and `Read(.env*)` blocks reading and editing across built-in file tools, not just `Grep`.
+    - **C:** Hooks and MCP servers run outside Claude Code's built-in `Bash`-only OS sandbox.
+    - **D:** A `Read` deny rule already blocks editing on that path without requiring a duplicate `Edit` deny entry.
+  - 💡 **When to Pick Which (Exam Hint):** Combine `Read`/`Edit` deny rules for built-in tools with OS sandboxing for arbitrary `Bash` scripts and backend authorization for external systems.
+
+- **Q35: C** — **Domain 3 · Claude Code (`--disallowedTools` vs. `--allowedTools`)**
+  - ✅ **Why Correct:** `--disallowedTools "mcp__github__push_files"` (or a `permissions.deny` entry) explicitly hides and removes the tool from model availability.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** `--allowedTools` only pre-approves listed tools; it is not an exclusive allowlist by itself, so unlisted tools remain visible and follow normal permission evaluation.
+    - **B:** Moving the server to `~/.claude.json` still exposes it locally for that user and breaks shared repo configuration.
+    - **D:** An async `PostToolUse` hook fires only after the tool has already executed and cannot prevent or hide it.
+  - 💡 **When to Pick Which (Exam Hint):** Use `--allowedTools` for pre-approval, and use `--disallowedTools` or `permissions.deny` to remove tools from the model.
+
+- **Q36: A** — **Domain 8 · Tools and MCP (Server-Level Wildcard Filtering & Inspection)**
+  - ✅ **Why Correct:** `/context` inspects MCP tool token usage, `/mcp` checks server connections, and `"mcp__slack__*"` in `permissions.deny` hides the entire Slack toolset while keeping GitHub read tools available.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **B:** Disconnecting all five servers removes useful integrations instead of filtering out only the unnecessary Slack server.
+    - **C:** `PreToolUse` hooks do not take `"async": true` for blocking, and logging after execution does not reduce tool count or hide Slack tools.
+    - **D:** Naming prefixes alone do not restrict access or save tool-definition tokens.
+  - 💡 **When to Pick Which (Exam Hint):** Prefer per-tool deny rules when some tools on a server are still needed, and wildcard `"mcp__<server>__*"` when an entire server is unneeded.
+
+- **Q37: C** — **Domain 8 · Tools and MCP (MCP Lazy Loading & Tool Search)**
+  - ✅ **Why Correct:** MCP lazy loading and tool search (`tool_search` with `defer_loading: true` on the Messages API) keep large catalogs out of the upfront context window while letting Claude discover tools dynamically when needed.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** Denying every MCP tool permanently removes integrations the team explicitly wants to keep available.
+    - **B:** Collapsing all MCP integrations into one generic `run_anything` tool degrades safety, schema validation, and least privilege.
+    - **D:** `--permission-mode bypassPermissions` skips permission prompts and has no effect on MCP schema context loading.
+  - 💡 **When to Pick Which (Exam Hint):** Use lazy loading / `tool_search` to solve **context consumption** without removing tools; use `permissions.deny` / `disallowedTools` to solve **access restriction**.
+
+- **Q38: A, B** — **Domain 3 · Claude Code (Subagent Tool Least Privilege)**
+  - ✅ **Why Correct:** Scoping each specialized subagent's `tools` configuration to only the read tools it needs (GitHub read tools for the code reviewer, Database read tools for the database analyst) minimizes tool exposure and enforces least privilege per agent.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **C:** Pre-approving all 55 tools expands blast radius and wastes context instead of scoping each subagent.
+    - **D:** `ToolAnnotations` are purely advisory hints and never constitute a security boundary.
+    - **E:** Disconnecting the GitHub server removes the read tools the code reviewer legitimately requires.
+  - 💡 **When to Pick Which (Exam Hint):** When different agents need different subsets of MCP tools, configure per-subagent `tools` allowlists rather than disconnecting shared servers globally.
+
+- **Q39: B** — **Domain 1 · Agents and Workflows (Synchronous vs. Asynchronous Hooks)**
+  - ✅ **Why Correct:** An async hook allows the tool call to proceed immediately without waiting, so it cannot block or alter an unauthorized action. Blocking requires a synchronous `PreToolUse` hook returning exit code `2` (Claude Code) or `"permissionDecision": "deny"` (Agent SDK).
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** `PreToolUse` runs command hooks under any permission mode, including `default` and `dontAsk`.
+    - **C:** `"async": true` does not turn a `PreToolUse` hook into a `Stop` hook.
+    - **D:** It does not disable `PostToolUse` logging for future turns.
+  - 💡 **When to Pick Which (Exam Hint):** Whenever a hook must **prevent or modify** an action, it must be **synchronous `PreToolUse`**.
+
+- **Q40: A** — **Domain 3 · Claude Code (Async `PostToolUse` Hook Configuration)**
+  - ✅ **Why Correct:** A `PostToolUse` command hook with matcher `"Write|Edit"` and `"async": true` launches `./run-tests.sh` in the background after edits so Claude continues working immediately.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **B:** `PreToolUse` runs *before* the edit takes place, and synchronous execution blocks Claude.
+    - **C:** A synchronous `PostToolUse` hook forces Claude to wait until the entire test script exits.
+    - **D:** Instructions in `CLAUDE.md` are advisory and do not register a background hook runner.
+  - 💡 **When to Pick Which (Exam Hint):** Use `PostToolUse` with `"async": true` for non-blocking post-action checks such as background tests or metrics.
+
+- **Q41: B** — **Domain 1 · Agents and Workflows (Async Hook Delivery & `asyncRewake`)**
+  - ✅ **Why Correct:** Standard async hook output is delivered on the next conversation turn (so it waits if the session is idle). In Claude Code, `asyncRewake` can wake Claude when a background hook exits with code `2`.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** Standard async hooks do not interrupt an idle session immediately when starting, and `async: false` makes the hook synchronous.
+    - **C:** Async hook results are not discarded after two seconds; they wait for the next turn.
+    - **D:** `tool_search` discovers deferred tool schemas, not hook output.
+  - 💡 **When to Pick Which (Exam Hint):** Watch for idle-session wording: standard async output waits for the next turn, while **`asyncRewake`** handles immediate wake-up on exit code `2`.
+
+- **Q42: C** — **Domain 8 · Tools and MCP (Background-Job Tool Pattern)**
+  - ✅ **Why Correct:** In the asynchronous background-job pattern, `start_deployment` returns a `job_id` immediately and a separate tool such as `get_deployment_status(job_id)` (or an explicit notification channel) retrieves the final completion result.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** `"async": true` is a Claude Code command-hook setting, not an MCP schema flag that holds a tool call open for five minutes.
+    - **B:** Returning a `job_id` does not push future completion payloads into an already-returned `tool_result`.
+    - **D:** Marking a valid `"running"` status as `isError: true` falsely signals failure and triggers wasteful duplicate deployments.
+  - 💡 **When to Pick Which (Exam Hint):** Separate **async hooks** (`async: true`) from **background-job MCP tools** (`job_id` plus explicit status polling or notification).
+
+- **Q43: B** — **Domain 8 · Tools and MCP (Splitting Focused Tools Over a Shared Backend)**
+  - ✅ **Why Correct:** Exposing focused tools (`create_user`, `update_user`, `disable_user`, `get_user`) that all call the same shared backend function shrinks each schema, eliminates ambiguous optional fields, and lets you apply separate permissions to `disable_user`.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** Adding a model-controlled `confirmed: true` parameter is ineffective because the model can set it to `true` on its own.
+    - **C:** Duplicating the database wastes effort and breaks consistency; sharing backend code does not require exposing one giant tool.
+    - **D:** Removing parameter descriptions makes argument selection worse, not better.
+  - 💡 **When to Pick Which (Exam Hint):** Split a generic tool when optional parameters bloat or security requirements differ across operations—while continuing to reuse the backend function.
+
+- **Q44: C** — **Domain 8 · Tools and MCP (When to Reuse a Single Multi-Operation Tool)**
+  - ✅ **Why Correct:** A single tool with an `operation` enum works well when the variations represent one cohesive capability with small, shared inputs and identical permission needs.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** Different security boundaries favor separate tools so permissions can be applied individually.
+    - **B:** Bloated optional parameters causing selection errors indicate the tool should be split.
+    - **D:** Mixing read-only actions and destructive database deletes under one tool name prevents clean least-privilege gating.
+  - 💡 **When to Pick Which (Exam Hint):** Reuse one tool for cohesive, same-permission variations; split into focused tools whenever permissions diverge or optional fields pile up.
+
+- **Q45: A, C** — **Domain 7 · Security and Safety (Shared Backend With Per-Agent Exposure)**
+  - ✅ **Why Correct:** Reusing the shared backend avoids duplicated logic (A), while scoping each agent's exposed tools and permissions to its role (Support, Admin, Audit) enforces least privilege cleanly (C).
+  - ❌ **Why Other Options Are Incorrect:**
+    - **B:** Prompt reminders cannot prevent Support or Audit agents from calling an exposed `disable_user` tool.
+    - **D:** Trusting a model-supplied `caller_role` string lets prompt injection escalate privileges.
+    - **E:** `ToolAnnotations.destructiveHint` is only an advisory hint and does not restrict access.
+  - 💡 **When to Pick Which (Exam Hint):** Share backend code internally, enforce role-based identity on the server, and expose only the exact tools each agent role requires.
+
+- **Q46: B** — **Domain 3 · Claude Code (Combining Permissions, Sync & Async Hooks)**
+  - ✅ **Why Correct:** Each control matches what it governs: `Edit(infra/**)` deny with `Read(infra/**)` allowed keeps `infra/` read-only, a synchronous `PreToolUse` hook exiting with code `2` blocks risky `Terraform` commands before execution, and an async `PostToolUse` hook (`"async": true`) runs slow formatting without pausing Claude.
+  - ❌ **Why Other Options Are Incorrect:**
+    - **A:** `Read(infra/**)` deny blocks inspection, async `PreToolUse` cannot block before execution, and synchronous `PostToolUse` pauses the conversation.
+    - **C:** `ask` still permits edits, `tool_search` manages large catalogs rather than permissions, and exit code `1` in a `Stop` hook does not block deterministically.
+    - **D:** `CLAUDE.md` is advisory, `PostToolUse` fires too late to block `Terraform`, and polling a deployment job does not format files.
+  - 💡 **When to Pick Which (Exam Hint):** Decompose multi-part scenarios one control at a time: *where* (permissions), *before* (sync `PreToolUse`), *after non-blocking* (async `PostToolUse`).
+
+- **Q47: A, B** — **Domain 8 · Tools and MCP (MCP Wildcard Deny & Full `HookMatcher` Names)**
+  - ✅ **Why Correct:** Adding `"mcp__slack__*"` to `permissions.deny` (or `--disallowedTools`) hides the unneeded Slack tools (A), and updating the `HookMatcher` to the full MCP name (`"mcp__github__delete_file"` or `"^mcp__github__"`) ensures `PreToolUse` intercepts the call (B).
+  - ❌ **Why Other Options Are Incorrect:**
+    - **C:** Disconnecting GitHub removes the eight tools the agent actually needs.
+    - **D:** `allowedTools` does not hide unlisted tools such as Slack.
+    - **E:** `"async": true` does not fix a mismatched tool name and cannot block a `PreToolUse` call.
+  - 💡 **When to Pick Which (Exam Hint):** Always match MCP tools in hooks and permission rules using their full `mcp__<server>__<tool>` name (or wildcard `mcp__<server>__*`).
