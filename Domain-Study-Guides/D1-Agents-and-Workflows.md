@@ -20,7 +20,7 @@ Before diving into those three skills, verify that your Python async fundamental
 
 ## 2. Prerequisites & Exam Focus
 
-Before starting Domain 1, make sure you know Python `async`/`await` (`async with`) and basic Messages API `tool_use` and `tool_result` turns, because every Agent SDK loop is built on asynchronous streaming and strict turn-pairing invariants. You should also understand how Anthropic's first-party (`1P`) API differs from **Amazon Bedrock**, **Google Vertex AI**, and **Microsoft Foundry**, since runtime availability depends on your cloud boundary. Unlike high-level architecture exams, `CCDV-F` tests **exact code-level invariants**: `query()` versus `ClaudeSDKClient` session lifetimes, `HookMatcher` return schemas with `on_failure="block"` for fail-closed enforcement, verbatim `ThinkingBlock` signature replay to prevent `HTTP 400` errors, and Managed Agents cloud-parity limits.
+Before starting Domain 1, make sure you know Python `async`/`await` (`async with`) and basic Messages Application Programming Interface (`API`) `tool_use` and `tool_result` turns, because every Agent SDK loop is built on asynchronous streaming and strict turn-pairing invariants. You should also understand how Anthropic's first-party (`1P`) API differs from **Amazon Bedrock**, **Google Vertex AI**, and **Microsoft Foundry**, since runtime availability depends on your cloud boundary. Unlike high-level architecture exams, `CCDV-F` tests **exact code-level invariants**: `query()` versus `ClaudeSDKClient` session lifetimes, `HookMatcher` return schemas with `on_failure="block"` for fail-closed enforcement, verbatim `ThinkingBlock` signature replay to prevent Hypertext Transfer Protocol (`HTTP`) `400` errors, and Managed Agents cloud-parity limits.
 
 ---
 
@@ -56,7 +56,7 @@ flowchart TD
 
 | State / Config Invariant | Required Pattern | What Breaks Otherwise |
 |---|---|---|
-| **Loop exit & `pause_turn`** | Exit only on `stop_reason != "tool_use"`; replay `pause_turn` verbatim without a new user message. | Text-phrase polling loops forever; editing `pause_turn` breaks server continuation. |
+| **Loop exit & `pause_turn`** | Continue only on `stop_reason in ("tool_use", "pause_turn")`; replay `pause_turn` verbatim without a new user message. | Text-phrase polling loops forever; exiting on `stop_reason != "tool_use"` drops `pause_turn`, and editing it breaks server continuation. |
 | **Thinking signature & `tool_result`** | Keep `ThinkingBlock` verbatim in assistant history; send all `tool_result`s in one immediate `user` turn before any text. | Stripping signatures or splitting `tool_result` blocks causes `HTTP 400`. |
 | **SDK `setting_sources` & permissions** | SDK loads `["user", "project", "local"]` by default (`setting_sources=[]` disables them); use fail-closed `PreToolUse` (`on_failure="block"`). | `setting_sources=["user"]` drops repo rules; `bypassPermissions` skips `can_use_tool` (Step 5), and `PreToolUse` `"allow"` cannot override `deny` (Step 2). |
 
@@ -90,7 +90,7 @@ For further reading, see [Building Effective Agents](https://www.anthropic.com/e
 - **Self-Hosted Harness (`claude-agent-sdk`):** You run the Python harness on your own compute. Choose this option when you require air-gapped custom `VPC` networking, custom durable execution state, local filesystem or database access, or deployment on **Google Vertex AI**, **Microsoft Foundry**, or **Amazon Bedrock** outside AgentCore.
 - **Claude Managed Agents (`managed-agents-2026-04-01`):** Anthropic's hosted runtime provides managed container sandboxing, durable session state, and built-in execution infrastructure out of the box, which removes the need to maintain your own agent loop.
   - **Cloud sandbox vs. self-hosted sandbox:** By default, Managed Agents executes tools in an Anthropic-managed cloud sandbox (and supports an `always_ask` permission policy for mutating tools). Suppose a small team wants to avoid building an agent loop, yet its tools must reach a private source repository or artifact store inside a corporate network. Use **Claude Managed Agents with a self-hosted sandbox environment**. Anthropic runs the loop, while tool execution, files, and network egress stay inside your infrastructure.
-  - 🚨 **Verified Anthropic constraint:** Managed Agents is available on the **`1P` Anthropic API** and in **Public Preview on Amazon Bedrock via AgentCore Runtime/Gateway**. It is **unavailable on Google Vertex AI, Microsoft Foundry, and air-gapped custom VPCs**. Furthermore, Managed Agents stores session history until deleted, is **not eligible for Zero Data Retention (`ZDR`)** (unless fully self-hosted with Anthropic), and is **outside HIPAA / BAA coverage**—even with a self-hosted sandbox, conversation history and tool results still traverse the Managed Agents service. Choosing Managed Agents in a Vertex AI, Microsoft Foundry, air-gapped `VPC`, `ZDR`, or HIPAA scenario is an automatic wrong answer on the exam.
+  - 🚨 **Verified Anthropic constraint:** Managed Agents is available on the **`1P` Anthropic API** and in **Public Preview on Amazon Bedrock via AgentCore Runtime/Gateway**. It is **unavailable on Google Vertex AI, Microsoft Foundry, and air-gapped custom VPCs**. Furthermore, Managed Agents stores session history until deleted, is **not eligible for Zero Data Retention (`ZDR`)** (unless fully self-hosted with Anthropic), and is **outside Health Insurance Portability and Accountability Act (`HIPAA`) / Business Associate Agreement (`BAA`) coverage**—even with a self-hosted sandbox, conversation history and tool results still traverse the Managed Agents service. Choosing Managed Agents in a Vertex AI, Microsoft Foundry, air-gapped `VPC`, `ZDR`, or HIPAA scenario is an automatic wrong answer on the exam.
 
 ```python
 # Fixed workflow: your Python code owns every step in a predictable sequence
@@ -199,7 +199,7 @@ Because `"bypassPermissions"` approves eligible tool calls at **Step 3**, execut
 
 1. **Hook Lifecycle Events, Matching, and Fail-Closed Priority:**
    - **Four case-sensitive lifecycle events:** `PreToolUse` runs *before* a tool executes, so you can inspect, rewrite, or block the call. `PostToolUse` runs *after* a tool **succeeds** (it does **not** fire on tool errors), whereas **`PostToolUseFailure`** fires when a tool call fails—so audit/logging hooks must register on **both** `PostToolUse` and `PostToolUseFailure`. `Stop` runs when Claude tries to finish its turn, letting you force another turn if required checks such as running tests are missing.
-   - **Tool-name-only & full-MCP-name matching:** `HookMatcher(matcher=..., hooks=[...])` matches **full tool names only** using exact strings or regular expressions (for example, `"run_sql"` or `"Bash|Edit"`). It does *not* match against file paths or command arguments, and a plain short name like `"reset_password"` **never** matches an MCP tool `mcp__support__reset_password` (use the full `mcp__server__tool` name or a regex like `"^mcp__support__"`). `Stop` ignores matchers completely. Whenever your policy depends on *what* the tool is about to touch, read `input_data.get("tool_input", {})` inside your callback.
+   - **Tool-name-only & full-MCP-name matching:** `HookMatcher(matcher=..., hooks=[...])` matches **full tool names only** using exact strings or regular expressions (for example, `"run_sql"` or `"Bash|Edit"`). It does *not* match against file paths or command arguments, and a plain short name like `"reset_password"` **never** matches a Model Context Protocol (`MCP`) tool `mcp__support__reset_password` (use the full `mcp__server__tool` name or a regex like `"^mcp__support__"`). `Stop` ignores matchers completely. Whenever your policy depends on *what* the tool is about to touch, read `input_data.get("tool_input", {})` inside your callback.
    - **Parallel execution, async hooks, and `PreToolUse` conflict priority (`deny` > `defer` > `ask` > `allow`):** Matching hooks run in parallel, and conflicts resolve in strict order: `deny` blocks immediately, `defer` lets other hooks or `permission_mode` decide, `ask` prompts a human, and `allow` approves unless a higher-priority hook or Step 2 `deny` rule overrides it. Returning `{"async_": True}` lets the agent continue without waiting (use only for metrics/notifications; async hooks cannot block or modify).
    - **Fail-open vs. fail-closed (`on_failure="block"`):** By default, a crashing or timed-out hook **fails open** (logs a warning and allows the tool), which suits non-critical formatters or notifications. Set **`on_failure="block"`** (requires Python SDK `v0.2.177+`) on safety matchers (such as `DROP TABLE`, `git push`, or path traversal) so any hook crash or timeout immediately **denies** the tool call.
 
@@ -379,7 +379,7 @@ ResultMessage(
 
 This example demonstrates the exact `claude-agent-sdk` hook contract:
 - `PreToolUse` inspects `tool_input` for Data Definition Language (`DDL`) statements and returns `hookSpecificOutput` with `permissionDecision: "deny"` and `permissionDecisionReason`.
-- `PostToolUse` redacts bearer tokens and trims oversized payloads using `hookSpecificOutput` with `updatedToolOutput` and `additionalContext`.
+- `PostToolUse` and `PostToolUseFailure` audit every tool call (both successes and errors), redacting bearer tokens and trimming oversized success payloads using `hookSpecificOutput` with `updatedToolOutput` and `additionalContext`.
 - `Stop` verifies that an audit record was written before allowing the agent to finish, returning `{"decision": "block", "reason": ...}` if the audit step was skipped.
 
 ```python
@@ -392,6 +392,9 @@ _TOKEN_RE = re.compile(r"(sk-ant-[A-Za-z0-9_-]+|Bearer\s+[A-Za-z0-9._-]+)")
 
 async def block_destructive_sql(input_data: dict[str, Any], tool_use_id: str | None, context: Any) -> dict[str, Any]:
     """Deterministically deny DDL or bulk-delete SQL before execution."""
+    # Note: substring checks (e.g., "DROP ", "DELETE FROM ") are trivially bypassed by SQL
+    # comments or newlines ("DROP/**/TABLE", "DELETE\nFROM"); pair a SQL parser with a
+    # read-only database role in production guards.
     sql_query = str(input_data.get("tool_input", {}).get("query", "")).upper()
     if any(kw in sql_query for kw in ("DROP ", "TRUNCATE ", "ALTER TABLE ", "DELETE FROM ")):
         return {
@@ -401,22 +404,24 @@ async def block_destructive_sql(input_data: dict[str, Any], tool_use_id: str | N
                 "permissionDecisionReason": "Destructive SQL is blocked; use SELECT or request approval.",
             }
         }
-    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"}}
+    return {}  # "No opinion" so downstream deny/ask rules and can_use_tool prompts still apply
 
 async def audit_and_redact_sql_output(input_data: dict[str, Any], tool_use_id: str | None, context: Any) -> dict[str, Any]:
-    """Redact credentials and bound oversized query dumps before returning to context."""
+    """Audit tool calls on success or failure; redact and bound oversized outputs."""
     global _AUDIT_LOGGED
     _AUDIT_LOGGED = True
-    redacted = _TOKEN_RE.sub("[REDACTED_SECRET]", str(input_data.get("tool_response", "")))
+    event_name = str(input_data.get("hook_event_name", "PostToolUse"))
+    raw_output = input_data.get("tool_response") if event_name == "PostToolUse" else input_data.get("error", "")
+    redacted = _TOKEN_RE.sub("[REDACTED_SECRET]", str(raw_output))
     if len(redacted) > 2000:
         redacted = redacted[:2000] + "\n...[truncated by PostToolUse hook]"
-    return {
-        "hookSpecificOutput": {
-            "hookEventName": "PostToolUse",
-            "updatedToolOutput": redacted,
-            "additionalContext": "Audit recorded; secrets redacted and output bounded.",
-        }
+    specific: dict[str, Any] = {
+        "hookEventName": event_name,
+        "additionalContext": "Audit recorded; secrets redacted and output bounded.",
     }
+    if event_name == "PostToolUse":
+        specific["updatedToolOutput"] = redacted
+    return {"hookSpecificOutput": specific}
 
 async def verify_audit_on_stop(input_data: dict[str, Any], tool_use_id: str | None, context: Any) -> dict[str, Any]:
     """Block completion with Stop's top-level schema if no SQL audit ran."""
@@ -435,6 +440,7 @@ async def run_agent() -> None:
         hooks={
             "PreToolUse": [HookMatcher(matcher="run_sql", hooks=[block_destructive_sql], on_failure="block")],
             "PostToolUse": [HookMatcher(matcher="run_sql", hooks=[audit_and_redact_sql_output], on_failure="block")],
+            "PostToolUseFailure": [HookMatcher(matcher="run_sql", hooks=[audit_and_redact_sql_output], on_failure="block")],
             "Stop": [HookMatcher(hooks=[verify_audit_on_stop], on_failure="block")],
         },
     )
@@ -449,8 +455,8 @@ if __name__ == "__main__":
 
 ✅ **Why this works:**
 - `on_failure="block"` guarantees fail-closed behavior if a hook raises an exception or times out.
-- `PreToolUse` uses `hookSpecificOutput.permissionDecision` (`"deny"` / `"allow"`), while `Stop` uses top-level `{"decision": "block", "reason": ...}`—matching the exact SDK contract.
-- `PostToolUse` prevents 40-field database dumps or leaked tokens from entering the model's context window.
+- `PreToolUse` uses `hookSpecificOutput.permissionDecision: "deny"` to block destructive SQL and returns `{}` ("no opinion") otherwise so downstream rules and `can_use_tool` prompts still apply, while `Stop` uses top-level `{"decision": "block", "reason": ...}`—matching the exact SDK contract.
+- Registering `audit_and_redact_sql_output` on both `PostToolUse` and `PostToolUseFailure` ensures failed queries are audited too, while `updatedToolOutput` on `PostToolUse` prevents 40-field database dumps or leaked tokens from entering the model's context window.
 
 ⚠️ **Edge cases to watch:**
 - Because `HookMatcher` matches *tool names* (`"run_sql"`), not SQL strings or file paths, all argument inspection must live inside `block_destructive_sql`.
@@ -471,6 +477,7 @@ def run_raw_messages_loop(
 ) -> str:
     """Custom Messages API agent loop driven by stop_reason."""
     messages: list[dict[str, Any]] = [{"role": "user", "content": user_prompt}]
+    seen_errors: dict[tuple[str, str], int] = {}
     for _ in range(max_turns):
         response = client.messages.create(
             model="claude-haiku-5-5", max_tokens=2048,
@@ -479,18 +486,33 @@ def run_raw_messages_loop(
         )
         messages.append({"role": "assistant", "content": response.content})  # Preserve ThinkingBlock signatures
         if response.stop_reason == "end_turn":
-            return "\n".join(b.text for b in response.content if b.type == "text")
+            text = "\n".join(b.text for b in response.content if b.type == "text").strip()
+            if not text:
+                raise RuntimeError("end_turn returned no text content.")
+            return text
         if response.stop_reason == "pause_turn":
             continue  # Replay assistant turn unchanged to resume server-side tool loop
+        if response.stop_reason == "max_tokens":
+            raise RuntimeError("Response truncated at max_tokens; raise max_tokens or paginate.")
+        if response.stop_reason == "refusal":
+            raise RuntimeError(f"Request refused by policy boundary (stop_details={getattr(response, 'stop_details', None)}).")
         if response.stop_reason == "tool_use":
             tool_results = []
             for block in response.content:
                 if block.type != "tool_use":
                     continue
+                call_sig = (block.name, json.dumps(block.input, sort_keys=True))
+                if seen_errors.get(call_sig, 0) >= 2:
+                    tool_results.append({
+                        "type": "tool_result", "tool_use_id": block.id, "is_error": True,
+                        "content": json.dumps({"error": "circuit_open", "action": "Stop retrying this identical failing call; inspect inputs or try another tool."}),
+                    })
+                    continue
                 try:
                     out = tool_registry[block.name](**block.input)
                     tool_results.append({"type": "tool_result", "tool_use_id": block.id, "content": json.dumps(out)})
                 except Exception as exc:
+                    seen_errors[call_sig] = seen_errors.get(call_sig, 0) + 1
                     tool_results.append({"type": "tool_result", "tool_use_id": block.id, "is_error": True, "content": str(exc)})
             messages.append({"role": "user", "content": tool_results})
             continue

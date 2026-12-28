@@ -533,7 +533,7 @@
   - ❌ **Why Other Options Are Incorrect:**
     - **A:** Single-turn one-shot tasks fit stateless `query()`.
     - **C:** `count_tokens()` is a Messages API method, not a reason for `ClaudeSDKClient`.
-    - **D:** `files-api-2025-04-14` returns `400` on Microsoft Foundry.
+    - **D:** The GA Files API (`client.files.upload()`; legacy beta `files-api-2025-04-14`) returns `400` on Microsoft Foundry.
   - 💡 **When to Pick Which (Exam Hint):** One-shot stateless = `query()`; multi-turn + hooks + custom tools = `ClaudeSDKClient`.
 
 - **M08: B** — **Domain 1 · Agents and Workflows (`ThinkingBlock` Signature Preservation)**
@@ -681,7 +681,7 @@
   - 💡 **When to Pick Which (Exam Hint):** Handle idempotency/deduplication in your own business logic when retrying timed-out requests.
 
 - **M26: A, C** — **Domain 2 · Applications and Integration (Microsoft Foundry `400` Exclusions — Pretest)**
-  - ✅ **Why Correct:** Microsoft Foundry returns `HTTP 400` on Files API (`files-api-2025-04-14`), Agent Skills, dynamic filtering, and programmatic tool calling.
+  - ✅ **Why Correct:** Microsoft Foundry returns `HTTP 400` on the GA Files API (`client.files.upload()`; legacy beta `files-api-2025-04-14`), Agent Skills, dynamic filtering, and programmatic tool calling.
   - ❌ **Why Other Options Are Incorrect:**
     - **B:** Standard `messages.create()` works normally on Foundry.
     - **D:** `max_tokens=1024` is standard across all providers.
@@ -861,7 +861,7 @@
   - ❌ **Why Other Options Are Incorrect:**
     - **A:** `compact-2026-01-12` + `context-management-2025-06-27` returns `HTTP 400`.
     - **C:** Compaction works on modern `4.6+` and `5.x` models.
-    - **D:** `files-api-2025-04-14` is for file uploads, not compaction.
+    - **D:** The GA Files API (`client.files.upload()`; legacy beta `files-api-2025-04-14`) is for file uploads, not compaction.
   - 💡 **When to Pick Which (Exam Hint):** Never combine `compact-2026-01-12` with `clear_tool_uses_20250919` in one call.
 
 - **M49: A** — **Domain 6 · Prompt and Context Engineering (Case-Facts Pinning)**

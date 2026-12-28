@@ -61,7 +61,7 @@
 
 ### Domain 2: Applications and Integration (`M07`–`M13`)
 
-**M07 (D2).** A customer-portal backend allows logged-in users to upload PDFs through a server endpoint that calls the Anthropic Files API (`files-api-2025-04-14`) and returns `file_id` to the browser. When the user asks a question, the browser submits `{ "file_id": "file_abc...", "question": "..." }` back to the `/ask` endpoint, which passes that `file_id` directly into a `document` block. During a security review, a tester swaps `file_id` in the browser payload to another customer's `file_id` from the same workspace and successfully queries their confidential contract. Which architectural fix eliminates this cross-tenant leak?
+**M07 (D2).** A customer-portal backend allows logged-in users to upload PDFs through a server endpoint that calls the Anthropic Files API (GA `client.files.upload()`; legacy beta `files-api-2025-04-14`) and returns `file_id` to the browser. When the user asks a question, the browser submits `{ "file_id": "file_abc...", "question": "..." }` back to the `/ask` endpoint, which passes that `file_id` directly into a `document` block. During a security review, a tester swaps `file_id` in the browser payload to another customer's `file_id` from the same workspace and successfully queries their confidential contract. Which architectural fix eliminates this cross-tenant leak?
 - A. Encrypt the `file_id` string in the browser using Base64 before sending it back to `/ask`.
 - B. Store an internal document UUID per authenticated user session on the server, map it to `file_id` server-side after ownership verification, and never accept raw `file_id` values from the client.
 - C. Add a `system` prompt instruction telling Claude to answer only if the user's email matches the name inside the PDF.
@@ -607,7 +607,7 @@ Which model selection is justified by the binding constraints?
     - **B:** Hardcoding `tool_choice` defeats agent autonomy and fails on models with thinking enabled (`HTTP 400`).
     - **C:** Repeating `135` descriptions in `system` doubles token bloat without fixing duplicate names.
     - **D:** Higher `effort` wastes reasoning tokens on indistinguishable names.
-  - **When to Pick Which (Exam Hint):** `45–140+` tools + duplicates = **consolidate/namespace** + **`tool_search` (`defer_loading: true`)**.
+  - **When to Pick Which (Exam Hint):** `>= 10` tools or `10K` tokens (accuracy drops sharply past `30–50` tools) + duplicates = **consolidate/namespace** + **`tool_search` (`defer_loading: true`)**.
 
 - **M35: A** — D8.2 MCP Server Development and Integration (Transport, Auth & Primitives)
   - **Domain & Main Topic:** `D8 Tools and MCP` · Streamable HTTP + OAuth 2.1 and Tool/Resource/Prompt mapping.

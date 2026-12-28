@@ -2,7 +2,7 @@
 
 **Repository:** `claude_cert_developer_foundation_prep` (`CCDV-F` standalone exam prep)  
 **Active Blueprint:** `v1.1` (Effective December 7, 2026)  
-**Last Updated:** 2026-12-28
+**Last Updated:** 2026-12-29
 
 ## Snapshot
 - **Study Guides:** 8 guides (`Domain-Study-Guides/D1`–`D8`, 100% weight, each with Split-Pane Bug-Hunt code & Dense-Prose Option-Diff drills in Section 8.3)

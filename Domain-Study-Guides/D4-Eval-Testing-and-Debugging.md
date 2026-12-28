@@ -71,7 +71,7 @@ Every evaluation suite should map a plain-English business requirement into thre
    Fast Python `unittest` assertions on JSON schema validity, required tool-call arguments, citation IDs matching retrieved chunks, and expected refusals on canary inputs. Always run Tier 1 *before* paying for an LLM judge—if the JSON is malformed or a citation ID is fabricated, fail immediately in milliseconds.
    - **Citation-ID validity vs. claim-to-source groundedness:** A Tier 1 check verifies **citation-ID validity** (`cited_ids <= retrieved_doc_ids`), which catches invented document IDs at zero cost. However, a `RAG` answer can still cite a *real* document ID while making an unsupported or contradicted claim. Catching that requires **claim-to-source groundedness (faithfulness)**, which a Tier 3 calibrated judge grades against the actual chunk text.
 2. **Tier 2 — Golden Sets (Regression vs. Capability Evals):**
-   - **Start & composition:** Start early with **20–50 cases from real failures** (scrubbing `PII` first), include balanced **"must trigger" vs. "must NOT trigger"** lookalikes alongside edge cases, version the golden set like code, and **never copy golden cases into the prompt** as few-shot examples.
+   - **Start & composition:** Start early with **20–50 cases from real failures** (scrubbing Personally Identifiable Information (`PII`) first), include balanced **"must trigger" vs. "must NOT trigger"** lookalikes alongside edge cases, version the golden set like code, and **never copy golden cases into the prompt** as few-shot examples.
    - **Regression evals & promotion:** Regression evals test curated production edge cases that the system *already* handles reliably. Set explicit per-metric/per-slice floors (**zero failures allowed on critical behavior** vs. a small stated margin on softer judge metrics), and **promote capability cases into the regression suite** once they pass reliably.
    - **Capability evals:** Capability evals test harder stretch tasks where current pass rates are lower (for example, `60%–80%`), allowing you to measure headroom when testing a new prompt strategy or model upgrade. Never lower your regression gate to accommodate capability stretch tasks.
 3. **Tier 3 — Calibrated LLM-as-Judge:**
@@ -234,8 +234,8 @@ When an evaluation fails, inspect the full request/response trace across **3 Che
 
 | Failure Mode (`v1.1`) | Integration-Layer Cause | Model-Output Cause | Root-Cause Fix (Avoid Prompt Band-Aids) |
 |---|---|---|---|
-| **Hallucination** (`hallucination`) | `retrieved_chunks == []` (`top_k=0`, broken `ACL` filter), or a **silent tool timeout returning `"{}"` with `is_error: false`**. | Context was present, but model extrapolated past supplied facts. | Inspect tool `content` + `is_error` + `duration` together, return **`is_error: true`** with an actionable message on timeouts, and allow `"unknown"` / `"not found"`. |
-| **Refusal** (`refusal`) | Untrusted input concatenated raw into `system`, or prompt asks for full step-by-step reasoning (`stop_details.category == "reasoning_extraction"` → empty content + parse error). | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` or XML; for **`reasoning_extraction`** (no fallback model exists), fix the prompt (remove reasoning field or ask for a 1-sentence reason); route `stop_reason == "refusal"` (`HTTP 200` + `stop_details`) cleanly. |
+| **Hallucination** (`hallucination`) | `retrieved_chunks == []` (`top_k=0`, broken Access Control List (`ACL`) filter), or a **silent tool timeout returning `"{}"` with `is_error: false`**. | Context was present, but model extrapolated past supplied facts. | Inspect tool `content` + `is_error` + `duration` together, return **`is_error: true`** with an actionable message on timeouts, and allow `"unknown"` / `"not found"`. |
+| **Refusal** (`refusal`) | Untrusted input concatenated raw into `system`, or prompt asks for full step-by-step reasoning (`stop_details.category == "reasoning_extraction"` → empty content + parse error). | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` or Extensible Markup Language (`XML`); for **`reasoning_extraction`** (no fallback model exists), fix the prompt (remove reasoning field or ask for a 1-sentence reason); route `stop_reason == "refusal"` (`HTTP 200` + `stop_details`) cleanly. |
 | **Under-Acting** (`under_acting`) | Harness omitted a tool from turn-2 `tools` (so Claude says *"Next I would..."*). | Vague tool description or model answered from parametric memory. | Send full `tools` every turn; if only some cases need a tool, state exact trigger conditions—if **every case** needs the data, **fetch it in code before the call**. |
 | **Context Loss** (`context_loss`) | App truncated history prematurely, **retry logic dropped `system` or prior messages**, or compacted turn-1 rules. | Noisy unpruned tool logs drowned out early user constraints. | Re-send the stored request unchanged on retries; place standing rules in `CLAUDE.md` and `PreToolUse` hooks, and isolate bulky reads in subagents. |
 | **Format Drift** (`format_drift`) | App parser broke on valid output (e.g., `"1,840.50".split(",")[0]` or parsing streamed `input_json_delta` before `content_block_stop`), or **`reasoning_extraction` refusal** left content empty. | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema was enforced. | Triage **"One parse error, three causes"**: `max_tokens` (raise limit) vs. `refusal` / `reasoning_extraction` (fix prompt) vs. `end_turn` (fix parser & enforce `output_config.format`). |
@@ -378,12 +378,16 @@ async function evalResponse(rawJson: string, validDocIds: Set<string>, question:
   }
   const judge = await client.messages.create({
     model: "claude-haiku-5-5",
-    max_tokens: 150,
+    // Size max_tokens generously so default adaptive thinking ("high" effort on 5.5) never truncates verdicts
+    max_tokens: 16000,
     messages: [{ role: "user", content: `Grade Q: ${question}\nA: ${parsed.answer}\nReturn PASS or FAIL.` }],
   });
+  if (judge.stop_reason !== "end_turn") {
+    return { ok: false, reason: `Unscored: judge stopped with ${judge.stop_reason}` };
+  }
   const textBlock = judge.content.find((b) => b.type === "text");
-  const verdict = textBlock?.type === "text" ? textBlock.text : "FAIL";
-  return { ok: verdict.includes("PASS"), reason: verdict };
+  const verdict = textBlock?.type === "text" ? textBlock.text : "";
+  return { ok: verdict.trim().toUpperCase() === "PASS", reason: verdict.trim() };
 }
 ```
 
@@ -413,6 +417,32 @@ Walk through the trace in three deterministic steps before touching any prompt t
 1. **Check `retrieved_chunks` and `tool_result`:** Here, `retrieved_chunks` is `[]` and `tool_result.doc_ids` is `[]`. The retriever or `ACL` filter failed to supply the policy document, which is an **integration-layer failure**.
 2. **Check `tool_use`:** The model *did* invoke `lookup_policy` with valid arguments (`"digital_refund"`), so tool selection and schema adherence are not the root cause.
 3. **Check `stop_reason`:** `stop_reason` is `"end_turn"` (not `"max_tokens"`), so output truncation did not happen. The model also violated groundedness by inventing `"POL-99"`, yet rewriting the prompt alone cannot supply missing policy text. Fix the integration-layer retriever or `ACL` filter first. Then add a deterministic empty-context guard (`if not retrieved_chunks: return "not found"`).
+
+Two additional high-yield traces from [Section 4.2](#42-failure-mode-diagnosis-isolating-integration-defects-from-model-errors) frequently masquerade as format or hallucination bugs when you only inspect final text:
+
+**Trace A — `reasoning_extraction` refusal (HTTP `200`, empty `content`, parse error masquerading as `format_drift`; fix the prompt, no fallback model exists):**
+
+```json
+{
+  "http_status": 200,
+  "stop_reason": "refusal",
+  "stop_details": {"type": "refusal", "category": "reasoning_extraction"},
+  "content": [],
+  "usage": {"input_tokens": 412, "output_tokens": 18}
+}
+```
+
+**Trace B — Silent tool timeout returning `"{}"` with `is_error: false` and high `duration_ms` (looks like missing data or `hallucination`; fix timeout error reporting to `is_error: true`):**
+
+```json
+{
+  "type": "tool_result",
+  "tool_use_id": "toolu_01T8",
+  "is_error": false,
+  "duration_ms": 30012,
+  "content": "{}"
+}
+```
 
 ### Hands-On Labs: Deterministic Gates, Judge Calibration, and Trace Debugging
 
@@ -561,7 +591,7 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 3. **Do not rewrite prompts for integration bugs:** Empty `retrieved_chunks`, dropped `tool_result` blocks, and `max_tokens` truncation are integration-layer fixes.
 4. **Run deterministic checks before LLM-as-judge:** Schema, key, and citation-ID checks belong in fast Tier 1 `unittest` assertions.
 5. **Pairwise judges suffer from position bias:** Always swap A/B order across passes or switch to calibrated rubric scoring.
-6. **Instrument before guessing fixes for truncated replies:** When logs only keep final text, record `stop_reason`, `usage`, `request_id`, and any SSE `error` event first to distinguish `max_tokens`, `refusal`, stream errors, and dropped connections.
+6. **Instrument before guessing fixes for truncated replies:** When logs only keep final text, record `stop_reason`, `usage`, `request_id`, and any Server-Sent Events (`SSE`) `error` event first to distinguish `max_tokens`, `refusal`, stream errors, and dropped connections.
 
 **Quick Exam-Trap Pairs (`✗` vs. `✓`):**
 - ✗ Trusting raw agreement on an imbalanced judge set. → ✓ Check failure catch rate and Cohen's `κ >= 0.70` on a held-out set.

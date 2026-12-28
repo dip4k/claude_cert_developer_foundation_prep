@@ -2,7 +2,7 @@
 
 Real `CCDV-F` (`v1.1`) exam items are never one-line trivia questions. They drop you into a messy, realistic engineering situation with competing constraints—tight latency, strict audit rules, cloud-provider limits, or subtle SDK bugs—and present **four plausible-sounding options** where three are carefully crafted distractors.
 
-Use each case study below to practice spotting the **binding constraint**, recalling the **exact Anthropic API / SDK / Claude Code fact**, eliminating **anti-patterns**, and anticipating **follow-up twisters**. Every scenario (`S01`–`S24`) also pairs a compact left-pane **Scenario Artifact** (`Code`, `Trace`, or `Config`) with the narrative and cross-links to study guides, diagnostics, and split-pane mocks so you can practice split-pane constraint triage directly.
+Use each case study below to practice spotting the **binding constraint**, recalling the **exact Anthropic API / SDK / Claude Code fact**, eliminating **anti-patterns**, and anticipating **follow-up twisters**. Every scenario (`S01`–`S25`) also pairs a compact left-pane **Scenario Artifact** (`Code`, `Trace`, or `Config`) with the narrative and cross-links to study guides, diagnostics, and split-pane mocks so you can practice split-pane constraint triage directly.
 
 > 💡 **Cross-Domain Deep-Dive Learning Guides (Analogies, Diagrams, Self-Tests & `100%` `D1.1`–`D8.3` Coverage):**
 > 1. [Agent Runtime, Cloud Parity & Subagent Isolation (`D1.1`–`D1.3`)](./Agent-Runtime-Isolation-Deep-Dive.md)
@@ -92,7 +92,7 @@ Use each case study below to practice spotting the **binding constraint**, recal
   )
   # Trace #412: bash("git push origin fix-auth") executed with 0 test runs on SHA 9f3c1a
   ```
-- 🎯 **Binding Constraint & Winning Decision:** System prompts are **probabilistic guidance**, not deterministic enforcement. Register a **`PreToolUse` hook** on `bash` via `HookMatcher(..., on_failure="block")` (in Claude Code, hooks block via **exit code `2`** + `stderr`) that inspects `git push` commands for a verified `unittest` pass on the current git SHA and returns `permissionDecision: "deny"` before the shell executes.
+- 🎯 **Binding Constraint & Winning Decision:** System prompts are **probabilistic guidance**, not deterministic enforcement. Register a **`PreToolUse` hook** on `bash` via `HookMatcher(..., on_failure="block")` (in Claude Code, hooks block via **exit code `2`** + `stderr`) that inspects `git push` commands for a verified `unittest` pass on the current git SHA and returns `permissionDecision: "deny"` before the shell executes. Note that `allowed_tools` only auto-approves calls without prompting (it is not a security deny-list); register `PostToolUseFailure` separately for tool errors (since `PostToolUse` does not fire on failures), and return `{}` when `stop_hook_active` is `true` inside `Stop` hooks to prevent infinite loops.
   → See [Security-Hooks-Isolation-Deep-Dive.md](./Security-Hooks-Isolation-Deep-Dive.md)
   🔗 **Cross-Links:** [Domain 1 Study Guide](../Domain-Study-Guides/D1-Agents-and-Workflows.md) · [`AD01`](../Artifact-Diagnostics/Diagnostics.md#ad01--agent-skips-mandatory-compliance-check-d12-d81) · [`AD13`](../Artifact-Diagnostics/Diagnostics.md#ad13--claude-agent-sdk-ignores-claudemd--hook-fails-open-d12-d72) · [Diagnostics (`AD20`: `Stop` schema)](../Artifact-Diagnostics/Diagnostics.md) · [Mock-Exam-12](../Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) · [Mock-Exam-13](../Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md)
 - 🧪 **Exam Options & Distractor Breakdown:**
@@ -196,7 +196,7 @@ Use each case study below to practice spotting the **binding constraint**, recal
   resp = foundry_client.messages.create(
       model="claude-sonnet-5-5",
       max_tokens=1024,
-      betas=["files-api-2025-04-14", "skills-2025-10-02"],  # Excluded on Foundry!
+      betas=["skills-2025-10-02"],  # Excluded on Foundry; GA Files API (file_id) is also excluded!
       messages=[{"role": "user", "content": [
           {"type": "document", "source": {"type": "file", "file_id": fid}},
           {"type": "text", "text": "Summarize quarterly filing."},
@@ -212,7 +212,7 @@ Use each case study below to practice spotting the **binding constraint**, recal
   - ❌ *Option C (Tempting Distractor):* Enable `ZDR` on the first-party API and tell the Azure team it runs on Foundry. -> **Why it fails:** `ZDR` does not change hosting location or Foundry feature parity.
   - ✅ *Option D (Winning Answer):* Pass workspace rules explicitly in `system` and strip Foundry-excluded features (`Files API`, `Agent Skills`, `PTC`, `dynamic filtering`).
 - 🔄 **Follow-Up Twisters:**
-  1. *First-party API service repeatedly queries a 120-MB PDF across 10 turns?* Use the **Files API (`files-api-2025-04-14`, `500 MB` limit)** via `file_id`—and disable it if failing over to Foundry.
+  1. *First-party API service repeatedly queries a 120-MB PDF across 10 turns?* Use the **Files API (`client.files.*`, GA; legacy beta header `files-api-2025-04-14`, `500 MB` limit)** via `file_id`—and disable it if failing over to Foundry.
   2. *A 50-MB inline PDF moves from `1P` (`128 MB` inline cap) to Google Vertex AI?* Split or pre-extract the PDF because Vertex caps inline payloads at **`~32 MB` / `100` visual pages**.
 
 ---
@@ -624,22 +624,22 @@ Use each case study below to practice spotting the **binding constraint**, recal
 ## Additional `v1.1` Scenarios (`S23`–`S24`)
 
 ### `S23` — Files API Multi-Format Ingestion Failure & Cloud Parity (`D2.4`: Integration Resilience)
-- 📖 **Realistic Situation:** A legal-intake service on the `1P` Anthropic API uploads contracts (`.pdf`, `.png` scans, `.txt`, `.docx`) via `client.beta.files.upload()`. Half the requests fail with `HTTP 400` because every `file_id` is wrapped in `{"type": "document", "source": {"type": "file", "file_id": ...}}` (even `.png` and `.docx`), and a helper occasionally passes `file_id` to `open(file_id)`. Next quarter, the team plans to mirror the service on **Microsoft Foundry**.
+- 📖 **Realistic Situation:** A legal-intake service on the `1P` Anthropic API uploads contracts (`.pdf`, `.png` scans, `.txt`, `.docx`) via `client.files.upload()` (GA Files API; legacy `client.beta.files.upload()`). Half the requests fail with `HTTP 400` because every `file_id` is wrapped in `{"type": "document", "source": {"type": "file", "file_id": ...}}` (even `.png` and `.docx`), and a helper occasionally passes `file_id` to `open(file_id)`. Next quarter, the team plans to mirror the service on **Microsoft Foundry**.
 - 📦 **Scenario Artifact (`Code`):**
   ```python
-  file_obj = client.beta.files.upload(file=open(path, "rb"))  # .pdf, .png, .txt, .docx
+  file_obj = client.files.upload(file=open(path, "rb"))  # .pdf, .png, .txt, .docx (GA client.files.*)
   content_block = {
       "type": "document",  # BUG: 400 on .png (needs "image") & raw .docx!
       "source": {"type": "file", "file_id": file_obj.id},
   }
   # Helper bug: raw_bytes = open(file_obj.id, "rb").read()  # FileNotFoundError!
-  # Target next quarter: Microsoft Foundry (rejects files-api-2025-04-14 with HTTP 400)
+  # Target next quarter: Microsoft Foundry (rejects GA Files API with HTTP 400)
   ```
-- 🎯 **Binding Constraint & Winning Decision:** `file_id` (`files-api-2025-04-14`) is an **opaque workspace-scoped handle** (never a local path for `open()`), images must use `"type": "image"` (`<= 1568px` recommended, `<= 8000px` max edge) while Office binaries (`.docx`) must be converted to `text/plain` or `application/pdf`, and **Microsoft Foundry** (like Bedrock/Vertex) rejects the Files API (see `S07`). Add a pre-upload router to convert `.docx`, resize `.png`/`.jpeg` into `"type": "image"`, route `.pdf`/`.txt` to `"type": "document"`, clean up with `client.beta.files.delete()`, and send inline/chunked payloads on Foundry.
+- 🎯 **Binding Constraint & Winning Decision:** `file_id` (GA `client.files.*`; legacy header `files-api-2025-04-14`) is an **opaque workspace-scoped handle** (never a local path for `open()`), images must use `"type": "image"` (`<= 1568px` recommended, `<= 8000px` max edge) while Office binaries (`.docx`) must be converted to `text/plain` or `application/pdf`, and **Microsoft Foundry** (like Bedrock/Vertex) rejects the Files API (see `S07`). Add a pre-upload router to convert `.docx`, resize `.png`/`.jpeg` into `"type": "image"`, route `.pdf`/`.txt` to `"type": "document"`, clean up with `client.files.delete()`, and send inline/chunked payloads on Foundry.
   → See [Surface-Parity-Model-Lifecycle-Deep-Dive.md](./Surface-Parity-Model-Lifecycle-Deep-Dive.md)
   🔗 **Cross-Links:** [Domain 2 Study Guide](../Domain-Study-Guides/D2-Applications-and-Integration.md) · [`AD11`](../Artifact-Diagnostics/Diagnostics.md#ad11--vision-28x28-patch--8000px-dimension-rejection-d21) · [`AD16`](../Artifact-Diagnostics/Diagnostics.md#ad16--streamed-input_json_delta-partial-parse--csv-in-document-block-d24-d42) · [Diagnostics (`AD22`: `file_id` IDOR)](../Artifact-Diagnostics/Diagnostics.md) · [Mock-Exam-11](../Mock-Exams/Mock-Exam-11-Split-Pane-Code-Prose-Hard.md) · [Mock-Exam-13](../Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md)
 - 🧪 **Exam Options & Distractor Breakdown:**
-  - ❌ *Option A (Tempting Distractor):* Keep wrapping `.png` and `.docx` `file_id` handles in `"type": "document"` and add `betas=["files-api-2025-04-14"]` to Microsoft Foundry requests. -> **Why it fails:** Image MIME types inside `"type": "document"` and raw `.docx` binaries fail validation, and Foundry returns `400` on the Files API.
+  - ❌ *Option A (Tempting Distractor):* Keep wrapping `.png` and `.docx` `file_id` handles in `"type": "document"` and send `file_id` references (or legacy `betas=["files-api-2025-04-14"]`) to Microsoft Foundry requests. -> **Why it fails:** Image MIME types inside `"type": "document"` and raw `.docx` binaries fail validation, and Foundry returns `400` on the Files API.
   - ❌ *Option B (Tempting Distractor):* Mount `/var/anthropic/files/{file_id}` in the container so `open(file_id)` can read the uploaded bytes locally. -> **Why it fails:** `file_id` is an opaque server-side handle, not a local filesystem path.
   - ❌ *Option C (Tempting Distractor):* Switch all uploads to raw base64 inside `messages.create()` on the first-party API without resizing `6000x9000` scans. -> **Why it fails:** Unresized `9000px` images still trigger `400` (`> 8000px` edge limit), and re-sending `50 MB` PDFs as base64 wastes bandwidth and hits inline limits.
   - ✅ *Option D (Winning Answer):* Pre-convert `.docx`, resize images (`<= 1568px`) into `"type": "image"` blocks, route `.pdf`/`.txt` to `"type": "document"`, keep `file_id` at the API boundary with `delete()` cleanup, and use inline/chunked payloads on Foundry.

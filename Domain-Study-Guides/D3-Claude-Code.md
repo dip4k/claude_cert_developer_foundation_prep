@@ -21,7 +21,7 @@ Domain 3 accounts for **8% of scored items** (~5 of 60 scored questions on Claud
 
 ## 2. Prerequisites & Exam Focus
 
-Before studying Domain 3, make sure you are comfortable with Git branches and worktrees, `JSON` and `YAML` frontmatter (`SKILL.md`, `.claude/rules/*.md`), and shell exit codes. Because Claude Code runs directly in developer terminals and automated pipelines, small configuration mistakes can either silently stall a `CI` job or leave security guardrails unenforced. On `CCDV-F`, this domain tests **exact operational mechanics**: five-layer `settings.json` precedence where `deny` always wins, all six permission modes (especially `dontAsk` versus `bypassPermissions`), deterministic hook blocking via exit code `2` and `stderr`, headless `-p`, `--bare`, and `--output-format stream-json --verbose` flags, `context: fork` skills, `paths:` rules, and `.mcp.json` versus `~/.claude.json`.
+Before studying Domain 3, make sure you are comfortable with Git branches and worktrees, JavaScript Object Notation (`JSON`) and YAML Ain't Markup Language (`YAML`) frontmatter (`SKILL.md`, `.claude/rules/*.md`), and shell exit codes. Because Claude Code runs directly in developer terminals and automated pipelines, small configuration mistakes can either silently stall a `CI` job or leave security guardrails unenforced. On `CCDV-F`, this domain tests **exact operational mechanics**: five-layer `settings.json` precedence where `deny` always wins, all six permission modes (especially `dontAsk` versus `bypassPermissions`), deterministic hook blocking via exit code `2` and `stderr`, headless `-p`, `--bare`, and `--output-format stream-json --verbose` flags, `context: fork` skills, `paths:` rules, and `.mcp.json` versus `~/.claude.json`.
 
 ---
 
@@ -29,7 +29,7 @@ Before studying Domain 3, make sure you are comfortable with Git branches and wo
 
 Claude Code is Anthropic's agentic coding harness operating across **five surfaces**: **Command Line Interface (`CLI`)**, **desktop app**, **Integrated Development Environment (`IDE`) extensions** (VS Code and JetBrains), **web**, and **mobile**.
 
-| Surface | Execution Environment & Local Access | Configuration & MCP Behavior | Best-Fit Workflow, Approval UX & Handoff |
+| Surface | Execution Environment & Local Access | Configuration & Model Context Protocol (`MCP`) Behavior | Best-Fit Workflow, Approval UX & Handoff |
 |---|---|---|---|
 | **`CLI` (`claude`)** | Runs locally in your terminal with full local filesystem, shell, and `Git` worktree access. | Reads all 5 runtime layers (`managed-settings.json` through `~/.claude/settings.json`), `CLAUDE.md`, `.mcp.json` (`stdio` and HTTP), and hooks. | Serves as the primary surface for local engineering, terminal inline prompts, `CI/CD` (`-p --bare --permission-mode dontAsk`), `--worktree` (`-w`) parallel branches, and `--continue` or `--resume`. |
 | **Desktop App** | Runs as a local workstation app with visual diff and session management. | Shares local repository `.claude/` rules, `CLAUDE.md`, and local or remote `MCP` servers. | Supports interactive multi-session reviews with native diff-review cards, permission dialogs, and a unified sidebar for parallel worktrees and background tasks. |
@@ -222,7 +222,7 @@ Three extension nuances appear frequently on the exam:
 # .claude/skills/db-audit/SKILL.md
 ---
 name: db-audit
-description: Audit SQL migrations for locking or destructive DDL before merge.
+description: Audit SQL migrations for locking or destructive Data Definition Language (DDL) before merge.
 context: fork
 ---
 ```
@@ -264,9 +264,11 @@ paths:
 To run a non-interactive Pull Request (`PR`) review in `CI` and parse the single final JSON output:
 
 ```bash
-# EXAM: -p runs headless, dontAsk denies unapproved tools, --output-format json emits session_id for --resume
+# EXAM: -p runs headless, dontAsk denies unapproved tools, --allowedTools works even on untrusted checkouts,
+# and --output-format json emits session_id for --resume. Check permission_denials in JSON: -p exits 0 on denials!
 claude -p "Review the staged git diff for security issues." \
   --permission-mode dontAsk \
+  --allowedTools "Read,Grep,Glob" \
   --output-format json
 ```
 
@@ -369,7 +371,7 @@ This configuration blocks `git push --force` deterministically via a `PreToolUse
         "hooks": [
           {
             "type": "command",
-            "command": "python .claude/hooks/block_force_push.py"
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/block_force_push.py\""
           }
         ]
       }
@@ -378,11 +380,16 @@ This configuration blocks `git push --force` deterministically via a `PreToolUse
 }
 ```
 
-And the accompanying Python 3.12+ hook script (`.claude/hooks/block_force_push.py`):
+And the accompanying Python 3.12+ hook script (`.claude/hooks/block_force_push.py`), invoked via `$CLAUDE_PROJECT_DIR` so subdirectory working-directory changes do not break the path:
 
 ```python
 import json
+import re
 import sys
+
+# Matches force flags, -f, and +refspec pushes while allowing safe --force-with-lease.
+# Note: production hooks should tokenize and parse shell arguments carefully (e.g., quotes/aliases).
+_FORCE_PUSH_RE = re.compile(r"\bgit\b.*\bpush\b.*(\s--force(?!-with-lease)\b|\s-f\b|\s\+[^\s]+)")
 
 
 def main() -> int:
@@ -390,7 +397,7 @@ def main() -> int:
     # Claude Code pipes the PreToolUse hook event payload as JSON on stdin
     payload = json.load(sys.stdin)
     command = str(payload.get("tool_input", {}).get("command", ""))
-    if "push --force" in command or "push -f" in command:
+    if _FORCE_PUSH_RE.search(command):
         # Write the rejection reason to stderr so Claude sees why the call was blocked
         print("Blocked: force-push is prohibited by repository policy.", file=sys.stderr)
         return 2  # Exit code 2 (not 1) deterministically blocks the tool call in Claude Code
@@ -479,7 +486,7 @@ Bundle skills, hooks, commands, subagents, and `.mcp.json` into a single install
 
 Practice all Domain 3 configuration, hook, and CI scenarios directly in the interactive [`D3-Claude-Code-Practice.ipynb`](../Notebooks/D3-Claude-Code-Practice.ipynb) notebook (**Part 1** runs live rule-adherence calls first when configured; **Part 2** runs 100% offline at the end, with full source on [GitHub](https://github.com/dip4k/claude_cert_developer_foundation_prep)):
 
-- **Lab 1 — Live Rule Adherence & Offline Precedence / Headless `CI` Validator (Part 1 Step 1.1; Part 2 Steps 2.1, 2.4–2.5, 2.7):** Merge 4-tier `settings.json` layers and validate `claude -p` command flags (`--bare`, `--resume`, `--output-format json` vs. `stream-json --verbose`, and `dontAsk`).
+- **Lab 1 — Live Rule Adherence & Offline Precedence / Headless `CI` Validator (Part 1 Step 1.1; Part 2 Steps 2.1, 2.4–2.5, 2.7):** Merge 4 persistent scopes (plus CLI flags = 5 runtime layers) of `settings.json` and validate `claude -p` command flags (`--bare`, `--resume`, `--output-format json` vs. `stream-json --verbose`, and `dontAsk`).
 - **Lab 2 — Path-Scoped Rules, `SKILL.md` Fork & `.mcp.json` Audit (Part 2 Steps 2.2–2.3, 2.8):** Match `.claude/rules/*.md` `paths:` globs, check `SKILL.md` `context: fork` and `disable-model-invocation: true`, and audit `.mcp.json` for `"type": "http"` and `${GITHUB_TOKEN}` env expansion.
 - **Lab 3 — Exit-Code-2 `PreToolUse` Hook & Trace Triage (Part 2 Steps 2.6, 2.9):** Verify shell exit codes (`0` allow vs. `2` deterministic block with `stderr` feedback) and debug headless `CI` config traces.
 
@@ -507,7 +514,7 @@ For the full comparison of all six extension mechanisms (**Hook**, **Rules File*
 
 | Exam Scenario Clue | Exact `v1.1` Engineering Direction |
 |---|---|
-| Unattended `CI` job on a shared runner with a strict allowlist. | Use **`dontAsk`** paired with an explicit `allow` list in `.claude/settings.json`. |
+| Unattended `CI` job on a shared runner with a strict allowlist. | Use **`dontAsk`** paired with an explicit `allow` list in `.claude/settings.json` (`--allowedTools` or user/managed settings on untrusted `CI` checkouts). |
 | Parallel feature and bugfix work in the same Git repo. | Launch separate sessions with **`--worktree` (`-w`)** for isolated working trees. |
 | Switching to an unrelated task in the same terminal. | Run **`/clear`** (not `/compact`) so old context does not bias the new task. |
 | Team-wide build/test conventions vs. personal local notes. | Commit **`./CLAUDE.md`** for the team; keep personal notes in **`./CLAUDE.local.md`**. |
@@ -591,7 +598,15 @@ For core Domain 3 look-alikes (`/clear` vs. `/compact`, `dontAsk` vs. `bypassPer
 4. **`~/.claude/settings.json` and `~/.claude.json` serve different roles:** Global preferences and hooks live in `settings.json`, while auth and user-scoped `MCP` configs live in `~/.claude.json`.
 5. **Copy-pasting `.claude/` files across 15 repos creates drift:** Package shared Skills, Hooks, Commands, and `.mcp.json` into a versioned Plugin.
 6. **Cloud sessions (`claude.ai/code`) do not read local `~/.claude/`:** Cloud runs start from a fresh repository clone; commit shared team rules and write personal preferences from the cloud environment's setup script.
-7. **Missing `"type": "http"` in `.mcp.json` fails silently with exit `0`:** Inspect the `system/init` event in `--output-format stream-json --verbose` and fail `CI` whenever `mcp_server_errors` is non-empty (such as `url_missing_type`).
+7. **Missing `"type": "http"` in `.mcp.json` fails silently with exit `0`:** Inspect the `system/init` event in `--output-format stream-json --verbose` and fail `CI` whenever `mcp_server_errors` is non-empty (such as `url_missing_type`):
+
+```json
+{
+  "type": "system",
+  "subtype": "init",
+  "mcp_server_errors": [{"server": "internal-docs", "error": "url_missing_type"}]
+}
+```
 
 **Quick Exam-Trap Pairs (`✗` vs. `✓`):**
 - ✗ Pulling cloud Web sessions with `claude --resume`. → ✓ Use `claude --teleport` (`--resume` lists local sessions only).
@@ -706,7 +721,7 @@ Which configuration and workflow design satisfies **all** requirements?
 
 1. **Answer 1:** For `settings.json`, the 5 runtime layers are **1. Enterprise Managed Policy** (`managed-settings.json`, highest) > **2. CLI Session Flags** (`--settings`, `--permission-mode`) > **3. Local Project Overrides** (`.claude/settings.local.json`) > **4. Shared Project Config** (`.claude/settings.json`) > **5. User Global Config** (`~/.claude/settings.json`, lowest), with **`deny` always winning**. By contrast, `CLAUDE.md` uses **directory-walk concatenation** (broadest to narrowest, with subdirectory `CLAUDE.md` files loaded on demand and soft recency weighting) rather than hard programmatic override.
 2. **Answer 2:** Return **exit code `2`** and write the rejection reason to **`stderr`**. Claude Code treats exit code `2` (unlike exit code `1`) as a deterministic block and feeds the `stderr` message back to Claude so it knows why the tool call was denied.
-3. **Answer 3:** First, `stream-json` in `-p` mode requires **`--verbose`**. Second, an unattended `CI` job on a shared runner needs an explicit non-interactive permission mode. Pass **`--permission-mode dontAsk`** with an `allow` list in `.claude/settings.json` so it neither hangs prompting nor runs unrestricted.
+3. **Answer 3:** First, `stream-json` in `-p` mode requires **`--verbose`**. Second, an unattended `CI` job on a shared runner needs an explicit non-interactive permission mode. Pass **`--permission-mode dontAsk`** with an `allow` list in `.claude/settings.json` (`--allowedTools` or user/managed settings on untrusted `CI` checkouts) so it neither hangs prompting nor runs unrestricted.
 4. **Answer 4:** `./CLAUDE.md` loads into every session unconditionally, and `.claude/rules/*.md` auto-loads whenever matching `paths:` files are touched. Use `SKILL.md` for multi-step, portable domain workflows (optionally with `scripts/` and `references/`, and `context: fork` when isolation is needed) so only lightweight metadata loads at startup and full instructions load on demand.
 5. **Answer 5:** Pass **`--worktree` (`-w`)** when launching each session. This flag creates an isolated Git worktree for each parallel session so the two developers can edit and test separate branches without overwriting each other's files.
 

@@ -665,7 +665,7 @@
     - **A:** Raw `.docx` still fails with `400`, and inline `.csv` leaves arithmetic to LLM estimation.
     - **C:** `400 invalid file type` is a permanent validation error, not a processing delay.
     - **D:** Rendering a CSV as PDF forces visual table estimation instead of exact code computation.
-  - 💡 **When to Pick Which (Exam Hint):** PDF/text = `document`; `.docx` = convert first; `.csv` computation = **`container_upload` + code execution**.
+  - 💡 **When to Pick Which (Exam Hint):** PDF/text = `document` (GA `client.files.upload()`; legacy beta `files-api-2025-04-14`); `.docx` = convert first; `.csv` computation = **`container_upload` + code execution**.
 
 - **M24: C** — **Domain 2 · Applications and Integration (Immutable Prompt & Model Pinning)**
   - ✅ **Why Correct:** Versioning prompts as immutable Git artifacts, pinning dated model IDs per environment, and promoting one variable at a time makes regressions attributable and reversible.
@@ -684,7 +684,7 @@
   - 💡 **When to Pick Which (Exam Hint):** `400` = halt; `429 rate_limit_error` = honor `Retry-After`; long generation = `stream=True`.
 
 - **M26: A, B** — **Domain 2 · Applications and Integration (Foundry Exclusions & Batch `ZDR` — Pretest)**
-  - ✅ **Why Correct:** Microsoft Foundry rejects the Files API and Agent Skills with `HTTP 400`, and the Message Batches API retains outputs for 29 days (excluded from `ZDR`).
+  - ✅ **Why Correct:** Microsoft Foundry rejects the GA Files API (`client.files.upload()`; legacy beta `files-api-2025-04-14`) and Agent Skills with `HTTP 400`, and the Message Batches API retains outputs for 29 days (excluded from `ZDR`).
   - ❌ **Why Other Options Are Incorrect:**
     - **C:** `output_config.effort` is supported on `claude-sonnet-5-5` on Foundry.
     - **D:** `ZDR` does not require `temperature=0.0` (which returns `400` on `5.x`).

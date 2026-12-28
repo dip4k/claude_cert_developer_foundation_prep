@@ -175,8 +175,16 @@ def apply_post_tool_use_redaction(raw_output: str, max_chars: int = 1500) -> str
     return redacted
 
 
-def evaluate_stop_hook(audit_logged: bool) -> dict[str, Any]:
-    """Enforce Stop hook completion contract (block if required audit is missing)."""
+def evaluate_stop_hook(
+    audit_logged: bool,
+    stop_hook_active: bool = False,
+) -> dict[str, Any]:
+    """Enforce Stop hook completion contract (block if required audit is missing).
+
+    Returns {} immediately when stop_hook_active=True to prevent infinite Stop-hook loops.
+    """
+    if stop_hook_active:
+        return {}
     if not audit_logged:
         return {
             "decision": "block",

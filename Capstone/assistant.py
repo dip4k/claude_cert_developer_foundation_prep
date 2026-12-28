@@ -202,10 +202,17 @@ def classify_api_error(
     error_type: str,
     headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Classify retryable `429`/`529` vs non-retryable `enforced_spend_limit_reached` (D2.4)."""
+    """Classify retryable `429`/`529` vs non-retryable headers/spend caps (D2.4)."""
     normalized_headers = {k.lower(): v for k, v in (headers or {}).items()}
     retry_after = normalized_headers.get("retry-after")
+    x_should_retry = normalized_headers.get("x-should-retry", "").strip().lower()
 
+    if x_should_retry == "false":
+        return {
+            "retryable": False,
+            "action": "fail_fast_respect_header",
+            "reason": "Server sent x-should-retry: false; do not retry this request.",
+        }
     if status_code == 429 and error_type == "enforced_spend_limit_reached":
         return {
             "retryable": False,
@@ -395,10 +402,16 @@ class EnterpriseDocumentAssistant:
             xml_context = wrap_documents_xml(relevant_docs)
             response = self._client.messages.create(
                 model=select_model_tier(len(xml_context) // 4),
-                max_tokens=512,
+                max_tokens=2048,
                 system="Answer strictly from the XML <document> blocks. Reply 'not found' if unsupported.",
                 messages=[{"role": "user", "content": f"{xml_context}\n\nQuestion: {question}"}],
             )
+            if response.stop_reason == "refusal":
+                return ("Request refused by safety policy.", [], True)
+            if response.stop_reason == "max_tokens":
+                raise RuntimeError("Response truncated at max_tokens; raise max_tokens or split input.")
+            if response.stop_reason != "end_turn":
+                raise RuntimeError(f"Unexpected stop_reason in live draft: {response.stop_reason!r}")
             # Filter by block type because ThinkingBlock may appear before TextBlock.
             text = "".join(block.text for block in response.content if getattr(block, "type", "") == "text")
             if "not found" in text.lower():

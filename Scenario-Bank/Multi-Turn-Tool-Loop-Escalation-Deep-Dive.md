@@ -43,6 +43,8 @@ flowchart TD
     Stop -->|"stop_sequence"| Done
     Stop -->|"max_tokens"| Trunc["Truncated: Do NOT parse\npartial JSON; handle limit"]
     Stop -->|"refusal"| Ref["Safety Refusal:\nLog & safe fallback"]
+    Stop -->|"pause_turn"| Pause["Replay Assistant Turn\nUnchanged to Resume"]
+    Pause --> Cap
     Stop -->|"tool_use"| Exec["Execute ALL tool_use\nblocks in assistant turn"]
     Exec --> Pair["Append 1 user msg with\nALL matching tool_result IDs"]
     Pair --> Cap{"turns < max_turns?"}
@@ -64,8 +66,9 @@ For the full `Anthropic` client setup and tool schemas, see [D2 Study Guide](../
 ```python
 def run_support_loop(client, messages: list[dict], tools: list[dict], max_turns: int = 6) -> dict:
     for turn in range(1, max_turns + 1):
+        # Sonnet 5.5 defaults to effort="high"; size max_tokens generously (e.g., 4096+) to avoid truncation.
         resp = client.messages.create(
-            model="claude-haiku-5-5", max_tokens=1024, thinking={"type": "adaptive"}, tools=tools, messages=messages
+            model="claude-sonnet-5-5", max_tokens=4096, thinking={"type": "adaptive"}, tools=tools, messages=messages
         )
         if resp.stop_reason in ("end_turn", "stop_sequence"):
             return {"status": "completed", "answer": "".join(b.text for b in resp.content if b.type == "text")}
@@ -73,6 +76,10 @@ def run_support_loop(client, messages: list[dict], tools: list[dict], max_turns:
             return {"status": "truncated", "action": "Increase max_tokens or split input."}
         if resp.stop_reason == "refusal":
             return {"status": "refused", "answer": "Unable to fulfill this request safely."}
+        if resp.stop_reason == "pause_turn":
+            # Server-side tool loop paused; replay assistant turn unchanged without adding a user message.
+            messages.append({"role": "assistant", "content": resp.content})
+            continue
 
         messages.append({"role": "assistant", "content": resp.content})  # Preserves ThinkingBlock signatures verbatim
         tool_results = []

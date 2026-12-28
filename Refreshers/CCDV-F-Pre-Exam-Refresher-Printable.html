@@ -356,7 +356,7 @@
 
   <div class="topic-block">
     <h3>A. Messages API: Content Blocks, <code>stop_reason</code>, Multi-Turn Loop &amp; SSE Streaming (D2.1, D2.4)</h3>
-    <p><strong>Basic concept:</strong> Every Messages API call is stateless and returns a <code>content</code> list of typed blocks plus a terminal <code>stop_reason</code>. Always filter blocks by <code>block.type</code> (because <code>ThinkingBlock</code> often sits at index <code>0</code>) and branch on <code>stop_reason</code>: <code>end_turn</code>, <code>tool_use</code>, <code>max_tokens</code>, <code>pause_turn</code>, or <code>refusal</code>.</p>
+    <p><strong>Basic concept:</strong> Every Messages API call is stateless and returns a <code>content</code> list of typed blocks plus a terminal <code>stop_reason</code>. Always filter blocks by <code>block.type</code> (because <code>ThinkingBlock</code> often sits at index <code>0</code>) and branch on <code>stop_reason</code>: <code>end_turn</code>, <code>tool_use</code>, <code>max_tokens</code>, <code>pause_turn</code>, <code>compaction</code>, <code>refusal</code>, or <code>schema_enforcement_failed</code> (<code>5.6</code>, <code>HTTP 200</code> billed).</p>
     <div class="flow-wrap">
       <svg class="flow" viewBox="0 0 680 54" xmlns="http://www.w3.org/2000/svg">
         <rect x="2" y="6" width="118" height="42" rx="3" fill="#F8FAFC" stroke="#94A3B8"/>
@@ -411,16 +411,16 @@ async with async_client.messages.stream(model="claude-sonnet-5-5", max_tokens=20
   <div class="topic-block">
     <h3>B. Files API, Vision Limits &amp; Integration Error Classes (D2.1, D2.4)</h3>
     <p><strong>Basic concept:</strong> The Files API lets you upload documents once on the first-party API (<code>500 MB</code> limit) and reference them by <code>file_id</code> across turns, avoiding repeated base64 uploads. On Bedrock and Vertex AI, inline payloads cap at <code>32 MB</code> (<code>413 request_too_large</code>); Microsoft Foundry rejects the Files API with <code>HTTP 400</code>.</p>
-    <pre><code>uploaded = client.beta.files.upload(file=("spec.pdf", open("spec.pdf", "rb"), "application/pdf"))
+    <pre><code>uploaded = client.files.upload(file=("spec.pdf", open("spec.pdf", "rb"), "application/pdf"))  # GA; legacy files-api-2025-04-14 returns legacy shapes
 doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.id}}
 # Error response shape: {"type": "error", "error": {"type": "rate_limit_error" | "enforced_spend_limit_reached", "message": "..."}}</code></pre>
-    <p><strong>Vision &amp; error rules:</strong> Pre-resize images to <code>&lt;= 1568px</code> long edge (<code>2576px</code> high-res on <code>4.7+</code>/<code>5.x</code>); multi-image requests <code>&gt; 2000px</code> or any image <code>&gt; 8000px</code> return <code>HTTP 400</code>. Retry <code>429 rate_limit_error</code> (respecting <code>Retry-After</code> and <code>x-should-retry</code>), <code>500</code>, <code>529 overloaded_error</code>, and timeouts with backoff + jitter; never retry <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, <code>x-should-retry: false</code>, <code>refusal</code>, or <code>enforced_spend_limit_reached</code>. Validate Batch items (<code>max_tokens &gt;= 1</code>).</p>
+    <p><strong>Vision &amp; error rules:</strong> Pre-resize images to <code>&lt;= 1568px</code> long edge (<code>2576px</code> high-res on <code>4.7+</code>/<code>5.x</code>); multi-image requests <code>&gt; 2000px</code> or any image <code>&gt; 8000px</code> return <code>HTTP 400</code>. Retry <code>429 rate_limit_error</code> (respecting <code>Retry-After</code> and <code>x-should-retry</code>), <code>500</code>, <code>529 overloaded_error</code>, and timeouts with backoff + jitter. Catch <code>EnforcedSpendLimitReachedError</code> <strong>before</strong> <code>RateLimitError</code> (it subclasses it!); never retry <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, <code>x-should-retry: false</code>, <code>refusal</code>, or <code>enforced_spend_limit_reached</code>. <code>server-side-fallback-2026-07-01</code> retries safety <code>refusal</code> <strong>only</strong> (never <code>529</code>/<code>429</code> or <code>reasoning_extraction</code>). Validate Batch items (<code>max_tokens &gt;= 1</code>).</p>
   </div>
 
   <div class="page-break"></div>
   <div class="topic-block">
     <h3>C. Adaptive Thinking, Structured Output Schema &amp; Defensive Parsing (D2.1, D5.1, D6.3)</h3>
-    <p><strong>Basic concept:</strong> Claude <code>4.7+</code> and <code>5.x</code> use adaptive thinking (<code>thinking={"type": "adaptive"}</code> + <code>output_config.effort</code>) and reject manual <code>budget_tokens</code> or sampling parameters (<code>temperature</code>, <code>top_p</code>, <code>top_k</code>) with <code>HTTP 400</code>. Structured outputs enforce exact JSON shape via <code>output_config.format</code> (use <code>anthropic.transform_schema()</code> for unsupported keywords like <code>minimum</code>/<code>minLength</code>, or <code>output_format=PydanticModel</code> on <code>.parse()</code>); inspect <code>stop_reason</code> first (<code>5.6</code> <code>schema_enforcement_failed</code> returns <code>HTTP 200</code> billed).</p>
+    <p><strong>Basic concept:</strong> Claude <code>4.7+</code> and <code>5.x</code> use adaptive thinking (<code>thinking={"type": "adaptive"}</code> + <code>output_config.effort</code>; <code>claude-sonnet-5-5</code> defaults to <code>"high"</code>) and reject manual <code>budget_tokens</code>, <code>thinking={"type": "disabled"}</code> (on <code>Opus 5.5</code>/<code>Sonnet 5.5</code>), or sampling parameters (<code>temperature</code>, <code>top_p</code>, <code>top_k</code>) with <code>HTTP 400</code>. Structured outputs enforce exact JSON shape via <code>output_config.format</code> (use <code>anthropic.transform_schema()</code> for unsupported keywords like <code>minimum</code>/<code>minLength</code>, or <code>output_format=PydanticModel</code> on <code>.parse()</code>); inspect <code>stop_reason</code> first (<code>5.6</code> <code>schema_enforcement_failed</code> returns <code>HTTP 200</code> billed).</p>
     <div class="flow-wrap">
       <svg class="flow" viewBox="0 0 680 54" xmlns="http://www.w3.org/2000/svg">
         <rect x="2" y="6" width="142" height="42" rx="3" fill="#F8FAFC" stroke="#94A3B8"/>
@@ -467,7 +467,7 @@ cleaned_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip())</code><
     <h3>D. <code>claude-agent-sdk</code>: Client Options, Quarantine &amp; Hook Schemas (D1.1&ndash;D1.3, D7.2)</h3>
     <p><strong>Basic concept:</strong> Use <code>query()</code> for one-shot stateless tasks and <code>ClaudeSDKClient</code> for multi-turn state, custom MCP tools (<code>mcp__&lt;server&gt;__&lt;tool&gt;</code>), and deterministic hooks. Subagents start with empty <code>[]</code> memory and communicate only through the coordinator.</p>
     <pre><code>options = ClaudeAgentOptions(
-    setting_sources=["user", "project", "local"],  # Required to load CLAUDE.md
+    setting_sources=["user", "project", "local"],  # Default; pass [] to disable all (["user"] drops repo CLAUDE.md)
     permission_mode="default",
     hooks={"PreToolUse": [HookMatcher(matcher="Bash", hooks=[block_dangerous_cmd], on_failure="block")]},
 )
@@ -510,7 +510,7 @@ doc = {
     "citations": {"enabled": True},
 }
 # Citation block: {"type": "page_location", "start_page_number": 2, "end_page_number": 3}  (or char_location: start_char_index=0)</code></pre>
-    <p class="hook"><strong>Memory Hook:</strong> Never combine Citations + <code>output_config.format</code> in one request (`HTTP 400`)&mdash;use a 2-step pipeline (cite first, extract JSON second). Require <code>"not found"</code> abstention and show conflicting claims side-by-side.</p>
+    <p class="hook"><strong>Memory Hook:</strong> Never combine Citations + <code>output_config.format</code> in one request (<code>HTTP 400</code>)&mdash;use a 2-step pipeline (cite first, extract JSON second). Require <code>"not found"</code> abstention and show conflicting claims side-by-side.</p>
   </div>
 
   <div class="topic-block">
@@ -539,7 +539,7 @@ doc = {
 ip = ipaddress.ip_address(resolved_ip)
 if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
     raise ValueError("Blocked SSRF target")</code></pre>
-    <p class="hook"><strong>Memory Hook:</strong> Proxy API calls server-side (never in client bundles), separate workspace-scoped keys by environment (<code>dev</code>/<code>staging</code>/<code>prod</code>), reserve <code>sk-ant-admin...</code> for org management, and rotate/monitor keys.</p>
+    <p class="hook"><strong>Memory Hook:</strong> Proxy API calls server-side (never in client bundles), separate workspace-scoped keys by environment (<code>dev</code>/<code>staging</code>/<code>prod</code>), reserve <code>sk-ant-admin...</code> for org management, and restrict <code>imageSources</code> / CSP <code>img-src</code> (<code>sanitizeHtml</code> does not block <code>![](url)</code>). Built-in OS sandbox covers <code>Bash</code> only; with WIF, exported <code>ANTHROPIC_API_KEY</code> overrides.</p>
   </div>
 
   <div class="topic-block">
@@ -559,13 +559,13 @@ from mcp.client.streamable_http import streamable_http_client
     "content": [{"type": "text", "text": "{\"count\": 0, \"results\": []}"}],
 }
 
-# 45+ tools: defer specialist schemas and keep &gt;=1 core tool non-deferred
+# &gt;= 10 tools or 10K tokens of definitions: defer specialist schemas (accuracy drops past 30-50 tools)
 tools = [
     {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},
     core_tool,
     {**spec_tool, "defer_loading": True},
 ]</code></pre>
-    <p class="hook"><strong>Memory Hook:</strong> <code>ToolAnnotations</code> are untrusted hints. Secure remote Streamable HTTP MCP with OAuth 2.1 (<code>RFC 9728</code>/<code>8707</code>/<code>9207</code>) + <code>Origin</code> checks; test locally with <code>npx @modelcontextprotocol/inspector</code>.</p>
+    <p class="hook"><strong>Memory Hook:</strong> <code>ToolAnnotations</code> are untrusted hints. On <code>stdio</code>, log to <code>stderr</code> (<code>stdout</code> is JSON-RPC). Secure remote Streamable HTTP MCP with OAuth 2.1 (<code>RFC 9728</code>/<code>8707</code>/<code>9207</code>) + <code>Origin</code> checks; test locally with <code>npx @modelcontextprotocol/inspector</code>. Messages API MCP Connector (<code>mcp_servers</code> + <code>mcp_toolset</code>) is tools-only over public <code>https://</code>.</p>
   </div>
 
   <div class="page-break"></div>
@@ -615,7 +615,7 @@ Use unittest / Vitest mocks; never hit prod DB.   allowed-tools: [Read, Grep, Gl
 claude -c  |  claude -r [id|name|path]  |  claude --from-pr 142  |  claude -r "auth" --fork-session  |  claude -w feat
 claude mcp add --scope project orders -- uv run orders_mcp.py
 claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --permission-mode dontAsk --output-format json --json-schema '{...}'</code></pre>
-    <p class="hook"><strong>Memory Hook:</strong> <code>settings.json</code> uses strict override (Enterprise Managed Policy &gt; CLI Flags &gt; <code>.claude/settings.local.json</code> &gt; <code>.claude/settings.json</code> &gt; <code>~/.claude/settings.json</code>, deny wins); <code>CLAUDE.md</code> concatenates. Plugins (<code>.claude-plugin/plugin.json</code>) bundle Skills, Hooks, Commands, and <code>.mcp.json</code>.</p>
+    <p class="hook"><strong>Memory Hook:</strong> <code>settings.json</code> scalar keys override (Enterprise Managed Policy &gt; CLI Flags &gt; <code>.claude/settings.local.json</code> &gt; <code>.claude/settings.json</code> &gt; <code>~/.claude/settings.json</code>), while list keys (<code>permissions.allow</code>/<code>deny</code>/<code>ask</code>) merge across files (<code>deny &gt; ask &gt; allow</code>); <code>CLAUDE.md</code> concatenates. Plugins (<code>.claude-plugin/plugin.json</code>, tagged <code>&lt;plugin-name&gt;--v&lt;version&gt;</code>) bundle Skills (use <code>disable-model-invocation: true</code> for risky commands), Hooks, and <code>.mcp.json</code> (include <code>"type": "http"</code> to prevent <code>url_missing_type</code>). Use <code>claude --teleport</code> for cloud handoff; assert <code>permission_denials == []</code> (exit <code>0</code>!).</p>
   </div>
 
   <div class="topic-block">
@@ -640,7 +640,7 @@ claude -p "Audit diff" --bare --tools "Read,Grep" --allowedTools "Read,Grep" --p
 cached_tools = [{**tool_def, "cache_control": {"type": "ephemeral"}} for tool_def in tools]  # 1. Tools (static)
 cached_system = [{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}]  # 2. System
 cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Messages (dynamic last)</code></pre>
-    <p class="hook"><strong>Memory Hook:</strong> Floors: <code>512</code> (<code>5.2</code>/<code>5.5</code>), <code>1,024</code> (<code>sonnet-4-6</code>/<code>4-8</code>/<code>sonnet-5</code>), <code>2,048</code> (<code>opus-4-7</code>), <code>4,096</code> (<code>opus-4-5</code>/<code>4-6</code>/<code>haiku-4-5</code>) &mdash; verify via zero-cost <code>count_tokens()</code>. Keep TTLs non-increasing (<code>1h</code> before <code>5m</code>) without automatic/explicit conflicts (<code>400</code>). <code>5m</code> write (<code>1.25x</code>) breaks even at 1+ read; <code>1h</code> write (<code>2.0x</code>) needs 2+ reads; reads cost <code>0.05x</code> (<code>sonnet-5-5</code>/<code>opus-5-5</code>) or <code>0.1x</code> (<code>haiku-5-5</code>/<code>4.x</code>). Watch <code>claude-haiku-5-5</code>&rsquo;s <code>5x</code> price cliff above <code>100K</code> tokens.</p>
+    <p class="hook"><strong>Memory Hook:</strong> Floors: <code>512</code> (<code>5.2</code>/<code>5.5</code>), <code>1,024</code> (<code>sonnet-4-6</code>/<code>4-8</code>/<code>sonnet-5</code>), <code>2,048</code> (<code>opus-4-7</code>), <code>4,096</code> (<code>opus-4-5</code>/<code>4-6</code>/<code>haiku-4-5</code>) within the <strong>20-block lookback limit</strong> &mdash; verify via zero-cost <code>count_tokens()</code>. Keep TTLs non-increasing (<code>1h</code> before <code>5m</code>) without automatic/explicit conflicts (<code>400</code>). <code>5m</code> write (<code>1.25x</code>) breaks even at 1+ read; <code>1h</code> write (<code>2.0x</code>) needs 2+ reads; reads cost <code>0.05x</code> (<code>sonnet-5-5</code>/<code>opus-5-5</code>) or <code>0.1x</code> (<code>haiku-5-5</code>/<code>4.x</code>). Watch <code>claude-haiku-5-5</code>&rsquo;s <code>5x</code> price cliff above <code>100K</code> tokens.</p>
   </div>
 
   <div class="topic-block">
@@ -739,7 +739,7 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
       <tr><th>Platform / Scenario</th><th>Supported / Right Architecture</th><th>Hard Constraints &amp; What Breaks</th></tr>
     </thead>
     <tbody>
-      <tr><td>First-Party Anthropic API (1P)</td><td>Messages API, Files API (<code>500 MB</code>), Batch API, Agent Skills, Managed Agents (GA)</td><td><code>ZDR</code> covers Messages API only&mdash;Batch API (29d retention) and Files API are excluded from <code>ZDR</code></td></tr>
+      <tr><td>First-Party Anthropic API (1P)</td><td>Messages API, Files API (GA <code>client.files.upload()</code>, <code>500 MB</code>), Batch API, Agent Skills, Managed Agents (GA)</td><td><code>ZDR</code>/<code>HIPAA</code> exclude Batch API (29d), Files API, and <strong>Managed Agents</strong></td></tr>
       <tr><td>Amazon Bedrock</td><td>Self-hosted <code>claude-agent-sdk</code>, Managed Agents (Public Preview via AgentCore), <code>32 MB</code> inline</td><td>No 1P Files API; keep inline documents <code>&lt;= 32 MB</code> (<code>413</code> if exceeded)</td></tr>
       <tr><td>Google Vertex AI</td><td>Self-hosted <code>claude-agent-sdk</code> in GCP VPC, <code>32 MB</code> inline payloads</td><td>Claude Managed Agents is unavailable; <code>ZDR</code> does not replace GCP VPC residency</td></tr>
       <tr><td>Microsoft Foundry</td><td>Self-hosted <code>claude-agent-sdk</code> + standard tools + inline base64/text</td><td>Rejects Files API, Agent Skills, dynamic filtering, and programmatic tool calling (<code>HTTP 400</code>); no Managed Agents</td></tr>
@@ -781,7 +781,7 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
       <tr><td>Untrusted URL/email triggers tool call</td><td>Indirect prompt injection</td><td><code>html.escape()</code> XML + quarantine subagent + <code>PreToolUse</code></td><td>Disabling URLs or prompt-only warnings</td></tr>
       <tr><td>API key exposed in React SPA / mobile</td><td>Client-side bundle secret</td><td>Server-side proxy + workspace keys + rotation</td><td>Embedding keys or sharing Admin keys</td></tr>
       <tr><td>Model passes name instead of <code>order_id</code></td><td>Vague tool description</td><td>Format rules + example + structured error</td><td>Training an ML router or duplicate tools</td></tr>
-      <tr><td>45+ tools cause massive schema bloat</td><td>All schemas loaded upfront</td><td><code>tool_search_tool_bm25</code> + <code>defer_loading: True</code></td><td>Stuffing 50 schemas or removing tools</td></tr>
+      <tr><td>&gt;= 10 tools or 10K tokens cause bloat</td><td>Schemas loaded upfront (drops past 30&ndash;50)</td><td><code>tool_search_tool_bm25</code> + <code>defer_loading: True</code></td><td>Stuffing 50 schemas or removing tools</td></tr>
       <tr><td>Shared REST API needed across 3 apps</td><td>Multi-app external I/O</td><td>Remote <code>MCPServer</code> (Streamable HTTP + OAuth 2.1)</td><td>Local <code>stdio</code> <code>FastMCP</code> or <code>SKILL.md</code></td></tr>
     </tbody>
   </table>
@@ -823,10 +823,11 @@ cached_messages = [*history_with_rolling_breakpoint, latest_user_turn]  # 3. Mes
       <tr><td>Session &amp; Worktree CLI</td><td><code>claude --new-branch</code>, <code>claude --copy-session</code></td><td><code>claude -c</code>, <code>claude -r [id|name|path]</code>, <code>--from-pr &lt;num&gt;</code>, <code>--fork-session</code>, <code>claude -w &lt;name&gt;</code></td></tr>
       <tr><td>Permission Modes</td><td><code>--permission-mode readonly</code>, <code>--no-prompt</code></td><td><code>default</code>, <code>acceptEdits</code>, <code>plan</code>, <code>auto</code>, <code>dontAsk</code>, <code>bypassPermissions</code></td></tr>
       <tr><td>MCP Python SDK</td><td><code>FastMCP</code>, <code>streamablehttp_client</code></td><td><code>from mcp.server import MCPServer</code>, <code>streamable_http_client</code></td></tr>
-      <tr><td>Thinking &amp; Sampling</td><td><code>budget_tokens</code>, <code>temperature</code>/<code>top_p</code>/<code>top_k</code> (on <code>5.x</code>)</td><td><code>thinking={"type": "adaptive"}</code> + <code>output_config={"effort": ...}</code></td></tr>
+      <tr><td>Thinking &amp; Sampling</td><td><code>budget_tokens</code>, <code>thinking.disabled</code> (<code>5.5</code>), <code>temperature</code>/<code>top_p</code>/<code>top_k</code> (<code>5.x</code>)</td><td><code>thinking={"type": "adaptive"}</code> + <code>output_config={"effort": ...}</code> (<code>sonnet-5-5</code> defaults to <code>"high"</code>)</td></tr>
       <tr><td><code>tool_choice</code> &amp; Prefill</td><td><code>tool_choice: "required"</code>, forced tool + thinking, prefill (<code>4.6+</code>)</td><td><code>"auto"</code> or <code>"none"</code> when thinking is active; <code>output_config.format</code></td></tr>
       <tr><td>Context, Cache &amp; Citations</td><td><code>compact-2026-01-12</code> + pruning; <code>clear_thinking_20251015</code> after pruning; <code>5m &rarr; 1h</code> TTL; <code>format</code> + Citations</td><td><code>clear_thinking_20251015</code> first + <code>clear_tool_uses_20250919</code> + <code>compact_20260904</code>; <code>1h &rarr; 5m</code> TTL; 2-step Citations</td></tr>
-      <tr><td>Schemas &amp; HTTP Errors</td><td>Retrying <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, <code>refusal</code>, <code>x-should-retry: false</code>, or <code>enforced_spend_limit_reached</code></td><td>Retry <code>429 rate_limit_error</code>/<code>500</code>/<code>529</code>; <code>transform_schema()</code> + check <code>stop_reason</code> (<code>schema_enforcement_failed</code> is <code>200</code> billed)</td></tr>
+      <tr><td>Schemas &amp; HTTP Errors</td><td>Retrying <code>400</code>, <code>401/403</code>, <code>404</code>, <code>413</code>, <code>refusal</code>, <code>reasoning_extraction</code>, <code>x-should-retry: false</code>, or <code>enforced_spend_limit_reached</code></td><td>Catch <code>EnforcedSpendLimitReachedError</code> before <code>RateLimitError</code>; <code>server-side-fallback-2026-07-01</code> (safety <code>refusal</code> only); <code>schema_enforcement_failed</code> (<code>200</code> billed)</td></tr>
+      <tr><td>Dec 27&ndash;28 CI / MCP / Security Traps</td><td><code>url_missing_type</code>, <code>print()</code> to <code>stdio</code> <code>stdout</code>, bare <code>v2.1.6</code> tag, <code>sanitizeHtml</code> alone, <code>ANTHROPIC_API_KEY</code> w/ WIF</td><td>Add <code>"type": "http"</code>, assert <code>permission_denials == []</code> (exit <code>0</code>), log to <code>stderr</code>, tag <code>&lt;plugin-name&gt;--v&lt;version&gt;</code>, <code>disable-model-invocation: true</code>, <code>imageSources</code> / CSP <code>img-src</code>, <code>Bash</code>-only OS sandbox, <code>mcp_servers</code> connector</td></tr>
     </tbody>
   </table>
 

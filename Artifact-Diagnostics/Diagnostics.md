@@ -239,19 +239,26 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   # CORRECT Step 1: grounded answer with Citations API only (no output_config.format)
   cited = client.messages.create(
       model="claude-haiku-5-5",
-      max_tokens=512,
+      max_tokens=1024,
       messages=[{"role": "user", "content": [
           {"type": "document", "source": {"type": "text", "media_type": "text/plain", "data": policy}, "citations": {"enabled": True}},
           {"type": "text", "text": "Answer using the document, or say 'not found'."},
       ]}],
   )
+  if cited.stop_reason != "end_turn":  # Guards max_tokens, refusal, schema_enforcement_failed
+      raise RuntimeError(f"Step 1 did not finish cleanly: stop_reason={cited.stop_reason}")
+  cited_text = "".join(b.text for b in cited.content if b.type == "text")
+
   # CORRECT Step 2: extract strict JSON from the cited text
   structured = client.messages.create(
       model="claude-haiku-5-5",
-      max_tokens=256,
-      messages=[{"role": "user", "content": f"Extract fields:\n{cited.content[0].text}"}],
+      max_tokens=512,
+      messages=[{"role": "user", "content": f"Extract fields:\n{cited_text}"}],
       output_config={"format": {"type": "json_schema", "schema": schema}},
   )
+  if structured.stop_reason != "end_turn":  # Also catches 5.6 schema_enforcement_failed (HTTP 200 billed)
+      raise RuntimeError(f"Step 2 did not finish cleanly: stop_reason={structured.stop_reason}")
+  structured_json = json.loads("".join(b.text for b in structured.content if b.type == "text"))
   ```
 - ❌ **Rejected Alternatives:** Switching to assistant prefill (`"{"`) returns `HTTP 400` on Claude `4.6+` and `5.x` models.
 - 🔄 **Twister / Follow-Up:** If you deploy this pipeline on **Microsoft Foundry**, also remove any calls to the Anthropic Files API or Agent Skills, because Foundry rejects those first-party features with `HTTP 400`.
@@ -429,7 +436,7 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   # INVALID: capping max_tokens=500 while keeping effort="high" (truncates visible JSON/text)
   ```
 - ❌ **Rejected Alternatives:** Treating `stop_reason == "max_tokens"` as a safety refusal misdiagnoses the stop reason (refusals return `stop_reason == "refusal"`), and caching the 1,150-token input prompt ignores the output tokens that drive roughly 92% of the bill.
-- 🔄 **Twister / Follow-Up:** If a 24,000-token cached system prompt shows zero cache reads when tool calls take 6 to 9 minutes between turns, switch the cache breakpoints from the default 5-minute TTL to the 1-hour TTL (`ttl: "1h"`).
+- 🔄 **Twister / Follow-Up:** If a 24,000-token cached system prompt shows zero cache reads when tool calls take 6 to 9 minutes between turns, switch the cache breakpoints from the default 5-minute TTL to the 1-hour TTL (`ttl: "1h"`). Also inspect `stop_details.category == "reasoning_extraction"` when a `refusal` fires on probing prompts, and watch for silent tool timeouts returning `"{}"` with `is_error: false` (treat empty/timed-out payloads as explicit errors rather than empty valid results).
 
 ---
 
@@ -632,7 +639,7 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   # return {"decision": "block", "reason": "Only SELECT is allowed."}
   ```
 - ❌ **Rejected Alternatives:** Raising an exception inside `can_use_tool` still never executes when `permission_mode="bypassPermissions"` short-circuits at Step 3, and writing `"Run SELECT queries only"` inside `CLAUDE.md` is advisory rather than deterministic (and `claude-agent-sdk` does not load `CLAUDE.md` unless `setting_sources` includes `"project"`).
-- 🔄 **Twister / Follow-Up:** When implementing the same `PreToolUse` SQL blocker as a Claude Code shell hook in `.claude/settings.json`, return **exit code `2`** with the denial reason on `stderr`, because exit code `1` is non-blocking.
+- 🔄 **Twister / Follow-Up:** When implementing the same `PreToolUse` SQL blocker as a Claude Code shell hook in `.claude/settings.json`, return **exit code `2`** with the denial reason on `stderr`, because exit code `1` is non-blocking. For `Stop` hooks, guard against infinite loops by returning `{}` immediately whenever `stop_hook_active` is `true`—and remember that `PostToolUse` does **not** fire when a tool fails, so register `PostToolUseFailure` separately to log or redact tool errors.
 
 ---
 
@@ -693,7 +700,7 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   # Bug 3: accepting raw Anthropic file_id from client query string -> cross-tenant IDOR
   @app.get("/download")
   def download(file_id: str):
-      return client.beta.files.download(file_id=file_id)
+      return client.files.download(file_id=file_id)
   ```
 - 🔍 **Root Cause:** Interpolating raw Extensible Markup Language (`XML`) delimiters lets untrusted text close `<email>` and inject instructions while tools remain enabled. Checking `url.startswith("https://api.partner.com")` allows look-alike domains and skips Domain Name System (`DNS`) resolution, exposing internal addresses and cloud metadata endpoints (`169.254.169.254`) to Server-Side Request Forgery (`SSRF`). Finally, Anthropic `file_id` values are scoped to the workspace rather than individual users, so trusting a client-supplied `file_id` enables Insecure Direct Object Reference (`IDOR`) data access across tenants.
 - ✅ **Fix:** Escape angle brackets with `html.escape(..., quote=False)` inside a tool-less quarantine subagent (`tools=[]`), validate outbound Uniform Resource Locators (`URLs`) using `urlparse`, exact hostname matching, `socket.getaddrinfo()`, and `ipaddress` range rejections (`is_private`, `is_link_local`, `is_loopback`), and map authenticated per-tenant Universally Unique Identifiers (`UUIDs`) to `file_id` strictly server-side.
@@ -717,7 +724,7 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   @app.get("/download")
   def download(doc_uuid: str, session_tenant_id: str):
       file_id = lookup_authorized_file_id(tenant_id=session_tenant_id, doc_uuid=doc_uuid)
-      return client.beta.files.download(file_id=file_id)
+      return client.files.download(file_id=file_id)  # GA Files API (legacy beta header files-api-2025-04-14)
 
   # INVALID: raw f"<email>{raw_email}</email>", url.startswith("https://api.partner.com"), or direct file_id param
   ```
@@ -756,7 +763,7 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   # claude -p "/org-audit:review-pr" --bare --output-format stream-json
   ```
 - ❌ **Rejected Alternatives:** Passing `--permission-mode bypassPermissions` on a shared CI runner grants broad tool approval without an explicit allowlist, replacing `stream-json` with plain text breaks structured `NDJSON` parsing, and calling `claude --continue` on a clean ephemeral container fails because no prior local session exists.
-- 🔄 **Twister / Follow-Up:** If the pull request branch undergoes a `git rebase` or large history rewrite between pipeline steps, start a fresh session instead of passing `--resume "$SESSION_ID"` so stale pre-rebase file context does not cause drift.
+- 🔄 **Twister / Follow-Up:** If the pull request branch undergoes a `git rebase` or large history rewrite between pipeline steps, start a fresh session instead of passing `--resume "$SESSION_ID"` so stale pre-rebase file context does not cause drift. In CI gates, remember that `claude -p` exits **`0`** even when tools are denied—parse `permission_denials` in the JSON output to catch blocked steps—and pass `--bare` or `--setting-sources user` on untrusted PR checkouts because project `hooks` and `.mcp.json` execute automatically otherwise.
 
 ---
 
@@ -797,7 +804,7 @@ Each case below presents a broken log, trace, configuration, or Python snippet f
   # INVALID: float(raw_amount.split(",")[0]), evaluating judge on tuning_examples, or disabling citations for output spend
   ```
 - ❌ **Rejected Alternatives:** Asking Claude in prose to omit commas while leaving `.split(",")[0]` in place leaves the parser brittle against upstream formatting drift, checking raw percent agreement on the tuning set masks chance agreement and overfitting, and removing `citations` sacrifices source verification without reducing `usage.output_tokens`.
-- 🔄 **Twister / Follow-Up:** When global evaluation accuracy looks healthy at `98%` while a `40`-item foreign-currency cohort fails `38%` of the time (Simpson's Paradox), enforce **slice-level pass gates** per cohort alongside continuous `5–10%` stratified human audits.
+- 🔄 **Twister / Follow-Up:** When global evaluation accuracy looks healthy at `98%` while a `40`-item foreign-currency cohort fails `38%` of the time (Simpson's Paradox), enforce **slice-level pass gates** per cohort alongside continuous `5–10%` stratified human audits. When running an LLM-as-judge on `claude-sonnet-5-5` (default `"high"` effort), size judge `max_tokens` generously (for example, `max_tokens=16000`) so adaptive reasoning never truncates the verdict JSON.
 
 ---
 

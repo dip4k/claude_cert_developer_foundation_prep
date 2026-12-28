@@ -16,7 +16,7 @@ config:
     padding: 16
 ---
 flowchart TD
-    Q["User Question\n(Untrusted Input)"] --> D7["D7: Tool-less\nQuarantine Parser"]
+    Q["User Question\n(Untrusted Input)"] --> D7["D7: Quarantine Sim\n(Live: tools=[])"]
     D7 --> D5["D5: Model Tier &\nCache Plan Check"]
     D5 --> D1["D1: Workflow vs\nBounded Subagent"]
     D1 --> HOOK["D1/D7: PreToolUse Hook\n(on_failure=block)"]
@@ -36,6 +36,11 @@ flowchart TD
 | **D6: Prompt and Context Engineering** | `15%` | [`assistant.py`](./assistant.py) (`route_context_strategy`, `wrap_documents_xml`, `_step1_citations_grounded_draft`, `_step2_format_structured_json`) | `<=80K` full-context vs. `>80K` Hybrid RAG routing; `<document id="...">` wrapping with `html.escape(..., quote=True)`; `"not found"` abstention; 2-step Citations-then-JSON separation + defensive JSON parsing. |
 | **D7: Security and Safety** | `8%` | [`assistant.py`](./assistant.py), [`mcp_docs_server.py`](./mcp_docs_server.py) | Tool-less quarantine parser; SSRF blocking (`169.254.169.254`, loopback, RFC 1918 private IPs, non-`https://`); `../` path-traversal rejection; env-only API key validation. |
 | **D8: Tools and MCP** | `10%` | [`mcp_docs_server.py`](./mcp_docs_server.py) (`DocsMCPServer`) | `MCPServer` pattern (`from mcp.server import MCPServer` / offline equivalent) with tenant isolation, compact snippet shaping, and `isError: False` on empty search results. |
+
+> **Production vs. Offline Simulation Boundary:** In offline mode (`live_mode=False`), three helpers use deterministic simulations so `unittest` runs with zero API spend:
+> - **`_step2_format_structured_json`** validates a Python-serialized dict rather than calling a second Messages API request with `output_config.format` (or `.parse()`).
+> - **`turns_used`** is simulated as `min(self.max_subagent_turns, 2)` for delegated calls and `1` for workflows rather than measured from live loop turns.
+> - **`quarantine_untrusted_text`** simulates a `tools=[]` quarantine subagent using deterministic regex redaction rather than a separate zero-tool LLM call.
 
 ---
 

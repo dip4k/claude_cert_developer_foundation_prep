@@ -290,7 +290,7 @@ Use `score_mock_exam(answers, answer_key, domain_map)` in [cert_diagnostics.py](
   - 💡 **When to Pick Which (Exam Hint):** Read `stop_reason` from `message_delta`, but always wait for `message_stop` before closing the stream and marking the response complete.
 
 - **M08: C** — **Domain 2 · Applications and Integration (Vertex AI Files API Exclusion)**
-  - ✅ **Why Correct:** The Anthropic Files API (`files-api-2025-04-14`) is a first-party Anthropic API feature not supported on Google Cloud Vertex AI, so documents must be sent inline (up to the 32 MB cloud limit) or via Vertex-native storage patterns.
+  - ✅ **Why Correct:** The GA Anthropic Files API (`client.files.upload()`; legacy beta `files-api-2025-04-14`) is a first-party Anthropic API feature not supported on Google Cloud Vertex AI, so documents must be sent inline (up to the 32 MB cloud limit) or via Vertex-native storage patterns.
   - ❌ **Why Other Options Are Incorrect:**
     - **A:** Vertex AI does not automatically cache `file_id` references in Cloud Storage for the Anthropic Files API.
     - **B:** The upload fails rather than returning a 30-day `file_id` on `AnthropicVertex`.

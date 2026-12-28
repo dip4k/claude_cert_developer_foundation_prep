@@ -89,10 +89,11 @@ See the [D3 Claude Code Study Guide](../Domain-Study-Guides/D3-Claude-Code.md) f
 
 ## 5. Usage Flow 2: Headless `CI` Audits & Model Pinning (`D2.3`, `D3.1`)
 
-**Scenario Delta:** An automated pull-request security audit pins an explicit model snapshot, restricts the available toolset to read-only tools, disables interactive prompts, and enforces a JavaScript Object Notation (`JSON`) schema. Always verify `"is_error": false` and `"subtype": "success"` in the `JSON` result before passing the `CI` job.
+**Scenario Delta:** An automated pull-request security audit pins an explicit model snapshot, restricts the available toolset to read-only tools, disables interactive prompts, and enforces a JavaScript Object Notation (`JSON`) schema. Always verify `"is_error": false`, `"subtype": "success"`, **and** an empty `"permission_denials"` array in the `JSON` result before passing the `CI` job—because `claude -p` exits **`0`** even when tools are denied. On untrusted pull-request checkouts, also pass **`--bare`** or **`--setting-sources user`** so repository `hooks` and `.mcp.json` files do not execute automatically.
 
 ```bash
 claude -p "Review the git diff for authentication regressions" \
+  --bare \
   --model claude-sonnet-5-5 \
   --tools "Read,Grep,Glob" \
   --allowedTools "Read,Grep,Glob" \

@@ -70,10 +70,16 @@ def query_with_layered_cache(
         messages=[{"role": "user", "content": user_question}],
     )
     usage = response.usage
-    cache_read = getattr(usage, "cache_read_input_tokens", 0)
-    total_in = usage.input_tokens + getattr(usage, "cache_creation_input_tokens", 0) + cache_read
+    cache_read = getattr(usage, "cache_read_input_tokens", 0) or 0
+    cache_created = getattr(usage, "cache_creation_input_tokens", 0) or 0
+    total_in = usage.input_tokens + cache_created + cache_read
     return {"total_input_tokens": total_in, "cache_read_tokens": cache_read}
 ```
+
+**Three High-Frequency Caching Traps:**
+- **`20`-block lookback limit:** Prefix matching scans backward up to **`20` content blocks** from a `cache_control` breakpoint; place explicit breakpoints closer to stable boundaries in long tool/message lists.
+- **Non-increasing `TTL` rule (`HTTP 400`):** Always place `"1h"` breakpoints **before** `"5m"` breakpoints in `Tools -> System -> Messages` order; putting `"5m"` (or default `"5m"` automatic caching) ahead of `"1h"` returns `HTTP 400`.
+- **Zero-cost preflight:** Run `client.messages.count_tokens(...)` before sending traffic to verify your static prefix clears the model's minimum token floor (`512`, `1,024`, `2,048`, or `4,096`).
 
 See the [D5 Study Guide](../Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) for the full `usage` payload breakdown and all 4 model-specific token floors.
 

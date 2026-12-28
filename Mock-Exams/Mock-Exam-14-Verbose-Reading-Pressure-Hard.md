@@ -787,4 +787,4 @@ resp = client.messages.create(
     - **C:** Application-side `tool_choice` routing defeats agent flexibility and conflicts with thinking-enabled modes (`HTTP 400`).
     - **D:** Repeating all `140` schemas in the system prompt doubles token bloat and leaves duplicates ambiguous.
     - **E:** Spending more thinking tokens does not eliminate redundant schemas or `48K` input overhead.
-  - 💡 **When to Pick Which (Exam Hint):** Past **`~45` tools**, combine **`tool_search` + `defer_loading`** with **consolidation and service-prefix namespacing**.
+  - 💡 **When to Pick Which (Exam Hint):** Starting at **`>= 10` tools or `10K` tokens** (accuracy drops sharply past **`30–50` tools**), combine **`tool_search` + `defer_loading`** with **consolidation and service-prefix namespacing**.

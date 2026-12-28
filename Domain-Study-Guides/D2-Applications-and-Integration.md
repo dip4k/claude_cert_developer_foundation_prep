@@ -9,7 +9,7 @@
 Domain 2 carries the **highest weight (`20%`)** on Claude Certified Developer — Foundations (`CCDV-F v1.1`, ~12 of 60 scored items). Production failures cluster at the integration boundary:
 - ⏹️ **Stopping a stream on the wrong Server-Sent Events (`SSE`) event:** Exiting when `content_block_stop` arrives cuts off multi-block responses after an initial thinking or text block instead of waiting for `message_stop`.
 - 🔁 **Retrying non-retryable Hypertext Transfer Protocol (`HTTP`) `400` or spend-cap errors:** Wrapping every failure in exponential backoff wastes quota and triggers retry storms when the underlying request is invalid or a workspace spend cap is reached.
-- 📦 **Overlooking cloud-provider payload caps:** Sending large inline PDFs or calling first-party beta endpoints on Amazon Bedrock, Google Vertex AI, or Microsoft Foundry causes unexpected `HTTP 400` rejections.
+- 📦 **Overlooking cloud-provider payload caps:** Sending large inline Portable Document Format (`PDF`) files or calling first-party beta endpoints on Amazon Bedrock, Google Vertex AI, or Microsoft Foundry causes unexpected `HTTP 400` rejections.
 - 🧱 **Assuming `claude.ai` surface behavior applies to raw Application Programming Interface (`API`) calls:** Raw `/v1/messages` requests carry zero hidden scaffolding, so your backend must explicitly supply conversation history, workspace rules, and tool execution.
 
 | `v1.1` Named Skill | Study Guide Section | Scenario Bank (`Scenarios.md`) | Artifact Diagnostics (`Diagnostics.md`) | Question Bank (`Questions.md`) |
@@ -191,7 +191,7 @@ Claude processes images in **`28 x 28` pixel patches** (~1 token per patch) usin
 
 | Input Image | Patch Calculation (`ceil(w/28) * ceil(h/28)`) | Billed Image Tokens & Bandwidth Impact |
 |---|---|---|
-| **`4000 x 3000` raw upload** | The server auto-downscales the image to `1568 x 1176` (`56 * 42` patches). | This bills **`2,352` tokens** while wasting `~3–5 MB` of upload bandwidth with zero `OCR` gain over pre-resizing. |
+| **`4000 x 3000` raw upload** | The server auto-downscales the image to `1568 x 1176` (`56 * 42` patches). | This bills **`2,352` tokens** while wasting `~3–5 MB` of upload bandwidth with zero Optical Character Recognition (`OCR`) gain over pre-resizing. |
 | **`1568 x 1176` pre-resized** | `ceil(1568/28) * ceil(1176/28)` equals `56 * 42` patches (a maximum `1568 x 1568` square is `3,136` tokens). | This bills **`2,352` tokens** with only a `~350 KB` upload and identical model detail. |
 
 ```python
@@ -366,11 +366,11 @@ If you deploy on **Amazon Bedrock**, **Google Vertex AI**, or **Microsoft Foundr
 
 | Capability | First-Party Anthropic API | Amazon Bedrock / Google Vertex AI | Microsoft Foundry |
 |---|---|---|---|
-| **Files API (`500 MB`)** | The Files API (`files-api-2025-04-14`) is supported. | The Files API is not supported, so use inline payloads or cloud-bucket references instead. | Calling the Files API **returns `400`** because it is unsupported. |
+| **Files API (`500 MB`)** | The `GA` Files API (`client.files.upload()`) is supported. | The Files API is not supported, so use inline payloads or cloud-bucket references instead. | Calling the Files API **returns `400`** because it is unsupported. |
 | **Inline PDF / Document Cap** | Inline PDFs support up to `128 MB` and up to `600` pages on 1M-context models (`100` on 200K). | Payloads are capped at **`~32 MB`**, and Vertex AI caps requests at **`100` visual pages**. | Standard inline limits apply, so verify the model-specific cap before deploying. |
 | **Agent Skills / Dynamic Filtering / Programmatic Tool Calling** | All three capabilities are supported. | Verify per-feature General Availability (`GA`) status on each provider. | Microsoft Foundry **returns `400`** on the Files API, Agent Skills, dynamic filtering, and programmatic tool calling. |
 
-> **Exam Perspective:** In Domain 2 debugging items, always check three things first. (1) Does the streaming loop wait for `message_stop` and read `message_delta.stop_reason`? (2) Does the retry handler halt on `400` and `429 enforced_spend_limit_reached`? (3) Does the code attempt `files-api-2025-04-14` or `file_id` on Bedrock, Vertex AI, or Microsoft Foundry?
+> **Exam Perspective:** In Domain 2 debugging items, always check three things first. (1) Does the streaming loop wait for `message_stop` and read `message_delta.stop_reason`? (2) Does the retry handler halt on `400` and `429 enforced_spend_limit_reached`? (3) Does the code attempt the `1P` Files API (`client.files.upload()`) or `file_id` on Bedrock, Vertex AI, or Microsoft Foundry?
 
 With the full API contract, surface boundaries, `SDLC` controls, and cloud parity limits established, let us translate these rules into runnable Python `3.12+` code.
 
@@ -406,14 +406,15 @@ def extract_invoice(raw_text: str) -> InvoiceSummary:
     client = Anthropic()
     response = client.messages.parse(
         model="claude-haiku-5-5",
-        max_tokens=512,
+        # Size max_tokens generously because adaptive thinking tokens count toward max_tokens
+        max_tokens=2048,
         thinking={"type": "adaptive"},
         output_config={"effort": "low"},  # Never send budget_tokens on 4.7+/5.x
         output_format=InvoiceSummary,
         messages=[{"role": "user", "content": f"Extract invoice:\n<document>{raw_text}</document>"}],
     )
-    if response.stop_reason == "max_tokens":
-        raise RuntimeError("Response truncated before schema completed; raise max_tokens.")
+    if response.stop_reason != "end_turn" or response.parsed_output is None:
+        raise RuntimeError(f"Extraction did not finish cleanly (stop_reason={response.stop_reason}).")
     return response.parsed_output
 ```
 
@@ -451,14 +452,41 @@ from anthropic import Anthropic, APIStatusError, APITimeoutError, EnforcedSpendL
 # Reference SSE parser source is available in the GitHub repository.
 
 
+def _should_suppress_retry(exc: BaseException) -> bool:
+    """Return True when the response header explicitly disables retries."""
+    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
+    return str(headers.get("x-should-retry", "")).lower() == "false"
+
+
+def _retry_delay_seconds(exc: BaseException | None, attempt: int) -> float:
+    """Honor numeric Retry-After when present; otherwise use jittered exponential backoff."""
+    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
+    raw_after = headers.get("retry-after") or headers.get("Retry-After")
+    if raw_after is not None:
+        try:
+            return max(0.0, float(raw_after))
+        except ValueError:
+            pass
+    return min(16.0, (2 ** (attempt - 1)) + random.uniform(0.0, 0.5))
+
+
+class _RetryableStreamError(RuntimeError):
+    """Raised for transient mid-stream SSE errors so partial buffers are discarded and retried."""
+
+
 def call_with_resilience(
     client: Anthropic, messages: list[dict[str, Any]], max_attempts: int = 4
 ) -> tuple[str, str | None]:
-    """Stream a Messages API call with domain-accurate retry classification."""
+    """Stream a Messages API call with domain-accurate retry classification.
+
+    Requires client = Anthropic(max_retries=0) so SDK retries do not multiply
+    with this outer loop (4 attempts * 3 SDK tries = 12 requests).
+    """
     for attempt in range(1, max_attempts + 1):
         text_chunks: list[str] = []
         stop_reason: str | None = None
         saw_message_stop = False
+        last_exc: BaseException | None = None
         try:
             with client.messages.stream(model="claude-haiku-5-5", max_tokens=1024, messages=messages) as stream:
                 for event in stream:
@@ -469,30 +497,40 @@ def call_with_resilience(
                     elif event.type == "message_stop":
                         saw_message_stop = True
                     elif event.type == "error":
-                        raise RuntimeError(f"Mid-stream SSE error: {event.error}")
+                        # Convert transient mid-stream SSE errors so this loop discards partial text and retries
+                        err_type = getattr(event.error, "type", "")
+                        if err_type in ("overloaded_error", "rate_limit_error", "api_error"):
+                            raise _RetryableStreamError(f"Transient mid-stream SSE error: {event.error}")
+                        raise RuntimeError(f"Non-retryable mid-stream SSE error: {event.error}")
             if not saw_message_stop:
-                raise RuntimeError("Stream ended before message_stop terminal event.")
+                raise _RetryableStreamError("Stream ended before message_stop terminal event.")
             return "".join(text_chunks), stop_reason
         except EnforcedSpendLimitReachedError as exc:
             # Subclass of RateLimitError: must be caught BEFORE RateLimitError so spend caps halt immediately
             raise RuntimeError("Workspace spend limit reached; halting retries.") from exc
-        except RateLimitError:
-            if attempt == max_attempts:
+        except (_RetryableStreamError, RateLimitError, APITimeoutError) as exc:
+            if _should_suppress_retry(exc) or attempt == max_attempts:
                 raise
-        except APITimeoutError:
-            if attempt == max_attempts:
-                raise
+            last_exc = exc
         except APIStatusError as exc:
-            if exc.status_code not in (500, 502, 503, 529) or attempt == max_attempts:
+            # Mid-stream SDK errors can surface as APIStatusError with status 200 or None
+            body = str(getattr(exc, "body", "") or exc).lower()
+            is_transient_stream = exc.status_code in (200, None) and (
+                "overloaded_error" in body or "rate_limit_error" in body or "api_error" in body
+            )
+            is_transient_http = exc.status_code in (500, 502, 503, 529)
+            if _should_suppress_retry(exc) or not (is_transient_http or is_transient_stream) or attempt == max_attempts:
                 raise
-        time.sleep(min(16.0, (2 ** (attempt - 1)) + random.uniform(0.0, 0.5)))
+            last_exc = exc
+        time.sleep(_retry_delay_seconds(last_exc, attempt))
     raise RuntimeError("Unreachable retry loop exit.")
 ```
 
 ✅ **Why this works:**
-- Text is accumulated across all content blocks until `message_stop`, and `stop_reason` is captured from `message_delta`.
-- `400 BadRequestError`, `401`, `403`, and `enforced_spend_limit_reached` fail immediately without wasting quota or causing a retry storm.
-- Transient `429`, `529`, and timeouts back off exponentially with random jitter.
+- Pass `Anthropic(max_retries=0)` so SDK retries never multiply this outer loop (`4 × 3 = 12` calls).
+- Text is accumulated across all content blocks until `message_stop`, `stop_reason` is captured from `message_delta`, and transient mid-stream SSE errors discard partial buffers and retry cleanly (including when the SDK surfaces them as `APIStatusError` with status `200` or `None`).
+- `400 BadRequestError`, `401`, `403`, `x-should-retry: false`, and `enforced_spend_limit_reached` fail immediately without wasting quota or causing a retry storm.
+- Transient `429`, `529`, and timeouts honor `Retry-After` when present and otherwise back off exponentially with random jitter.
 
 #### Sample Full `SSE` Wire Sequence & Multi-Turn Parsing Checklist
 
@@ -596,7 +634,7 @@ Having seen how these patterns look in working code, let us distill them into fa
 
 ## 6. Decision Frameworks & Constraint-Flip Scenarios
 
-When evaluating an integration question, identify the **binding constraint** first so you can pick the right endpoint and architecture. Use the Realtime Messages API when latency must stay under `5s` or when a Zero Data Retention (`ZDR`) contract applies, because the Message Batches API retains results for 29 days. Choose the Message Batches API (`50%` cost discount) for offline jobs up to `100K` requests and `256 MB` when `ZDR` is not required. For PDFs over `32 MB`, use `files-api-2025-04-14` on the first-party Anthropic API, or chunk them before sending on Amazon Bedrock, Google Vertex AI, and Microsoft Foundry. Trace how one changed requirement flips the architecture:
+When evaluating an integration question, identify the **binding constraint** first so you can pick the right endpoint and architecture. Use the Realtime Messages API when latency must stay under `5s` or when a Zero Data Retention (`ZDR`) contract applies, because the Message Batches API retains results for 29 days. Choose the Message Batches API (`50%` cost discount) for offline jobs up to `100K` requests and `256 MB` when `ZDR` is not required. For PDFs over `32 MB`, use the `GA` Files API (`client.files.upload()`) on the first-party Anthropic API, or chunk them before sending on Amazon Bedrock, Google Vertex AI, and Microsoft Foundry. Trace how one changed requirement flips the architecture:
 
 ### Constraint-Flip Scenarios: How Latency, Volume, or ZDR Flips the Integration
 
@@ -619,7 +657,7 @@ When evaluating an integration question, identify the **binding constraint** fir
 | `stop_reason == "tool_use"` returned instead of `"end_turn"`. | Execute all requested `tool_use` blocks and send a new `user` turn with `tool_result` blocks. |
 | `HTTP 429` JSON body shows `enforced_spend_limit_reached`. | **Halt and alert immediately**; do not retry a hard billing stop. |
 | Transient `429` rate limit or `529` overloaded error. | Retry with **exponential backoff and jitter** (respecting `Retry-After` if present). |
-| `50 MB` PDF needs ingestion on Bedrock, Vertex, or Foundry. | **Split or pre-extract** the PDF (`32 MB` / `100` visual page limit; `files-api-2025-04-14` is `1P`-only). |
+| `50 MB` PDF needs ingestion on Bedrock, Vertex, or Foundry. | **Split or pre-extract** the PDF (`32 MB` / `100` visual page limit; the Files API is `1P`-only). |
 | Need exact `CLAUDE.md` / `settings.json` / `CI` impact across envs. | Audit configuration precedence and **pin model versions** before promoting changes. |
 
 When those architectural boundaries are misconfigured or violated at runtime, they surface as predictable HTTP and streaming failure modes.
@@ -722,7 +760,7 @@ For additional Domain 2 look-alikes (`Batches vs. ZDR`, `First-Party Files API v
 1. **`content_block_stop` is not the end of the stream:** Always wait for `message_stop` and inspect `message_delta` `stop_reason`.
 2. **Message Batches are incompatible with `ZDR`:** Batches retain results for 29 days, so `ZDR` workloads must use the Realtime Messages API.
 3. **Not every `HTTP 429` should be retried:** `enforced_spend_limit_reached` is a hard billing stop that fails on every retry.
-4. **The Files API (`files-api-2025-04-14`) is first-party only:** Bedrock, Vertex AI, and Foundry reject `file_id` references or enforce the `32 MB` / `100`-page inline limit.
+4. **The Files API (`client.files.upload()`) is first-party only:** Bedrock, Vertex AI, and Foundry reject `file_id` references or enforce the `32 MB` / `100`-page inline limit.
 5. **Every `tool_use` block requires a matching `tool_result`:** Returning partial assistant text when `stop_reason == "tool_use"` leaves the turn incomplete.
 6. **Configuration changes affect `SDLC` environments differently:** Pin model IDs and test `settings.json` / `CLAUDE.md` changes in `CI` before rollout.
 7. **Never slice message history blindly (`history[-N:]`):** Trimming by raw count can cut between an assistant `tool_use` and its `user` `tool_result`, triggering `HTTP 400`. Always trim on a complete turn boundary.
@@ -794,29 +832,29 @@ async def run_invoice_turn(client: AsyncAnthropic, messages: list[dict], tools: 
 
 **Scenario (Left Pane):** Meridian Legal Cloud operates a real-time contract-review assistant (`< 4.0`-second time-to-first-token via Server-Sent Events (`SSE`) streaming with `thinking={"type": "adaptive"}`) under a strict **Zero Data Retention (`ZDR`)** client mandate. Its primary workspace runs on **Microsoft Foundry** with a secondary failover workspace on the **First-Party (`1P`) Anthropic API** (replacing an earlier **Amazon Bedrock** prototype). Multi-tenant analysts upload `42 MB` litigation PDFs and `8 MB` `.csv` billing ledgers from a browser Single-Page Application (`SPA`) and ask interactive follow-up questions about exact ledger totals and contract clauses. Which architecture satisfies **all** platform, security, latency, and `ZDR` constraints?
 
-- **A.** Upload every `42 MB` litigation PDF and `.csv` ledger once via `files-api-2025-04-14` and pass the returned `file_id` directly inside `"type": "document"` blocks across both Microsoft Foundry and the `1P` failover, storing the `file_id` inside the browser `SPA` session state for rapid follow-ups. Stream adaptive thinking responses over `SSE` using `AsyncAnthropic` until `message_stop` arrives while reading `stop_reason` from `message_delta` to meet the `< 4.0`-second latency target under `ZDR`. For multi-tenant `.csv` arithmetic queries, keep `"type": "document"` active on both clouds so the model computes ledger totals uniformly without cloud-specific preprocessing.
-- **B.** Split `42 MB` PDFs into compliant inline segments (`<= 32 MB`) and pre-extract or pre-compute `.csv` ledger tables before sending requests to Microsoft Foundry, while reserving `files-api-2025-04-14` (`file_id` mapped server-side from opaque tenant document Universally Unique Identifiers (`UUIDs`), plus `container_upload` with code execution for `.csv`) strictly for the `1P` Anthropic API failover. Route all interactive `ZDR` queries over the Realtime Messages API with `AsyncAnthropic` streaming (`thinking={"type": "adaptive"}`), accumulating every content block after `thinking` (`index=0`) until `message_stop` rather than breaking on `content_block_stop`. Avoid Message Batches (`24`-hour window and `29`-day output retention) and avoid Programmatic Tool Calling, Agent Skills, and Dynamic Filtering on Foundry so every request satisfies `ZDR`, `< 4.0`-second streaming latency, and cross-cloud parity.
-- **C.** Keep the `42 MB` PDFs unsplit as single inline `"type": "document"` payloads on both Microsoft Foundry and the Amazon Bedrock backup to avoid chunking complexity, and disable `files-api-2025-04-14` on `1P` as well so both environments share identical payload logic. Stream adaptive thinking over `SSE` and close the user interface stream as soon as the first `content_block_stop` arrives so the `< 4.0`-second latency ceiling is never breached by trailing text blocks. Offload multi-document follow-up analytics to the Message Batches API with `cache_control={"type": "ephemeral"}` because batch outputs automatically inherit `ZDR` protection when `thinking` is enabled.
-- **D.** Enable `files-api-2025-04-14`, Programmatic Tool Calling, and Dynamic Filtering on Microsoft Foundry alongside `thinking={"type": "adaptive"}` so Foundry handles `42 MB` PDFs and `.csv` ledgers natively without splitting or server-side `file_id` mapping. Maintain strict `ZDR` and `< 4.0`-second interactive latency by running `client.messages.stream()` until `message_stop` while forwarding client-supplied `file_id` tokens directly from the `SPA` for workspace caching. When `HTTP 400` occurs during peak Foundry traffic, wrap the call in exponential backoff retries (`max_attempts=5`) alongside `x-should-retry` overrides until the file payload clears.
+- **A.** Upload every `42 MB` litigation PDF and `.csv` ledger once via the `GA` Files API (`client.files.upload()`) and pass the returned `file_id` directly inside `"type": "document"` blocks across both Microsoft Foundry and the `1P` failover, storing the `file_id` inside the browser `SPA` session state for rapid follow-ups. Stream adaptive thinking responses over `SSE` using `AsyncAnthropic` until `message_stop` arrives while reading `stop_reason` from `message_delta` to meet the `< 4.0`-second latency target under `ZDR`. For multi-tenant `.csv` arithmetic queries, keep `"type": "document"` active on both clouds so the model computes ledger totals uniformly without cloud-specific preprocessing.
+- **B.** Split `42 MB` PDFs into compliant inline segments (`<= 32 MB`) and pre-extract or pre-compute `.csv` ledger tables before sending requests to Microsoft Foundry, while reserving the `GA` Files API (`client.files.upload()`, with `file_id` mapped server-side from opaque tenant document Universally Unique Identifiers (`UUIDs`), plus `container_upload` with code execution for `.csv`) strictly for the `1P` Anthropic API failover. Route all interactive `ZDR` queries over the Realtime Messages API with `AsyncAnthropic` streaming (`thinking={"type": "adaptive"}`), accumulating every content block after `thinking` (`index=0`) until `message_stop` rather than breaking on `content_block_stop`. Avoid Message Batches (`24`-hour window and `29`-day output retention) and avoid Programmatic Tool Calling, Agent Skills, and Dynamic Filtering on Foundry so every request satisfies `ZDR`, `< 4.0`-second streaming latency, and cross-cloud parity.
+- **C.** Keep the `42 MB` PDFs unsplit as single inline `"type": "document"` payloads on both Microsoft Foundry and the Amazon Bedrock backup to avoid chunking complexity, and disable the `GA` Files API (`client.files.upload()`) on `1P` as well so both environments share identical payload logic. Stream adaptive thinking over `SSE` and close the user interface stream as soon as the first `content_block_stop` arrives so the `< 4.0`-second latency ceiling is never breached by trailing text blocks. Offload multi-document follow-up analytics to the Message Batches API with `cache_control={"type": "ephemeral"}` because batch outputs automatically inherit `ZDR` protection when `thinking` is enabled.
+- **D.** Enable the `GA` Files API (`client.files.upload()`), Programmatic Tool Calling, and Dynamic Filtering on Microsoft Foundry alongside `thinking={"type": "adaptive"}` so Foundry handles `42 MB` PDFs and `.csv` ledgers natively without splitting or server-side `file_id` mapping. Maintain strict `ZDR` and `< 4.0`-second interactive latency by running `client.messages.stream()` until `message_stop` while forwarding client-supplied `file_id` tokens directly from the `SPA` for workspace caching. When `HTTP 400` occurs during peak Foundry traffic, wrap the call in exponential backoff retries (`max_attempts=5`) alongside `x-should-retry` overrides until the file payload clears.
 
 <details>
 <summary>Reveal Mechanism-Diff Walkthrough & Option Rationales</summary>
 
 | Option | Operative Mechanism & Platform | Violated Binding Constraint |
 |---|---|---|
-| **A** | Uses `files-api-2025-04-14` on Microsoft Foundry, puts `.csv` in `"type": "document"`, and stores `file_id` in browser `SPA` state. | Triggers **`HTTP 400`** on Foundry (`files-api-2025-04-14` unsupported) and `.csv` in `document`, plus creates an **`IDOR`** vulnerability from client-held `file_id`. |
-| **B** | Splits PDFs for Foundry (`<= 32 MB`), keeps `files-api-2025-04-14`, server-side `UUID` mapping, and `container_upload` for `.csv` on `1P` only, streams via `AsyncAnthropic` until `message_stop`, and stays off Batches. | **None — satisfies all constraints** (`ZDR`, `< 4.0s` `SSE` latency, Foundry parity, `IDOR` prevention, and exact `.csv` execution). |
+| **A** | Uses the `GA` Files API (`client.files.upload()`) on Microsoft Foundry, puts `.csv` in `"type": "document"`, and stores `file_id` in browser `SPA` state. | Triggers **`HTTP 400`** on Foundry (Files API unsupported) and `.csv` in `document`, plus creates an **`IDOR`** vulnerability from client-held `file_id`. |
+| **B** | Splits PDFs for Foundry (`<= 32 MB`), keeps the `GA` Files API (`client.files.upload()`), server-side `UUID` mapping, and `container_upload` for `.csv` on `1P` only, streams via `AsyncAnthropic` until `message_stop`, and stays off Batches. | **None — satisfies all constraints** (`ZDR`, `< 4.0s` `SSE` latency, Foundry parity, `IDOR` prevention, and exact `.csv` execution). |
 | **C** | Sends unsplit `42 MB` PDFs on Bedrock/Foundry, breaks stream on first `content_block_stop`, and routes follow-ups to Message Batches. | Exceeds Bedrock's **`32 MB`** inline cap, truncates responses after `thinking` (`index=0`), and violates **`ZDR`** and **`< 4.0s`** latency (`29`-day Batch retention). |
 | **D** | Enables unsupported beta tools and Files API on Foundry, accepts client `file_id`, and retries `HTTP 400` five times. | Fails on Foundry with **`HTTP 400`** (Files API, Programmatic Tool Calling, Dynamic Filtering), exposes **`IDOR`**, and retries non-retryable **`400`** errors. |
 
 - **Correct Answer:** **`B`**
 - **Domain & Main Topic:** `D2` — Applications and Integration / `D2.1`, `D2.2`, `D2.4`: Multi-Cloud Parity, Files API (`IDOR` and `.csv`), `SSE` Lifecycle, and `ZDR`
-- **Why Correct:** Option **B** respects every cloud boundary and security rule simultaneously: Microsoft Foundry rejects `files-api-2025-04-14`, Programmatic Tool Calling, Agent Skills, and Dynamic Filtering (`HTTP 400`), so PDFs are chunked to compliant inline sizes (`<= 32 MB`) and `.csv` totals are pre-computed on Foundry, whereas the `1P` failover uses `files-api-2025-04-14` with server-side `UUID`-to-`file_id` mapping (preventing `IDOR`) and `container_upload` for `.csv`. Meanwhile, `AsyncAnthropic` streams `thinking={"type": "adaptive"}` until `message_stop` on the Realtime Messages API, preserving `< 4.0`-second latency and strict `ZDR`.
+- **Why Correct:** Option **B** respects every cloud boundary and security rule simultaneously: Microsoft Foundry rejects the Files API (`client.files.upload()`), Programmatic Tool Calling, Agent Skills, and Dynamic Filtering (`HTTP 400`), so PDFs are chunked to compliant inline sizes (`<= 32 MB`) and `.csv` totals are pre-computed on Foundry, whereas the `1P` failover uses the `GA` Files API (`client.files.upload()`) with server-side `UUID`-to-`file_id` mapping (preventing `IDOR`) and `container_upload` for `.csv`. Meanwhile, `AsyncAnthropic` streams `thinking={"type": "adaptive"}` until `message_stop` on the Realtime Messages API, preserving `< 4.0`-second latency and strict `ZDR`.
 - **Why Other Options Are Incorrect:**
-  - **A:** Calling `files-api-2025-04-14` on Microsoft Foundry returns `HTTP 400`, sending `.csv` files in `"type": "document"` blocks fails with `HTTP 400` or forces approximate math, and exposing raw `file_id` values in the browser `SPA` allows cross-tenant `IDOR` access.
+  - **A:** Calling the Files API (`client.files.upload()`) on Microsoft Foundry returns `HTTP 400`, sending `.csv` files in `"type": "document"` blocks fails with `HTTP 400` or forces approximate math, and exposing raw `file_id` values in the browser `SPA` allows cross-tenant `IDOR` access.
   - **C:** Inline `42 MB` PDFs exceed Amazon Bedrock's `32 MB` ceiling, breaking on the first `content_block_stop` cuts off visible text right after the `thinking` block, and the Message Batches API is both too slow (`24`-hour window) and excluded from `ZDR` (`29`-day retention).
   - **D:** Microsoft Foundry returns `HTTP 400` on the Files API, Programmatic Tool Calling, and Dynamic Filtering, forwarding client-supplied `file_id` tokens creates an `IDOR` exposure, and retrying `HTTP 400` causes futile retry storms because `400` is a permanent client error.
-- **When to Pick Which (Exam Hint):** Eliminate cross-cloud prose options fast by scanning four checkpoints: (1) **`files-api-2025-04-14`, Programmatic Tool Calling, Dynamic Filtering, and Agent Skills are `1P`-only (`HTTP 400` on Foundry, and a `32 MB` cap on Bedrock and Vertex AI)**, (2) **`.csv` belongs in `container_upload` on `1P` (never `document`)**, (3) **`file_id` must be mapped server-side (`IDOR` guard)**, and (4) **`ZDR` paired with `< 4s` latency disqualifies Message Batches**, while **`content_block_stop` never closes an `SSE` stream**.
+- **When to Pick Which (Exam Hint):** Eliminate cross-cloud prose options fast by scanning four checkpoints: (1) **the Files API (`client.files.upload()`), Programmatic Tool Calling, Dynamic Filtering, and Agent Skills are `1P`-only (`HTTP 400` on Foundry, and a `32 MB` cap on Bedrock and Vertex AI)**, (2) **`.csv` belongs in `container_upload` on `1P` (never `document`)**, (3) **`file_id` must be mapped server-side (`IDOR` guard)**, and (4) **`ZDR` paired with `< 4s` latency disqualifies Message Batches**, while **`content_block_stop` never closes an `SSE` stream**.
 
 </details>
 
@@ -870,7 +908,7 @@ All technical claims, SDK defaults, and retirement dates in this guide trace bac
 - [CCDV-F Exam Blueprint](../Exam-Blueprint.md) — Domain 2 (`20%`, ~12 scored items) covering `Messages API Mechanics`, `Application Boundary and Surface Behavior`, `Configuration and SDLC Integration`, and `Integration Resilience`.
 - [PyPI `anthropic` 2.14.0](https://pypi.org/project/anthropic/2.14.0/) — Documents `anthropic>=2.14.0` defaults (`max_retries=2`, `timeout=600.0`), `.parse(output_format=...)`, and `.stream()`.
 - [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming) — Covers the `SSE` lifecycle from `message_start` to `message_stop`, `stop_reason` in `message_delta`, and mid-stream `error` events.
-- [Vision & PDF Support](https://platform.claude.com/docs/en/build-with-claude/pdf-support) — Explains `28 x 28` patch tokenization (`ceil(w/28) * ceil(h/28)`), `1568px` auto-downscaling, `8000px` hard limits, and the Files API (`files-api-2025-04-14`, `file_id` semantics).
+- [Vision & PDF Support](https://platform.claude.com/docs/en/build-with-claude/pdf-support) — Explains `28 x 28` patch tokenization (`ceil(w/28) * ceil(h/28)`), `1568px` auto-downscaling, `8000px` hard limits, and the `GA` Files API (`client.files.upload()`, `file_id` semantics).
 - [Rate Limits](https://platform.claude.com/docs/en/api/rate-limits) — Details `RPM`, `ITPM`, `OTPM`, `enforced_spend_limit_reached`, and retry semantics.
 - [Batch Processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) — Covers the Message Batches API (`100K` requests or `256 MB`, `24h` window, `50%` discount, `29d` retention, no `ZDR`).
 - [Claude on Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock) & [Model Deprecations](https://platform.claude.com/docs/en/about-claude/models/model-deprecations) — Cover cloud parity differences (`500 MB` Files API vs. `32 MB` Bedrock/Vertex caps and Foundry `400` exclusions) and deprecations (`claude-sonnet-4-5-20250929` retired `2026-11-30`).

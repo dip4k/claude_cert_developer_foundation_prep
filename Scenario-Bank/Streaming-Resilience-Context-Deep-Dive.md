@@ -113,15 +113,21 @@ def stream_turn_with_resilience(
                     raise RuntimeError("Stream truncated before message_stop.")
                 return "".join(text_chunks), stop_reason, parsed_tools, stream.get_final_message()
         except RateLimitError as exc:
-            if "enforced_spend_limit_reached" in str(exc).lower() or attempt == max_attempts:
+            headers = {k.lower(): v for k, v in getattr(getattr(exc, "response", None), "headers", {}).items()}
+            if headers.get("x-should-retry", "").lower() == "false" or "enforced_spend_limit_reached" in str(exc).lower() or attempt == max_attempts:
                 raise
+            retry_after = float(headers["retry-after"]) if headers.get("retry-after", "").replace(".", "", 1).isdigit() else None
         except APIStatusError as exc:
-            if exc.status_code not in (500, 502, 503, 529) or attempt == max_attempts:
+            headers = {k.lower(): v for k, v in getattr(getattr(exc, "response", None), "headers", {}).items()}
+            if headers.get("x-should-retry", "").lower() == "false" or exc.status_code not in (500, 502, 503, 529) or attempt == max_attempts:
                 raise
+            retry_after = float(headers["retry-after"]) if headers.get("retry-after", "").replace(".", "", 1).isdigit() else None
         except (APITimeoutError, RuntimeError):
             if attempt == max_attempts:
                 raise
-        time.sleep(min(16.0, (2 ** (attempt - 1)) + random.uniform(0.0, 0.5)))
+            retry_after = None
+        delay = retry_after if retry_after is not None else min(16.0, (2 ** (attempt - 1)) + random.uniform(0.0, 0.5))
+        time.sleep(delay)
     raise RuntimeError("Exhausted retry attempts.")
 ```
 

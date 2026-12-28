@@ -20,7 +20,7 @@ A general contractor (`orchestrator`) does not personally crawl under every sink
 
 ### Top 3 `CCDV-F v1.1` Mistakes to Watch Out For
 1. **Assuming `ZDR` satisfies cloud `VPC` data residency:** Zero Data Retention (`ZDR`) governs *how long* Anthropic retains data on its servers; it does **not** keep model inference inside a Google Cloud Vertex AI or air-gapped `VPC`.
-2. **Deploying Claude Managed Agents on Vertex AI or Microsoft Foundry:** `managed-agents-2026-04-01` is supported on the **first-party (`1P`) Anthropic Application Programming Interface (`API`)** and **Amazon Bedrock (AgentCore Public Preview)**—it is **unavailable** on Google Vertex AI, Microsoft Foundry, and air-gapped custom `VPC`s.
+2. **Deploying Claude Managed Agents on Vertex AI, Microsoft Foundry, or under `ZDR`/`HIPAA`:** `managed-agents-2026-04-01` is supported on the **first-party (`1P`) Anthropic Application Programming Interface (`API`)** and **Amazon Bedrock (AgentCore Public Preview)**—it is **unavailable** on Google Vertex AI, Microsoft Foundry, and air-gapped custom `VPC`s, and both **Zero Data Retention (`ZDR`)** and **Health Insurance Portability and Accountability Act (`HIPAA`)** compliance explicitly disqualify Managed Agents (even when paired with a self-hosted sandbox).
 3. **Fixing runaway agent loops with `max_turns=50` or a `1M`-token window:** Larger windows and more turns let the agent stuff even more noisy tool outputs into a polluted history, worsening attention drift and token cost.
 
 ---
@@ -57,7 +57,7 @@ flowchart TD
 
 ### Step-by-Step Walkthrough of the Architecture Decision
 1. **Workflow vs. agent (`D1.1`):** Fixed sequences (`parse PDF -> check math -> insert DB`) belong in Python (`client.messages.create()` or `.parse()`), not an autonomous loop.
-2. **Cloud residency (`D1.1`):** Vertex AI, Microsoft Foundry, and air-gapped `VPC` workloads require a **self-hosted** `claude-agent-sdk` harness; Managed Agents runs only on `1P` API and Bedrock AgentCore.
+2. **Cloud residency & compliance (`D1.1`):** Vertex AI, Microsoft Foundry, air-gapped `VPC`, `ZDR`, and `HIPAA` workloads all require a **self-hosted** `claude-agent-sdk` harness; Managed Agents is disqualified under `ZDR` and `HIPAA` even with a self-hosted sandbox, and runs only on `1P` API and Bedrock AgentCore.
 3. **SDK entrypoint & hooks (`D1.2`):** Use `ClaudeSDKClient` with `HookMatcher(..., on_failure="block")` for stateful sessions, `permission_mode="dontAsk"` for unattended runs, and `setting_sources=["user", "project", "local"]` whenever `CLAUDE.md` rules must load.
 4. **Subagent isolation & bounded failures (`D1.3`):** Offload 10+ file reads to a read-only worker subagent, return structured recovery errors (`action` field) from tools, and enforce a repeated-call circuit breaker.
 

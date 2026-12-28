@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import socket
 from dataclasses import dataclass
 from typing import Any, Callable
 from urllib.parse import urlparse
@@ -55,11 +56,17 @@ def validate_doc_id(doc_id: str) -> str:
     return doc_id
 
 
-def validate_external_url(url: str) -> str:
+def validate_external_url(url: str, *, fail_closed_on_dns_error: bool = False) -> str:
     """Enforce deterministic SSRF protection (D7.2).
 
     Blocks non-HTTPS schemes, metadata endpoints (`169.254.169.254`), loopback,
-    link-local, and RFC 1918 private IP addresses.
+    link-local, RFC 1918 private, reserved, multicast, and non-global IP addresses
+    both for literal IPs and DNS-resolved addresses via `socket.getaddrinfo()`.
+
+    Production caveat: Even after resolving DNS here, an attacker controlling DNS
+    can perform DNS rebinding between validation and the HTTP request. In
+    production, pin the validated IP address at connection time (custom transport
+    / proxy) and set `fail_closed_on_dns_error=True`.
     """
     parsed = urlparse(url.strip())
     if parsed.scheme.lower() != "https":
@@ -67,12 +74,38 @@ def validate_external_url(url: str) -> str:
     hostname = (parsed.hostname or "").lower()
     if not hostname or hostname in BLOCKED_HOSTS:
         raise SecurityValidationError(f"Blocked internal/metadata host: {hostname!r}")
+
+    def _reject_if_non_public(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address, label: str) -> None:
+        if (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_reserved
+            or ip_obj.is_multicast
+            or not ip_obj.is_global
+        ):
+            raise SecurityValidationError(f"Blocked non-public IP address ({label}): {ip_obj}")
+
     try:
-        ip = ipaddress.ip_address(hostname)
+        literal_ip = ipaddress.ip_address(hostname)
     except ValueError:
+        literal_ip = None
+
+    if literal_ip is not None:
+        _reject_if_non_public(literal_ip, hostname)
         return url.strip()
-    if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-        raise SecurityValidationError(f"Blocked non-public IP address: {hostname!r}")
+
+    try:
+        addr_infos = socket.getaddrinfo(hostname, parsed.port or 443, proto=socket.IPPROTO_TCP)
+    except socket.gaierror as exc:
+        if fail_closed_on_dns_error:
+            raise SecurityValidationError(f"DNS resolution failed for {hostname!r}: {exc}") from exc
+        # Offline simulation fallback: allow unresolved dummy/docs hostnames when fail_closed_on_dns_error=False.
+        return url.strip()
+
+    for _, _, _, _, sockaddr in addr_infos:
+        resolved_ip = ipaddress.ip_address(sockaddr[0])
+        _reject_if_non_public(resolved_ip, hostname)
     return url.strip()
 
 

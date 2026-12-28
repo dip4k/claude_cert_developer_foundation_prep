@@ -23,7 +23,7 @@ With the Domain 8 blueprint weights and named skills mapped out, the next step i
 Before studying Domain 8, be comfortable with Messages API `tool_use` / `tool_result` turns, JSON Schema (`additionalProperties: false`), and `stdio` vs. HTTP services. On `CCDV-F`, expect **exact SDK and protocol details**:
 - **🔌 SDK & transport:** Use `MCPServer` (introduced in `mcp>=2.3.0` to replace `FastMCP`) and `streamable_http_client` for remote connections. Using the current `2.3.0` symbols ensures your server and client code match the `2026-07-28` MCP specification and avoid `ImportError` failures.
 - **✅ Error casing:** Distinguish camelCase `isError` in MCP `CallToolResult` payloads from snake_case `is_error` in Messages API `tool_result` blocks. In both formats, a clean search that returns `0` matching records must report `false` so Claude does not treat an empty result as a failed call and retry endlessly.
-- **📐 Schema & scale:** Enable `strict: true` alongside `additionalProperties: false` to enforce grammar-constrained decoding for tool arguments. When a catalog grows beyond 20–30 tools, pair `tool_search` with `defer_loading: true` so rarely used schemas stay out of the active prompt prefix until needed.
+- **📐 Schema & scale:** Enable `strict: true` alongside `additionalProperties: false` to enforce grammar-constrained decoding for tool arguments. When a catalog grows to **`~10+` tools or `10K` definition tokens**, pair `tool_search` with `defer_loading: true` so rarely used schemas stay out of the active prompt prefix until needed (accuracy drops sharply past **`30–50` tools**).
 - **🔐 Security & design:** Protect remote HTTP MCP servers with OAuth 2.1 (`RFC 8707`, `RFC 9207`, `RFC 9728`, and Client ID Metadata Documents (`CIMD`)) plus strict `Origin` header validation, while treating third-party `ToolAnnotations` as untrusted UI hints. You will also need to choose cleanly among Built-In Tools, Custom App Tools, Skills, and MCP Servers based on sharing, process isolation, and external I/O needs.
 
 ---
@@ -82,7 +82,7 @@ ORDER_LOOKUP_TOOL = {
 
 #### Response Shaping & Valid Empty Sets
 
-- **✂️ Minimal fields, `response_format`, & never silently truncate:** Return only actionable fields Claude needs next (such as `order_id`, `status`, and `eta`), and expose a **`response_format`** parameter (`"concise"` vs. `"detailed"`) when callers need different verbosity levels. Never dump raw 50-KB database rows, and **never truncate lists silently**—always return `shown` / `total_matches` and explain how to paginate or narrow.
+- **✂️ Minimal fields, `response_format`, & never silently truncate:** Return only actionable fields Claude needs next (such as `order_id`, `status`, and `eta`), and expose a **`response_format`** parameter (`"concise"` vs. `"detailed"`) when callers need different verbosity levels. Never dump raw 50-KB database rows, and **never truncate lists silently**—always return `shown` / `total_matches` and explain how to paginate or narrow (for example, `{"shown": 20, "total_matches": 1480, "truncated": true, "next_hint": "Narrow by date or customer_id"}`).
 - **📏 `strict: true` scope & `input_examples`:** `strict: true` guarantees **JSON schema shape only, NOT semantic validity** (a guessed order ID or past date still passes schema checks—handler validation is still required). You can also attach **`input_examples`** (~100 input tokens per example) to improve complex argument accuracy.
 - **🧭 Structured recovery errors:** On real failures, return an error category (`transient`, `validation`, `business`, or `permission`) and `isRetryable` so Claude knows whether to retry or ask the user.
 - **🔤 Wire-format casing:** **MCP `CallToolResult` uses camelCase `isError: true`**, whereas **Messages API `tool_result` blocks use snake_case `is_error: true`**.
@@ -117,16 +117,16 @@ To guarantee schema-valid arguments, set `strict: true` (which requires `additio
 
 | Execution Location | Examples | Where It Runs & What You Own |
 |---|---|---|
-| **☁️ Server-Side Tools** | Anthropic hosts built-in capabilities such as `web_search` (`web_search_20250305` / `web_search_20260209`—accepts `allowed_domains` **or** `blocked_domains`, **never both**; `$10 / 1,000` searches; `20260209`+ requires `code_execution_20260120`+) and `tool_search` (`tool_search_tool_regex_20251119` or `_bm25_20251119`). | These tools run on Anthropic's managed infrastructure within the same API turn, so no local handler is needed. |
+| **☁️ Server-Side Tools** | Anthropic hosts built-in capabilities such as `web_search` (`web_search_20250305` / `web_search_20260209`—accepts `allowed_domains` **or** `blocked_domains`, **never both**; `$10 / 1,000` searches; `20260209`+ requires `code_execution_20260120`+) and `tool_search` (`tool_search_tool_regex_20251119` or Best Matching 25 (`BM25`) `_bm25_20251119`). | These tools run on Anthropic's managed infrastructure within the same API turn, so no local handler is needed. |
 | **🧩 Anthropic-Schema Client Tools** | `bash`, `text_editor`, and `memory` (`memory_20250818`). | Anthropic defines the tool schema, **but your application code executes the call** and must return `tool_result`. |
 | **🖥️ Custom Client-Side Tools** | You implement custom `tool_use` functions in your application or connect external MCP server tools. | These tools run in your own application runtime or MCP server, where you handle validation, network calls, and returning `tool_result`. |
 
-> **🛡️ Enforce Approval Boundaries in Code, Not Prompts (HITL Traps)**
+> **🛡️ Enforce Approval Boundaries in Code, Not Prompts (Human-in-the-Loop (`HITL`) Traps)**
 > Keep read-only lookups (`get_order_status`) automatic, and gate mutating actions (`refund_order`, `delete_record`) in deterministic application code or `PreToolUse` hooks rather than prompt instructions. **Two HITL exam traps:** (1) adding a `confirmed: true` schema parameter fails because Claude sets it itself; (2) the SDK's beta **Tool Runner (`tool_runner`)** auto-runs tool loops, so write your own loop when human approval is needed (and always return a `tool_result` if the user declines). See [Domain 1](./D1-Agents-and-Workflows.md) and [Domain 7](./D7-Security-and-Safety.md) for `PreToolUse` hook enforcement.
 
 Resist handing one agent dozens of overlapping tools. For example, `140` tools across five `MCP` servers can add `~48,000` input tokens per request and accuracy drops sharply past **30–50 tools**:
 - **🎯 Target size:** Keep each specialist focused on **3–5 core tools** loaded upfront so the model selects the right action reliably without wasting prefix tokens.
-- **🗂️ Large catalogs (`>= 10` tools or `10,000` tokens of definitions):** Merge overlapping tools, prefix names with their service, and enable `tool_search` (`tool_search_tool_bm25_20251119` or `_regex_20251119`) with `defer_loading: true` on rarely used tools.
+- **🗂️ Large catalogs (`~10+` tools or `10K` definition tokens):** Merge overlapping tools, prefix names with their service, and enable `tool_search` (`tool_search_tool_bm25_20251119` or `_regex_20251119`) with `defer_loading: true` on rarely used tools.
 
 When a client-side tool raises an input validation error (such as receiving `"next Tuesday"` instead of an ISO date), never return a bare `"failed"` string or a full Python stack traceback. Return a `tool_result` with **`is_error: true`** and an **actionable message stating the expected format** (for example, `"Invalid date; expected YYYY-MM-DD"`) so Claude can self-correct and retry cleanly.
 
@@ -173,13 +173,13 @@ flowchart TD
     W -->|"Public https://\nTools Only"| CN["Messages API Connector\n(mcp_servers + mcp_toolset)"]
     W -->|"Private VPC /\nResources or Prompts"| SH["Self-Hosted Client\n(streamable_http_client)"]
 ```
-Use `stdio` locally, the Messages API MCP Connector only for public `https://` tools, and a self-hosted client for private VPCs or Resources.
+Use `stdio` locally, the Messages API MCP Connector only for public `https://` tools, and a self-hosted client for private Virtual Private Clouds (`VPCs`) or Resources.
 
 Choose your MCP transport based on who needs to reach the server. For local Command-Line Interface (`CLI`) tools, Integrated Development Environment (`IDE`) extensions, and single-machine Claude Code workflows, use **`stdio`**, where the host spawns the server as an isolated local subprocess. Before wiring a new local server into Claude Code, inspect its `tools/list` output, schemas, and `isError` payloads interactively with the **MCP Inspector** (`npx @modelcontextprotocol/inspector`).
 
 - **Messages API MCP Connector (`mcp_servers` and `mcp_toolset`):** When calling the Messages API directly without running your own MCP client loop, pass `mcp_servers` (`type: "url"`, `url`, `authorization_token`) and `mcp_toolset` in `tools` (`default_config: {"enabled": False}` paired with a `configs` allowlist) using beta header **`mcp-client-2025-11-20`** (or **`mcp-client-2026-09-15`** for tool-list pinning). The API executes calls directly and returns `mcp_tool_use` and `mcp_tool_result` blocks. **Hard limits:** the connector supports **tools only** (no Resources or Prompts) and requires a **public `https://` URL** (private-network or `stdio` servers require your own MCP client; putting an MCP URL in `system` prompt does nothing).
 
-For shared enterprise services, deploy over **Streamable HTTP** (`streamable_http_client`), which is **stateless since `2026-07-28`** (any server replica can answer any request) and uses the `MCP-Protocol-Version: 2026-07-28` header (the legacy `/sse` + `/messages` transport from `2024-11-05` is deprecated). Never pass Bearer tokens in URLs, and **never forward the user's MCP OAuth token to downstream backend systems**—validate caller identity at the MCP server, enforce per-caller `RBAC`, and inject backend secrets from the server's store.
+For shared enterprise services, deploy over **Streamable HTTP** (`streamable_http_client`), which is **stateless since `2026-07-28`** (any server replica can answer any request) and uses the `MCP-Protocol-Version: 2026-07-28` header (the legacy `/sse` + `/messages` transport from `2024-11-05` is deprecated). Never pass Bearer tokens in URLs, and **never forward the user's MCP OAuth token to downstream backend systems**—validate caller identity at the MCP server, enforce per-caller Role-Based Access Control (`RBAC`), and inject backend secrets from the server's store.
 
 Remote HTTP endpoints must be secured with **OAuth 2.1**:
 1. **Challenge:** Unauthenticated calls return `HTTP 401` with a `WWW-Authenticate` header pointing to `RFC 9728` Protected Resource Metadata (`/.well-known/oauth-protected-resource`).
@@ -271,13 +271,13 @@ Now that you have seen how tool schemas, `MCPServer` primitives, and capability 
 Reusing `ORDER_LOOKUP_TOOL` from [Section 4.1](#41-tool-design-and-response-shaping), `build_tool_result` formats Messages API `tool_result` blocks with snake_case `is_error` (marking `0` matching rows as `is_error: False`):
 
 ```python
-import json
+import json, re
 from typing import Any
 
 
 def build_tool_result(tool_use_id: str, order_id: str, db_rows: list[dict[str, str]]) -> dict[str, Any]:
     """Return a Messages API tool_result with snake_case is_error semantics."""
-    if not order_id.startswith("ORD-"):
+    if not re.fullmatch(r"ORD-\d+", order_id):
         return {
             "type": "tool_result",
             "tool_use_id": tool_use_id,
@@ -324,7 +324,7 @@ In a multi-turn Messages API loop, Claude pauses with `stop_reason: "tool_use"`,
 When exposing the capability to multiple clients (Claude Code, Slack bot, internal dashboard), wrap it in `MCPServer` (`mcp>=2.3.0`) alongside Resources for read-only schemas and Prompts for user templates:
 
 ```python
-import json
+import json, re
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent
 
@@ -343,8 +343,9 @@ def investigate_order(order_id: str) -> str:
 @mcp.tool()
 def search_orders(customer_id: str) -> CallToolResult:
     """Search orders by customer_id (e.g., 'CUST-884'). Returns minimal shaped fields."""
-    if not customer_id.startswith("CUST-"):
-        return CallToolResult(isError=True, content=[TextContent(type="text", text="Expected CUST-<digits>.")])
+    if not re.fullmatch(r"CUST-\d+", customer_id):
+        err = {"category": "validation", "isRetryable": False, "message": "Expected CUST-<digits>."}
+        return CallToolResult(isError=True, content=[TextContent(type="text", text=json.dumps(err))])
     matched: list[dict[str, str]] = []
     return CallToolResult(isError=False, content=[TextContent(type="text", text=json.dumps({"count": 0, "orders": matched}))])
 
@@ -405,11 +406,11 @@ const result = await client.callTool({ name: "search_orders", arguments: { custo
 
 ### 5.5 Scaling Large Catalogs (`tool_search` and `defer_loading`)
 
-When your application exposes more than 20–30 tools, enable server-side `tool_search` (`tool_search_tool_bm25_20251119`) and mark specialist tools with `defer_loading: True` while keeping at least one core tool non-deferred:
+When your application exposes **`~10+` tools or `10K` definition tokens** (accuracy drops sharply past `30–50` tools), enable server-side `tool_search` (`tool_search_tool_bm25_20251119`) and mark specialist tools with `defer_loading: True` while keeping at least one core tool non-deferred:
 
 ```python
 tools = [
-    # Server-side tool_search discovers deferred tools on demand for large (>20-30) catalogs
+    # Server-side tool_search discovers deferred tools on demand (~10+ tools / 10K+ definition tokens)
     {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},
     ORDER_LOOKUP_TOOL,  # Keep >= 1 non-deferred core tool in the active prefix
     {
@@ -490,7 +491,7 @@ Even with the right mechanism selected, small schema or transport mistakes can c
   - *Likely cause:* Extended or adaptive thinking is enabled alongside `tool_choice="any"` or a forced tool.
   - *Evidence to inspect:* Inspect the request payload for both `thinking` and `tool_choice`.
   - *Correct diagnosis:* Thinking modes only support `tool_choice="auto"` or `"none"`.
-  - *Recommended fix:* Set `tool_choice="auto"`, or disable thinking if a forced tool call is required.
+  - *Recommended fix:* Set `tool_choice="auto"` (note that `thinking={"type": "disabled"}` itself returns `HTTP 400` on `Opus 5.5` / `Sonnet 5.5`; use `output_config.format` for guaranteed structured output instead of forcing a tool).
   - *Exam trap:* Do not assume `tool_choice="any"` works together with extended or adaptive thinking.
 - **Claude loops infinitely retrying a search tool**
   - *Likely cause:* The tool returns `isError: true` or `is_error: true` when zero records match.
@@ -510,6 +511,39 @@ Even with the right mechanism selected, small schema or transport mistakes can c
   - *Correct diagnosis:* Browser requests are accepted without `Origin` header validation.
   - *Recommended fix:* Enforce strict `Origin` header validation alongside OAuth 2.1 (`RFC 8707` and `RFC 9207`).
   - *Exam trap:* Do not rely on `localhost` binding alone without enforcing `Origin` header checks.
+- **`stdio` MCP server crashes client with JSON parse errors**
+  - *Likely cause:* Diagnostic `print()` statements write plain text to `stdout`.
+  - *Evidence to inspect:* Check server logs and client handshake/frame-parse tracebacks for non-JSON lines.
+  - *Correct diagnosis:* Over `stdio` transport, `stdout` carries the JavaScript Object Notation Remote Procedure Call (`JSON-RPC`) protocol stream, so stray output corrupts framing.
+  - *Recommended fix:* Route all logs and diagnostics strictly to `sys.stderr` (or a structured log file).
+  - *Exam trap:* Do not use bare `print()` inside a `stdio` MCP server tool handler.
+- **Remote `.mcp.json` server fails silently while `claude -p` exits `0`**
+  - *Likely cause:* The server entry specifies `url` without `"type": "http"`.
+  - *Evidence to inspect:* Check `system/init` `mcp_server_errors` for `url_missing_type` in headless output:
+    ```json
+    {
+      "mcpServers": {
+        "orders": { "type": "http", "url": "https://mcp.internal/orders" }
+      }
+    }
+    ```
+  - *Correct diagnosis:* Missing `"type": "http"` causes Claude Code to reject the remote server during initialization even when `claude -p` exits `0`.
+  - *Recommended fix:* Always include `"type": "http"` on remote Streamable HTTP entries in `.mcp.json` and check `system/init` `mcp_server_errors`.
+  - *Exam trap:* Relying solely on exit code `0` misses silent MCP initialization failures.
+- **Messages API MCP Connector fails on private `VPC`/`stdio` server or misses Resources/Prompts**
+  - *Likely cause:* Passing `mcp_servers` + `mcp_toolset` for a non-public endpoint or expecting MCP Resources/Prompts.
+  - *Evidence to inspect:* Inspect the `mcp_servers` URL reachability, beta header (`mcp-client-2025-11-20` / `2026-09-15`), and required MCP primitives:
+    ```python
+    client.beta.messages.create(
+        model="claude-sonnet-5-5", max_tokens=512, betas=["mcp-client-2025-11-20"],
+        mcp_servers=[{"type": "url", "url": "https://mcp.example.com/mcp", "name": "orders"}],
+        tools=[{"type": "mcp_toolset", "mcp_server_name": "orders", "default_config": {"enabled": False}, "configs": {"search_orders": {"enabled": True}}}],
+        messages=messages,
+    )
+    ```
+  - *Correct diagnosis:* The Messages API MCP Connector supports **tools only** over **public `https://`** endpoints.
+  - *Recommended fix:* Run your own MCP client (`streamable_http_client` or `stdio`) whenever you need private `VPC` access, `stdio` subprocesses, Resources, or Prompts.
+  - *Exam trap:* Putting an MCP URL inside the `system` prompt or assuming the connector discovers private servers/Resources will fail.
 
 Once you can spot those failure modes in logs and payloads, review the side-by-side pairs below that exam questions frequently use as distractors.
 

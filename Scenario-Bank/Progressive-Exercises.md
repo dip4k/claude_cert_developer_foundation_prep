@@ -13,7 +13,7 @@ A `claude-sonnet-5-5` request defines `tools` (`2,400` tokens), a static `system
 <summary>Verified Answer & Explanation</summary>
 
 - **Answer:** Both `tools` and `system` (`4,200` tokens total) are read from the prompt cache (`cache_read_input_tokens = 4200`) at `90%` savings.
-- **Why:** Prompt caching hashes the **exact cumulative prefix** from the start of the request (`Tools -> System -> Messages`) up to the `cache_control` breakpoint. Since `4,200 >= 1,024` (the `sonnet-5` minimum floor) and neither `tools` nor `system` changed, the prefix matches.
+- **Why:** Prompt caching hashes the **exact cumulative prefix** from the start of the request (`Tools -> System -> Messages`) up to the `cache_control` breakpoint. Since `4,200 >= 512` (the `claude-sonnet-5-5` minimum floor) and neither `tools` nor `system` changed, the prefix matches.
 
 </details>
 
@@ -187,10 +187,10 @@ A regulated FinTech team is migrating a legacy `claude-sonnet-4-5-20250929` pipe
    - `RAW_PYDANTIC_SCHEMA` with `minimum`/`minLength` → `HTTP 400` unless transformed with `anthropic.transform_schema()`.
    - `response.content[0].text` → crashes when `thinking` block is at `index=0` (and ignores `stop_reason`).
    - `file_id` (Files API) and `ZDR` on 1P do not satisfy Vertex AI VPC residency.
-3. **Binding constraints:** Vertex AI VPC residency; `claude-sonnet-5-5` parameter rules; strict JSON + numeric/date business rules; `800`-token system prompt is below `sonnet-5`'s `1,024`-token cache floor.
+3. **Binding constraints:** Vertex AI VPC residency; `claude-sonnet-5-5` parameter rules; strict JSON + numeric/date business rules; the `800`-token system prompt clears `claude-sonnet-5-5`'s **`512`-token** cache floor (unlike legacy `sonnet-4-6`/`4-8`/`sonnet-5`'s `1,024`-token floor).
 4. **Why B violates constraints:** Batch API is incompatible with `ZDR`, 1P API violates Vertex AI VPC residency, and `citations` + `output_config.format` cannot be combined.
 5. **Why C violates constraints:** Assistant prefill fails with `HTTP 400` on `4.6+`, and raw `minimum: 0` fails with `HTTP 400` without `transform_schema()` (which strips numeric bounds into descriptions, making Python post-validation mandatory).
-6. **Why D violates constraints:** Claude Managed Agents (`managed-agents-2026-04-01`) is **unavailable on Vertex AI**, and an `800`-token prefix is below `sonnet-5`'s `1,024`-token cache floor.
+6. **Why D violates constraints:** Even though the `800`-token system prompt clears `claude-sonnet-5-5`'s `512`-token cache floor, Claude Managed Agents (`managed-agents-2026-04-01`) and the first-party Files API (`file_id`) are **unavailable on Vertex AI**.
 7. **Best Overall Solution:** **Approach A** fixes every `5.5` API incompatibility, respects Vertex AI VPC residency, uses `transform_schema()` + Python business-rule validation, and avoids indexing `content[0]` blindly.
 
 </details>

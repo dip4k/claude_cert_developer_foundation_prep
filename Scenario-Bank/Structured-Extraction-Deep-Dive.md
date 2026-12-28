@@ -59,16 +59,22 @@ flowchart TD
 
 ### Four-Stage Extraction Flow
 1. **Pick the API lane & model tier (`D2.1`, `D5.2`):** Keep control flow in a deterministic Python **workflow** (`extract -> check math -> insert`), not an autonomous ReAct loop. Route live `< 2s` or `ZDR` workloads to **Realtime**; route non-`ZDR` `<= 24h` backlogs to **Message Batches** (`50%` off, `<= 100,000` requests and `<= 256 MB` per batch). Use `claude-haiku-5-5` for `<= 100K` tokens and `claude-sonnet-5-5` above `100K` to avoid Haiku's `5x` price cliff.
-2. **Build a `400`-safe schema & citations pipeline (`D5.1`, `D6.3`):** Declare absent-prone fields as `["string", "null"]` and add `"other"` / `"unclear"` escape hatches to enums. Never pass assistant prefill, `budget_tokens`, `temperature`/`top_p`/`top_k`, or `citations={"enabled": True}` alongside `output_config.format`—if you need both Citations and JSON, split into a **2-step pipeline** (cite first, extract JSON second):
+2. **Build a `400`-safe schema & citations pipeline (`D5.1`, `D6.3`):** Declare absent-prone fields as `["string", "null"]` and add `"other"` / `"unclear"` escape hatches to enums. Pass raw JSON Schemas through **`anthropic.transform_schema()`** so unsupported numeric/length keywords (`minimum`, `minLength`) do not trigger **`HTTP 400`** (then enforce those business bounds in Python after parsing). Never pass assistant prefill, `budget_tokens`, `temperature`/`top_p`/`top_k`, or `citations={"enabled": True}` alongside `output_config.format`—if you need both Citations and JSON, split into a **2-step pipeline** (cite first, extract JSON second):
    ```python
+   import anthropic
+
+   safe_schema = anthropic.transform_schema(EXTRACTION_SCHEMA)
    response = client.messages.create(
        model="claude-haiku-5-5",
        max_tokens=1024,
-       output_config={"effort": "low", "format": {"type": "json_schema", "schema": EXTRACTION_SCHEMA}},
+       output_config={"effort": "low", "format": {"type": "json_schema", "schema": safe_schema}},
        messages=[{"role": "user", "content": doc_text}],
    )
+   if response.stop_reason != "end_turn":  # Guards max_tokens, refusal, and 5.6 schema_enforcement_failed (HTTP 200 billed)
+       raise RuntimeError(f"Cannot parse structured output: stop_reason={response.stop_reason}")
+   raw_text = "".join(b.text for b in response.content if b.type == "text")  # Never index content[0].text
    ```
-3. **Validate deterministically & isolate retries (`D4.2`, `D6.3`):** Verify `stop_reason == "end_turn"`, strip any fallback markdown fences, and check `abs(subtotal + tax_amount - total_amount) < 0.02`. On fixable math mismatches, send a **3-part closed-loop retry** (document + bad JSON + exact math delta); on absent source fields (`tax_id: null`), accept `null` immediately.
+3. **Validate deterministically & isolate retries (`D4.2`, `D6.3`):** Verify `stop_reason == "end_turn"` (catching Claude `5.6` **`schema_enforcement_failed`**, which returns `HTTP 200` and still bills generated tokens), filter blocks by `block.type == "text"`, strip any fallback markdown fences, and check `abs(subtotal + tax_amount - total_amount) < 0.02`. On fixable math mismatches, send a **3-part closed-loop retry** (document + bad JSON + exact math delta); on absent source fields (`tax_id: null`), accept `null` immediately.
 4. **Route & audit (`D4.1`):** Auto-commit `>= 0.90` confidence records while sampling **10% stratified** across vendors and document types to catch silent template drift.
 
 ### Worked Trace: Backlog Scale, `ZDR` & Price-Cliff Routing

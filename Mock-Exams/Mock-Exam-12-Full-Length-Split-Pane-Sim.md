@@ -228,7 +228,7 @@ During a 45-turn monorepo migration, engineers also notice two problems: (1) dev
 
 **M15 (D3).** Three developers complain that Claude Code ignores `"model": "claude-sonnet-5-5"` in `.claude/settings.json` and runs `claude-haiku-5-5` instead, while another developer added `"Bash(git push --force *)"` to `.claude/settings.local.json` `allow` rules and wonders why it is still blocked. Which explanation accurately reflects Claude Code `settings.json` precedence?
 - A. `.claude/settings.json` overrides CLI flags and environment variables, so `claude-haiku-5-5` must be set in Enterprise Managed Policy, while `.claude/settings.local.json` `allow` rules override shared `deny` rules.
-- B. `settings.json` resolves conflicts by strict override (`Managed Policy > CLI Flags / ANTHROPIC_MODEL > .claude/settings.local.json > .claude/settings.json > ~/.claude/settings.json`), so an exported `ANTHROPIC_MODEL` shell variable overrides the repo model pin, and permission evaluation always enforces `deny > ask > allow`.
+- B. `settings.json` resolves **scalar conflicts by strict override** (`Managed Policy > CLI Flags / ANTHROPIC_MODEL > .claude/settings.local.json > .claude/settings.json > ~/.claude/settings.json`) while `permissions.allow`/`deny`/`ask` list keys **merge across files**, so an exported `ANTHROPIC_MODEL` shell variable overrides the repo model pin, and permission evaluation always enforces `deny > ask > allow`.
 - C. Claude Code concatenates `settings.json` files from lowest to highest scope just like `CLAUDE.md`, so `~/.claude/settings.json` wins whenever a user sets a default model or `allow` entry.
 - D. Putting `"defaultMode": "acceptEdits"` in `.claude/settings.json` disables all `deny` rules in the same file unless `"defaultMode": "plan"` is active.
 
@@ -882,7 +882,7 @@ if exc_resp.stop_reason == "refusal":
   - ✅ **Why Correct:** **Microsoft Foundry** rejects `1P` beta capabilities including the Files API, Agent Skills, dynamic filtering, and programmatic tool calling with **`HTTP 400`** (requiring inline documents and standard tools), while **`1P` `ZDR`** governs retention duration only and does **not** satisfy EU **Google Vertex AI** in-region VPC residency (`europe-west4`).
   - ❌ **Why Other Options Are Incorrect:**
     - **A:** The `1P` Message Batches API retains data for `29` days (excluded from `ZDR`), runs in `1P` rather than EU Vertex VPC, and does not provide Foundry parity.
-    - **C:** Passing `files-api-2025-04-14` still returns `HTTP 400` on Foundry, and `ZDR` does not lock inference into Google Cloud `europe-west4`.
+    - **C:** The Files API (GA `client.files.upload()`; legacy beta `files-api-2025-04-14`) is `1P`-only and still returns `HTTP 400` on Foundry, and `ZDR` does not lock inference into Google Cloud `europe-west4`.
     - **D:** Claude Managed Agents (`managed-agents-2026-04-01`) is unavailable on both Microsoft Foundry and Google Vertex AI.
   - 💡 **When to Pick Which (Exam Hint):** Foundry rejects `1P` Files API / Skills (`HTTP 400`); `ZDR` = retention policy, **not** Vertex/air-gapped VPC residency.
 
@@ -938,10 +938,10 @@ if exc_resp.stop_reason == "refusal":
 
 ### Case Study 3 (`M15`–`M21`)
 - **M15: B** — **Domain 3 · Claude Code (`settings.json` Override Precedence & `ANTHROPIC_MODEL`)**
-  - ✅ **Why Correct:** `settings.json` resolves conflicts by **strict override** (`Managed Policy > CLI Flags / ANTHROPIC_MODEL > .claude/settings.local.json > .claude/settings.json > ~/.claude/settings.json`), explaining why an exported `ANTHROPIC_MODEL` environment variable overrides the repo pin, and permission evaluation enforces **`deny > ask > allow`** so shared `deny` blocks local `allow`.
+  - ✅ **Why Correct:** `settings.json` resolves **scalar conflicts by strict override** (`Managed Policy > CLI Flags / ANTHROPIC_MODEL > .claude/settings.local.json > .claude/settings.json > ~/.claude/settings.json`) and **merges `permissions.allow`/`deny`/`ask` list keys across files**, explaining why an exported `ANTHROPIC_MODEL` environment variable overrides the repo pin, and permission evaluation enforces **`deny > ask > allow`** so shared `deny` blocks local `allow`.
   - ❌ **Why Other Options Are Incorrect:**
     - **A:** `CLI Flags / ANTHROPIC_MODEL` outrank `.claude/settings.json`, and `deny` rules always override `allow` rules across layers.
-    - **C:** Only `CLAUDE.md` concatenates additively; `settings.json` enforces strict top-down precedence where `~/.claude/settings.json` has the lowest rank.
+    - **C:** Only `CLAUDE.md` concatenates additively across instructions; `settings.json` enforces strict top-down override for scalar keys (merging `permissions.allow`/`deny`/`ask` list keys with `deny > ask > allow`), and `~/.claude/settings.json` has the lowest rank.
     - **D:** `acceptEdits` auto-approves workspace edits only when permitted; it never disables explicit `deny` rules.
   - 💡 **When to Pick Which (Exam Hint):** Repo model pin ignored = check **`ANTHROPIC_MODEL` env var / CLI flags**; `deny` always beats `allow`.
 
@@ -1023,7 +1023,7 @@ if exc_resp.stop_reason == "refusal":
 - **M25: C** — **Domain 2 · Applications and Integration (Files API, `IDOR` Prevention, Multi-Format & Vertex Caps)**
   - ✅ **Why Correct:** Map opaque client UUIDs to `file_id` **server-side** to prevent cross-tenant Insecure Direct Object Reference (`IDOR`), convert `.docx` to PDF/plain text (`document` blocks only accept PDF/text), send `.csv` via `container_upload` + code execution on `1P` (or inline structured text), and respect Vertex AI's **`32 MB` inline / `100` visual page** cap without calling the `1P`-only Files API.
   - ❌ **Why Other Options Are Incorrect:**
-    - **A:** Browser validation does not stop direct API IDOR tampering, `.docx` is rejected in `document` blocks, and Vertex rejects `files-api-2025-04-14` and `45 MB` inline payloads.
+    - **A:** Browser validation does not stop direct API IDOR tampering, `.docx` is rejected in `document` blocks, and Vertex rejects the `1P`-only Files API (GA `client.files.upload()`; legacy beta `files-api-2025-04-14`) and `45 MB` inline payloads.
     - **B:** Vertex AI does not support the `1P` Files API (`500 MB`), raw `.docx` returns `HTTP 400`, and prose arithmetic on `.csv` is error-prone.
     - **D:** Sharing one `file_id` namespace breaks tenant isolation, and the Batch API does not unlock `1P` Files API limits on Vertex AI.
   - 💡 **When to Pick Which (Exam Hint):** Client UUID -> `file_id` server-side; `.docx` -> text/PDF; `.csv` -> `container_upload`; Vertex = **`<= 32 MB` inline / `100` visual pages** (no Files API).
@@ -1173,12 +1173,12 @@ if exc_resp.stop_reason == "refusal":
 
 ### Case Study 7 (`M43`–`M49`)
 - **M43: C** — **Domain 8 · Tools and MCP (`tool_search` & `defer_loading` Catalog Scaling)**
-  - ✅ **Why Correct:** For large catalogs (`45–140+` tools), consolidate overlapping functions, prefix tool names clearly by service, keep at least one core tool non-deferred, and enable **`tool_search`** (`tool_search_tool_bm25_20251119`) with **`defer_loading: True`** on specialist tools so unused schemas stay out of context until needed.
+  - ✅ **Why Correct:** Once tool catalogs reach **`>= 10` tools or `10K` tokens** (accuracy drops sharply past **`30–50` tools**), consolidate overlapping functions, prefix tool names clearly by service, keep at least one core tool non-deferred, and enable **`tool_search`** (`tool_search_tool_bm25_20251119`) with **`defer_loading: True`** on specialist tools so unused schemas stay out of context until needed.
   - ❌ **Why Other Options Are Incorrect:**
     - **A:** Issuing 72 sequential forced tool calls destroys latency and forces irrelevant tools to execute.
     - **B:** Removing schemas from `tools` and putting text signatures in `CLAUDE.md` breaks structured API `tool_use` execution.
     - **D:** `clear_tool_uses_20250919` prunes past `tool_result` turns mid-session rather than keeping initial `tools` definitions out of context.
-  - 💡 **When to Pick Which (Exam Hint):** `45+` tools bloating context = **consolidate + prefix + keep >= 1 core non-deferred + `tool_search` (`defer_loading: True`)**.
+  - 💡 **When to Pick Which (Exam Hint):** `>= 10` tools or `10K` tokens (sharp drop past `30–50` tools) = **consolidate + prefix + keep >= 1 core non-deferred + `tool_search` (`defer_loading: True`)**.
 
 - **M44: B, D** — **Domain 8 · Tools and MCP (`MCPServer` v2 Imports, Streamable HTTP & OAuth 2.1)**
   - ✅ **Why Correct:** In `mcp>=2.3.0` (`2026-07-28` spec), `FastMCP` and `streamablehttp_client` were renamed to **`MCPServer`** (`from mcp.server import MCPServer`) and **`streamable_http_client`** with `MCP-Protocol-Version: 2026-07-28` (B), and shared remote deployments must run over **Streamable HTTP** secured with **OAuth 2.1** (`RFC 9728`, `RFC 8707`, `RFC 9207`, `CIMD`) plus strict **`Origin` header validation** (D).

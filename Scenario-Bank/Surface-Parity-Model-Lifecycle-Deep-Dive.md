@@ -19,7 +19,7 @@ Your laptop works right out of the box in your home office (`1P Anthropic API`),
   - **Domain 5 (`12%`):** `D5.2` (Planning for model releases & retirements with regression evals)
 
 ### Top 3 `CCDV-F v1.1` Mistakes to Watch Out For
-1. **Using `1P`-only beta features on Microsoft Foundry:** Files API (`beta.files`), Agent Skills, dynamic filtering, and programmatic tool calling return **`HTTP 400`** on Microsoft Foundry (and Managed Agents is unavailable on Foundry and Vertex AI).
+1. **Using `1P`-only features on Microsoft Foundry:** Files API (`client.files.*`, GA; legacy `beta.files` / `files-api-2025-04-14`), Agent Skills, dynamic filtering, and programmatic tool calling return **`HTTP 400`** on Microsoft Foundry (and Managed Agents is unavailable on Foundry and Vertex AI).
 2. **Using floating model aliases in regulated or Continuous Integration (`CI`) pipelines:** Always pin an **exact dated model ID** in production and `CI` so silent upstream updates cannot break downstream parsers or audit trails.
 3. **Treating `claude.ai` / Claude Code conveniences as Messages API defaults:** In the raw Messages API, **your backend owns** session history, `system` prompts, tool execution, and Personally Identifiable Information (`PII`) boundaries.
 
@@ -52,14 +52,14 @@ flowchart TD
 ```
 
 1. **Enforce the surface boundary (`D2.2`):** On the raw Messages API, construct `system` prompts, state management, and `PII` redaction strictly on your backend—never trust client-supplied `system` instructions.
-2. **Verify target cloud parity (`D2.4`):** Before enabling `beta.files`, Agent Skills, or Managed Agents, confirm support on `1P` API, Bedrock, Vertex AI, or Microsoft Foundry.
+2. **Verify target cloud parity (`D2.4`):** Before enabling the GA Files API (`client.files.*`), Agent Skills, or Managed Agents, confirm support on `1P` API, Bedrock, Vertex AI, or Microsoft Foundry.
 3. **Pin, version, and gate upgrades (`D2.3`, `D5.2`):** Store `CLAUDE_PINNED_MODEL` in config, version prompts in Git, and gate migrations behind golden-set evaluations.
 
 ---
 
 ## 4. Usage Flow 1: Cloud-Portable Inline Document Fallback (`D2.4`)
 
-**Scenario Delta:** To port a `1P` document-analysis app (`beta.files`) onto **Microsoft Foundry** without triggering `HTTP 400` (`invalid_request_error`), replace the Files API reference with an inline base64 `document` block and a pinned model ID.
+**Scenario Delta:** To port a `1P` document-analysis app (GA `client.files.*`; legacy `beta.files`) onto **Microsoft Foundry** without triggering `HTTP 400` (`invalid_request_error`), replace the Files API reference with an inline base64 `document` block and a pinned model ID.
 
 ```python
 import base64
@@ -103,12 +103,12 @@ See the [D2 Study Guide](../Domain-Study-Guides/D2-Applications-and-Integration.
 
 ## 6. Practice Questions (Try Before Peeking!)
 
-### Q1. Porting a `1P` App With `beta.files` and `temperature=0.0` to Microsoft Foundry
-An older `1P` extraction service uses `beta.files` (Files API), `temperature=0.0`, and a floating model alias. When migrating to **Microsoft Foundry** on `claude-sonnet-5-5`, requests fail with `HTTP 400`. What combination of fixes restores compatibility and release governance?
+### Q1. Porting a `1P` App With `client.files.*` and `temperature=0.0` to Microsoft Foundry
+An older `1P` extraction service uses the GA Files API (`client.files.*`; legacy `beta.files`), `temperature=0.0`, and a floating model alias. When migrating to **Microsoft Foundry** on `claude-sonnet-5-5`, requests fail with `HTTP 400`. What combination of fixes restores compatibility and release governance?
 
 - **A)** Increase `max_tokens` and retry the `HTTP 400` with exponential backoff.
-- **B)** Drop `beta.files` in favor of inline base64/text content, remove `temperature=0.0`, pin an explicit dated model ID in config, and gate the cutover on golden-set evals.
-- **C)** Switch the Foundry endpoint to `Managed Agents` so `beta.files` is supported.
+- **B)** Drop `client.files.*` in favor of inline base64/text content, remove `temperature=0.0`, pin an explicit dated model ID in config, and gate the cutover on golden-set evals.
+- **C)** Switch the Foundry endpoint to `Managed Agents` so the Files API is supported.
 - **D)** Move the prompt into a root `CLAUDE.md` file so Foundry loads it automatically.
 
 <details>
@@ -120,7 +120,7 @@ An older `1P` extraction service uses `beta.files` (Files API), `temperature=0.0
   - **A is wrong:** `HTTP 400` invalid-request errors never succeed on retry.
   - **C is wrong:** Managed Agents is unavailable on Microsoft Foundry.
   - **D is wrong:** The Messages API and Foundry endpoints do not read `CLAUDE.md`.
-- **When to Pick Which (Exam Hint):** When Foundry returns `400`, check for `1P`-only betas (`beta.files`, Skills, programmatic tool calling) and deprecated `4.6+`/`5.x` parameters (`temperature=0.0`, `budget_tokens`, assistant prefill).
+- **When to Pick Which (Exam Hint):** When Foundry returns `400`, check for `1P`-only features (`client.files.*`, Skills, programmatic tool calling) and deprecated `4.6+`/`5.x` parameters (`temperature=0.0`, `budget_tokens`, assistant prefill).
 
 </details>
 
@@ -151,4 +151,4 @@ A web app forwards a `JSON` payload from the browser—including `system` instru
 
 ## 7. Self-Check & Exam-Day Memory Hook
 
-**Exam-Day Memory Hook:** *"The raw Messages API is stateless, so own `system` prompts, history, and `PII` boundaries on your backend; pin dated model snapshots and gate migrations with golden-set evals; and strip `1P`-only betas (`beta.files`, Skills, Managed Agents) plus deprecated parameters (`temperature=0.0`, `budget_tokens`, prefill) when targeting Microsoft Foundry."*
+**Exam-Day Memory Hook:** *"The raw Messages API is stateless, so own `system` prompts, history, and `PII` boundaries on your backend; pin dated model snapshots and gate migrations with golden-set evals; and strip `1P`-only features (`client.files.*`, Skills, Managed Agents) plus deprecated parameters (`temperature=0.0`, `budget_tokens`, prefill) when targeting Microsoft Foundry."*

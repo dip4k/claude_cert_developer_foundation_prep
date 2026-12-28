@@ -98,6 +98,8 @@ Instead, enable **`thinking={"type": "adaptive"}`** and steer reasoning depth wi
 - **Trade-offs:** `"low"` minimizes TTFT and output token spend for classification or routing; `"high"`, `"xhigh"`, or `"max"` improves multi-step code synthesis and edge-case debugging at the cost of higher latency and thinking-token billing.
 - **Tool-choice constraint (`HTTP 400`):** When thinking is enabled, only `tool_choice="auto"` or `tool_choice="none"` is valid—forcing a tool with `tool_choice="any"` or `{"type": "tool", ...}` returns **HTTP `400`** (see [Domain 8: Tools and MCP](./D8-Tools-and-MCP.md) for `tool_choice` modes).
 
+**Key generation parameters:**
+
 - **`thinking`:** Enables adaptive reasoning tokens and requires `{"type": "adaptive"}`, because passing a manual `budget_tokens` value returns `HTTP 400` on `4.7+` and `5.x` models.
 - **`output_config.effort`:** Caps reasoning depth and token latency using `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"`.
 - **`count_tokens()`:** Runs a zero-inference pre-flight input token check via `client.messages.count_tokens(model=..., system=..., messages=...)`, returning `input_tokens` before billing.
@@ -165,7 +167,7 @@ flowchart TD
 | **`claude-haiku-5-5`** | Use for high-throughput classification, routing, extraction, and low-latency User Interfaces (`UIs`). | Avoid for prompts exceeding `100K` tokens or deep multi-hop architecture synthesis. | It hits a **`5x` input price cliff above `100K` tokens**, and its cache read multiplier is `0.1x`. |
 | **`claude-sonnet-5-5`** | Use as the balanced default for coding, tool-using agents, and production Retrieval-Augmented Generation (`RAG`). | Avoid for ultra-simple routing where Haiku (`<=100K`) already meets accuracy at lower cost. | It offers the best cost-to-quality ratio for general agent loops with a **`0.05x`** cache read multiplier. |
 | **`claude-opus-5-5`** | Use for complex multi-step reasoning, architecture synthesis, and hard edge cases. | Avoid for high-volume classification where latency and per-token cost dominate. | It carries higher per-token cost and latency, so test `effort="medium"` or `"high"` before `"max"`. |
-| **`claude-fable-5-2`** | Use as the flagship frontier model for demanding reasoning, coding, science, finance, and long-horizon agentic tasks (`1M` context, `128,000` (`128K`) max output shared across thinking and text tokens, with adaptive thinking always on and defaulting to `"high"` effort). | Avoid for ultra-simple, latency-sensitive routing where Haiku 5.5 (`<=100K`) meets accuracy at a fraction of the cost (`$8.00 / $40.00` per MTok). | It shares the `512`-token minimum cache floor with `5.5` models and uses a **`0.025x`** cache read multiplier (`$0.20 / $8.00`). |
+| **`claude-fable-5-2`** | Use as the flagship frontier model for demanding reasoning, coding, science, finance, and long-horizon agentic tasks (`1M` context, `128,000` (`128K`) max output shared across thinking and text tokens, with adaptive thinking always on and defaulting to `"high"` effort). | Avoid for ultra-simple, latency-sensitive routing where Haiku 5.5 (`<=100K`) meets accuracy at a fraction of Fable 5.2's cost (`$8.00 / $40.00` per million tokens (`MTok`)). | It shares the `512`-token minimum cache floor with `5.5` models and uses a **`0.025x`** cache read multiplier (`$0.20 / $8.00`). |
 
 #### Release Planning, Lifecycle Stages, and Deprecations
 Anthropic manages every released model snapshot through **four lifecycle stages**:
@@ -223,7 +225,19 @@ Cumulative tokens from the start of the request up to a breakpoint must meet the
 #### Single vs. Layered vs. Rolling Breakpoints (and Automatic Caching)
 - **Single Breakpoint:** Place one `cache_control` at the end of your static `Tools + System` block when user turns are short and single-turn.
 - **Layered Breakpoints:** Place Breakpoint 1 after `Tools + System` (changes rarely) and Breakpoint 2 after shared policy docs or few-shot examples (changes hourly/daily). Even if the policy doc updates, `Tools + System` remains a cache hit.
-- **Rolling Multi-Turn Breakpoint:** In a 20-turn conversation, a static breakpoint after `System` alone still re-bills turns 1–19 at full `1.0x` input cost on turn 20 (quadratic cost growth). Advancing a single rolling `cache_control` breakpoint onto the latest stable turn keeps all prior turns warm at `0.05x`–`0.1x` while only the newest user message pays full price.
+- **Rolling Multi-Turn Breakpoint:** In a 20-turn conversation, a static breakpoint after `System` alone still re-bills turns 1–19 at full `1.0x` input cost on turn 20 (quadratic cost growth). Advancing a single rolling `cache_control` breakpoint onto the latest stable turn keeps all prior turns warm at `0.05x`–`0.1x` while only the newest user message pays full price—always strip the previous turn's marker first so you do not exceed the 4-breakpoint `HTTP 400` cap on turn 5:
+
+```python
+def advance_rolling_breakpoint(messages: list[dict]) -> list[dict]:
+    """Strip prior message cache_control markers and pin one on the latest stable turn."""
+    for msg in messages:
+        if isinstance(msg.get("content"), list):
+            for block in msg["content"]:
+                block.pop("cache_control", None)
+    if messages and isinstance(messages[-1].get("content"), list) and messages[-1]["content"]:
+        messages[-1]["content"][-1]["cache_control"] = {"type": "ephemeral"}
+    return messages
+```
 - **Top-Level Automatic Caching & 20-Block Lookback Limit:** You can pass a top-level `cache_control={"type": "ephemeral"}` parameter on the request instead of moving block markers manually. Anthropic's API then automatically places and advances the cache breakpoint on the last cacheable block in multi-turn conversations (defaulting to `ttl: "5m"` unless specified).
   - **Two critical caching traps:** First, using *only* top-level automatic caching caches turns within one conversation, but it never writes a breakpoint at the end of `system`, so Turn 1 of every new conversation pays a cold write on the shared prefix. Second, prompt caching **looks back at most 20 block positions**, so adding more than 20 blocks in one turn misses the prior cache entry unless you place an explicit breakpoint closer to that position. Keep explicit block-level `cache_control` breakpoints when you need deterministic layered separation between static `Tools` plus `System` and periodic policy documents.
 - **Non-Increasing Cache TTL Ordering Rule (`HTTP 400` Trap):** When combining `1h` and `5m` cache lifetimes across prefix breakpoints, TTL values must appear in **non-increasing order from the start of the prefix to the end** (`1h` blocks must precede `5m` blocks in `Tools -> System -> Messages` order). Placing a `5m` block before a `1h` block—or mixing top-level automatic caching (`ttl: "5m"`) with an explicit block-level `"ttl": "1h"` breakpoint in conflicting order—fails request validation with **`HTTP 400`**.
@@ -260,7 +274,7 @@ Suppose each request sends `350` static tool tokens, `450` static system tokens,
 | **3. Rolling Multi-Turn Breakpoint** | Advance the breakpoint onto the latest stable turn as history grows. | Prior turns stay cached at `0.05x`. | Only the newest turn pays `1.0x` or `1.25x`. | It eliminates `O(N^2)` history re-billing. | It prevents quadratic re-billing. |
 | **4. Layered Cache + Batch API (`0.5x`)** | Submit the same layered breakpoints via the Message Batches API. | It caches `1,700` tokens at `0.05x` and applies the `50%` batch discount. | `145.0 * 0.5 = 72.5` | `~73,520` | **`4.2%`** (`95.8%` saved) |
 
-Pair caching with explicit **token budgets** (`max_tokens` sized to expected output, **`task_budget` (beta)** for advisory agent-loop pacing while `max_tokens` remains the hard per-call limit, and `output_config={"effort": "low"}` for simple routing) so runaway verbosity never erodes input savings. **Exam trap:** Never lower `max_tokens` to save money—the model does not see `max_tokens`, truncates mid-sentence, still bills, and triggers user retries (ask for concise format in the prompt instead). Also remember that `count_tokens()` is an estimate that excludes cache hits.
+Pair caching with explicit **token budgets** (`max_tokens` sized to expected output, **`task_budget` (beta)** for advisory agent-loop pacing while `max_tokens` remains the hard per-call limit, and `output_config={"effort": "low"}` for simple routing) so runaway verbosity never erodes input savings. **Exam trap:** Never lower `max_tokens` to save money—the model does not see `max_tokens`, truncates mid-sentence, still bills, and triggers user retries (ask for concise format in the prompt instead). Also remember that `count_tokens()` returns exact pre-execution raw input token counts (excluding runtime cache hit/write split and output tokens).
 
 *References: [Prompt Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Pricing](https://platform.claude.com/docs/en/models-and-pricing/pricing)*
 
@@ -288,18 +302,21 @@ Averages over a single non-streaming call conflate network overhead, prompt pref
 1. **Time To First Token (`TTFT`):** Elapsed time from request dispatch (`t0 = time.perf_counter()`) to the first `content_block_delta` event. `TTFT` reflects prompt size, cache hit vs. miss (cache hits skip KV prefill), and `output_config.effort` thinking overhead.
 2. **Total End-to-End Latency:** Elapsed time from `t0` to `message_stop`. Total latency is dominated by `output_tokens` generated (including thinking tokens) and `max_tokens` bounds.
 
-Run at least 20–30 warm requests per configuration. Report `p50` and `p95` separately for cache-miss cold calls versus cache-hit warm calls. That lets you verify whether switching from `"high"` to `"low"` effort or enabling layered caching meets your interactive SLA.
+Run at least 20–30 warm requests per configuration. Report 50th-percentile (`p50`) and 95th-percentile (`p95`) latency separately for cache-miss cold calls versus cache-hit warm calls. That lets you verify whether switching from `"high"` to `"low"` effort or enabling layered caching meets your interactive SLA.
 
 ```python
 import time
 
 start_time = time.perf_counter()
+ttft_seconds: float | None = None
 with client.messages.stream(model="claude-sonnet-5-5", max_tokens=512, messages=messages) as stream:
-    # Measure TTFT at the first emitted delta to separate prefill/thinking overhead from generation length
-    ttft_seconds = next((time.perf_counter() - start_time for _ in stream.text_stream), None)
-    # Collect final usage counters after the stream closes to verify cache hits
+    # Check raw content_block_delta events (stream.text_stream hides thinking latency)
+    for event in stream:
+        if ttft_seconds is None and event.type == "content_block_delta":
+            ttft_seconds = time.perf_counter() - start_time
     final_message = stream.get_final_message()
-print(f"TTFT={ttft_seconds:.3f}s, cache_read={final_message.usage.cache_read_input_tokens}")
+ttft_display = f"{ttft_seconds:.3f}s" if ttft_seconds is not None else "none"
+print(f"TTFT={ttft_display}, cache_read={final_message.usage.cache_read_input_tokens}")
 ```
 
 > **Exam Perspective:** When a scenario describes a sudden cost spike, inspect `response.usage` in order: `input_tokens` (cache miss or Haiku `100K` cliff), `cache_creation_input_tokens` (prefix churn or short `5m` TTL), then `output_tokens` (high `effort` thinking bloat).
@@ -409,7 +426,7 @@ Compare `response.usage` across Turn 1 (cold cache write) and Turn 2 (warm cache
 
 ### 5.3 Batch Processing (`0.5x`) Stacked with Prompt Caching & TypeScript Parity
 
-When a workload can tolerate asynchronous turnaround (for example, nightly document classification or bulk evaluation), submit requests via `client.messages.batches.create(...)` for a **`50%` (`0.5x`) discount** on all input, cache, and output tokens (see [Domain 2: Applications and Integration](./D2-Applications-and-Integration.md) for general Batch API operational limits such as `100K` requests / `256 MB`, 24-hour SLA, 29-day retention, and no `ZDR`). Including `cache_control={"type": "ephemeral"}` on the shared `system` prefix stacks prompt caching (`0.05x`–`0.1x` reads) with the `0.5x` batch discount, while `custom_id` supports per-tenant cost attribution:
+When a workload can tolerate asynchronous turnaround (for example, nightly document classification or bulk evaluation), submit requests via `client.messages.batches.create(...)` for a **`50%` (`0.5x`) discount** on all input, cache, and output tokens (see [Domain 2: Applications and Integration](./D2-Applications-and-Integration.md) for general Batch API operational limits such as `100K` requests / `256 MB`, 24-hour SLA, 29-day retention, and no Zero Data Retention (`ZDR`)). Including `cache_control={"type": "ephemeral"}` on the shared `system` prefix stacks prompt caching (`0.05x`–`0.1x` reads) with the `0.5x` batch discount, while `custom_id` supports per-tenant cost attribution in the downloaded JavaScript Object Notation Lines (`JSONL`) output:
 
 ```python
 import anthropic
@@ -602,7 +619,7 @@ Even after mastering individual API flags, exam scenarios often pair two similar
 1. **Batch API is not for synchronous `SLA`s:** Never pick Message Batches when a user-facing endpoint requires sub-5-second responses.
 2. **Cache breakpoints fail silently below the model's token floor:** A `1,500`-token prefix caches on `5.5` (`512` floor) but misses completely on `haiku-4-5` (`4,096` floor).
 3. **Static breakpoints do not cache growing chat turns:** Multi-turn sessions need a rolling breakpoint on the latest stable turn.
-4. **Deprecated `thinking.budget_tokens` should be migrated:** On `4.6+` and `5.x`, use `thinking={"type": "adaptive"}` paired with `output_config.effort`.
+4. **Deprecated `thinking.budget_tokens` should be migrated:** On `4.7+` and `5.x`, use `thinking={"type": "adaptive"}` paired with `output_config.effort` (`4.6` supported the adaptive transition while rejecting manual `budget_tokens` starts on `4.7+` and `5.x`).
 5. **Never swap model tiers in production without regression evals:** Behavior shifts across releases must be measured against your golden evaluation suite first.
 
 **Quick Exam-Trap Pairs (`✗` vs. `✓`):**

@@ -383,7 +383,7 @@ All 32 items below are original scenario-based questions aligned with **`CCDV-F`
   - ✅ **Why Correct:** Claude `4.7+` and `5.x` reject manual `budget_tokens` with HTTP `400`, so you must migrate to `thinking={"type": "adaptive"}` and control reasoning depth with `output_config={"effort": "medium"}`.
   - ❌ **Why Other Options Are Incorrect:**
     - **B:** Lowering `budget_tokens` to `1024` still sends the unsupported `budget_tokens` field and triggers HTTP `400`.
-    - **C:** Passing `budget_tokens=4096` in `extra_body` still sends the rejected parameter even with `thinking={"type": "disabled"}`.
+    - **C:** Both `thinking={"type": "disabled"}` (which itself returns HTTP `400` on `claude-sonnet-5-5` / `claude-opus-5-5`) and `budget_tokens=4096` in `extra_body` are rejected on `5.x`.
     - **D:** Downgrading the `anthropic` SDK to `1.x` does not remove server-side HTTP `400` validation on `5.x` models.
   - 💡 **When to Pick Which (Exam Hint):** Use `thinking={"type": "adaptive"}` + `output_config={"effort": ...}` on `4.7+`/`5.x` models; `budget_tokens` is only valid on legacy `4.5`/`4.6` models.
 

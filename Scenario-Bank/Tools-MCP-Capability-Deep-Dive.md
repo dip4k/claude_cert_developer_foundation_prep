@@ -20,7 +20,7 @@ A procedural checklist (`SKILL.md`) is a paper instruction manual. A custom tool
 ### Top 3 `CCDV-F v1.1` Mistakes to Watch Out For
 1. **Using legacy `mcp 1.x` imports on `mcp>=2.0.0`:** `FastMCP` was replaced by **`MCPServer`** (`from mcp.server import MCPServer`), and `streamablehttp_client` was replaced by **`streamable_http_client`** (with an underscore).
 2. **Returning `isError: True` when a valid search finds `0` rows:** An empty search result (`{"matches": []}`) is a **normal valid result** (`isError: False` in `MCP`), not a tool crash—marking it `isError: True` triggers needless retries.
-3. **Dumping `45 KB` of raw JavaScript Object Notation (`JSON`) or `45+` unsearched tools into context:** Shape responses to minimal actionable fields, and enable **`tool_search`** when catalogs reach `45+` tools so unused schemas stay out of the prompt-cache prefix.
+3. **Dumping `45 KB` of raw JavaScript Object Notation (`JSON`) or unsearched large tool catalogs into context:** Shape responses to minimal actionable fields, and enable **`tool_search`** once catalogs reach **`>= 10` tools or `10,000` tokens** (tool selection accuracy drops sharply past **`30–50` tools**) so unused schemas stay out of the prompt-cache prefix.
 
 ---
 
@@ -52,7 +52,8 @@ flowchart TD
 ```
 
 1. **Pick the capability & transport (`D8.2`, `D8.3`):** Use `SKILL.md` for procedural checklists, custom in-process tools for single-app logic, and `MCPServer` over `stdio` (local) or Streamable HTTP with `OAuth 2.1` + `Origin` checks (shared remote).
-2. **Fix schema confusion & shape outputs (`D8.1`):** Clarify parameter formats with examples (`'SKU-1234'`), return structured recovery errors, trim `45-KB` rows to actionable fields, return `isError: False` on valid empty sets, and enable `tool_search` for `45+` tools.
+2. **Fix schema confusion & shape outputs (`D8.1`):** Clarify parameter formats with examples (`'SKU-1234'`), return structured recovery errors, trim `45-KB` rows to actionable fields, return `isError: False` on valid empty sets, and enable `tool_search` once catalogs hit `>= 10` tools or `10,000` tokens (accuracy drops sharply past `30–50` tools).
+3. **Connect remotely without custom glue (`D8.2`):** The Messages API supports the native **MCP Connector** (`mcp_servers` and `mcp_toolset`) for direct remote server calls, and `mcp>=2.0.0` adopts **stateless Streamable HTTP (`2026-07-28`)** for scalable horizontally load-balanced deployments.
 
 ---
 
@@ -61,23 +62,27 @@ flowchart TD
 **Scenario Delta:** A web desk, Slack bot, and Claude Code share live inventory lookups. Replace legacy `FastMCP` with `MCPServer`, guide Claude away from passing product names via a structured recovery error, and shape `45-KB` warehouse records down to 3 fields (connecting remotely via `from mcp.client.streamable_http import streamable_http_client`).
 
 ```python
+import json
 import re
 from mcp.server import MCPServer
+from mcp.types import CallToolResult, TextContent
 
 mcp = MCPServer("inventory")
 SKU_PATTERN = re.compile(r"^SKU-\d{4,}$")
 
 
 @mcp.tool()
-def check_stock(sku_id: str) -> dict[str, object]:
+def check_stock(sku_id: str) -> CallToolResult:
     """Look up live stock using exact SKU format, e.g. 'SKU-1234'. Never pass a product name."""
     if not SKU_PATTERN.match(sku_id):
-        return {
+        payload = {
             "error": "invalid_sku_format",
             "received": sku_id,
             "hint": "Pass an exact SKU matching 'SKU-<digits>' (for example, 'SKU-1234').",
         }
-    return {"sku_id": sku_id, "available_qty": 42, "warehouse_code": "US-EAST-2"}
+        return CallToolResult(isError=True, content=[TextContent(type="text", text=json.dumps(payload))])
+    payload = {"sku_id": sku_id, "available_qty": 42, "warehouse_code": "US-EAST-2"}
+    return CallToolResult(isError=False, content=[TextContent(type="text", text=json.dumps(payload))])
 ```
 
 Remember: return `isError: false` in `MCP` `CallToolResult` for valid empty search results (`{"count": 0, "matches": []}`), whereas `is_error` (snake_case) belongs in Messages API `tool_result` blocks. See the [D8 Study Guide](../Domain-Study-Guides/D8-Tools-and-MCP.md) for the full `streamable_http_client` and `tool_search` setup.
@@ -109,7 +114,7 @@ A web desk, a Slack bot, and Claude Code all need live access to an internal inv
 
 ---
 
-### Q2. Scaling Beyond `45+` Tools & `ToolAnnotations` Trust
+### Q2. Scaling Beyond `10+` Tools (`10,000` Tokens) & `ToolAnnotations` Trust
 An agent connects to an `MCPServer` exposing `55` enterprise tools, causing high input token costs and slow prompt-cache warmups. Meanwhile, a developer relies on `readOnlyHint=True` in third-party `ToolAnnotations` to skip `PreToolUse` approval. What two fixes are needed?
 
 - **A)** Enable **`tool_search`** (`_regex` or `_bm25`) to load tools on demand, and enforce real approval gates in **`PreToolUse` / server auth** rather than trusting `ToolAnnotations`.
@@ -121,12 +126,12 @@ An agent connects to an `MCPServer` exposing `55` enterprise tools, causing high
 <summary>Show Answer & Explanation</summary>
 
 - **Domain & Main Topic:** `D8.1` (Tool Discovery & `MCP` Security)
-- **Why Correct (`A`):** `tool_search` keeps large `45+` tool catalogs out of the static prefix until needed, and `ToolAnnotations` are advisory hints only—never a security boundary.
+- **Why Correct (`A`):** `tool_search` keeps large tool catalogs (`>= 10` tools or `10,000` tokens; accuracy degrades sharply past `30–50` tools) out of the static prefix until needed, and `ToolAnnotations` are advisory hints only—never a security boundary.
 - **Why Other Options Are Incorrect:**
   - **B is wrong:** Inlining `55` schemas into `CLAUDE.md` worsens token bloat, and `ToolAnnotations` can be spoofed by third-party servers.
   - **C is wrong:** `MCP` uses camelCase `isError` (snake_case `is_error` is for Messages API `tool_result`).
   - **D is wrong:** Disabling caching increases input costs unnecessarily.
-- **When to Pick Which (Exam Hint):** Use **`tool_search`** when tool counts reach `20–45+`, and treat **`ToolAnnotations` as untrusted UI hints**.
+- **When to Pick Which (Exam Hint):** Use **`tool_search`** when catalogs hit `>= 10` tools or `10,000` tokens (and definitely past `30–50` tools), and treat **`ToolAnnotations` as untrusted UI hints**.
 
 </details>
 
@@ -134,4 +139,4 @@ An agent connects to an `MCPServer` exposing `55` enterprise tools, causing high
 
 ## 6. Self-Check & Exam-Day Memory Hook
 
-**Exam-Day Memory Hook:** *"Use `SKILL.md` for portable recipes, custom tools for single-app logic, and `MCPServer` (`mcp>=2.0.0`, `streamable_http_client`, `OAuth 2.1` + `Origin`) for shared external `I/O`; shape tool responses, return `isError: False` on valid empty sets, treat `ToolAnnotations` as untrusted hints, and enable `tool_search` once a catalog grows past `20–45+` tools."*
+**Exam-Day Memory Hook:** *"Use `SKILL.md` for portable recipes, custom tools for single-app logic, and `MCPServer` (`mcp>=2.0.0`, stateless Streamable HTTP `2026-07-28`, `streamable_http_client`, `OAuth 2.1` + `Origin`, or Messages API `mcp_servers` / `mcp_toolset`) for shared external `I/O`; shape tool responses, return `CallToolResult(isError=False)` on valid empty sets, treat `ToolAnnotations` as untrusted hints, and enable `tool_search` once a catalog reaches `>= 10` tools or `10,000` tokens."*

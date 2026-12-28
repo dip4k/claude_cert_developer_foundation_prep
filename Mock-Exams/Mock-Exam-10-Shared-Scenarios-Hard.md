@@ -121,7 +121,7 @@
 - D. Run `claude -c` at the start of every fresh CI container.
 
 **M17 (D3).** *(Select TWO)* Which two behaviors accurately describe Claude Code configuration precedence and surface behavior in DevOps Co.'s workflow?
-- A. `settings.json` resolves conflicts by **strict override** (`Managed Policy` > `CLI Flags / ANTHROPIC_MODEL` > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json`), with `deny > ask > allow`.
+- A. `settings.json` resolves **scalar conflicts by strict override** (`Managed Policy` > `CLI Flags / ANTHROPIC_MODEL` > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json`), while `permissions.allow`/`deny`/`ask` list keys **merge across files** with `deny > ask > allow`.
 - B. `CLAUDE.md` files **concatenate** additively across Enterprise, Project, Local, User, and matching `.claude/rules/*.md` (`paths:`) levels.
 - C. `claude.ai/code` web sessions automatically load each developer's local `~/.claude/CLAUDE.md` and `~/.claude/settings.json`.
 - D. Exporting `ANTHROPIC_MODEL` in the shell is overridden by `"model"` inside `.claude/settings.json`.
@@ -316,13 +316,13 @@
   - ❌ **Why Other Options Are Incorrect:**
     - **A:** Managed Agents is not available on Vertex AI.
     - **C:** The `1P` Batch API violates EU Vertex VPC residency and `ZDR` (`29d` retention).
-    - **D:** `client.beta.files.upload()` is `1P`-only and unsupported on Vertex/Foundry.
+    - **D:** The Files API (GA `client.files.upload()`; legacy beta `files-api-2025-04-14` / `client.beta.files.upload()`) is `1P`-only and unsupported on Vertex/Foundry.
   - 💡 **When to Pick Which (Exam Hint):** Vertex AI / Foundry / `ZDR` VPC = **self-hosted `claude-agent-sdk`**.
 
 - **M9: A** — **Domain 2 · Applications and Integration (Multi-Format Ingestion)**
   - ✅ **Why Correct:** `document` blocks support PDF and plain text (not `.docx` or `.csv`); convert `.docx` to text/PDF inline (`<= 32 MB` on Vertex) and handle `.csv` as structured text or code-execution analysis.
   - ❌ **Why Other Options Are Incorrect:**
-    - **B:** The Files API (`files-api-2025-04-14`) is `1P`-only.
+    - **B:** The Files API (GA `client.files.upload()`; legacy beta `files-api-2025-04-14`) is `1P`-only.
     - **C:** `image` blocks only accept image MIME types (`png`, `jpeg`, `webp`, `gif`).
     - **D:** `HTTP 400` is a client payload error and never succeeds on retry.
   - 💡 **When to Pick Which (Exam Hint):** `.docx`/`.csv` in `document` block = `HTTP 400`; convert `.docx` and keep Vertex inline payloads `<= 32 MB`.
@@ -387,12 +387,12 @@
   - 💡 **When to Pick Which (Exam Hint):** Missing plugin skills on fresh CI runners = run **`claude plugin install`**.
 
 - **M17: A, B** — **Domain 3 · Claude Code (`settings.json` Override vs. `CLAUDE.md` Concatenation)**
-  - ✅ **Why Correct:** `settings.json` uses **strict override** (`Managed Policy > CLI Flags / ANTHROPIC_MODEL > local > shared > user`, `deny > ask > allow`, A), whereas `CLAUDE.md` files **concatenate** additively across levels including matching `.claude/rules/*.md` (B).
+  - ✅ **Why Correct:** `settings.json` uses **strict override for scalar keys** (`Managed Policy > CLI Flags / ANTHROPIC_MODEL > local > shared > user`) and **merges `permissions.allow`/`deny`/`ask` list keys across files** (`deny > ask > allow`, A), whereas `CLAUDE.md` files **concatenate** additively across levels including matching `.claude/rules/*.md` (B).
   - ❌ **Why Other Options Are Incorrect:**
     - **C:** `claude.ai/code` web sessions run from a fresh repo clone and do *not* read local `~/.claude/`.
     - **D:** Exported `ANTHROPIC_MODEL` overrides `settings.json` model pins.
     - **E:** `@filename` context mentions bypass tool calls and are never intercepted by `PreToolUse` hooks.
-  - 💡 **When to Pick Which (Exam Hint):** `settings.json` = **override**; `CLAUDE.md` = **concatenate**; `@file` = **no tool hook**.
+  - 💡 **When to Pick Which (Exam Hint):** `settings.json` = **scalar override (`permissions` lists merge, `deny > ask > allow`)**; `CLAUDE.md` = **concatenate**; `@file` = **no tool hook**.
 
 - **M18: A** — **Domain 3 · Claude Code (Headless CI Flags)**
   - ✅ **Why Correct:** `-p` runs headless, `--bare` skips local hooks/`CLAUDE.md`, `--tools`/`--allowedTools` restrict and auto-approve read-only tools, **`--permission-mode dontAsk`** denies anything not allowlisted, and `--output-format json` emits structured output.
@@ -478,12 +478,12 @@
   - 💡 **When to Pick Which (Exam Hint):** Numeric ranges and business dates = **post-parse Python validation**.
 
 - **M28: A** — **Domain 8 · Tools and MCP (`tool_search` & Tool-Catalog Scaling)**
-  - ✅ **Why Correct:** For large (`45–140+`) tool catalogs, consolidate overlaps, prefix by service, keep `>= 1` core tool non-deferred, and enable **`tool_search`** with `defer_loading: True`.
+  - ✅ **Why Correct:** Once tool catalogs reach **`>= 10` tools or `10K` tokens** (accuracy drops sharply past **`30–50` tools**), consolidate overlaps, prefix by service, keep `>= 1` core tool non-deferred, and enable **`tool_search`** with `defer_loading: True`.
   - ❌ **Why Other Options Are Incorrect:**
     - **B:** Sending 85 full schemas every turn wastes tokens and degrades selection accuracy.
     - **C:** `tool_choice="any"` forces unnecessary tool calls.
     - **D:** `CLAUDE.md` does not register API tool schemas.
-  - 💡 **When to Pick Which (Exam Hint):** `45+` tools = **consolidate + prefix + `tool_search` (`defer_loading: True`)**.
+  - 💡 **When to Pick Which (Exam Hint):** `>= 10` tools or `10K` tokens (sharp drop past `30–50` tools) = **consolidate + prefix + `tool_search` (`defer_loading: True`)**.
 
 ---
 

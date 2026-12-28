@@ -71,19 +71,27 @@ def ask_cached_handbook(client, doc_id: str, handbook_text: str, question: str) 
             {"type": "text", "text": f"Question: {question}"},
         ]}],
     )
+    if resp.stop_reason != "end_turn":
+        raise RuntimeError(f"Handbook answer incomplete: stop_reason={resp.stop_reason}")
     return "".join(b.text for b in resp.content if b.type == "text")
 
 
 def query_pdf_citations_1p(client, pdf_bytes: bytes, question: str):
-    """Upload once via 1P Files API (GA, rejected on Foundry) and query with span Citations."""
+    """Upload once via 1P Files API (GA, rejected on Foundry), query Citations, and clean up."""
     uploaded = client.files.upload(file=("handbook.pdf", pdf_bytes, "application/pdf"))
-    return client.messages.create(
-        model="claude-haiku-5-5", max_tokens=1024,
-        messages=[{"role": "user", "content": [
-            {"type": "document", "source": {"type": "file", "file_id": uploaded.id}, "citations": {"enabled": True}},
-            {"type": "text", "text": question},
-        ]}],
-    )
+    try:
+        resp = client.messages.create(
+            model="claude-haiku-5-5", max_tokens=1024,
+            messages=[{"role": "user", "content": [
+                {"type": "document", "source": {"type": "file", "file_id": uploaded.id}, "citations": {"enabled": True}},
+                {"type": "text", "text": question},
+            ]}],
+        )
+        if resp.stop_reason != "end_turn":
+            raise RuntimeError(f"Cited query incomplete: stop_reason={resp.stop_reason}")
+        return resp
+    finally:
+        client.files.delete(uploaded.id)  # Clean up temporary workspace files when done
 ```
 
 ---
