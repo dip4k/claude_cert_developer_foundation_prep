@@ -1,80 +1,94 @@
 :root {
   color-scheme: light;
-  /* Modern Material Flat UI Theme (Light) */
-  --bg: #f4f6f9;
-  --sidebar-bg: #ffffff;
+  /* Technical Slate Palette (Light) */
+  --bg: #ffffff;
+  --sidebar-bg: #f8fafc;
   --surface: #ffffff;
-  --surface-2: #f0f3f8;
+  --surface-2: #f8fafc;
   --text: #1e293b;
   --text-strong: #0f172a;
-  --muted: #475569;
-  --border: #dbe2ea;
-  --border-subtle: #e9eef4;
-  --accent: #c2410c;
-  --accent-soft: rgba(194, 65, 12, 0.11);
-  --primary: #1a73e8;
-  --primary-hover: #1557b0;
-  --primary-soft: rgba(26, 115, 232, 0.1);
-  --btn-primary-bg: #1a73e8;
-  --btn-primary-hover: #1557b0;
-  --teal: #0f766e;
-  --teal-soft: rgba(15, 118, 110, 0.11);
-  --violet: #6d28d9;
-  --violet-soft: rgba(109, 40, 217, 0.1);
-  --code-inline-bg: #eef2f7;
-  --code-inline-border: #d5dde7;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.1);
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.1);
+  --btn-primary-bg: #2563eb;
+  --btn-primary-hover: #1d4ed8;
+  --teal: #047857;
+  --teal-soft: rgba(4, 120, 87, 0.1);
+  --violet: #6366f1;
+  --violet-soft: rgba(99, 102, 241, 0.1);
+  --code-inline-bg: #f1f5f9;
+  --code-inline-border: #e2e8f0;
   --code-inline-text: #0f172a;
-  --success: #15803d;
-  --success-soft: rgba(21, 128, 61, 0.11);
+  --success: #047857;
+  --success-soft: #ecfdf5;
   --danger: #b91c1c;
-  --danger-soft: rgba(185, 28, 28, 0.11);
+  --danger-soft: #fef2f2;
   --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, 0.12);
-  --code-bg: #f8fafc;
-  --code-header-bg: #eef2f7;
-  --code-border: #dce3ec;
-  --code-text: #0f172a;
-  --nb-out-bg: #f0f9f4;
+  --warn-soft: #fffbeb;
+  /* Dedicated dark theme for multi-line code blocks even in light mode */
+  --code-bg: #0f172a;
+  --code-header-bg: #1e293b;
+  --code-border: #334155;
+  --code-text: #f1f5f9;
+  --nb-out-bg: #f0fdf4;
   --nb-out-err-bg: #fef2f2;
-  --tok-kw: #6d28d9;
-  --tok-type: #0369a1;
-  --tok-const: #b45309;
-  --tok-dec: #7e22ce;
-  --tok-str: #047857;
-  --tok-com: #475569;
-  --tok-num: #c2410c;
-  --tok-fn: #1d4ed8;
-  --tok-key: #3730a3;
-  --tok-op: #334155;
+  --tok-kw: #c084fc;
+  --tok-type: #7dd3fc;
+  --tok-const: #fcd34d;
+  --tok-dec: #e9d5ff;
+  --tok-str: #86efac;
+  --tok-com: #94a3b8;
+  --tok-num: #fdba74;
+  --tok-fn: #93c5fd;
+  --tok-key: #bae6fd;
+  --tok-op: #cbd5e1;
+  /* Semantic callout tokens */
+  --callout-info-text: #0369a1;
+  --callout-info-bg: #f0f9ff;
+  --callout-info-border: #bae6fd;
+  --callout-tip-text: #047857;
+  --callout-tip-bg: #ecfdf5;
+  --callout-tip-border: #a7f3d0;
+  --callout-warn-text: #b45309;
+  --callout-warn-bg: #fffbeb;
+  --callout-warn-border: #fde68a;
+  --callout-danger-text: #b91c1c;
+  --callout-danger-bg: #fef2f2;
+  --callout-danger-border: #fecaca;
   --radius: 8px;
   --shadow: none;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Modern Material Flat UI Theme (Dark) */
-  --bg: #0f1218;
-  --sidebar-bg: #151922;
-  --surface: #1a202c;
-  --surface-2: #242b38;
-  --text: #e2e8f0;
+  /* Technical Slate Palette (Dark) */
+  --bg: #0f172a;
+  --sidebar-bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
   --text-strong: #f8fafc;
   --muted: #94a3b8;
-  --border: #2e3748;
-  --border-subtle: #232a38;
-  --accent: #fb923c;
-  --accent-soft: rgba(251, 146, 60, 0.16);
+  --border: #334155;
+  --border-subtle: #1e293b;
+  --accent: #818cf8;
+  --accent-soft: rgba(129, 140, 248, 0.16);
   --primary: #60a5fa;
   --primary-hover: #93c5fd;
   --primary-soft: rgba(96, 165, 250, 0.16);
-  --btn-primary-bg: #2563eb;
-  --btn-primary-hover: #1d4ed8;
-  --teal: #2dd4bf;
-  --teal-soft: rgba(45, 212, 191, 0.14);
-  --violet: #a78bfa;
-  --violet-soft: rgba(167, 139, 250, 0.14);
-  --code-inline-bg: #242b38;
-  --code-inline-border: #364154;
+  --btn-primary-bg: #3b82f6;
+  --btn-primary-hover: #2563eb;
+  --teal: #34d399;
+  --teal-soft: rgba(52, 211, 153, 0.14);
+  --violet: #818cf8;
+  --violet-soft: rgba(129, 140, 248, 0.14);
+  --code-inline-bg: #1e293b;
+  --code-inline-border: #334155;
   --code-inline-text: #f8fafc;
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, 0.14);
@@ -82,10 +96,10 @@
   --danger-soft: rgba(248, 113, 113, 0.14);
   --warn: #fbbf24;
   --warn-soft: rgba(251, 191, 36, 0.14);
-  --code-bg: #141821;
-  --code-header-bg: #1d2330;
-  --code-border: #2c3547;
-  --code-text: #e2e8f0;
+  --code-bg: #0b1120;
+  --code-header-bg: #1e293b;
+  --code-border: #334155;
+  --code-text: #f1f5f9;
   --nb-out-bg: #14221b;
   --nb-out-err-bg: #281619;
   --tok-kw: #d2a8ff;
@@ -98,6 +112,18 @@
   --tok-fn: #93c5fd;
   --tok-key: #bae6fd;
   --tok-op: #cbd5e1;
+  --callout-info-text: #7dd3fc;
+  --callout-info-bg: rgba(3, 105, 161, 0.16);
+  --callout-info-border: #0369a1;
+  --callout-tip-text: #6ee7b7;
+  --callout-tip-bg: rgba(4, 120, 87, 0.16);
+  --callout-tip-border: #047857;
+  --callout-warn-text: #fcd34d;
+  --callout-warn-bg: rgba(180, 83, 9, 0.16);
+  --callout-warn-border: #b45309;
+  --callout-danger-text: #fca5a5;
+  --callout-danger-bg: rgba(185, 28, 28, 0.18);
+  --callout-danger-border: #b91c1c;
   --shadow: none;
 }
 
@@ -862,17 +888,40 @@ strong, b {
 
 .wiki-body blockquote {
   margin: 1rem 0;
-  padding: 0.65rem 1rem;
-  border-left: 3px solid var(--primary);
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
   background: var(--surface-2);
   border-radius: 0 8px 8px 0;
 }
 
-.wiki-body blockquote.alert-note { border-left-color: var(--primary); }
-.wiki-body blockquote.alert-tip { border-left-color: var(--teal); }
-.wiki-body blockquote.alert-important { border-left-color: var(--violet); }
-.wiki-body blockquote.alert-warning,
-.wiki-body blockquote.alert-caution { border-left-color: var(--warn); }
+.wiki-body blockquote.alert-note {
+  color: var(--callout-info-text);
+  background: var(--callout-info-bg);
+  border-color: var(--callout-info-border);
+  border-left-color: var(--callout-info-text);
+}
+.wiki-body blockquote.alert-tip {
+  color: var(--callout-tip-text);
+  background: var(--callout-tip-bg);
+  border-color: var(--callout-tip-border);
+  border-left-color: var(--callout-tip-text);
+}
+.wiki-body blockquote.alert-important {
+  border-left-color: var(--violet);
+}
+.wiki-body blockquote.alert-warning {
+  color: var(--callout-warn-text);
+  background: var(--callout-warn-bg);
+  border-color: var(--callout-warn-border);
+  border-left-color: var(--callout-warn-text);
+}
+.wiki-body blockquote.alert-caution {
+  color: var(--callout-danger-text);
+  background: var(--callout-danger-bg);
+  border-color: var(--callout-danger-border);
+  border-left-color: var(--callout-danger-text);
+}
 
 .wiki-body hr {
   border: none;
