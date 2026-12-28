@@ -552,7 +552,7 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 - ✗ Trusting raw agreement on an imbalanced judge set. → ✓ Check failure catch rate and Cohen's `κ >= 0.70` on a held-out set.
 - ✗ Setting `max_tokens=256` on a `5.5` LLM judge. → ✓ Size `max_tokens` generously (e.g., `16000`) so default adaptive thinking does not truncate verdicts.
 - ✗ Retrying or falling back on `stop_details.category == "reasoning_extraction"`. → ✓ Fix the prompt (remove full step-by-step reasoning requests).
-- ✗ Ignoring `is_error: false` on a timed-out `"{}"` tool response. → ✓ Inspect `content` + `is_error` + `duration`, and return `is_error: true` on timeouts.
+- ✗ Ignoring `is_error: false` on a timed-out `"{}"` tool response. → ✓ Inspect `content`, `is_error`, and `duration` together, and return `is_error: true` on timeouts.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 
