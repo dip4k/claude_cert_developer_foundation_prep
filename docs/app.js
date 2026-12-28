@@ -9,6 +9,9 @@
   const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
   const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
   const STORAGE_WIKI_NOTES_KEY = "ccdvf_wiki_notes_v1";
+  const STORAGE_WIKI_NOTES_OPEN_KEY = "ccdvf_wiki_notes_open_v1";
+  const STORAGE_WIKI_NOTES_FLOAT_KEY = "ccdvf_wiki_notes_float_v1";
+  const STORAGE_WIKI_NOTES_POS_KEY = "ccdvf_wiki_notes_pos_v1";
   const MASTER_NOTES_PATH = "Refreshers/CCDV-F-One-Doc-Master-Notes.md";
 
   const state = {
@@ -46,7 +49,12 @@
     wikiBreadcrumb: document.getElementById("wikiBreadcrumb"),
     wikiCompleteBtn: document.getElementById("wikiCompleteBtn"),
     wikiNotesToggleBtn: document.getElementById("wikiNotesToggleBtn"),
+    wikiRightRail: document.getElementById("wikiRightRail"),
     wikiNotesPanel: document.getElementById("wikiNotesPanel"),
+    wikiNotesHeader: document.getElementById("wikiNotesHeader"),
+    wikiNotesPageLabel: document.getElementById("wikiNotesPageLabel"),
+    wikiNotesFloatBtn: document.getElementById("wikiNotesFloatBtn"),
+    wikiNotesCloseBtn: document.getElementById("wikiNotesCloseBtn"),
     wikiNotesInput: document.getElementById("wikiNotesInput"),
     wikiNotesStatus: document.getElementById("wikiNotesStatus"),
     wikiNotesClearBtn: document.getElementById("wikiNotesClearBtn"),
@@ -675,9 +683,88 @@
     }
   }
 
+  function syncRightRailVisibility() {
+    if (!els.wikiContentWrap || !els.wikiNotesPanel) return;
+    const tocHidden = els.wikiContentWrap.classList.contains("toc-collapsed");
+    const notesHidden = els.wikiNotesPanel.classList.contains("hidden");
+    const notesFloating = els.wikiNotesPanel.classList.contains("is-floating");
+    const railEmpty = tocHidden && (notesHidden || notesFloating);
+    els.wikiContentWrap.classList.toggle("right-rail-empty", railEmpty);
+  }
+
+  function applyFloatingNotesPos() {
+    if (!els.wikiNotesPanel || !els.wikiNotesPanel.classList.contains("is-floating")) return;
+    try {
+      const raw = localStorage.getItem(STORAGE_WIKI_NOTES_POS_KEY);
+      if (!raw) return;
+      const pos = JSON.parse(raw);
+      if (typeof pos.left === "number" && typeof pos.top === "number") {
+        const w = els.wikiNotesPanel.offsetWidth || 360;
+        const h = els.wikiNotesPanel.offsetHeight || 240;
+        const left = Math.max(8, Math.min(pos.left, window.innerWidth - w - 8));
+        const top = Math.max(60, Math.min(pos.top, window.innerHeight - h - 8));
+        els.wikiNotesPanel.style.left = `${left}px`;
+        els.wikiNotesPanel.style.top = `${top}px`;
+        els.wikiNotesPanel.style.right = "auto";
+        els.wikiNotesPanel.style.bottom = "auto";
+      }
+    } catch {
+      // ignore invalid position
+    }
+  }
+
+  function setWikiNotesFloating(floating, persist = true) {
+    if (!els.wikiNotesPanel) return;
+    els.wikiNotesPanel.classList.toggle("is-floating", floating);
+    if (els.wikiNotesFloatBtn) {
+      els.wikiNotesFloatBtn.textContent = floating ? "📌 Dock" : "↗ Float";
+      els.wikiNotesFloatBtn.title = floating
+        ? "Dock notes into the right sidebar"
+        : "Pop out as floating sticky note";
+    }
+    if (floating) {
+      applyFloatingNotesPos();
+    } else {
+      els.wikiNotesPanel.style.left = "";
+      els.wikiNotesPanel.style.top = "";
+      els.wikiNotesPanel.style.right = "";
+      els.wikiNotesPanel.style.bottom = "";
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_WIKI_NOTES_FLOAT_KEY, floating ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+    }
+    syncRightRailVisibility();
+  }
+
+  function setWikiNotesOpen(open, persist = true) {
+    if (!els.wikiNotesPanel || !els.wikiNotesToggleBtn) return;
+    els.wikiNotesPanel.classList.toggle("hidden", !open);
+    els.wikiNotesToggleBtn.setAttribute("aria-expanded", String(open));
+    if (open && els.wikiNotesPanel.classList.contains("is-floating")) {
+      applyFloatingNotesPos();
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_WIKI_NOTES_OPEN_KEY, open ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+    }
+    syncRightRailVisibility();
+  }
+
   function syncWikiNotesUI(path) {
     const text = loadWikiNote(path);
     const hasNotes = Boolean(text.trim());
+    const page = WIKI && WIKI.pages && WIKI.pages[path];
+    if (els.wikiNotesPageLabel) {
+      els.wikiNotesPageLabel.textContent = page ? (page.title || path) : (path || "");
+      els.wikiNotesPageLabel.title = path || "";
+    }
     if (els.wikiNotesInput) els.wikiNotesInput.value = text;
     if (els.wikiNotesToggleBtn) {
       els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
@@ -697,6 +784,8 @@
     }
     if (ws !== "wiki") {
       setMobileSidebarOpen(false);
+    } else if (localStorage.getItem(STORAGE_WIKI_NOTES_OPEN_KEY) === "1") {
+      setWikiNotesOpen(true, false);
     }
     updateTopbarNavState(ws);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -2093,6 +2182,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.tocToggleBtn.addEventListener("click", () => {
         const hidden = els.wikiContentWrap.classList.toggle("toc-collapsed");
         els.tocToggleBtn.textContent = hidden ? "📑 Show TOC" : "📑 Hide TOC";
+        syncRightRailVisibility();
       });
     }
     els.backToTopBtn.addEventListener("click", () => {
@@ -2131,10 +2221,71 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       });
     }
     if (els.wikiNotesToggleBtn && els.wikiNotesPanel) {
+      const savedFloat = localStorage.getItem(STORAGE_WIKI_NOTES_FLOAT_KEY) === "1";
+      const savedOpen = localStorage.getItem(STORAGE_WIKI_NOTES_OPEN_KEY) === "1";
+      setWikiNotesFloating(savedFloat, false);
+      setWikiNotesOpen(savedOpen, false);
+
       els.wikiNotesToggleBtn.addEventListener("click", () => {
-        const isHidden = els.wikiNotesPanel.classList.toggle("hidden");
-        els.wikiNotesToggleBtn.setAttribute("aria-expanded", String(!isHidden));
-        if (!isHidden && els.wikiNotesInput) els.wikiNotesInput.focus();
+        const willOpen = els.wikiNotesPanel.classList.contains("hidden");
+        setWikiNotesOpen(willOpen, true);
+        if (willOpen && els.wikiNotesInput) els.wikiNotesInput.focus();
+      });
+    }
+    if (els.wikiNotesFloatBtn && els.wikiNotesPanel) {
+      els.wikiNotesFloatBtn.addEventListener("click", () => {
+        const nextFloat = !els.wikiNotesPanel.classList.contains("is-floating");
+        setWikiNotesFloating(nextFloat, true);
+        if (els.wikiNotesInput) els.wikiNotesInput.focus();
+      });
+    }
+    if (els.wikiNotesCloseBtn) {
+      els.wikiNotesCloseBtn.addEventListener("click", () => {
+        setWikiNotesOpen(false, true);
+      });
+    }
+    if (els.wikiNotesHeader && els.wikiNotesPanel) {
+      els.wikiNotesHeader.addEventListener("dblclick", (e) => {
+        if (e.target.closest("button")) return;
+        const nextFloat = !els.wikiNotesPanel.classList.contains("is-floating");
+        setWikiNotesFloating(nextFloat, true);
+      });
+      els.wikiNotesHeader.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest("button")) return;
+        if (!els.wikiNotesPanel.classList.contains("is-floating")) return;
+        const rect = els.wikiNotesPanel.getBoundingClientRect();
+        const offsetX = e.clientX - rect.left;
+        const offsetY = e.clientY - rect.top;
+        els.wikiNotesHeader.setPointerCapture(e.pointerId);
+
+        const onMove = (ev) => {
+          const w = els.wikiNotesPanel.offsetWidth || rect.width;
+          const h = els.wikiNotesPanel.offsetHeight || rect.height;
+          const left = Math.max(8, Math.min(ev.clientX - offsetX, window.innerWidth - w - 8));
+          const top = Math.max(60, Math.min(ev.clientY - offsetY, window.innerHeight - h - 8));
+          els.wikiNotesPanel.style.left = `${left}px`;
+          els.wikiNotesPanel.style.top = `${top}px`;
+          els.wikiNotesPanel.style.right = "auto";
+          els.wikiNotesPanel.style.bottom = "auto";
+        };
+        const onUp = (ev) => {
+          els.wikiNotesHeader.releasePointerCapture(ev.pointerId);
+          els.wikiNotesHeader.removeEventListener("pointermove", onMove);
+          els.wikiNotesHeader.removeEventListener("pointerup", onUp);
+          els.wikiNotesHeader.removeEventListener("pointercancel", onUp);
+          const finalRect = els.wikiNotesPanel.getBoundingClientRect();
+          try {
+            localStorage.setItem(
+              STORAGE_WIKI_NOTES_POS_KEY,
+              JSON.stringify({ left: Math.round(finalRect.left), top: Math.round(finalRect.top) })
+            );
+          } catch {
+            // ignore storage errors
+          }
+        };
+        els.wikiNotesHeader.addEventListener("pointermove", onMove);
+        els.wikiNotesHeader.addEventListener("pointerup", onUp);
+        els.wikiNotesHeader.addEventListener("pointercancel", onUp);
       });
     }
     if (els.wikiNotesInput) {

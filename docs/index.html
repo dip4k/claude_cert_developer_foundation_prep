@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261228j" />
+  <link rel="stylesheet" href="./styles.css?v=20261228k" />
 </head>
 <body>
   <header class="topbar">
@@ -65,22 +65,31 @@
               </button>
             </div>
           </div>
-          <section id="wikiNotesPanel" class="wiki-notes-panel hidden" aria-label="Personal study notes for this page">
-            <div class="wiki-notes-header">
-              <strong>📝 Study Notes for This Page</strong>
-              <div class="wiki-notes-meta">
-                <span id="wikiNotesStatus" class="muted">Saved locally in browser</span>
-                <button id="wikiNotesClearBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
-              </div>
-            </div>
-            <textarea id="wikiNotesInput" rows="4" placeholder="Write key formulas, exam traps, or personal reminders for this guide..."></textarea>
-          </section>
           <div id="wikiBody" class="wiki-body"></div>
           <div id="wikiPager" class="wiki-pager"></div>
         </article>
-        <aside id="wikiTocCard" class="wiki-toc-card">
-          <h4>On This Page</h4>
-          <ul id="wikiTocList" class="wiki-toc-list"></ul>
+        <aside id="wikiRightRail" class="wiki-right-rail" aria-label="Study notes and page outline">
+          <section id="wikiNotesPanel" class="wiki-notes-panel hidden" aria-label="Personal study notes for this page">
+            <div id="wikiNotesHeader" class="wiki-notes-header">
+              <div class="wiki-notes-title-group">
+                <strong>📝 Study Notes</strong>
+                <span id="wikiNotesPageLabel" class="wiki-notes-page-label muted"></span>
+              </div>
+              <div class="wiki-notes-actions">
+                <button id="wikiNotesFloatBtn" class="btn btn-ghost btn-sm" type="button" title="Pop out as floating sticky note">↗ Float</button>
+                <button id="wikiNotesCloseBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Close notes" title="Close notes">✕</button>
+              </div>
+            </div>
+            <textarea id="wikiNotesInput" rows="6" placeholder="Write key formulas, exam traps, or personal reminders for this guide..."></textarea>
+            <div class="wiki-notes-footer">
+              <span id="wikiNotesStatus" class="muted">Saved locally in browser</span>
+              <button id="wikiNotesClearBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+            </div>
+          </section>
+          <aside id="wikiTocCard" class="wiki-toc-card">
+            <h4>On This Page</h4>
+            <ul id="wikiTocList" class="wiki-toc-list"></ul>
+          </aside>
         </aside>
       </div>
     </main>
@@ -317,9 +326,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261228j"></script>
+  <script src="./wiki-data.js?v=20261228k"></script>
   <script src="./exams-data.js?v=20261228j"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261228j" defer></script>
+  <script src="./app.js?v=20261228k" defer></script>
 </body>
 </html>
