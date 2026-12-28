@@ -83,8 +83,8 @@ Now that the core streaming and turn-taking mental model is clear, let us examin
 Every Messages API call follows a standard client-server HTTPS boundary (`POST /v1/messages`) where your **server-side backend** holds credentials and constructs requests:
 
 - **`x-api-key`:** This header authenticates your organization or workspace on every request. Always store it in a server-side secrets manager or environment variable, and never embed it in browser JavaScript, mobile apps, or Git repositories.
-- **`anthropic-version: 2023-06-01`:** This required protocol version header is sent automatically by the official Python and TypeScript SDKs, and you must include it explicitly when calling the API with raw `curl` or `httpx`.
-- **`anthropic-beta`:** This comma-separated header opts a request into beta capabilities, such as `files-api-2025-04-14` for the Files API or `context-management-2025-06-27` for context editing.
+- **`anthropic-version` (`2026-10-21` vs. legacy `2023-06-01`):** This required protocol version header is sent automatically by the official Python (`anthropic >= 2.0.0`) and TypeScript (`@anthropic-ai/sdk >= 1.0.0`) SDKs (defaulting to **`2026-10-21`**, which **removed `temperature`, `top_p`, and `top_k`** and returns `HTTP 400` even if set to default values). Always include `anthropic-version` explicitly when calling the API with raw `curl` or `httpx`.
+- **`anthropic-beta`:** This comma-separated header opts a request into beta capabilities, such as `context-management-2025-06-27` for context editing or `server-side-fallback-2026-07-01` for safety refusal fallbacks. (The Files API is now Generally Available (`GA`) via `client.files.upload()` without a beta header.)
 - **No `Idempotency-Key` on `/v1/messages`:** The official Python SDK (`anthropic>=2.14.0`) does **not** attach an `Idempotency-Key` header on `/v1/messages`. Applications must handle deduplication at the business-logic layer if a timeout leaves request state ambiguous. ([Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming))
 
 #### Message Structure & Tool-Use Turn Rules
@@ -131,8 +131,9 @@ An HTTP `200 OK` only means the API server processed your request without a tran
 - `tool_use`: The model paused to request one or more tool calls. Execute them and append all matching `tool_result` blocks inside **one** `user` message immediately after the `assistant` message. Place those blocks **before** any `text` blocks. Splitting `tool_result` blocks across multiple `user` messages or placing text ahead of them returns `HTTP 400`.
 - `pause_turn`: A server-side tool loop (such as web search or code execution) paused after reaching an internal turn limit. Append the `assistant` response `content` unchanged to `messages`. Then continue the loop so Claude can finish.
 - `stop_sequence`: The model emitted one of your configured `stop_sequences`, which halts generation before the model reaches a natural `end_turn`.
-- `refusal`: A safety classifier or policy boundary refused the request, so your application should surface a safe fallback message rather than retrying.
+- `refusal`: A safety classifier or policy boundary refused the request. Inspect `stop_details` (if present), discard any partial output, and surface a safe fallback message rather than retrying. **Server-side fallback trap:** The `fallbacks` parameter (`server-side-fallback-2026-07-01` beta / SDK `refusal-fallback` middleware) retries **only** on safety `refusal`—it does **not** fail over on `529 overloaded_error` or `429 rate_limit_error` (implement capacity fallbacks in your own code).
 - `schema_enforcement_failed` (`5.6` Structured Outputs v2): Returned with **HTTP `200`** when `claude-opus-5-6` or `claude-sonnet-5-6` cannot satisfy a compiled JSON Schema; full generated tokens are still billed, so discard the partial output and fall back or simplify the schema rather than calling `json.loads()`.
+- **Structured output edge cases:** `refusal` overrides `output_config.format` (so refused replies do not match your schema), enum values may arrive with differing capitalization (compare case-insensitively), keep Protected Health Information (`PHI`) out of compiled schema property names/enums (schemas are cached separately from messages), and include an honest escape hatch (such as `enough_data: bool` or `str | None`) so required fields do not force guessing.
 
 ```python
 # INVALID: assumes HTTP 200 means a complete text reply and ignores stop_reason
@@ -201,7 +202,7 @@ image_block = {
 ```
 
 #### Prompt Caching in the Messages API
-Your application may repeatedly send identical long system instructions, tool schemas, or shared policy documents. **Prompt caching** lets Anthropic's servers reuse the Key-Value (`KV`) cache from prior requests via either automatic top-level `cache_control={"type": "ephemeral"}` or explicit breakpoints in the fixed prefix order **`Tools -> System -> Messages`** (up to `4` breakpoints). Always inspect `response.usage` (`input_tokens + cache_creation_input_tokens + cache_read_input_tokens`) for accurate token accounting, and see [D5: Cost Diagnosis and Layered Prompt Caching](./D5-Model-Selection-and-Optimization.md#43-cost-diagnosis-and-layered-prompt-caching) for minimum token floors, `TTL` options, and write/read multipliers.
+Your application may repeatedly send identical long system instructions, tool schemas, or shared policy documents. **Prompt caching** lets Anthropic's servers reuse the Key-Value (`KV`) cache from prior requests via either automatic top-level `cache_control={"type": "ephemeral"}` or explicit breakpoints in the fixed prefix order **`Tools -> System -> Messages`** (up to `4` breakpoints). Two Domain 2 gotchas: on Claude `5.5` models, prefixes shorter than **`512` tokens** silently skip caching (`cache_read_input_tokens == 0` and `cache_creation_input_tokens == 0` with **no error**), and concurrent Message Batches can take longer than `5m`, so shared batch prefixes should use **`ttl="1h"`**. Always inspect `response.usage` (`input_tokens + cache_creation_input_tokens + cache_read_input_tokens`) for accurate token accounting, and see [D5: Cost Diagnosis and Layered Prompt Caching](./D5-Model-Selection-and-Optimization.md#43-cost-diagnosis-and-layered-prompt-caching) for full multipliers.
 
 #### Realtime Messages API vs. Message Batches API
 
@@ -230,7 +231,7 @@ batch = client.messages.batches.create(
 
 ([Batch Processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing))
 
-Every request inside `requests` undergoes per-item parameter validation and must specify **`max_tokens >= 1`**—setting `max_tokens: 0` (for example, to pre-warm prompt caches without output) fails validation for that `custom_id` while valid items still run. Because batch outputs do not return in request submission order, always correlate results by `custom_id` and resubmit only `expired` or fixed `errored` items.
+Every request inside `requests` undergoes per-item parameter validation and must specify **`max_tokens >= 1`**—setting `max_tokens: 0` (for example, to pre-warm prompt caches without output) fails validation for that `custom_id` while valid items still run. `"stream": True` is rejected on batches. Poll `processing_status == "ended"`, then fetch outputs via `client.messages.batches.results(batch_id)`—note that `errored`, `canceled`, and `expired` items are **not billed**, and because outputs do not return in request order, correlate by `custom_id` and resubmit only `expired` or fixed `errored` items.
 
 With single-request API mechanics in place, the next question is where your application's code ends and Claude's product scaffolding begins.
 
@@ -244,12 +245,12 @@ A frequent source of production surprises—and `CCDV-F` exam questions—is tha
 |---|---|---|---|
 | **`claude.ai` / Claude Desktop** | The product injects Anthropic's system prompt, built-in web and file tools, and memory. | Anthropic manages session history and UI rendering. | User messages, uploaded files, and configured Model Context Protocol (`MCP`) connectors cross the boundary. |
 | **Claude Code (`CLI` / `IDE`)** | The harness auto-loads `CLAUDE.md`, `.claude/rules/*.md`, `.claude/settings.json`, `.mcp.json` (shared `MCP` tool server configs), and built-in file and bash tools. | Claude Code manages session history, compaction, and tool approvals. | Repository files, shell outputs, and `MCP` tool payloads cross the boundary. |
-| **`claude-agent-sdk`** | The SDK provides built-in tools and an agent loop, **but omits `CLAUDE.md` and `settings.json` unless `setting_sources` (for example, `["project"]`) is passed in `ClaudeAgentOptions`**. | The SDK manages turn history (`ClaudeSDKClient`), while your code supplies hooks and schemas. | Only the `system_prompt`, tools, `setting_sources`, and `messages` you configure cross the boundary. |
+| **`claude-agent-sdk`** | The SDK provides built-in tools and an agent loop, and **loads `["user", "project", "local"]` (`CLAUDE.md` and `settings.json`) by default** unless restricted or disabled via `setting_sources=[]` in `ClaudeAgentOptions`. | The SDK manages turn history (`ClaudeSDKClient`), while your code supplies hooks and schemas. | Only the `system_prompt`, tools, `setting_sources`, and `messages` you configure cross the boundary. |
 | **Raw Messages API (`client.messages.create`)** | There is **zero** hidden scaffolding, zero auto-loaded `CLAUDE.md`, and zero built-in tools. | Your backend persists `messages`, enforces `output_config.format`, and runs all tools. | Only what your server explicitly serializes into `system`, `messages`, `tools`, and `files` crosses the boundary. |
 
 Three boundary rules govern almost every Domain 2 surface and schema question:
-- **Explicit Boundary Control in Backend Services:** A browser Single-Page Application (`SPA`) or mobile client must **never** hold `x-api-key` or call `POST /v1/messages` directly. Route requests through your server-side backend. It injects credentials from a secrets manager and strips untrusted client-supplied `system` overrides. It also loads workspace rules (such as `.claude/rules/style.md`) from disk if needed and validates outputs against your schema before returning data.
-- **Schema & Session Decisions at the Boundary:** When moving a workflow from Claude Code or `claude.ai` into an automated microservice, do **not** rely on conversational session memory or prose formatting instructions. Persist normalized turn history in your own database (trimming stale tool payloads), and enforce `output_config={"format": ...}` or `.parse(output_format=...)` at the API boundary so downstream systems receive guaranteed JSON.
+- **Explicit Boundary Control in Backend Services:** A browser Single-Page Application (`SPA`) or mobile client must **never** hold `x-api-key` or call `POST /v1/messages` directly. Route requests through your server-side backend, which injects credentials from a secrets manager, strips untrusted client-supplied `system` overrides, and loads workspace rules (such as `.claude/rules/style.md`) from disk if needed. Remember that `CLAUDE.md` is delivered as a **`user` message** after `system` (lower priority than `system`), and the Agent SDK uses a **minimal tool-calling system prompt** by default unless the `claude_code` preset is requested.
+- **Schema & Multi-User Session Boundaries:** When moving a workflow from Claude Code or `claude.ai` into an automated microservice, persist normalized turn history in your own database keyed by **`(tenant_id, user_id, conversation_id)`** derived from verified login (with scheduled deletion), and enforce `output_config={"format": ...}` or `.parse(output_format=...)` at the API boundary. In multi-user `claude-agent-sdk` services, never use `continue_conversation=True` (which resumes the host's most recent session regardless of user); always isolate and pass `resume=session_id` per authenticated user.
 - **`Anthropic()` vs. `AsyncAnthropic()`:** Use synchronous `Anthropic()` in Command-Line Interface (`CLI`) scripts, batch workers, or standard threaded web handlers. In asynchronous services (`FastAPI`, `aiohttp`, or `asyncio` worker pools), always use `AsyncAnthropic()` with `await` / `async with client.messages.stream(...)` so network Input/Output (`I/O`) never blocks the event loop.
 
 ```python
@@ -285,17 +286,17 @@ Once your backend boundary is cleanly separated from client surfaces, you need t
 Treat prompts, tool schemas, `CLAUDE.md`, `settings.json`, and plugin manifests with the same rigor as application code across your Software Development Life Cycle (`SDLC`):
 
 1. **Isolate `dev` / `staging` / `prod` Environments & Pin Model Snapshots:** Maintain separate workspaces, API keys, and spend caps per environment so runaway `dev` tests cannot exhaust `prod` rate limits or budgets. Pin exact model snapshot IDs in `staging` and `prod` (for example, tracking retirements such as **`claude-sonnet-4-5-20250929` retired on `2026-11-30`**) rather than relying on unpinned floating aliases in schema-sensitive pipelines.
-2. **Version Workspace Configs & Prompts in Git:** Store `CLAUDE.md`, `.claude/settings.json`, `.mcp.json` (with `${ENV_VAR}` placeholders), and `.claude-plugin/plugin.json` alongside your prompt templates and tool JSON schemas in Git, keeping personal overrides in `.claude/settings.local.json`. For full `CLAUDE.md` hierarchy, permission precedence, and plugin installation mechanics in `CI`, see [D3: Claude Code](./D3-Claude-Code.md).
+2. **Version Workspace Configs & Prompts in Git:** Store `CLAUDE.md`, `.claude/settings.json`, `.mcp.json` (with `${ENV_VAR}` placeholders), and `.claude-plugin/plugin.json` (pinning `dependencies` such as `~1.4.0` and setting `extraKnownMarketplaces` `autoUpdate: false` to prevent silent plugin drift) alongside your prompt templates and tool JSON schemas in Git, keeping personal overrides in `.claude/settings.local.json`. Remember that `model` in `.claude/settings.json` is only a default (users can `/model` unless restricted by Managed **`availableModels`**), and use **`claude -p --bare`** in `CI` to skip `CLAUDE.md`/hooks/plugins or **`/status`** and **`/context all`** locally to inspect loaded settings. Also note that short aliases (`sonnet`, `opus`, `haiku`) move over time and **differ by provider** (for example, `sonnet` on `1P` vs. Bedrock), and pinning weights does not freeze surrounding safety classifiers or routing. For full `CLAUDE.md` hierarchy, permission precedence, and plugin installation mechanics in `CI`, see [D3: Claude Code](./D3-Claude-Code.md).
 3. **Gate Merges in Continuous Integration / Continuous Deployment (`CI/CD`):** Run deterministic `unittest` schema and tool checks on every Pull Request (`PR`). Add deprecated-parameter linters to catch legacy `thinking={"type": "enabled", "budget_tokens": ...}` or trailing `assistant` prefill before `5.x` upgrades. Run headless `claude -p "..." --permission-mode dontAsk` checks too (`-p` runs non-interactively and `dontAsk` auto-denies unapproved tools so jobs never hang), then run golden regression evaluations before promoting through `dev`, `staging`, and canary `prod`.
 
 | Configuration Change | Effect on Local Dev | Effect on Headless `CI` | Effect on Staging / Prod Microservice |
 |---|---|---|---|
 | **Edit `CLAUDE.md` or `.claude/rules/`** | Claude Code loads the updated rules automatically on the next session. | Headless `claude -p` loads the updated rules automatically in `CI`. | The change has **no effect** unless your backend explicitly reads those files from disk. |
-| **Edit `.claude/settings.json` (e.g., `allow`/`deny` or hooks)** | This changes permissions and hooks for all teammates after `git pull`. | Rules are enforced in `CI`, though `auto` and `bypassPermissions` are ignored in repository `settings.json`. | This has **no effect** on raw Messages API services, and `claude-agent-sdk` requires `setting_sources=["project"]` to load it. |
+| **Edit `.claude/settings.json` (e.g., `allow`/`deny` or hooks)** | This changes permissions and hooks for all teammates after `git pull`. | Rules are enforced in `CI`, though `auto` and `bypassPermissions` are ignored in repository `settings.json`. | This has **no effect** on raw Messages API services; `claude-agent-sdk` loads it by default unless `setting_sources` excludes `"project"`. |
 | **Update `.claude-plugin/plugin.json` or `.mcp.json`** | This updates shared skills, hooks, and `MCP` servers for all plugin consumers. | The change breaks `CI` immediately if a required `${ENV_VAR}` or `MCP` dependency is missing. | This has **no effect** unless the production runtime connects to the same `MCP` server. |
 | **Bump pinned `model` ID (e.g., `4.5` -> `5.5`)** | Developers see an immediate behavior shift if their local config uses the same pin. | The bump triggers golden-evaluation and deprecation gates on the `PR`. | The bump can trigger **`HTTP 400`** if legacy `budget_tokens` or assistant prefill remain in requests. |
 
-> **Exam Perspective:** When a question asks how a configuration change affects each environment, trace **which runtime actually reads that artifact**. `CLAUDE.md`, `.claude/settings.json`, and plugins govern Claude Code, and they govern `claude-agent-sdk` only when `setting_sources` is configured. Also watch for shell environment overrides: an exported `ANTHROPIC_MODEL` environment variable beats the model configured in `settings.json`, so unset it when a repository's model pin appears to be ignored. Raw Messages API microservices are governed solely by your backend code, environment variables, and pinned `model` IDs.
+> **Exam Perspective:** When a question asks how a configuration change affects each environment, trace **which runtime actually reads that artifact**. `CLAUDE.md`, `.claude/settings.json`, and plugins govern Claude Code, and they govern `claude-agent-sdk` by default (unless `setting_sources` excludes `"project"`). Also watch for shell environment overrides: an exported `ANTHROPIC_MODEL` environment variable beats the model configured in `settings.json`, so unset it when a repository's model pin appears to be ignored. Raw Messages API microservices are governed solely by your backend code, environment variables, and pinned `model` IDs.
 
 Even with clean `CI/CD` gates, live network calls and multi-cloud deployments will encounter transient failures, large files, and provider-specific caps.
 
@@ -303,13 +304,13 @@ Even with clean `CI/CD` gates, live network calls and multi-cloud deployments wi
 
 ### 4.4 Integration Resilience, Files API, & Cloud Parity
 
-The official Python SDK (`anthropic>=2.14.0`) defaults to **`max_retries=2`** and **`timeout=600.0`** seconds (and does **not** send an `Idempotency-Key` header on `/v1/messages`). Custom retry wrappers must distinguish permanent client/policy errors from transient capacity errors:
+The official Python SDK (`anthropic>=2.14.0`) defaults to **`max_retries=2`** and **`timeout=600.0`** seconds (retrying `408`, `409`, `429`, `>= 500`, timeouts, and connection errors automatically—never `400`—and sending **no** `Idempotency-Key` header on `/v1/messages`). **Two critical resilience traps:** (1) wrapping SDK `max_retries=2` inside an outer 6-attempt loop multiplies into `6 × 3 = 18` requests (set `max_retries=0` on the client when using an outer loop), and (2) `600s × 3` attempts can hang a worker for **30 minutes** (the Python SDK also raises client-side before sending a non-streaming request expected to exceed ~10 minutes; log a `job_id` before calling because timeouts have no `request_id`). Custom retry wrappers must distinguish permanent client/policy errors from transient capacity errors:
 
 - **`400 BadRequestError`:** This status indicates an invalid request payload, such as sending `budget_tokens` on `4.7+` or `5.x` models, trailing assistant prefill on `4.6+`, an image exceeding `8000px`, `output_config.format` combined with Citations, untransformed `minimum` or `minLength` keywords, or an unsupported cloud feature. **Do not retry**; fix the request construction and alert engineering.
 - **`401` / `403`:** These statuses indicate an invalid API key or insufficient workspace permissions. **Do not retry**; rotate or fix the credentials and verify the workspace role.
 - **`404 NotFoundError`:** This status indicates a missing resource or a **retired model snapshot** (such as `claude-sonnet-4-5-20250929` after `2026-11-30`). **Do not retry**; update the pinned model ID or resource identifier.
 - **`413 Request Too Large`:** This status indicates that the request payload exceeded the endpoint size ceiling. **Do not retry**; chunk inputs, trim attachments, or offload large files through the first-party Files API.
-- **`429 RateLimitError`:** This status indicates either a transient Requests Per Minute (`RPM`), Input Tokens Per Minute (`ITPM`), or Output Tokens Per Minute (`OTPM`) burst (`rate_limit_error`), or a hard `enforced_spend_limit_reached` stop. Retry with exponential backoff and jitter **only** for transient rate limits (honoring `Retry-After`), and **halt and alert immediately** on `enforced_spend_limit_reached`.
+- **`429 RateLimitError` / `EnforcedSpendLimitReachedError`:** A `429` indicates either a transient Requests Per Minute (`RPM`), Input Tokens Per Minute (`ITPM`), or Output Tokens Per Minute (`OTPM`) burst (`rate_limit_error`), **`429 ramp_limit_exceeded`** (a workspace traffic ramp ceiling—wait and increase traffic gradually), or a hard workspace spend cap (`enforced_spend_limit_reached`, raised as `anthropic.EnforcedSpendLimitReachedError`—a subclass of `RateLimitError` that must be caught **before** `RateLimitError`, whereas self-configured spend limits return `HTTP 400`). Retry with exponential backoff and jitter **only** for transient rate limits (honoring `Retry-After`), and **halt and alert immediately** on `EnforcedSpendLimitReachedError`.
 - **`500 api_error` & `529 overloaded_error` / mid-stream `error`:** These errors indicate transient server faults or upstream capacity saturation. Retry with exponential backoff and jitter (or fail over to a secondary model or region), unless the response explicitly suppresses retries.
 - **Response Headers (`x-should-retry` & `Retry-After`) and Policy `refusal`:** Error responses may include **`x-should-retry`** (`"true"` or `"false"`) alongside **`Retry-After`**. Always honor `x-should-retry: false` by **halting retries immediately** (even on `500 api_error`), and honor `Retry-After` plus `x-should-retry: true` with jittered backoff on `429 rate_limit_error`, `500`, and `529 overloaded_error`. Likewise, an HTTP `200` response ending with `stop_reason == "refusal"` is a non-retryable policy boundary.
 - **`APITimeoutError`:** This exception indicates that the request exceeded the configured client timeout. Retry idempotent calls with bounded backoff, and enable `stream=True` for long outputs.
@@ -319,7 +320,7 @@ The official Python SDK (`anthropic>=2.14.0`) defaults to **`max_retries=2`** an
 **Streaming Event & Terminal-Event Defects:** Check three invariants whenever streaming output truncates or crashes:
 1. **Wait for `message_stop`:** Accumulate `content_block_delta` chunks until `message_stop`, never exiting on `content_block_stop` (which only closes one block such as `thinking` at `index=0`).
 2. **Buffer `input_json_delta` by block `index`:** Concatenate `partial_json` fragments per block `index` and call `json.loads()` only after that block's `content_block_stop` (never per chunk, as early fragments can form incomplete valid JSON).
-3. **Read `message_delta` `stop_reason` and fail on mid-stream errors:** Treat any mid-stream `event: error` (`overloaded_error`, `529`) as a failed request even after an initial `HTTP 200`, and discard partial buffers.
+3. **Read `message_delta` `stop_reason`, skip `ping`/unknown events, and handle mid-stream `APIStatusError`:** `ping` events can appear anywhere in a stream and future event types may be added, so skip unrecognized events safely. Treat any mid-stream `event: error` (`overloaded_error`, `529`) as a failed request even after an initial `HTTP 200`—in the SDK, a mid-stream `error` raises **`APIStatusError` with status `200` or missing**, so `except RateLimitError:` or `except OverloadedError:` **never catches it** (inspect `e.type` instead). To recover from a mid-stream drop, either discard and retry or resume by placing partial text in a **`user` message** (never concatenate a full retry, and `thinking`/`tool_use` blocks cannot be partially recovered).
 
 ```python
 # INVALID: stops on content_block_stop (truncates multi-block output) and retries spend caps
@@ -340,21 +341,21 @@ if "enforced_spend_limit_reached" in str(err):
 **Why valid is better:** Waiting for `message_stop` prevents truncating multi-block responses after an initial `ThinkingBlock`, while halting on `enforced_spend_limit_reached` avoids futile retry storms. *(See [Example 2](#example-2-production-sse-stream-handler--error-classifying-retry-wrapper) for the full production retry wrapper.)*
 
 #### Files API (`file_id` Semantics), Multi-Format Ingestion & Cloud-Provider Parity
-When an application asks multiple follow-up questions about the same large PDF, image, or plain-text file, re-sending base64 bytes on every turn wastes upload bandwidth and slows down requests. On the **first-party Anthropic API**, you can upload the file once via the **Files API (`files-api-2025-04-14`, up to `500 MB`)** and reference its `file_id` across subsequent turns.
+When an application asks multiple follow-up questions about the same large PDF, image, or plain-text file, re-sending base64 bytes on every turn wastes upload bandwidth and slows down requests. On the **first-party Anthropic API**, the **Files API is Generally Available (`GA`, up to `500 MB`)** via `client.files.upload()` without a beta header (the older `files-api-2025-04-14` beta returns legacy response shapes), letting you upload once and reference `file_id` across subsequent turns.
 
 > **🔐 What `file_id` Is (and Is Not)**
-> `file_id` is an **opaque, workspace-scoped server reference** (`files-api-2025-04-14`, up to `500 MB`)—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it, and it works only inside first-party Anthropic Messages API `document`, `image`, or `container_upload` blocks in the same workspace. Never accept raw `file_id` values from a browser or untrusted client, because doing so creates an Insecure Direct Object Reference (`IDOR`) vulnerability; always map client-facing document or session identifiers to their `file_id` server-side so users cannot access another tenant's uploaded files.
+> `file_id` is an **opaque, workspace-scoped server reference** (up to `500 MB` on the `1P` Files API)—not a local path or Uniform Resource Locator (`URL`). Python's `open()` and shell tools cannot read it, and it works only inside first-party Anthropic Messages API `document`, `image`, or `container_upload` blocks in the same workspace. Never accept raw `file_id` values from a browser or untrusted client, because doing so creates an Insecure Direct Object Reference (`IDOR`) vulnerability; always map client-facing document or session identifiers to their `file_id` server-side so users cannot access another tenant's uploaded files.
 
 ```python
-uploaded = client.beta.files.upload(file=("contract.pdf", pdf_bytes, "application/pdf"))
+uploaded = client.files.upload(file=("contract.pdf", pdf_bytes, "application/pdf"))
 doc_block = {"type": "document", "source": {"type": "file", "file_id": uploaded.id}}
-client.beta.files.delete(uploaded.id)  # Clean up workspace-scoped file after processing
+client.files.delete(uploaded.id)  # Clean up workspace-scoped file after processing
 ```
 
-- **PDF (`application/pdf`):** Use `{"type": "document", "source": {"type": "file", "file_id": ...}}` with `files-api-2025-04-14`. Sending payloads over `32 MB` inline on Bedrock or Vertex AI, or exceeding `100` visual pages on Vertex AI, triggers an error or truncation. Use the Files API on the first-party Anthropic API (up to `500 MB`), or split and pre-extract pages on Bedrock or Vertex AI.
+- **PDF (`application/pdf`):** Use `{"type": "document", "source": {"type": "file", "file_id": ...}}` with the Files API. Sending payloads over `32 MB` inline on Bedrock or Vertex AI, or exceeding `100` visual pages on Vertex AI, triggers an error or truncation. **Gotchas:** Password-protected/encrypted PDFs fail, uploaded files can expire (causing `404` later), and **dense PDFs under the page limit can still overflow the context window** (split into sections). Use the Files API on the first-party Anthropic API (up to `500 MB`), or split and pre-extract pages on Bedrock or Vertex AI.
 - **Images (`image/png`, `image/jpeg`, `image/webp`):** Use `{"type": "image", "source": {"type": "file", "file_id": ...}}` with images resized to `<= 1568px` on the long edge. Placing an `image/png` `file_id` inside a `"type": "document"` block or exceeding `8000px` per edge triggers `HTTP 400`. Match `"type": "image"` to image MIME types and downscale edges before uploading.
 - **Plain Text / Markdown (`text/plain`):** Use `{"type": "document", "source": {"type": "file", "file_id": ...}}` or inline `<document>` text. Assuming a `file_id` works across different workspaces or passing a `file_id` to Python's `open()` fails immediately. Upload the file inside the target workspace and keep `file_id` strictly inside API `source` blocks.
-- **Unsupported Office Binary (`.docx`, `.xlsx`, `.pptx`):** Pre-extract text or tables, or convert the file to PDF before calling `client.beta.files.upload()`. Uploading raw `.xlsx` or `.docx` files directly into `document` blocks triggers `400 invalid file type`. Convert Office documents to `text/plain`, `application/json`, or `application/pdf` in Python first.
+- **Unsupported Office Binary (`.docx`, `.xlsx`, `.pptx`):** Pre-extract text or tables, or convert the file to PDF before calling `client.files.upload()`. Uploading raw `.xlsx` or `.docx` files directly into `document` blocks triggers `400 invalid file type`. Convert Office documents to `text/plain`, `application/json`, or `application/pdf` in Python first.
 - **Data Analysis Files (`.csv`, tabular exports):** Pass the `file_id` inside a **`container_upload`** block with code execution enabled (**never** inside a `document` block). Sending a `.csv` file in a `document` block triggers `400 invalid file type`, or forces the model to estimate arithmetic instead of computing it. Use `container_upload` with code execution to compute exact totals, or send small `.csv` files as `text/plain` when only reading is needed.
 
 ([Vision & PDF Support](https://platform.claude.com/docs/en/build-with-claude/pdf-support))
@@ -416,14 +417,14 @@ def extract_invoice(raw_text: str) -> InvoiceSummary:
 
 #### Sample Non-Streaming Response Message (`ParsedMessage`)
 
-When `client.messages.parse()` (or `client.messages.create()`) returns HTTP `200`, notice that `content[0]` is a `thinking` block rather than `text`, and `usage` separates uncached and cached input tokens:
+When `client.messages.parse()` (or `client.messages.create()`) returns HTTP `200`, notice that `content[0]` is a `thinking` block rather than `text` (on Claude `5.5`, adaptive thinking is on by default and `thinking` is empty unless `display="summarized"` is requested, while `signature` is populated and reasoning tokens still bill toward `max_tokens`), and `usage` separates uncached and cached input tokens:
 
 ```json
 {
   "id": "msg_01K4...",
   "stop_reason": "end_turn",
   "content": [
-    {"type": "thinking", "thinking": "Vendor is Acme Cloud Inc., total is 1250.00."},
+    {"type": "thinking", "thinking": "", "signature": "ErUBCkYI..."},
     {"type": "text", "text": "{\"vendor\":\"Acme Cloud Inc.\",\"total_usd\":1250.0,\"requires_review\":true}"}
   ],
   "parsed_output": {"vendor": "Acme Cloud Inc.", "total_usd": 1250.0, "requires_review": true},
@@ -443,7 +444,7 @@ This production pattern combines two critical Domain 2 skills:
 import random
 import time
 from typing import Any
-from anthropic import Anthropic, APIStatusError, APITimeoutError, RateLimitError
+from anthropic import Anthropic, APIStatusError, APITimeoutError, EnforcedSpendLimitReachedError, RateLimitError
 
 # Reference SSE parser source is available in the GitHub repository.
 
@@ -470,9 +471,10 @@ def call_with_resilience(
             if not saw_message_stop:
                 raise RuntimeError("Stream ended before message_stop terminal event.")
             return "".join(text_chunks), stop_reason
-        except RateLimitError as exc:
-            if "enforced_spend_limit_reached" in str(exc).lower():
-                raise RuntimeError("Workspace spend limit reached; halting retries.") from exc
+        except EnforcedSpendLimitReachedError as exc:
+            # Subclass of RateLimitError: must be caught BEFORE RateLimitError so spend caps halt immediately
+            raise RuntimeError("Workspace spend limit reached; halting retries.") from exc
+        except RateLimitError:
             if attempt == max_attempts:
                 raise
         except APITimeoutError:
@@ -723,6 +725,12 @@ For additional Domain 2 look-alikes (`Batches vs. ZDR`, `First-Party Files API v
 6. **Configuration changes affect `SDLC` environments differently:** Pin model IDs and test `settings.json` / `CLAUDE.md` changes in `CI` before rollout.
 7. **Never slice message history blindly (`history[-N:]`):** Trimming by raw count can cut between an assistant `tool_use` and its `user` `tool_result`, triggering `HTTP 400`. Always trim on a complete turn boundary.
 8. **Plugin dependency tags require `<plugin-name>--v<version>`:** Bare `v2.1.6` tags are ignored by semver dependency resolution; generate compliant tags with `claude plugin tag`.
+
+**Quick Exam-Trap Pairs (`✗` vs. `✓`):**
+- ✗ Stopping SSE parsing on `content_block_stop`. → ✓ Buffer until `message_stop` and read `stop_reason` from `message_delta`.
+- ✗ Catching `RateLimitError` before `EnforcedSpendLimitReachedError`. → ✓ Catch `EnforcedSpendLimitReachedError` first and halt immediately.
+- ✗ Relying on `fallbacks` (`server-side-fallback-2026-07-01`) for `529`/`429`. → ✓ `fallbacks` retries safety `refusal` only; handle capacity failover in your own code.
+- ✗ Using `continue_conversation=True` in a multi-user service. → ✓ Isolate and pass `resume=session_id` per authenticated `(tenant_id, user_id, conversation_id)`.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 

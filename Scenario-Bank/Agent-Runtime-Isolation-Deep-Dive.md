@@ -107,7 +107,7 @@ A security team deploys an interactive multi-turn incident-triage agent inside a
 
 - **A)** Deploy **Claude Managed Agents** (`managed-agents-2026-04-01`) with `query()` and read `AssistantMessage.content[0].text`.
 - **B)** Self-host `ClaudeSDKClient` inside a GCP `VPC` container calling `AnthropicVertex`, pass `setting_sources=["user", "project", "local"]`, attach `HookMatcher(matcher="Bash", ..., on_failure="block")`, and filter `AssistantMessage.content` by `isinstance(block, TextBlock)`.
-- **C)** Use the `1P` Anthropic API with `ZDR` enabled so GCP `VPC` residency is satisfied, and omit `setting_sources` so `CLAUDE.md` loads faster.
+- **C)** Use the `1P` Anthropic API with `ZDR` enabled so GCP `VPC` residency is satisfied, and pass `setting_sources=[]` so `CLAUDE.md` loads faster.
 - **D)** Use `allowed_tools=["Bash"]` to block `git push` and raise `max_turns=50` to handle failed commands.
 
 <details>
@@ -117,7 +117,7 @@ A security team deploys an interactive multi-turn incident-triage agent inside a
 - **Why Correct (`B`):** Managed Agents is unavailable on Vertex AI, so a self-hosted `ClaudeSDKClient` inside the GCP `VPC` is required. Passing `setting_sources` loads `CLAUDE.md`, `HookMatcher(..., on_failure="block")` enforces deterministic fail-closed `PreToolUse` gating, and filtering by `TextBlock` avoids crashing on `ThinkingBlock` at `content[0]`.
 - **Why Other Options Are Incorrect:**
   - **A is wrong:** Managed Agents cannot run on Vertex AI, `query()` is stateless, and indexing `content[0].text` fails when `ThinkingBlock` is first.
-  - **C is wrong:** `ZDR` governs retention on Anthropic servers—not GCP `VPC` residency—and omitting `setting_sources` skips loading `CLAUDE.md`.
+  - **C is wrong:** `ZDR` governs retention on Anthropic servers—not GCP `VPC` residency—and passing `setting_sources=[]` disables loading `CLAUDE.md`.
   - **D is wrong:** `allowed_tools` auto-approves tools rather than blocking specific arguments, and raising `max_turns` worsens runaway loops.
 - **When to Pick Which (Exam Hint):** Self-host `ClaudeSDKClient` for Vertex AI / Foundry / air-gapped `VPC`s, always pass `setting_sources` for `CLAUDE.md`, use `HookMatcher(..., on_failure="block")` for deterministic gates, and filter `AssistantMessage.content` by block type.
 

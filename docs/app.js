@@ -12,6 +12,7 @@
   const STORAGE_WIKI_NOTES_OPEN_KEY = "ccdvf_wiki_notes_open_v1";
   const STORAGE_WIKI_NOTES_FLOAT_KEY = "ccdvf_wiki_notes_float_v1";
   const STORAGE_WIKI_NOTES_POS_KEY = "ccdvf_wiki_notes_pos_v1";
+  const STORAGE_WIKI_CODE_EXPANDED_KEY = "ccdvf_wiki_code_expanded_v1";
   const MASTER_NOTES_PATH = "Refreshers/CCDV-F-One-Doc-Master-Notes.md";
 
   const state = {
@@ -49,6 +50,7 @@
     wikiBreadcrumb: document.getElementById("wikiBreadcrumb"),
     wikiCompleteBtn: document.getElementById("wikiCompleteBtn"),
     wikiNotesToggleBtn: document.getElementById("wikiNotesToggleBtn"),
+    wikiCodeToggleBtn: document.getElementById("wikiCodeToggleBtn"),
     wikiRightRail: document.getElementById("wikiRightRail"),
     wikiNotesPanel: document.getElementById("wikiNotesPanel"),
     wikiNotesHeader: document.getElementById("wikiNotesHeader"),
@@ -283,15 +285,26 @@
           const langLabel = lang || "text";
           const langCls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
           const lineCount = codeStr.split("\n").length;
+          const isCollapsible = lineCount > 8;
+          const expandAllCode = localStorage.getItem(STORAGE_WIKI_CODE_EXPANDED_KEY) === "1";
+          const isCollapsed = isCollapsible && !expandAllCode;
           const gutterHtml =
             lineCount >= 3
               ? `<div class="code-gutter" aria-hidden="true">${Array.from({ length: lineCount }, (_, n) => n + 1).join("<br />")}</div>`
               : "";
+          const toggleBtnHtml = isCollapsible
+            ? `<button class="toggle-code-btn" type="button" aria-expanded="${String(!isCollapsed)}">${isCollapsed ? "Show code" : "Hide code"}</button>`
+            : "";
+          const metaLabel = isCollapsible ? `${escapeHtml(langLabel)} · ${lineCount} lines` : escapeHtml(langLabel);
+          const wrapCls = `code-block-wrap${isCollapsible ? " is-collapsible" : ""}${isCollapsed ? " is-collapsed" : ""}`;
           const blockHtml = `
-            <div class="code-block-wrap" data-lang="${escapeHtml(langLabel)}">
+            <div class="${wrapCls}" data-lang="${escapeHtml(langLabel)}">
               <div class="code-block-header">
-                <span>${escapeHtml(langLabel)}</span>
-                <button class="copy-code-btn" type="button">Copy</button>
+                <span>${metaLabel}</span>
+                <div class="code-block-actions">
+                  ${toggleBtnHtml}
+                  <button class="copy-code-btn" type="button">Copy</button>
+                </div>
               </div>
               <div class="code-body-grid">${gutterHtml}<pre><code${langCls}>${highlightCode(codeStr)}</code></pre></div>
             </div>
@@ -2220,6 +2233,32 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         renderWikiSidebar();
       });
     }
+    if (els.wikiCodeToggleBtn) {
+      const syncWikiCodeBtn = () => {
+        const expanded = localStorage.getItem(STORAGE_WIKI_CODE_EXPANDED_KEY) === "1";
+        els.wikiCodeToggleBtn.textContent = expanded ? "</> Collapse Code" : "</> Expand Code";
+      };
+      syncWikiCodeBtn();
+      els.wikiCodeToggleBtn.addEventListener("click", () => {
+        const nextExpanded = localStorage.getItem(STORAGE_WIKI_CODE_EXPANDED_KEY) !== "1";
+        try {
+          localStorage.setItem(STORAGE_WIKI_CODE_EXPANDED_KEY, nextExpanded ? "1" : "0");
+        } catch {
+          // ignore storage errors
+        }
+        syncWikiCodeBtn();
+        if (els.wikiBody) {
+          els.wikiBody.querySelectorAll(".code-block-wrap.is-collapsible").forEach((wrap) => {
+            wrap.classList.toggle("is-collapsed", !nextExpanded);
+            const btn = wrap.querySelector(".toggle-code-btn");
+            if (btn) {
+              btn.textContent = nextExpanded ? "Hide code" : "Show code";
+              btn.setAttribute("aria-expanded", String(nextExpanded));
+            }
+          });
+        }
+      });
+    }
     if (els.wikiNotesToggleBtn && els.wikiNotesPanel) {
       const savedFloat = localStorage.getItem(STORAGE_WIKI_NOTES_FLOAT_KEY) === "1";
       const savedOpen = localStorage.getItem(STORAGE_WIKI_NOTES_OPEN_KEY) === "1";
@@ -2329,6 +2368,16 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.wikiSearchInput.addEventListener("input", (e) => runWikiSearch(e.target.value));
 
     els.wikiBody.addEventListener("click", (e) => {
+      const codeToggleBtn = e.target.closest(".toggle-code-btn");
+      if (codeToggleBtn) {
+        const wrap = codeToggleBtn.closest(".code-block-wrap");
+        if (wrap) {
+          const collapsed = wrap.classList.toggle("is-collapsed");
+          codeToggleBtn.textContent = collapsed ? "Show code" : "Hide code";
+          codeToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+        }
+        return;
+      }
       const zoomBtn = e.target.closest(".mermaid-zoom-btn");
       if (zoomBtn) {
         const wrap = zoomBtn.closest(".mermaid-wrap");

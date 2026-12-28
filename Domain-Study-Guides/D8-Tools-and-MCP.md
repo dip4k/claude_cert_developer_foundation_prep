@@ -82,7 +82,8 @@ ORDER_LOOKUP_TOOL = {
 
 #### Response Shaping & Valid Empty Sets
 
-- **✂️ Minimal fields:** Return only actionable fields Claude needs next (such as `order_id`, `status`, and `eta`). Never dump raw 50-KB database rows or verbose Hypertext Markup Language (`HTML`) pages into context.
+- **✂️ Minimal fields, `response_format`, & never silently truncate:** Return only actionable fields Claude needs next (such as `order_id`, `status`, and `eta`), and expose a **`response_format`** parameter (`"concise"` vs. `"detailed"`) when callers need different verbosity levels. Never dump raw 50-KB database rows, and **never truncate lists silently**—always return `shown` / `total_matches` and explain how to paginate or narrow.
+- **📏 `strict: true` scope & `input_examples`:** `strict: true` guarantees **JSON schema shape only, NOT semantic validity** (a guessed order ID or past date still passes schema checks—handler validation is still required). You can also attach **`input_examples`** (~100 input tokens per example) to improve complex argument accuracy.
 - **🧭 Structured recovery errors:** On real failures, return an error category (`transient`, `validation`, `business`, or `permission`) and `isRetryable` so Claude knows whether to retry or ask the user.
 - **🔤 Wire-format casing:** **MCP `CallToolResult` uses camelCase `isError: true`**, whereas **Messages API `tool_result` blocks use snake_case `is_error: true`**.
 
@@ -116,15 +117,16 @@ To guarantee schema-valid arguments, set `strict: true` (which requires `additio
 
 | Execution Location | Examples | Where It Runs & What You Own |
 |---|---|---|
-| **☁️ Server-Side Tools** | Anthropic hosts built-in capabilities such as `web_search` and `tool_search` (`tool_search_tool_regex_20251119` or `_bm25_20251119`). | These tools run on Anthropic's managed infrastructure within the same API turn, so no local handler is needed. |
-| **🖥️ Client-Side Tools** | You implement custom `tool_use` functions in your application or connect external MCP server tools. | These tools run in your own application runtime or MCP server, where you handle validation, network calls, and returning `tool_result`. |
+| **☁️ Server-Side Tools** | Anthropic hosts built-in capabilities such as `web_search` (`web_search_20250305` / `web_search_20260209`—accepts `allowed_domains` **or** `blocked_domains`, **never both**; `$10 / 1,000` searches; `20260209`+ requires `code_execution_20260120`+) and `tool_search` (`tool_search_tool_regex_20251119` or `_bm25_20251119`). | These tools run on Anthropic's managed infrastructure within the same API turn, so no local handler is needed. |
+| **🧩 Anthropic-Schema Client Tools** | `bash`, `text_editor`, and `memory` (`memory_20250818`). | Anthropic defines the tool schema, **but your application code executes the call** and must return `tool_result`. |
+| **🖥️ Custom Client-Side Tools** | You implement custom `tool_use` functions in your application or connect external MCP server tools. | These tools run in your own application runtime or MCP server, where you handle validation, network calls, and returning `tool_result`. |
 
-> **🛡️ Enforce Approval Boundaries in Code, Not Prompts**
-> Keep read-only lookups (`get_order_status`) automatic, and gate mutating actions (`refund_order`, `delete_record`) in deterministic application code or `PreToolUse` hooks rather than prompt instructions. See [Domain 1](./D1-Agents-and-Workflows.md) and [Domain 7](./D7-Security-and-Safety.md) for `PreToolUse` hook enforcement.
+> **🛡️ Enforce Approval Boundaries in Code, Not Prompts (HITL Traps)**
+> Keep read-only lookups (`get_order_status`) automatic, and gate mutating actions (`refund_order`, `delete_record`) in deterministic application code or `PreToolUse` hooks rather than prompt instructions. **Two HITL exam traps:** (1) adding a `confirmed: true` schema parameter fails because Claude sets it itself; (2) the SDK's beta **Tool Runner (`tool_runner`)** auto-runs tool loops, so write your own loop when human approval is needed (and always return a `tool_result` if the user declines). See [Domain 1](./D1-Agents-and-Workflows.md) and [Domain 7](./D7-Security-and-Safety.md) for `PreToolUse` hook enforcement.
 
-Resist handing one agent dozens of overlapping tools. For example, `140` tools across five `MCP` servers can add `~48,000` input tokens per request and confuse selection between near-duplicates like two `search_listings` tools.
-- **🎯 Target size:** Keep each specialist focused on **4–5 tools** so the model selects the right action reliably without wasting prefix tokens.
-- **🗂️ Large catalogs (`> 20–30` tools):** Merge overlapping tools, prefix names with their service, and enable `tool_search` (`tool_search_tool_bm25_20251119` or `_regex_20251119`) with `defer_loading: true` on rarely used tools.
+Resist handing one agent dozens of overlapping tools. For example, `140` tools across five `MCP` servers can add `~48,000` input tokens per request and accuracy drops sharply past **30–50 tools**:
+- **🎯 Target size:** Keep each specialist focused on **3–5 core tools** loaded upfront so the model selects the right action reliably without wasting prefix tokens.
+- **🗂️ Large catalogs (`>= 10` tools or `10,000` tokens of definitions):** Merge overlapping tools, prefix names with their service, and enable `tool_search` (`tool_search_tool_bm25_20251119` or `_regex_20251119`) with `defer_loading: true` on rarely used tools.
 
 When a client-side tool raises an input validation error (such as receiving `"next Tuesday"` instead of an ISO date), never return a bare `"failed"` string or a full Python stack traceback. Return a `tool_result` with **`is_error: true`** and an **actionable message stating the expected format** (for example, `"Invalid date; expected YYYY-MM-DD"`) so Claude can self-correct and retry cleanly.
 
@@ -142,7 +144,7 @@ In coding-agent workflows, explore in order: **`Glob`** (file paths) → **`Grep
 2. **Stage 2:** Expand the anchor to include more surrounding lines.
 3. **Stage 3:** `Read` and `Write` the full file if anchoring still fails.
 
-For Claude Code MCP scoping rules (team-shared `.mcp.json` with `${ENV_VAR}` expansion versus personal `~/.claude.json`), see [Domain 3: Claude Code](./D3-Claude-Code.md).
+For Claude Code MCP scoping, register servers with `claude mcp add --transport http <name> <url> --scope <local|user|project>` (`local` is default) and verify status or OAuth sign-in with `/mcp`. In the **Agent SDK**, listing `mcp_servers` alone does not expose tools unless `allowed_tools` permits them (such as `mcp__records__*`); **Managed Agents** can supply per-session MCP credentials from a vault. See [Domain 3: Claude Code](./D3-Claude-Code.md) for `.mcp.json` `${ENV_VAR}` expansion.
 
 ---
 
@@ -154,14 +156,16 @@ In the official MCP Python SDK (`mcp>=2.0.0` / `2.3.0`, aligning with MCP spec `
 
 Every MCP server exposes capabilities through three distinct primitives, each owned by a different participant in the loop. Knowing who triggers each primitive—the model, the host application, or the human user—is a frequent exam check:
 - **Tools (Model-Controlled):** Tools are executable functions (such as `get_order_status` or `create_ticket`) that Claude chooses to invoke during reasoning.
-- **Resources (Application-Controlled):** Resources are read-only data endpoints (such as `orders://schema` or log files) that your client application fetches and attaches to context.
+- **Resources (Application-Controlled):** Resources are read-only data endpoints (such as `orders://schema` or **parameterized resource templates** like `policy://{section}`, referenced in Claude Code as `@server:uri`) that your client application fetches and attaches to context. Because hosts load resources automatically, **resource reads must never mutate state**.
 - **Prompts (User-Controlled):** Prompts are reusable prompt templates saved on the server that a human user explicitly selects, such as through a slash command.
 
-#### Transports, Local Testing, and Remote Security
+#### Transports, Local Testing, Messages API MCP Connector, and Remote Security
 
 Choose your MCP transport based on who needs to reach the server. For local Command-Line Interface (`CLI`) tools, Integrated Development Environment (`IDE`) extensions, and single-machine Claude Code workflows, use **`stdio`**, where the host spawns the server as an isolated local subprocess. Before wiring a new local server into Claude Code, inspect its `tools/list` output, schemas, and `isError` payloads interactively with the **MCP Inspector** (`npx @modelcontextprotocol/inspector`).
 
-For shared enterprise services, deploy over **Streamable HTTP** (`streamable_http_client`), sending the `MCP-Protocol-Version: 2026-07-28` header on requests (note that the legacy dual-endpoint `HTTP+SSE` transport—`/sse` + `/messages` from `2024-11-05`—is formally deprecated).
+- **Messages API MCP Connector (`mcp_servers` + `mcp_toolset`):** When calling the Messages API directly without running your own MCP client loop, pass `mcp_servers` (`type: "url"`, `url`, `authorization_token`) and `mcp_toolset` in `tools` (`default_config: {"enabled": False}` + `configs` allowlist) with beta header **`mcp-client-2025-11-20`** (or **`mcp-client-2026-09-15`** for tool-list pinning). The API executes calls directly and returns `mcp_tool_use` and `mcp_tool_result` blocks. **Hard limits:** supports **tools only** (no Resources or Prompts) and requires a **public `https://` URL** (private-network or `stdio` servers require your own MCP client; putting an MCP URL in `system` prompt does nothing).
+
+For shared enterprise services, deploy over **Streamable HTTP** (`streamable_http_client`), which is **stateless since `2026-07-28`** (any server replica can answer any request) and uses the `MCP-Protocol-Version: 2026-07-28` header (the legacy `/sse` + `/messages` transport from `2024-11-05` is deprecated). Never pass Bearer tokens in URLs, and **never forward the user's MCP OAuth token to downstream backend systems**—validate caller identity at the MCP server, enforce per-caller `RBAC`, and inject backend secrets from the server's store.
 
 Remote HTTP endpoints must be secured with **OAuth 2.1**:
 1. **Challenge:** Unauthenticated calls return `HTTP 401` with a `WWW-Authenticate` header pointing to `RFC 9728` Protected Resource Metadata (`/.well-known/oauth-protected-resource`).
@@ -237,7 +241,7 @@ flowchart TD
 |---|---|---|---|
 | **Built-In Tool** | It runs inside Anthropic's hosted runtime. | Anthropic builds and maintains the tool. | You enable it in API or SDK options, and Claude invokes it via standard `tool_use`. |
 | **Custom App Tool** | It runs directly inside your application process. | Your application team owns and updates the implementation. | You pass it in the request `tools` list, and your handler executes it client-side. |
-| **Skill (`SKILL.md`)** | It lives in a local or repository Markdown skill folder. | The application or workflow author writes and updates the instructions. | Claude loads it as procedural instructions when the task matches the skill description. |
+| **Skill (`SKILL.md`)** | Lives in `.claude/skills/` or `~/.claude/skills/` (disk, with local network access) OR the **API Skills API** (`container={"skills": [...]}` + `code_execution`, **zero network access**—the two stores do **not** sync). | The application or workflow author writes and updates the instructions. | **Progressive disclosure:** only YAML `name` + `description` (`~100` tokens) load in `system` upfront; `SKILL.md` and scripts load on match. Not a security control (treat 3P skills as installed software). |
 | **MCP Server (`MCPServer`)** | It runs as a standalone local (`stdio`) or remote (Streamable HTTP) server. | A platform or service team maintains the server independently. | Claude discovers it via the MCP handshake (`tools/list`, `resources/list`) and calls it over MCP. |
 
 > **Exam Perspective:** Choose a **Skill (`SKILL.md`)** for portable procedural instructions without external I/O. Choose a **Custom App Tool** for single-app logic. Build an **`MCPServer`** whenever live external data or actions must be shared across multiple clients, such as Claude Code, a Slack bot, and backend agents.
@@ -521,6 +525,12 @@ For additional Domain 8 look-alike pairs (`isError` vs. `is_error`, `MCPServer` 
 5. **More tools do not improve accuracy:** Stuffing 40+ overlapping tool schemas into one context degrades selection; split into focused specialists or use `tool_search`.
 6. **Never `print()` to `stdout` in a `stdio` MCP server:** `stdout` carries the JSON-RPC protocol stream, so stray prints cause client JSON parse errors; always log diagnostics to `stderr`.
 7. **Always include `"type": "http"` on remote `.mcp.json` entries:** Omitting it triggers `url_missing_type` in `system/init` `mcp_server_errors` while headless `claude -p` can still exit `0`.
+
+**Quick Exam-Trap Pairs (`✗` vs. `✓`):**
+- ✗ Using `strict: true` without handler-side business validation. → ✓ `strict: true` checks JSON shape only; validate IDs, dates, and ranges in code.
+- ✗ Returning `isError: True` on `0` search matches. → ✓ Return `isError: False` with `matches: [], count: 0`.
+- ✗ Using the Messages API MCP Connector (`mcp_servers`) for local `stdio` servers or Resources. → ✓ Connector is tools-only over public `https://`; run your own MCP client for `stdio` or Resources.
+- ✗ Forwarding the user's MCP OAuth token to downstream backends or relying on `ToolAnnotations`. → ✓ Validate caller identity at the MCP server, check `RBAC`, and inject backend secrets server-side.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 

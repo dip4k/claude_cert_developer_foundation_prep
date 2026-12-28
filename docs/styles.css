@@ -670,6 +670,35 @@ strong, b {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
+.code-block-wrap.is-collapsed .code-body-grid {
+  display: none;
+}
+
+.code-block-wrap.is-collapsed .code-block-header {
+  border-bottom: none;
+}
+
+.code-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.toggle-code-btn {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.16rem 0.55rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.toggle-code-btn:hover {
+  border-color: var(--primary);
+}
+
 .tok-kw { color: var(--tok-kw); font-weight: 500; }
 .tok-type { color: var(--tok-type); }
 .tok-const { color: var(--tok-const); font-weight: 500; }

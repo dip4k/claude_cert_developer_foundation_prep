@@ -53,7 +53,7 @@ flowchart TD
 - **Tool scoping options:** `allowed_tools` auto-approves without prompting; `tools` restricts which built-ins exist at all; `disallowed_tools` explicitly blocks tools.
 - **`setting_sources`:** Omitting it loads `user`, `project`, and `local`; passing an explicit list (e.g., `["user"]`) **replaces** the default, so include `"project"` to load repo `CLAUDE.md` / settings / hooks.
 - **5-Step SDK Permission Order:** `PreToolUse` hooks → `deny`/`ask` rules → `permission_mode` → `allow` rules → `can_use_tool`. Under `bypassPermissions`, calls are approved at step 3 *before* `can_use_tool` (step 5) runs—always put mandatory checks in **`PreToolUse` (`on_failure="block"`)**.
-- **Hook return shapes:** `PreToolUse` uses `hookSpecificOutput.permissionDecision` (`deny > defer > ask > allow`). `Stop` uses top-level `{"decision": "block", "reason": "..."}`. `PostToolUse` runs *after* execution (cannot undo side effects).
+- **Hook return shapes & lifecycle:** `PreToolUse` uses `hookSpecificOutput.permissionDecision` (`deny > defer > ask > allow`; `"allow"` never overrides `deny`). `Stop` uses top-level `{"decision": "block", "reason": "..."}` (always check `stop_hook_active` to avoid infinite loops). `PostToolUse` runs *after* success (cannot undo side effects); register on **`PostToolUseFailure`** too for audit coverage.
 - **Subagent resumption:** Each fresh subagent starts with empty memory. Pass full context in the brief, or **resume the subagent by its agent ID** for follow-ups on data it already read.
 - **Compaction vs. standing rules:** Turn-1 user rules can vanish after `compact_boundary`. Put standing guidance in `CLAUDE.md` and hard blocks in `deny` rules / hooks.
 - **Shared CI runners:** Never use `--continue` when jobs share a checkout directory. Capture `session_id` from `--output-format json` and pass **`--resume <session_id>`**.
@@ -100,9 +100,9 @@ flowchart TD
 - **Turn-boundary trimming:** Never slice `history[-N:]` by raw count—it can orphan a `tool_result` without its `tool_use` (`HTTP 400`). Always cut on a **complete turn boundary**.
 
 ### Error Semantics, Files, Batch & SDLC
-- **Retry rules:** Retry `429 rate_limit_error`, `500`/`504`/`529`, and timeouts with exponential backoff + jitter honoring `Retry-After`. **Never retry** `400`, `404` (retired model), `429 enforced_spend_limit_reached`, or `x-should-retry: false`.
-- **Batch API:** `50%` off, `<= 24h` async, `29`-day retention (**no `ZDR`**), every item needs `max_tokens >= 1`. Results arrive **out of order**—reconcile by `custom_id` (never array index).
-- **Files API (`files-api-2025-04-14`):** First-party only (rejected on Microsoft Foundry with `HTTP 400`). `document` accepts PDF/plain text only (convert `.docx` first); `.csv` for arithmetic goes in **`container_upload`** with code execution. Map client IDs to `file_id` server-side to prevent `IDOR`.
+- **Retry rules & `fallbacks`:** Retry `429 rate_limit_error`, `500`/`504`/`529`, and timeouts with exponential backoff + jitter honoring `Retry-After`. **Never retry** `400`, `404` (retired model), `EnforcedSpendLimitReachedError` (`429 enforced_spend_limit_reached`, catch **before** `RateLimitError`), or `x-should-retry: false`. `fallbacks` (`server-side-fallback-2026-07-01`) retries **only** on safety `refusal`, never on `529`/`429`.
+- **Batch API:** `50%` off, `<= 24h` async, `29`-day retention (**no `ZDR`**), every item needs `max_tokens >= 1`, share prefixes with `ttl="1h"`. Results arrive **out of order**—reconcile by `custom_id` (never array index).
+- **Files API (`GA` via `client.files.upload()`):** First-party only (rejected on Microsoft Foundry with `HTTP 400`; `files-api-2025-04-14` returns legacy shapes). `document` accepts PDF/plain text only (convert `.docx` first); `.csv` for arithmetic goes in **`container_upload`** with code execution. Map client IDs to `file_id` server-side to prevent `IDOR`.
 - **Vision:** Images over `1568px`–`2352px` are downscaled (small serial numbers blur). **Crop** to the region of interest and place images **before** the question text.
 - **SDLC hygiene:** Version prompts like code, pin dated model IDs per environment, promote one change at a time, and tag plugin dependencies as **`<plugin-name>--v<version>`** (`claude plugin tag`; bare `v2.1.6` is ignored).
 

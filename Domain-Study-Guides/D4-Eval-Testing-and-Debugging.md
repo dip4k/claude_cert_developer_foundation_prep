@@ -71,14 +71,16 @@ Every evaluation suite should map a plain-English business requirement into thre
    Fast Python `unittest` assertions on JSON schema validity, required tool-call arguments, citation IDs matching retrieved chunks, and expected refusals on canary inputs. Always run Tier 1 *before* paying for an LLM judge—if the JSON is malformed or a citation ID is fabricated, fail immediately in milliseconds.
    - **Citation-ID validity vs. claim-to-source groundedness:** A Tier 1 check verifies **citation-ID validity** (`cited_ids <= retrieved_doc_ids`), which catches invented document IDs at zero cost. However, a `RAG` answer can still cite a *real* document ID while making an unsupported or contradicted claim. Catching that requires **claim-to-source groundedness (faithfulness)**, which a Tier 3 calibrated judge grades against the actual chunk text.
 2. **Tier 2 — Golden Sets (Regression vs. Capability Evals):**
-   - **Regression evals:** Regression evals test curated production edge cases that the system *already* handles reliably. Their target pass rate must stay near **`100%`** on every Pull Request (`PR`) so that silent regressions are caught before merge.
+   - **Start & composition:** Start early with **20–50 cases from real failures** (scrubbing `PII` first), include balanced **"must trigger" vs. "must NOT trigger"** lookalikes alongside edge cases, version the golden set like code, and **never copy golden cases into the prompt** as few-shot examples.
+   - **Regression evals & promotion:** Regression evals test curated production edge cases that the system *already* handles reliably. Set explicit per-metric/per-slice floors (**zero failures allowed on critical behavior** vs. a small stated margin on softer judge metrics), and **promote capability cases into the regression suite** once they pass reliably.
    - **Capability evals:** Capability evals test harder stretch tasks where current pass rates are lower (for example, `60%–80%`), allowing you to measure headroom when testing a new prompt strategy or model upgrade. Never lower your regression gate to accommodate capability stretch tasks.
 3. **Tier 3 — Calibrated LLM-as-Judge:**
-   For open-ended quality (tone, completeness, groundedness), an LLM judge scores outputs against an explicit rubric. **Never trust an uncalibrated judge.** Follow this calibration checklist:
-   - **Check human agreement first:** Verify human-vs-human inter-rater agreement on your golden set before running an automated judge. If human reviewers disagree, clarify the rubric first because a model cannot be more consistent than the ground truth.
+   For open-ended quality (tone, completeness, groundedness), an LLM judge scores outputs against an explicit rubric (using a **different model** from the generator). **Never trust an uncalibrated judge.** Follow this calibration checklist:
+   - **Check human agreement ceiling first:** Verify human-vs-human inter-rater agreement on your golden set before running an automated judge—set the judge target relative to that ceiling (if experts agree `94%`, do not expect higher from the judge), and clarify the rubric if experts disagree.
+   - **Check failure catch rate, not just raw agreement:** On imbalanced sets (for example, `120` good / `30` bad), a judge passing `119/120` good and `22/30` bad scores `85%` raw agreement yet catches only **`27%` (`8/30`) of bad outputs**.
    - **Isolate dimensions:** Score groundedness separately from tone and formatting so strong prose cannot mask a factual error.
    - **Include an `"Unknown"` escape hatch:** Let the judge abstain when source context lacks enough evidence for a confident `PASS` or `FAIL`.
-   - **Measure Cohen's kappa (κ):** Target substantial judge-to-human agreement (typically `κ >= 0.7`–`0.8`). Unlike raw percent agreement, Cohen's κ corrects for agreements that occur purely by chance on imbalanced datasets. If `κ < 0.70`, inspect the disagreement cases, tighten rubric boundary definitions and `"Unknown"` criteria (or split confounded dimensions), and re-calibrate on a fresh held-out set rather than blindly switching to a larger judge model.
+   - **Measure Cohen's kappa (κ) & re-calibrate on any change:** Target substantial judge-to-human agreement (typically `κ >= 0.7`–`0.8`). Unlike raw percent agreement, Cohen's κ corrects for agreements that occur purely by chance on imbalanced datasets. **Re-calibrate whenever the judge's model, prompt, or rubric changes** (or if `κ < 0.70`, tightening rubric boundaries rather than blindly switching to a larger judge model).
 
    Guard against four classic judge failure modes:
    - **Position bias:** A pairwise judge often prefers whichever answer appears first regardless of quality. Mitigate this by swapping the A/B presentation order across two passes and requiring agreement or averaging the scores.
@@ -149,10 +151,11 @@ judge_schema = {
     "additionalProperties": False,
 }
 # INVALID: appending "Grade your own answer" to generator_messages triggers self-review bias.
-# VALID: evaluate in a fresh messages list with a pinned judge snapshot.
+# VALID: evaluate in a fresh messages list with a pinned judge snapshot (distinct from generator)
+# and generous max_tokens so default adaptive thinking on 5.5 does not truncate the verdict.
 judge_response = client.messages.create(
     model="claude-haiku-5-5",
-    max_tokens=256,
+    max_tokens=16000,
     messages=[{"role": "user", "content": f"Grade reply against policy.\n<policy>{policy_excerpt}</policy>\n<candidate>{candidate_reply}</candidate>"}],
 )
 production_reliability = pass_pow_k(0.80, k=5)  # 0.3277 exposes instability vs. pass@5 (0.9997)
@@ -212,15 +215,15 @@ Many `CCDV-F` Domain 4 questions test whether you know **what evaluation workflo
 
 ### 4.2 Failure-Mode Diagnosis: Isolating Integration Defects from Model Errors
 
-When an evaluation fails, inspect the full request/response trace and **isolate the layer before touching the prompt**. The `CCDV-F v1.1` blueprint explicitly names and tests six failure modes (`hallucination`, `refusal`, `under_acting`, `context_loss`, `format_drift`, and `inconsistent_output`):
+When an evaluation fails, inspect the full request/response trace across **3 Checkpoints (1. Request → 2. Raw Reply [replay multiple times, strip to smallest failing repro] → 3. Handling)**—logging **`_request_id`**, `prompt_version`, `stop_details`, tool duration, and **Claude Agent SDK OpenTelemetry spans (beta)**—and **isolate the layer before touching the prompt**. The `CCDV-F v1.1` blueprint explicitly names and tests six failure modes (`hallucination`, `refusal`, `under_acting`, `context_loss`, `format_drift`, and `inconsistent_output`):
 
 | Failure Mode (`v1.1`) | Integration-Layer Cause | Model-Output Cause | Root-Cause Fix (Avoid Prompt Band-Aids) |
 |---|---|---|---|
-| **Hallucination** (`hallucination`) | `retrieved_chunks == []` (`top_k=0`, timeout, or broken Access Control List (`ACL`) filter). | Context was present, but model extrapolated past supplied facts. | Detect empty retrieval and return `"not found"` instead of adding `"NEVER HALLUCINATE"`. |
-| **Refusal** (`refusal`) | Untrusted input concatenated raw into `system`, triggering safety filters. | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` or XML; route `stop_reason == "refusal"` (distinct from an `end_turn` `"not found"` abstention) to fallback or human review. |
-| **Under-Acting** (`under_acting`) | Harness omitted a tool from turn-2 `tools` (so Claude says *"Next I would..."*). | Vague tool description or model answered from parametric memory. | Send the full `tools` list on every turn, and sharpen tool descriptions with format examples. |
-| **Context Loss** (`context_loss`) | App truncated history prematurely, dropped `tool_result` blocks, or compacted turn-1 rules. | Noisy unpruned tool logs drowned out early user constraints. | Place standing rules in `CLAUDE.md` and `PreToolUse` hooks, and isolate bulky reads in subagents. |
-| **Format Drift** (`format_drift`) | App parser broke on valid output (such as `"1,840.50".split(",")[0]` returning `1.0`, or parsing streamed `input_json_delta` before `content_block_stop`). | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema was enforced. | Fix the integration parser (buffer until `content_block_stop` and normalize currency strings before numeric parsing), raise `max_tokens`, and enforce `output_config.format`. |
+| **Hallucination** (`hallucination`) | `retrieved_chunks == []` (`top_k=0`, broken `ACL` filter), or a **silent tool timeout returning `"{}"` with `is_error: false`**. | Context was present, but model extrapolated past supplied facts. | Inspect tool `content` + `is_error` + `duration` together, return **`is_error: true`** with an actionable message on timeouts, and allow `"unknown"` / `"not found"`. |
+| **Refusal** (`refusal`) | Untrusted input concatenated raw into `system`, or prompt asks for full step-by-step reasoning (`stop_details.category == "reasoning_extraction"` → empty content + parse error). | Overly broad negative rules in `system` caused false positives. | Isolate untrusted data in `tool_result` or XML; for **`reasoning_extraction`** (no fallback model exists), fix the prompt (remove reasoning field or ask for a 1-sentence reason); route `stop_reason == "refusal"` (`HTTP 200` + `stop_details`) cleanly. |
+| **Under-Acting** (`under_acting`) | Harness omitted a tool from turn-2 `tools` (so Claude says *"Next I would..."*). | Vague tool description or model answered from parametric memory. | Send full `tools` every turn; if only some cases need a tool, state exact trigger conditions—if **every case** needs the data, **fetch it in code before the call**. |
+| **Context Loss** (`context_loss`) | App truncated history prematurely, **retry logic dropped `system` or prior messages**, or compacted turn-1 rules. | Noisy unpruned tool logs drowned out early user constraints. | Re-send the stored request unchanged on retries; place standing rules in `CLAUDE.md` and `PreToolUse` hooks, and isolate bulky reads in subagents. |
+| **Format Drift** (`format_drift`) | App parser broke on valid output (e.g., `"1,840.50".split(",")[0]` or parsing streamed `input_json_delta` before `content_block_stop`), or **`reasoning_extraction` refusal** left content empty. | `max_tokens` cut off JSON (`stop_reason == "max_tokens"`), or no schema was enforced. | Triage **"One parse error, three causes"**: `max_tokens` (raise limit) vs. `refusal` / `reasoning_extraction` (fix prompt) vs. `end_turn` (fix parser & enforce `output_config.format`). |
 | **Inconsistent Output** (`inconsistent_output`) | Unpinned moving model alias (instead of a dated snapshot) or omitted thinking display hiding reasoning. | Label boundaries were underspecified on overlapping inputs (such as complaint versus question), or effort was uncalibrated. | Pin dated model snapshots, clarify label boundaries with few-shot rubric examples, and use `output_config.effort` with deterministic property checks. Never pass `temperature`, which returns `HTTP 400` on `4.7+` and `5.x` models (and do not majority-vote ambiguous labels). |
 
 ```python
@@ -544,6 +547,12 @@ These pairs are unique to Domain 4 evaluation engineering (for `pass@k` vs. `pas
 4. **Run deterministic checks before LLM-as-judge:** Schema, key, and citation-ID checks belong in fast Tier 1 `unittest` assertions.
 5. **Pairwise judges suffer from position bias:** Always swap A/B order across passes or switch to calibrated rubric scoring.
 6. **Instrument before guessing fixes for truncated replies:** When logs only keep final text, record `stop_reason`, `usage`, `request_id`, and any SSE `error` event first to distinguish `max_tokens`, `refusal`, stream errors, and dropped connections.
+
+**Quick Exam-Trap Pairs (`✗` vs. `✓`):**
+- ✗ Trusting raw agreement on an imbalanced judge set. → ✓ Check failure catch rate and Cohen's `κ >= 0.70` on a held-out set.
+- ✗ Setting `max_tokens=256` on a `5.5` LLM judge. → ✓ Size `max_tokens` generously (e.g., `16000`) so default adaptive thinking does not truncate verdicts.
+- ✗ Retrying or falling back on `stop_details.category == "reasoning_extraction"`. → ✓ Fix the prompt (remove full step-by-step reasoning requests).
+- ✗ Ignoring `is_error: false` on a timed-out `"{}"` tool response. → ✓ Inspect `content` + `is_error` + `duration`, and return `is_error: true` on timeouts.
 
 ### 8.3 Split-Pane Exam Drills (Bug-Hunt Code + Dense-Prose Option Diff)
 

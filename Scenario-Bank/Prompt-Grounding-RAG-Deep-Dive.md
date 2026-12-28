@@ -75,10 +75,10 @@ def ask_cached_handbook(client, doc_id: str, handbook_text: str, question: str) 
 
 
 def query_pdf_citations_1p(client, pdf_bytes: bytes, question: str):
-    """Upload once via 1P Files API (rejected on Foundry) and query with span Citations."""
-    uploaded = client.beta.files.upload(file=("handbook.pdf", pdf_bytes, "application/pdf"))
-    return client.beta.messages.create(
-        model="claude-haiku-5-5", max_tokens=1024, betas=["files-api-2025-04-14"],
+    """Upload once via 1P Files API (GA, rejected on Foundry) and query with span Citations."""
+    uploaded = client.files.upload(file=("handbook.pdf", pdf_bytes, "application/pdf"))
+    return client.messages.create(
+        model="claude-haiku-5-5", max_tokens=1024,
         messages=[{"role": "user", "content": [
             {"type": "document", "source": {"type": "file", "file_id": uploaded.id}, "citations": {"enabled": True}},
             {"type": "text", "text": question},
