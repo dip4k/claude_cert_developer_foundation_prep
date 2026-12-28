@@ -66,9 +66,6 @@
     startClusterDrillBtn: document.getElementById("startClusterDrillBtn"),
     totalItemsCount: document.getElementById("totalItemsCount"),
     poolItemsCount: document.getElementById("poolItemsCount"),
-    toggleMapBtn: document.getElementById("toggleMapBtn"),
-    minimizeMapBtn: document.getElementById("minimizeMapBtn"),
-    expandMapBtn: document.getElementById("expandMapBtn"),
     inlineScenarioBox: document.getElementById("inlineScenarioBox"),
     inlineScenarioTitle: document.getElementById("inlineScenarioTitle"),
     inlineScenarioBody: document.getElementById("inlineScenarioBody"),
@@ -160,6 +157,26 @@
     });
 
     const renderHref = (href, labelHtml) => {
+      const selfPagesPrefix = "https://dip4k.github.io/claude_cert_developer_foundation_prep/";
+      if (href === selfPagesPrefix || href === selfPagesPrefix.slice(0, -1)) {
+        return `<a href="#wiki/README.md" data-wiki-path="README.md">${labelHtml}</a>`;
+      }
+      if (href.startsWith(selfPagesPrefix + "#")) {
+        const frag = href.slice(selfPagesPrefix.length);
+        if (frag === "#simulator") {
+          return `<a href="#simulator">${labelHtml}</a>`;
+        }
+        if (frag.startsWith("#wiki/")) {
+          const rest = frag.slice("#wiki/".length);
+          const hashPos = rest.indexOf("#");
+          const rawPath = hashPos >= 0 ? rest.slice(0, hashPos) : rest;
+          const anchor = hashPos >= 0 ? decodeURIComponent(rest.slice(hashPos + 1)) : "";
+          const decodedPath = decodeURIComponent(rawPath);
+          const hashSuffix = anchor ? `#${encodeURIComponent(anchor)}` : "";
+          const anchorAttr = anchor ? ` data-wiki-anchor="${escapeHtml(anchor)}"` : "";
+          return `<a href="#wiki/${encodeURIComponent(decodedPath)}${hashSuffix}" data-wiki-path="${escapeHtml(decodedPath)}"${anchorAttr}>${labelHtml}</a>`;
+        }
+      }
       if (href.startsWith("http://") || href.startsWith("https://")) {
         return `<a href="${href}" target="_blank" rel="noopener">${labelHtml}</a>`;
       }
@@ -398,7 +415,7 @@
               }
             }
           }
-          if (level >= 2 && level <= 4) {
+          if (level >= 2 && level <= 3) {
             tocOut.push({ level, id, text: displayHeading.replace(/`/g, "") });
           }
         }
@@ -923,7 +940,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
 
     const page = WIKI.pages[path];
-    els.wikiBreadcrumb.textContent = `${page.sectionTitle}  /  ${page.path}`;
+    const rawWords = page.kind === "notebook"
+      ? (page.cells || []).map((c) => c.source || "").join(" ").trim().split(/\s+/).filter(Boolean).length
+      : String(page.content || "").trim().split(/\s+/).filter(Boolean).length;
+    const estMins = Math.max(1, Math.round(rawWords / 220));
+    els.wikiBreadcrumb.textContent = `${page.sectionTitle}  /  ${page.path}  ·  ~${estMins} min read`;
 
     const domMatch = path.match(/(D[1-8])-/);
     if (domMatch) {
@@ -1048,7 +1069,10 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiBody.innerHTML = renderMarkdown(page.content, path, toc);
     }
 
-    els.wikiTocList.innerHTML = toc
+    const displayToc = toc.length > 18 && toc.some((t) => t.level === 2)
+      ? toc.filter((t) => t.level === 2)
+      : toc;
+    els.wikiTocList.innerHTML = displayToc
       .map(
         (t) =>
           `<li class="toc-h${t.level}"><a href="#${escapeHtml(t.id)}" data-toc-id="${escapeHtml(t.id)}" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a></li>`
@@ -1612,22 +1636,6 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     `;
   }
 
-  function applyMapHidden(hidden) {
-    if (!els.runnerLayout) return;
-    els.runnerLayout.classList.toggle("map-hidden", Boolean(hidden));
-    if (els.toggleMapBtn) {
-      els.toggleMapBtn.textContent = hidden ? "🗺️ Show Map" : "🗺️ Map";
-    }
-    if (els.expandMapBtn) {
-      els.expandMapBtn.classList.toggle("hidden", !hidden);
-    }
-    try {
-      localStorage.setItem(STORAGE_MAP_HIDDEN_KEY, hidden ? "1" : "0");
-    } catch {
-      // ignore storage errors
-    }
-  }
-
   function renderInlineScenario(q) {
     if (!els.inlineScenarioBox) return;
     const hasContext = Boolean(q.sharedContext && q.sharedContext.trim());
@@ -1758,9 +1766,6 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     const qs = state.exam.questions;
     const answeredCount = qs.filter((q) => (state.answers[q.id] || []).length > 0).length;
     els.answeredCountLabel.textContent = `${answeredCount} / ${qs.length} answered`;
-    if (els.expandMapBtn) {
-      els.expandMapBtn.textContent = `⊞ Questions (${answeredCount}/${qs.length})`;
-    }
 
     els.questionGrid.innerHTML = "";
     qs.forEach((q, idx) => {
@@ -2278,18 +2283,6 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     if (els.startClusterDrillBtn) {
       els.startClusterDrillBtn.addEventListener("click", () => startClusterDrill(["D6", "D4", "D2"]));
     }
-    if (els.toggleMapBtn && els.runnerLayout) {
-      els.toggleMapBtn.addEventListener("click", () => {
-        applyMapHidden(!els.runnerLayout.classList.contains("map-hidden"));
-      });
-    }
-    if (els.minimizeMapBtn) {
-      els.minimizeMapBtn.addEventListener("click", () => applyMapHidden(true));
-    }
-    if (els.expandMapBtn) {
-      els.expandMapBtn.addEventListener("click", () => applyMapHidden(false));
-    }
-    applyMapHidden(localStorage.getItem(STORAGE_MAP_HIDDEN_KEY) === "1");
     if (els.simShell) {
       els.simShell.addEventListener("click", (e) => {
         const copyBtn = e.target.closest(".copy-code-btn");
@@ -2407,6 +2400,17 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
 
     window.addEventListener("hashchange", handleHashRoute);
+
+    const topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.className = "scroll-top-btn hidden";
+    topBtn.setAttribute("aria-label", "Scroll back to top");
+    topBtn.textContent = "↑ Top";
+    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.body.appendChild(topBtn);
+    window.addEventListener("scroll", () => {
+      topBtn.classList.toggle("hidden", window.scrollY < 360);
+    }, { passive: true });
   }
 
   initTheme();

@@ -2,6 +2,11 @@
 
 Record meaningful content updates, blueprint revisions, review findings, and verification results here (newest first).
 
+## 2026-12-28 — GitHub README Overhaul, Live GitHub Pages Links & Course URL Verification
+- Rewrote [README.md](./README.md) for clarity, plain-English onboarding, and engagement: added top action badges and a dedicated **Study Online via GitHub Pages (Recommended)** section pointing directly to the live Study Wiki (`https://dip4k.github.io/claude_cert_developer_foundation_prep/`), `627`-item Exam Simulator (`#simulator`), and One-Doc Master Notes, plus a **Other Claude Certification Prep Suites** table linking the live GitHub Pages sites and repositories for `CCDV-P` and `CCAR-P`.
+- Verified live HTTP status across all three GitHub Pages sites (`CCDV-F`, `CCDV-P`, `CCAR-P` all returning `200`, serving `wiki-data.js` and `exams-data.js`) and all official Anthropic documentation and course links; fixed three `404` cloud-parity course URLs across [README.md](./README.md), [CCDV-F-One-Doc-Master-Notes.md](./Refreshers/CCDV-F-One-Doc-Master-Notes.md), and `D1`/`D2`/`D4`/`D5` (`anthropic.skilljar.com/claude-in-amazon-bedrock`, `academy.claude.com/courses/claude-with-google-cloud-s-vertex-ai`, and `anthropic.skilljar.com/claude-with-google-vertex`).
+- Rebuilt `docs/wiki-data.js` and verified all unit tests and `scripts/validate_repo.py`.
+
 ## 2026-12-27 — Domain-Specific Claude Academy & Skilljar Course Deep-Links
 - Replaced generic `https://academy.claude.com` and `https://anthropic.skilljar.com` portal links across [README.md](./README.md), [CCDV-F-One-Doc-Master-Notes.md](./Refreshers/CCDV-F-One-Doc-Master-Notes.md), and `Domain-Study-Guides/D1`–`D8` with exact domain-specific course URLs on both Claude Academy (`academy.claude.com/courses/...`) and Anthropic Skilljar (`anthropic.skilljar.com/...`) covering *Building with the Claude API* (`/claude-with-the-anthropic-api`), *Claude Code in Action*, *Introduction to Agent Skills*, *Introduction to Model Context Protocol*, *Model Context Protocol: Advanced Topics*, *Claude with Amazon Bedrock*, and *Claude with Google Cloud's Vertex AI*, plus explicit partner-gated notes on [Anthropic Partner Academy](https://anthropic-partners.skilljar.com).
 

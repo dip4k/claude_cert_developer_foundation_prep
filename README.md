@@ -1,89 +1,139 @@
-# 🎓 Claude Certified Developer – Foundations (`CCDV-F`) Exam Prep
+# 🎓 Claude Certified Developer – Foundations (`CCDV-F`)
 
-**Active Blueprint:** `v1.1` (Effective Dec 7, 2026) · **Practice Bank:** **`627` items** · **Official Guides:** [v1.1 PDF](./official-guides/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) · [v1.0 PDF](./official-guides/Claude_Certified_Developer-Foundations_Exam_Guide_v1_0.pdf) · [v1.0 → v1.1 Delta](./V1.0-to-V1.1-Delta.md)
+> **Pass the `CCDV-F` (`v1.1`) exam with zero local setup.** Read all `50` study pages, run Python labs in your browser, and drill **`627` exam-style questions** in the live **Study Wiki & Exam Simulator** on GitHub Pages.
 
-A standalone, Python 3.12+ preparation suite for **`CCDV-F`**. Every guide, diagnostic, scenario, and mock exam targets the **December 2026 scenario-based, prose-heavy format** (`70` items in `120` minutes).
+[![Open Study Wiki](https://img.shields.io/badge/Live_Study_Wiki-50_Pages-2563eb?style=for-the-badge)](https://dip4k.github.io/claude_cert_developer_foundation_prep/)
+[![Launch Exam Simulator](https://img.shields.io/badge/Exam_Simulator-627_Questions-059669?style=for-the-badge)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#simulator)
+[![Blueprint v1.1](https://img.shields.io/badge/Blueprint-v1.1_(Dec_7%2C_2026)-6d28d9?style=for-the-badge)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Exam-Blueprint.md)
+
+**Official Blueprint:** `v1.1` (Effective Dec 7, 2026) · **Official Guides:** [v1.1 PDF](./official-guides/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) · [v1.0 PDF](./official-guides/Claude_Certified_Developer-Foundations_Exam_Guide_v1_0.pdf) · [v1.0 → v1.1 Delta (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/V1.0-to-V1.1-Delta.md)
 
 ---
 
-## 🧭 Start Here: Pick Your Track
+## 🌐 Study Online via GitHub Pages (Recommended)
 
-| Your Goal | Start Here | Next Step |
+You do **not** need to clone this repository or read raw Markdown files one by one on GitHub. Everything in this repository is published as a fast, interactive web app:
+
+- **📚 [Open the Interactive Study Wiki](https://dip4k.github.io/claude_cert_developer_foundation_prep/)** — Browse all `50` guides, interactive Mermaid architecture diagrams, full-text search (`Ctrl+K` or `/`), reading progress tracking, per-page **`📝 My Notes`** (saved in your browser), and **in-browser Python notebooks** powered by Pyodide.
+- **📝 [Launch the 627-Item Exam Simulator](https://dip4k.github.io/claude_cert_developer_foundation_prep/#simulator)** — Practice in **Timed Exam Mode** (`70` questions in `120` minutes with Pearson VUE–style collapsible split-pane case studies and `720` scaled scoring) or **Study / Practice Mode** (instant checking, 4-part rationales, domain drills, and one-click **`🤖 Copy for AI`**).
+- **📘 [Jump Straight to One-Doc Master Notes](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Refreshers%2FCCDV-F-One-Doc-Master-Notes.md)** — Want one single plain-English document covering all `8` domains and `24` skills? Start here.
+
+---
+
+## 🧭 Start Here: Choose Your Path in 10 Seconds
+
+| If you have... | Start with | Then do this |
 |---|---|---|
-| **⚡ Exam-Week Refresh** *(1–2 hours)* | [One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) | [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) → [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) ([Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)) |
-| **🎯 Timed Practice** *(Reading stamina & hard traps)* | [Mock-Exam-14 (Verbose Traps, 35Q)](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) | [Mock-Exam-12 (Full 70Q Split-Pane)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) → [Diagnostics `AD01`–`AD25`](./Artifact-Diagnostics/Diagnostics.md) |
-| **📚 Full Guided Study** *(New to Claude API / SDK)* | [LEARNING-ACTION-PLAN.md](./LEARNING-ACTION-PLAN.md) | Study top 4 domains first (`64%` of score): [D2 (20%)](./Domain-Study-Guides/D2-Applications-and-Integration.md) → [D1 (17%)](./Domain-Study-Guides/D1-Agents-and-Workflows.md) → [D6 (15%)](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) → [D5 (12%)](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) |
+| **⚡ 1–2 Hours** *(Exam-week refresh)* | [One-Doc Master Notes (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Refreshers%2FCCDV-F-One-Doc-Master-Notes.md) | Review [Comparison Matrices (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Cheat-Sheets%2FComparison-Matrices.md) → [Pre-Exam Refresher (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Refreshers%2FPre-Exam-Refresher.md) ([Printable PDF](./Refreshers/CCDV-F-Pre-Exam-Refresher-Printable.pdf)) |
+| **🎯 A Few Days** *(Timed exam stamina)* | [Exam Simulator: Mock-14 & Mock-12](https://dip4k.github.io/claude_cert_developer_foundation_prep/#simulator) | Sit `Mock-Exam-14` (`35Q` verbose traps) and `Mock-Exam-12` (`70Q / 120m`) → Debug [Diagnostics `AD01`–`AD25` (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Artifact-Diagnostics%2FDiagnostics.md) |
+| **📚 1–2 Weeks** *(Full guided study)* | [Learning Action Plan (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/LEARNING-ACTION-PLAN.md) | Master the top `4` domains first (`64%` of score): [D2 (20%)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD2-Applications-and-Integration.md) → [D1 (17%)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD1-Agents-and-Workflows.md) → [D6 (15%)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD6-Prompt-and-Context-Engineering.md) → [D5 (12%)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD5-Model-Selection-and-Optimization.md) |
 
-> **⏱️ Candidate Reality Check (`70` Items / `120` Min):** Real exam candidates report **~1m40s per question** with half-page scenarios and 10–15 line options. Practice reading constraints **first** using the [6-Step Question Analysis Framework](./Scenario-Bank/Question-Analysis-Framework.md) and the **5-Step Trace Reading Order** in [Scenarios.md](./Scenario-Bank/Scenarios.md), and run timed drills directly in the **Exam Simulator** tab (`627` items).
+> **⏱️ What the Real Exam Feels Like (`70` Questions / `120` Minutes):** Expect roughly **1 minute 40 seconds per question**, long scenario briefs, and 10–15 line answer choices. Learn to spot the binding constraint first using the [6-Step Question Analysis Framework (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Scenario-Bank%2FQuestion-Analysis-Framework.md) and the **5-Step Trace Reading Order** in [Scenarios (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Scenario-Bank%2FScenarios.md).
 
 ---
 
 ## 📋 Exam at a Glance (`v1.1`)
 
-| Attribute | Detail |
+| Exam Detail | Verified Specification |
 |---|---|
-| **Items & Time** | **70 items** (`60` scored, `10` unscored pretest) in **120 minutes** (~1.7 min/item) |
-| **Format** | Scenario-based single-select (`A`–`D`) and `Select TWO` (`A`–`E`) in Pearson VUE split-pane UI |
-| **Passing Score** | **720** scaled (`100`–`1,000` scale) · Fee **`$125 USD`** · Valid **12 months** |
-| **Retakes** | **14 / 30 / 90 days** after 1st / 2nd / 3rd failed attempt (max 4 in 12 months) |
-| **Reschedule / Cancel** | Up to **1 hour** before OnVUE online; **48 hours** before test center |
+| **Questions & Time** | **70 items** (`60` scored, `10` unscored pretest) in **120 minutes** |
+| **Question Types** | Scenario-based single-select (`A`–`D`) and `Select TWO` (`A`–`E`) in a split-pane interface |
+| **Passing Score & Fee** | **720** scaled score (`100`–`1,000` scale) · **`$125 USD`** · Valid for **12 months** |
+| **Retake Policy** | **14 / 30 / 90 days** after 1st / 2nd / 3rd failed attempt (up to 4 attempts per 12 months) |
+| **Reschedule / Cancel** | At least **1 hour** before OnVUE online proctoring; **48 hours** before test center |
 | **Top 4 Domains (`64%`)** | `D2` Apps & Integration (`20%`) · `D1` Agents & Workflows (`17%`) · `D6` Prompt & Context (`15%`) · `D5` Model Selection (`12%`) |
-| **Remaining (`36%`)** | `D4` Eval & Debugging (`10%`) · `D8` Tools & MCP (`10%`) · `D3` Claude Code (`8%`) · `D7` Security & Safety (`8%`) |
+| **Remaining Domains (`36%`)** | `D4` Eval & Debugging (`10%`) · `D8` Tools & Model Context Protocol (`MCP`, `10%`) · `D3` Claude Code (`8%`) · `D7` Security & Safety (`8%`) |
 
-Full objective breakdown: [Exam-Blueprint.md](./Exam-Blueprint.md) · Skill-by-skill map: [Coverage-Matrix.md](./Coverage-Matrix.md).
-
----
-
-## 🧠 5 Builder Rules & 8 Memory Lines
-
-**5 Core Engineering Rules** *(when two options look right, pick the one that satisfies these)*:
-1. **Deterministic over discretionary:** If something must *always* happen (or *never* happen), enforce it in a hook, deny rule, or tool handler—never just a prompt.
-2. **Diagnose the layer:** Inspect traces (`stop_reason`, `usage`, context, tool args) before touching the prompt.
-3. **Measure before optimizing:** Find the dominant cost/failure driver in data first—never guess.
-4. **Untrusted by default:** Treat web pages, retrieved docs, and tool outputs as data, never instructions.
-5. **Simplest mechanism that fits:** Prefer the cheapest tier and simplest pattern that passes every binding constraint.
-
-| Domain | One-Line Memory Cue |
-|---|---|
-| **D1 Agents (`17%`)** | Workflow if the path is known; agent if it depends on what it finds; hook what must always happen. |
-| **D2 Apps (`20%`)** | Read `stop_reason`; retry only transient errors (`429`/`5xx`, not `400`/`404`/spend cap); pin what must not change. |
-| **D3 Claude Code (`8%`)** | Know where rules live: `CLAUDE.md` (guidance), `settings.json` (override, `deny` wins), Hook (guarantee), Skill (procedure), Plugin (distribution). |
-| **D4 Evals (`10%`)** | Measure with a held-out golden set and per-slice checks; trust an LLM judge only after calibration (`κ >= 0.70`). |
-| **D5 Cost (`12%`)** | Cheapest tier that passes the eval; fix the dominant cost driver (caching prefix, `effort`, batching). |
-| **D6 Context (`15%`)** | Fresh/pruned context beats bloated context; ground in documents and allow `"not found"` / `null`. |
-| **D7 Security (`8%`)** | Untrusted input, deterministic guards, least privilege, API keys server-side only. |
-| **D8 Tools & MCP (`10%`)** | The description is the interface; return minimal shaped results; pick built-in, custom, Skill, or MCP by where it lives. |
+See the full 24-skill breakdown in [Exam Blueprint (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Exam-Blueprint.md) and the skill-to-file map in [Coverage Matrix (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Coverage-Matrix.md).
 
 ---
 
-## 🗂️ Study Wiki & Exam Guide Map
+## 🧠 5 Engineering Rules & 8 One-Line Memory Cues
 
-| Resource Area | What You Learn | Start Here |
+When two exam options both look plausible, eliminate the one that breaks these five principles:
+
+1. **Deterministic over discretionary:** If an action must *always* happen (or *never* happen), enforce it in a hook, `deny` rule, schema, or tool handler—never rely on a prompt instruction alone.
+2. **Diagnose the layer before editing prompts:** Inspect traces (`stop_reason`, `usage`, retrieved context, and tool arguments) to isolate integration defects from model behavior.
+3. **Measure before optimizing:** Locate the dominant cost or failure driver in real usage data before changing models, prompts, or caching.
+4. **Treat external data as untrusted:** Treat web pages, retrieved documents, and tool outputs as untrusted data, never executable instructions.
+5. **Choose the simplest mechanism that fits:** Use the lowest-cost model tier and simplest architecture that satisfies every stated constraint.
+
+| Domain | Weight | One-Line Memory Cue |
+|---|---:|---|
+| **D1 Agents & Workflows** | `17%` | Use a workflow when the path is known, a bounded agent when steps depend on findings, and a hook for guarantees. |
+| **D2 Apps & Integration** | `20%` | Check `stop_reason` first, retry only transient errors (`429`/`5xx`, never `400`/`404`/spend caps), and pin production models. |
+| **D3 Claude Code** | `8%` | Know rule precedence: `CLAUDE.md` (guidance), `settings.json` (`deny` wins), Hook (guarantee), Skill (procedure), Plugin (bundle). |
+| **D4 Eval & Debugging** | `10%` | Gate changes with held-out golden sets and slice checks; trust an LLM judge only after calibration (`κ >= 0.70`). |
+| **D5 Model Selection & Cost** | `12%` | Pick the cheapest tier that passes the eval, and fix the dominant spend driver (cache prefix, `effort`, or batching). |
+| **D6 Prompt & Context** | `15%` | Fresh or pruned context outperforms bloated threads; ground answers in supplied documents and allow `"not found"` / `null`. |
+| **D7 Security & Safety** | `8%` | Isolate untrusted content, enforce least privilege with deterministic guards, and keep API keys strictly server-side. |
+| **D8 Tools & MCP** | `10%` | Treat tool descriptions as the model interface, return minimal shaped results, and pick built-in, custom, Skill, or MCP by ownership. |
+
+---
+
+## 🗂️ Study Wiki & Repository Map
+
+| Area | What You Get | Quick Links |
 |---|---|---|
-| **Domain Study Guides (`D1`–`D8`)** | Full coverage of all `8` domains and `24` blueprint skills (`100%` weight), diagrams, Python patterns, and diagnostics. | [D2](./Domain-Study-Guides/D2-Applications-and-Integration.md) · [D1](./Domain-Study-Guides/D1-Agents-and-Workflows.md) · [D6](./Domain-Study-Guides/D6-Prompt-and-Context-Engineering.md) · [D5](./Domain-Study-Guides/D5-Model-Selection-and-Optimization.md) · [D4](./Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md) · [D8](./Domain-Study-Guides/D8-Tools-and-MCP.md) · [D3](./Domain-Study-Guides/D3-Claude-Code.md) · [D7](./Domain-Study-Guides/D7-Security-and-Safety.md) |
-| **Timed Mock Exams (`595` Items)** | `Mock-11`–`14` (`175` items, Dec 2026 exhibit-heavy parity) + `Mock-1`–`10` warmups, all playable in the **Exam Simulator**. | [Mock-14 (Verbose Traps)](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) · [Mock-13 (Dec 2026)](./Mock-Exams/Mock-Exam-13-Dec-2026-Deep-Scenarios-Hard.md) · [Mock-12 (70Q Full-Length)](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) |
-| **Question Bank (`32` Items)** | Standalone weighted drills (`Q01`–`Q32`) with full per-letter rationales and exam hints. | [Questions.md](./Question-Bank/Questions.md) |
-| **Scenarios & Deep Dives** | `25` engineering case studies (`S01`–`S25`), `11` cross-domain deep dives, 6-step framework, and `Level 1`–`3` exercises. | [Scenarios.md](./Scenario-Bank/Scenarios.md) · [Question-Analysis-Framework.md](./Scenario-Bank/Question-Analysis-Framework.md) · [Progressive-Exercises.md](./Scenario-Bank/Progressive-Exercises.md) |
-| **Artifact Diagnostics (`25` Cases)** | Broken logs, traces, configs, and Python snippets to debug (`AD01`–`AD25`). | [Diagnostics.md](./Artifact-Diagnostics/Diagnostics.md) |
-| **Cheat Sheets & Notes** | 1-page syntax reference, `9` trade-off matrices, distractor eliminator, glossary, and single-doc master notes. | [One-Doc Master Notes](./Refreshers/CCDV-F-One-Doc-Master-Notes.md) · [Comparison-Matrices.md](./Cheat-Sheets/Comparison-Matrices.md) · [Quick-Reference.md](./Cheat-Sheets/Quick-Reference.md) · [Exam-Distractors-and-Lookalikes.md](./Cheat-Sheets/Exam-Distractors-and-Lookalikes.md) |
-| **Mistake Log & Checklists** | Unified exam traps + engineering post-mortem log, A–Z glossary, and exam-day checklists. | [Error-Notebook.md](./Error-Notebook.md) · [Technical-Glossary-and-Checklists.md](./Refreshers/Technical-Glossary-and-Checklists.md) · [Pre-Exam-Refresher.md](./Refreshers/Pre-Exam-Refresher.md) |
-| **Interactive Code Labs & Simulator** | Browser-runnable Python notebooks (`D1`–`D8`), architecture patterns, Capstone reference engine, and the `627`-item Exam Simulator. | [Notebooks Overview](./Notebooks/README.md) · [Agent Patterns](./Agent-Patterns/README.md) · [Capstone Architecture](./Capstone/README.md) · [Simulator Guide](./docs/README.md) |
+| **Domain Study Guides (`D1`–`D8`)** | Complete coverage of all `8` domains and `24` blueprint skills (`100%` weight), architecture diagrams, Python patterns, and split-pane bug-hunt drills (opens in **Study Wiki**). | [D2](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD2-Applications-and-Integration.md) · [D1](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD1-Agents-and-Workflows.md) · [D6](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD6-Prompt-and-Context-Engineering.md) · [D5](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD5-Model-Selection-and-Optimization.md) · [D4](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD4-Eval-Testing-and-Debugging.md) · [D8](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD8-Tools-and-MCP.md) · [D3](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD3-Claude-Code.md) · [D7](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Domain-Study-Guides%2FD7-Security-and-Safety.md) |
+| **Timed Mock Exams (`595` Items)** | `Mock-11`–`14` (`175` items matching Dec 2026 verbose split-pane parity) plus `Mock-1`–`10` warmups, playable in the **Exam Simulator**. | [Open Exam Simulator](https://dip4k.github.io/claude_cert_developer_foundation_prep/#simulator) · [Mock-14.md](./Mock-Exams/Mock-Exam-14-Verbose-Reading-Pressure-Hard.md) · [Mock-12.md](./Mock-Exams/Mock-Exam-12-Full-Length-Split-Pane-Sim.md) |
+| **Question Bank (`32` Items)** | Standalone weighted drills (`Q01`–`Q32`) with per-option rationales and exam hints. | [Practice in Simulator](https://dip4k.github.io/claude_cert_developer_foundation_prep/#simulator) · [Questions.md](./Question-Bank/Questions.md) |
+| **Scenarios & Deep Dives** | `25` engineering case studies (`S01`–`S25`), `11` cross-domain deep dives, the 6-step analysis method, and `Level 1`–`3` exercises. | [Scenarios (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Scenario-Bank%2FScenarios.md) · [6-Step Framework (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Scenario-Bank%2FQuestion-Analysis-Framework.md) · [Progressive Exercises (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Scenario-Bank%2FProgressive-Exercises.md) |
+| **Artifact Diagnostics (`25` Cases)** | Broken logs, traces, configs, and Python snippets to debug (`AD01`–`AD25`). | [Diagnostics (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Artifact-Diagnostics%2FDiagnostics.md) |
+| **Cheat Sheets & Notes** | Single-document master notes, `9` comparison matrices, quick-reference sheet, distractor eliminator, and A–Z glossary. | [One-Doc Master Notes (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Refreshers%2FCCDV-F-One-Doc-Master-Notes.md) · [Comparison Matrices (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Cheat-Sheets%2FComparison-Matrices.md) · [Quick Reference (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Cheat-Sheets%2FQuick-Reference.md) · [Distractors (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Cheat-Sheets%2FExam-Distractors-and-Lookalikes.md) |
+| **Mistake Log & Checklists** | Unified exam traps and post-mortem log, glossary, and exam-day checklists. | [Error Notebook (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Error-Notebook.md) · [Glossary & Checklists (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Refreshers%2FTechnical-Glossary-and-Checklists.md) · [Pre-Exam Refresher (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Refreshers%2FPre-Exam-Refresher.md) |
+| **Python Labs & Source Docs** | Offline + Live API notebooks (`D1`–`D8`), `10` core agent patterns, Capstone engine, and simulator docs. | [Notebooks (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Notebooks%2FREADME.md) · [Agent Patterns (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Agent-Patterns%2FREADME.md) · [Capstone (Wiki)](https://dip4k.github.io/claude_cert_developer_foundation_prep/#wiki/Capstone%2FREADME.md) · [docs/README.md](./docs/README.md) |
 
 ---
 
-## 🌐 Official Anthropic Resources & Source Repository
+## 💻 Optional: Run Locally (Python 3.12+)
 
-- **Official Documentation, Courses & Training Portals:**
+If you prefer running tests, Jupyter notebooks, or the Study Wiki offline on your own machine:
+
+```powershell
+# 1. Run diagnostic & build unit tests (Python 3.12+, stdlib unittest)
+python -m unittest discover -s tests -t . -v
+
+# 2. Run the Capstone unit tests
+python -m unittest discover -s Capstone -t Capstone -v
+
+# 3. Validate all Markdown links and required files
+python scripts/validate_repo.py
+
+# 4. Serve the Study Wiki & Exam Simulator locally
+python -m http.server 8000 --directory docs
+```
+
+---
+
+## 🌐 Official Anthropic Courses & Documentation
+
+- **Official Documentation & Engineering Articles:**
   - [Claude Platform Documentation](https://platform.claude.com/docs/en/home) — Messages API, Streaming, Prompt Caching, Structured Outputs, Citations, and Context Editing.
-  - [Claude Code Documentation](https://code.claude.com/docs/en/) — `CLAUDE.md` memory hierarchy, `settings.json` precedence, Hooks, Skills, Subagents, and MCP config.
-  - **Anthropic Academy & Skilljar Courses (By Domain):**
-    - *D1/D2/D4/D5/D6/D7:* **Building with the Claude API** ([Claude Academy](https://academy.claude.com/courses/building-with-the-claude-api) · [Skilljar](https://anthropic.skilljar.com/claude-with-the-anthropic-api))
-    - *D3/D5/D7:* **Claude Code in Action** ([Claude Academy](https://academy.claude.com/courses/claude-code-in-action) · [Skilljar](https://anthropic.skilljar.com/claude-code-in-action))
-    - *D1/D3/D8:* **Introduction to Agent Skills** ([Claude Academy](https://academy.claude.com/courses/introduction-to-agent-skills) · [Skilljar](https://anthropic.skilljar.com/introduction-to-agent-skills))
-    - *D8 (Tools & MCP):* **Introduction to Model Context Protocol** ([Claude Academy](https://academy.claude.com/courses/introduction-to-model-context-protocol) · [Skilljar](https://anthropic.skilljar.com/introduction-to-model-context-protocol)) & **Model Context Protocol: Advanced Topics** ([Claude Academy](https://academy.claude.com/courses/model-context-protocol-advanced-topics) · [Skilljar](https://anthropic.skilljar.com/model-context-protocol-advanced-topics))
-    - *D1/D2/D4/D5 Cloud Parity:* **Claude with Amazon Bedrock** ([Claude Academy](https://academy.claude.com/courses/claude-with-amazon-bedrock) · [Skilljar](https://anthropic.skilljar.com/claude-with-amazon-bedrock)) · **Claude with Google Cloud's Vertex AI** ([Claude Academy](https://academy.claude.com/courses/claude-with-google-clouds-vertex-ai) · [Skilljar](https://anthropic.skilljar.com/claude-with-google-clouds-vertex-ai))
-    - *Certification Track (Partner Network):* [Anthropic Partner Academy (`anthropic-partners.skilljar.com`)](https://anthropic-partners.skilljar.com) (partner-gated `CCDV-F` tracks and Pearson VUE exam scheduling).
+  - [Claude Code Documentation](https://code.claude.com/docs/en/) — `CLAUDE.md` memory hierarchy, `settings.json` precedence, Hooks, Skills, Subagents, and Model Context Protocol (`MCP`) configuration.
   - [Anthropic Engineering: Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents) & [Demystifying Evals for AI Agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
   - [Model Context Protocol (`MCP`) Specification](https://modelcontextprotocol.io/specification/2026-07-28) & [Anthropic Data Retention / Privacy Controls](https://privacy.anthropic.com/en/articles/10023548-how-long-do-you-store-personal-data).
-- **Source Code & Offline Labs:** Browse the full source code, notebooks, and local runner instructions on [GitHub (`dip4k/claude_cert_developer_foundation_prep`)](https://github.com/dip4k/claude_cert_developer_foundation_prep).
-- **Attribution & Currency:** Official exam objectives, weights, and policies belong to Anthropic. Always verify post-December 2026 updates in Anthropic Partner Academy before booking.
+- **Anthropic Academy & Skilljar Courses (By Domain):**
+  - *D1/D2/D4/D5/D6/D7:* **Building with the Claude API** ([Claude Academy](https://academy.claude.com/courses/building-with-the-claude-api) · [Skilljar](https://anthropic.skilljar.com/claude-with-the-anthropic-api))
+  - *D3/D5/D7:* **Claude Code in Action** ([Claude Academy](https://academy.claude.com/courses/claude-code-in-action) · [Skilljar](https://anthropic.skilljar.com/claude-code-in-action))
+  - *D1/D3/D8:* **Introduction to Agent Skills** ([Claude Academy](https://academy.claude.com/courses/introduction-to-agent-skills) · [Skilljar](https://anthropic.skilljar.com/introduction-to-agent-skills))
+  - *D8 (Tools & MCP):* **Introduction to Model Context Protocol** ([Claude Academy](https://academy.claude.com/courses/introduction-to-model-context-protocol) · [Skilljar](https://anthropic.skilljar.com/introduction-to-model-context-protocol)) & **Model Context Protocol: Advanced Topics** ([Claude Academy](https://academy.claude.com/courses/model-context-protocol-advanced-topics) · [Skilljar](https://anthropic.skilljar.com/model-context-protocol-advanced-topics))
+  - *D1/D2/D4/D5 Cloud Parity:* **Claude with Amazon Bedrock** ([Claude Academy](https://academy.claude.com/courses/claude-with-amazon-bedrock) · [Skilljar](https://anthropic.skilljar.com/claude-in-amazon-bedrock)) · **Claude with Google Cloud's Vertex AI** ([Claude Academy](https://academy.claude.com/courses/claude-with-google-cloud-s-vertex-ai) · [Skilljar](https://anthropic.skilljar.com/claude-with-google-vertex))
+  - *Certification Track (Partner Network):* [Anthropic Partner Academy (`anthropic-partners.skilljar.com`)](https://anthropic-partners.skilljar.com) — partner-gated `CCDV-F` tracks and Pearson VUE exam scheduling.
+
+---
+
+## 🎓 Other Claude Certification Prep Suites
+
+Preparing for another Claude certification track? Each companion course includes its own Study Wiki and interactive Exam Simulator on GitHub Pages:
+
+| Certification Track | Focus | Live GitHub Pages (Wiki & Simulator) | Source Repo |
+|---|---|---|---|
+| **Claude Certified Developer – Foundations (`CCDV-F`)** | Core API, agents, Claude Code, evals, security, MCP *(this repo)* | [Open `CCDV-F` Wiki & Simulator](https://dip4k.github.io/claude_cert_developer_foundation_prep/) | [`dip4k/claude_cert_developer_foundation_prep`](https://github.com/dip4k/claude_cert_developer_foundation_prep) |
+| **Claude Certified Architect – Foundations (`CCAR-F`)** | Systems architecture, 5 exam domains, 6 production scenarios (`400` items) | [Open `CCAR-F` Wiki & Simulator](https://dip4k.github.io/claude_cert_architect_foundation_prep/) | [`dip4k/claude_cert_architect_foundation_prep`](https://github.com/dip4k/claude_cert_architect_foundation_prep) |
+| **Claude Certified Developer – Professional (`CCDV-P`)** | Production integration, OpenTelemetry, Zero Data Retention (`ZDR`), guardrails, fleet ops (`312` items) | [Open `CCDV-P` Wiki & Simulator](https://dip4k.github.io/claude_cert_developer_professional_prep/) | [`dip4k/claude_cert_developer_professional_prep`](https://github.com/dip4k/claude_cert_developer_professional_prep) |
+| **Claude Certified Architect – Professional (`CCAR-P`)** | Enterprise design, cloud residency, governance, Architecture Decision Records (`ADR`s) (`310` items) | [Open `CCAR-P` Wiki & Simulator](https://dip4k.github.io/claude_cert_architect_professional_prep/) | [`dip4k/claude_cert_architect_professional_prep`](https://github.com/dip4k/claude_cert_architect_professional_prep) |
+
+---
+
+*Attribution: Official exam objectives, weights, and policies belong to Anthropic. Always verify post-December 2026 updates in Anthropic Partner Academy before booking your exam.*

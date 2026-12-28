@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261227c" />
+  <link rel="stylesheet" href="./styles.css?v=20261228c" />
 </head>
 <body>
   <header class="topbar">
@@ -167,7 +167,6 @@
             <span class="timer-label">Time Left</span>
             <strong id="timerDisplay">60:00</strong>
           </div>
-          <button id="toggleMapBtn" class="btn btn-ghost btn-sm" type="button" title="Show or hide the Question Map">🗺️ Map</button>
           <button id="pausePracticeBtn" class="btn btn-secondary hidden" type="button" title="Pause practice session (P)">⏸ Pause</button>
           <button id="submitExamBtn" class="btn btn-primary" type="button">Submit Exam</button>
         </div>
@@ -196,7 +195,6 @@
             </div>
             <div class="question-top-actions">
               <button id="topCopyQuestionBtn" class="btn btn-ghost btn-sm" type="button" title="Copy question, scenario context, and options for AI analysis">🤖 Copy for AI</button>
-              <button id="expandMapBtn" class="btn btn-ghost btn-sm hidden" type="button" title="Expand question selection list">⊞ Map (0/35)</button>
               <button id="flagBtn" class="btn btn-ghost btn-sm" type="button">⚑ Flag</button>
             </div>
           </div>
@@ -234,10 +232,7 @@
 
         <aside id="navigatorCard" class="navigator-card">
           <div class="nav-card-header">
-            <div class="nav-card-title-row">
-              <h3>Question Map</h3>
-              <button id="minimizeMapBtn" class="btn btn-ghost btn-sm nav-min-btn" type="button" title="Minimize question selection list">− Minimize</button>
-            </div>
+            <h3>Question Map</h3>
             <span id="answeredCountLabel" class="muted">0 / 35 answered</span>
           </div>
           <div id="questionGrid" class="q-grid"></div>
@@ -322,9 +317,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261227c"></script>
-  <script src="./exams-data.js?v=20261227c"></script>
+  <script src="./wiki-data.js?v=20261228c"></script>
+  <script src="./exams-data.js?v=20261228c"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261227c" defer></script>
+  <script src="./app.js?v=20261228c" defer></script>
 </body>
 </html>
