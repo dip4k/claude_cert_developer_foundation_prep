@@ -58,7 +58,7 @@ flowchart LR
     S1["1. Extract"] --> G["Python Gate\n(Check Math)"]
     G --> S2["2. Format"]
 ```
-*Python code owns each fixed transition and validates intermediate results before the next model call runs.*
+Python code owns each fixed transition and validates intermediate results before the next model call runs.
 - **Domains:** `D1.1`, `D2.1` · **Function:** `run_prompt_chaining(raw_text)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** The task decomposes into fixed, predictable stages (such as Extract -> Validate -> Format) where Python code owns the control flow and checks invariants between LLM calls.
 - **When to Avoid:** Do not use an autonomous `max_turns` agent loop when the step sequence is known at design time; extra agent turns add latency, cost, and step-skipping risk.
@@ -84,7 +84,7 @@ flowchart LR
     TR["Triage Input"] -->|"(<= 100K, Simple)"| HK["Haiku 5.5"]
     TR -->|"(> 100K or Hard)"| SN["Sonnet / Opus 5.5"]
 ```
-*Simple short-context requests stay on Haiku 5.5, while complex or `> 100K` inputs escalate to Sonnet or Opus.*
+Simple short-context requests stay on Haiku 5.5, while complex or `> 100K` inputs escalate to Sonnet or Opus.
 - **Domains:** `D1.1`, `D5.2` · **Function:** `route_request(prompt_tokens, complexity)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** Incoming traffic has distinct difficulty tiers—route straightforward, short-context requests to `claude-haiku-5-5`, and escalate complex reasoning or multi-step planning to `claude-sonnet-5-5` or `claude-opus-5-5`.
 - **Exam Trap:** `claude-haiku-5-5` has a **>100K input token price cliff**—once `prompt_tokens > 100_000`, route to `claude-sonnet-5-5` instead of `Haiku`.
@@ -114,7 +114,7 @@ flowchart LR
     WA --> AGG["Merge / Vote"]
     WB --> AGG
 ```
-*Independent workers run concurrently without seeing sibling outputs, then Python merges or votes on the results.*
+Independent workers run concurrently without seeing sibling outputs, then Python merges or votes on the results.
 - **Domains:** `D1.1`, `D4.1` · **Functions:** `run_parallel_sectioning(sections)` and `run_parallel_voting(votes)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:**
   - **Sectioning:** Split independent chunks (e.g., 10 contract chapters or separate files) across parallel workers to cut wall-clock latency and keep each context clean.
@@ -142,7 +142,7 @@ flowchart LR
     OR["Orchestrator\n(Plan + Merge)"] -->|"WorkerTask\nmemory=[]"| WK["Worker 1..N"]
     WK -->|"WorkerResult"| OR
 ```
-*Each worker starts with empty memory (`[]`) from a typed brief and returns only a concise result to the orchestrator.*
+Each worker starts with empty memory (`[]`) from a typed brief and returns only a concise result to the orchestrator.
 - **Domains:** `D1.1`, `D1.3` · **Function:** `run_orchestrator_workers(tasks)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** The number and type of subtasks cannot be known upfront (e.g., investigating a multi-module bug or synthesizing a dynamic research report).
 - **Key Guard:** Use a **flat hub-and-spoke** topology where every worker starts with **empty memory (`[]`)** and receives only its typed `WorkerTask` spec—never forward the orchestrator's full transcript or let workers talk peer-to-peer in an unguarded mesh.
@@ -169,7 +169,7 @@ flowchart LR
     GEN["Generator"] -->|"Draft"| CR["Fresh-Ctx Critic\n(Rubric + Cap)"]
     CR -->|"Feedback"| GEN
 ```
-*A fresh-context critic grades each draft against the rubric until it passes or hits the iteration cap.*
+A fresh-context critic grades each draft against the rubric until it passes or hits the iteration cap.
 - **Domains:** `D1.1`, `D4.1`, `D6.2` · **Function:** `run_evaluator_optimizer(initial_draft, max_iterations=3)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** Quality improves measurably through rubric-driven critique and revision (e.g., code refactoring, SQL optimization, or compliance redlining).
 - **Key Guard:** Always run the critic in a **fresh context** (to prevent self-preference/anchor bias) and enforce `max_iterations` so minor stylistic disagreements cannot trigger infinite loops.
@@ -195,7 +195,7 @@ flowchart LR
     CL["Claude\n(Keep Thinking)"] -->|"tool_use"| TL["Run Tool\n+ Breaker"]
     TL -->|"tool_result"| CL
 ```
-*The loop continues only while `stop_reason == "tool_use"`, preserving `ThinkingBlock` signatures and stopping on `max_turns` or repeated errors.*
+The loop continues only while `stop_reason == "tool_use"`, preserving `ThinkingBlock` signatures and stopping on `max_turns` or repeated errors.
 - **Domains:** `D1.2`, `D1.3`, `D2.1` · **Function:** `run_bounded_react_loop(...)` in [`autonomous_and_guarded_agents.py`](./autonomous_and_guarded_agents.py)
 - **When to Use:** Open-ended investigation where the next tool call depends dynamically on what previous tool calls returned.
 - **Exam Rules Tested:**
@@ -242,7 +242,7 @@ flowchart LR
     PR["PreToolUse\n(ask)"] -->|"Out-of-Band"| HM["Human Token\n(Tool + Args)"]
     HM --> EX["Execute"]
 ```
-*Sensitive tool calls pause for a single-use, out-of-band human token bound to the exact tool name and arguments.*
+Sensitive tool calls pause for a single-use, out-of-band human token bound to the exact tool name and arguments.
 - **Domains:** `D1.1`, `D7.2`, `D8.1` · **Class:** `HitlApprovalGate` in [`autonomous_and_guarded_agents.py`](./autonomous_and_guarded_agents.py)
 - **When to Use:** High-impact or irreversible mutations (wire transfers, production deploys, customer refunds above threshold) where an LLM should draft the action, but a human must authorize it.
 - **Key Guard:** Require a **single-use, out-of-band confirmation token** cryptographically bound to the exact tool name and arguments—if an attacker or model mutates `amount` after approval, the token check rejects it.

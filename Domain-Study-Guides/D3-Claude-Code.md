@@ -125,7 +125,7 @@ flowchart TD
     LOC -->|"--worktree"| WT["Parallel Git Branch"]
     LOC -->|"-p --bare dontAsk"| CI["Headless CI\n(Check permission_denials)"]
 ```
-*Cloud sessions pull locally via `--teleport`, `remote-control` keeps files on your machine, and headless `-p --bare` requires checking `permission_denials`.*
+Cloud sessions pull locally via `--teleport`, `remote-control` keeps files on your machine, and headless `-p --bare` requires checking `permission_denials`.
 
 #### Memory Hygiene & Session Commands
 Because `./CLAUDE.md` is loaded into **every** session's context window, keep it lean: store build/test commands, architecture invariants, and repository conventions rather than 400-line framework tutorials.

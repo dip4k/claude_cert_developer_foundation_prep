@@ -173,7 +173,7 @@ flowchart TD
     W -->|"Public https://\nTools Only"| CN["Messages API Connector\n(mcp_servers + mcp_toolset)"]
     W -->|"Private VPC /\nResources or Prompts"| SH["Self-Hosted Client\n(streamable_http_client)"]
 ```
-*Use `stdio` locally, the Messages API MCP Connector only for public `https://` tools, and a self-hosted client for private VPCs or Resources.*
+Use `stdio` locally, the Messages API MCP Connector only for public `https://` tools, and a self-hosted client for private VPCs or Resources.
 
 Choose your MCP transport based on who needs to reach the server. For local Command-Line Interface (`CLI`) tools, Integrated Development Environment (`IDE`) extensions, and single-machine Claude Code workflows, use **`stdio`**, where the host spawns the server as an isolated local subprocess. Before wiring a new local server into Claude Code, inspect its `tools/list` output, schemas, and `isError` payloads interactively with the **MCP Inspector** (`npx @modelcontextprotocol/inspector`).
 

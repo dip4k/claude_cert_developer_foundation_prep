@@ -155,7 +155,7 @@ flowchart TD
     S3 --> S4["4. allow / allowed_tools"]
     S4 --> S5["5. can_use_tool Callback"]
 ```
-*Fail-closed `PreToolUse` hooks and `deny` rules run first, whereas `bypassPermissions` at Step 3 skips `can_use_tool` at Step 5.*
+Fail-closed `PreToolUse` hooks and `deny` rules run first, whereas `bypassPermissions` at Step 3 skips `can_use_tool` at Step 5.
 
 ```mermaid
 ---
@@ -170,7 +170,7 @@ flowchart LR
     PT --> ST["Stop Hook\n(stop_hook_active)"]
     PTF --> ST
 ```
-*`PostToolUse` runs only on success and `PostToolUseFailure` runs on errors, while `Stop` hooks check `stop_hook_active` to avoid loops.*
+`PostToolUse` runs only on success and `PostToolUseFailure` runs on errors, while `Stop` hooks check `stop_hook_active` to avoid loops.
 
 Before any tool executes, the SDK evaluates permissions in a fixed **5-step permission evaluation order**:
 1. **`PreToolUse` hooks:** Deterministic Python hooks execute first and can allow, deny, ask, defer, or rewrite `updatedInput`.
