@@ -30,23 +30,23 @@
   --danger-soft: #fef2f2;
   --warn: #b45309;
   --warn-soft: #fffbeb;
-  /* Dedicated dark theme for multi-line code blocks even in light mode */
-  --code-bg: #0f172a;
-  --code-header-bg: #1e293b;
-  --code-border: #334155;
-  --code-text: #f1f5f9;
+  /* Clean light code blocks in light mode */
+  --code-bg: #f8fafc;
+  --code-header-bg: #f1f5f9;
+  --code-border: #e2e8f0;
+  --code-text: #0f172a;
   --nb-out-bg: #f0fdf4;
   --nb-out-err-bg: #fef2f2;
-  --tok-kw: #c084fc;
-  --tok-type: #7dd3fc;
-  --tok-const: #fcd34d;
-  --tok-dec: #e9d5ff;
-  --tok-str: #86efac;
-  --tok-com: #94a3b8;
-  --tok-num: #fdba74;
-  --tok-fn: #93c5fd;
-  --tok-key: #bae6fd;
-  --tok-op: #cbd5e1;
+  --tok-kw: #6d28d9;
+  --tok-type: #0369a1;
+  --tok-const: #b45309;
+  --tok-dec: #7e22ce;
+  --tok-str: #047857;
+  --tok-com: #475569;
+  --tok-num: #c2410c;
+  --tok-fn: #1d4ed8;
+  --tok-key: #3730a3;
+  --tok-op: #334155;
   /* Semantic callout tokens */
   --callout-info-text: #0369a1;
   --callout-info-bg: #f0f9ff;
