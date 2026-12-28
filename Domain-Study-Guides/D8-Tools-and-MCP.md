@@ -161,6 +161,19 @@ Every MCP server exposes capabilities through three distinct primitives, each ow
 
 #### Transports, Local Testing, Messages API MCP Connector, and Remote Security
 
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    MCP_NEED{"Where Does the\nMCP Server Run?"} -->|"Local Subprocess\n(CLI / IDE)"| STD["stdio Transport\nLogs to stderr Only"]
+    MCP_NEED -->|"Public https:// URL\nTools Only, No Client Loop"| CON["Messages API MCP Connector\nmcp_servers + mcp_toolset"]
+    MCP_NEED -->|"Private VPC / Need\nResources or Prompts"| SH["Self-Hosted MCP Client\nstreamable_http_client + OAuth 2.1"]
+```
+
 Choose your MCP transport based on who needs to reach the server. For local Command-Line Interface (`CLI`) tools, Integrated Development Environment (`IDE`) extensions, and single-machine Claude Code workflows, use **`stdio`**, where the host spawns the server as an isolated local subprocess. Before wiring a new local server into Claude Code, inspect its `tools/list` output, schemas, and `isError` payloads interactively with the **MCP Inspector** (`npx @modelcontextprotocol/inspector`).
 
 - **Messages API MCP Connector (`mcp_servers` and `mcp_toolset`):** When calling the Messages API directly without running your own MCP client loop, pass `mcp_servers` (`type: "url"`, `url`, `authorization_token`) and `mcp_toolset` in `tools` (`default_config: {"enabled": False}` paired with a `configs` allowlist) using beta header **`mcp-client-2025-11-20`** (or **`mcp-client-2026-09-15`** for tool-list pinning). The API executes calls directly and returns `mcp_tool_use` and `mcp_tool_result` blocks. **Hard limits:** the connector supports **tools only** (no Resources or Prompts) and requires a **public `https://` URL** (private-network or `stdio` servers require your own MCP client; putting an MCP URL in `system` prompt does nothing).

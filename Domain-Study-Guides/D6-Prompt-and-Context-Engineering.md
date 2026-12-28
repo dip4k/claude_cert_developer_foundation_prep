@@ -70,6 +70,21 @@ Without active management, those symptoms trace back to two distinct root causes
 
 #### Pruning, Clearing, Compaction, and Isolation Selection Rules
 
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    BLOAT["Long-Session Bloat\nor Context Drift"] -->|"Large Single Tool Dump"| PR["1. Handler Pruning\nMAX_ROWS + result_id"]
+    BLOAT -->|"Old Tool Outputs\nStill Correct"| CL["2. Server Clearing\nclear_tool_uses_20250919"]
+    BLOAT -->|"Long Correct History"| CM["3. On-Demand Compaction\ncompact-2026-09-04"]
+    BLOAT -->|"Noisy Side Subtasks"| SB["4. Subagent Isolation\nConcise Summary Back"]
+    BLOAT -->|"New Goal or\n2 Failed Corrections"| FR["5. Fresh Session (/clear)\nShort Handoff Only"]
+```
+
 Distinguish **handler-side tool-output pruning** (done in your tool code *before* tokens enter context) from **server-side tool-result clearing** (`clear_tool_uses_20250919`, which replaces old tool results with placeholders while keeping the newest `3` by default):
 
 | Technique | When to Use | When NOT to Use | Critical API / Operational Constraint |
@@ -134,6 +149,21 @@ Keeping your context window lean is only half the battle; once the right tokens 
 When a regression evaluation fails, adding an all-caps `"CRITICAL: DO NOT HALLUCINATE"` line rarely fixes the failure. That warning does not tell Claude *what* went wrong or *how* to resolve the ambiguous edge case. Prompt revision is a disciplined, evidence-driven loop tied to your golden evaluation set.
 
 #### Five-Step Revision Mechanism & Symptom-to-Lever Diagnostic Table
+
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    BASE["Baseline Golden Score"] --> REV["Change 1 Prompt Lever\n(Clarity / Placement /\nExamples / Format / Clean)"]
+    REV --> RUN["Re-Run Full Golden Suite"]
+    RUN --> CMP{"Target Passes &\nNo Regressions?"}
+    CMP -->|"No"| REV
+    CMP -->|"Yes"| LOCK["Ship & Lock Failed Case\nInto Permanent Suite"]
+```
 1. **Diagnose Instruction Clarity:** Replace vague rules (*"Handle refunds appropriately"*) with explicit limits, **each rule's reason (`why`)** so Claude generalizes to unseen edge cases, and **what to do when a fact is missing** (*"Escalate refunds above `$500`; a wrong approval causes audit failures; return `review_required` if policy is missing"*). If a model upgrade causes over-triggering on `"CRITICAL: ALWAYS search"` rules, **replace absolute wording with calm, conditional guidance**.
 2. **Fix `system`-versus-`user` Placement:** Put durable rules (including single-category rules, stated once with their scope) and output contracts in `system` (cacheable). Put per-request inputs and retrieved docs in `user` inside `XML` tags (`<ticket>`, `<document id="...">`).
 3. **Calibrate Examples (Zero-/One-/Multi-Shot):** Watch out for **few-shot overfitting**, where a single narrow example teaches Claude to mimic accidental details. Use **`3–5` relevant, diverse examples inside `<example>` tags** (and **never copy failing eval cases into the prompt as examples**, which causes test leakage).

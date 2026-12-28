@@ -142,6 +142,26 @@ async with ClaudeSDKClient(options=options) as client:
     await client.query("Audit auth.py for missing input validation.")
 ```
 
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    TC["Tool Call Requested"] --> S1["1. PreToolUse Hook\ndeny > defer > ask > allow"]
+    S1 --> S2["2. deny / ask Rules\n(Overrides allow)"]
+    S2 --> S3["3. permission_mode\nbypassPermissions Approves"]
+    S3 --> S4["4. allow / allowed_tools\nAuto-Approves Listed Tools"]
+    S4 --> S5["5. can_use_tool Callback\nFallback If Undecided"]
+    S5 --> EX["Execute Tool"]
+    EX -->|"Success"| PT["PostToolUse"]
+    EX -->|"Error"| PTF["PostToolUseFailure"]
+    PT --> ST["Stop Hook\nCheck stop_hook_active"]
+    PTF --> ST
+```
+
 Before any tool executes, the SDK evaluates permissions in a fixed **5-step permission evaluation order**:
 1. **`PreToolUse` hooks:** Deterministic Python hooks execute first and can allow, deny, ask, defer, or rewrite `updatedInput`.
 2. **`deny` and `ask` rules:** Settings-level `deny` and `ask` patterns run next, overriding permissive modes below.

@@ -6,6 +6,21 @@
 
 ## ⚡ 1. Ten-Second Decision Rules
 
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    SYM["Exam Scenario Symptom"] --> L{"Which Layer\nFailed?"}
+    L -->|"Loop / Runaway / Bypass"| L1["D1/D7: stop_reason Loop\nPreToolUse on_failure=block"]
+    L -->|"400 / 429 / SSE Cut"| L2["D2: Check stop_reason\nWait message_stop, No Retry 400"]
+    L -->|"Cost Spike / Bad Output"| L3["D5/D6: Cache Prefix Order\noutput_config + Citations Split"]
+    L -->|"Eval Drop / Bad Tool"| L4["D4/D8: Fix Integration First\nTool Schema + isError=False"]
+```
+
 1. **🤖 Workflow vs. Agent (`D1`):** Are all steps known at design time? Pick a **Workflow**. Need open-ended exploration? Pick a **Bounded Agent** (`max_turns`).
 2. **🛡️ Enforcing Rules (`D1`/`D7`):** Never trust a prompt alone for security or compliance—always use a **Deterministic Hook** (`PreToolUse`, `on_failure="block"`, Claude Code exit code `2`).
 3. **📡 Streaming Bug (`D2`):** Response cut off mid-stream? Check **`message_stop`** (not `content_block_stop`) and read **`message_delta.delta.stop_reason`**.

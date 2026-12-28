@@ -46,6 +46,22 @@ flowchart TD
 
 ## 3. Detailed Pattern Walkthroughs (`1`–`10`)
 
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    WF["Workflow Topologies\n(Code Controls Flow)"] --> PC["Prompt Chaining\nStep A -> Gate -> Step B"]
+    WF --> PAR["Parallelization\nFan-Out -> Vote or Merge"]
+    WF --> OW["Orchestrator-Workers\nEmpty Memory [] -> Summary"]
+    WF --> EO["Evaluator-Optimizer\nDraft <-> Critique Cap"]
+    AG["Guarded Autonomous Loops\n(Model Chooses Tools)"] --> BR["Bounded ReAct\nstop_reason + max_turns\n+ Circuit Breaker"]
+    AG --> QD["Quarantined Dual-LLM\ntool_result -> tools=[]\n-> PreToolUse + HITL"]
+```
+
 ### Pattern 1: Prompt Chaining (Sequential + Deterministic Gate)
 - **Domains:** `D1.1`, `D2.1` · **Function:** `run_prompt_chaining(raw_text)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** The task decomposes into fixed, predictable stages (such as Extract -> Validate -> Format) where Python code owns the control flow and checks invariants between LLM calls.

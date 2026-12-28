@@ -152,6 +152,21 @@ claude -p "Review PR" --output-format stream-json --verbose --permission-mode do
 
 > **Memory Line:** *Measure with a golden set. Trust the judge only after calibration.*
 
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    TR["Eval Failure or Trace"] --> T1["1. Tier 1 Deterministic\nSchema, Keys, Citations"]
+    T1 --> ISO{"Integration or\nModel Layer?"}
+    ISO -->|"Empty RAG / Timeout /\nMax Tokens / Bad Parser"| INT["Fix Harness or Parser\n(Never Patch Prompt First)"]
+    ISO -->|"Model Drift or\nBad Reasoning"| MOD["Tier 2 Golden + Slices\n+ Tier 3 Judge (k >= 0.70)"]
+    MOD --> GATE["Gate on pass^k\nLock Failure in Suite"]
+```
+
 - **Eval Design & Grading:** Start with Tier 1 deterministic checks (schema, keys, math, citations) before any LLM-as-judge. Use **`Outcome` grading** (final DB/file state) when multiple valid tool sequences exist, and **`Transcript` grading** only when exact step ordering is mandatory. Always compare **old vs. new on the exact same golden set across repeated trials**, and permanently add past production incidents as regression cases.
 - **Metrics:** **`pass@k`** (`1 - (1 - p)^k`, at least 1 succeeds—human picks winner) vs. **`pass^k`** (`p^k`, **all `k`** succeed—required for unattended production automation). Optimize **Precision** when false positives hurt, **Recall** when false negatives hurt (urgent/fraud), and **F1** to balance both.
 - **Judge Calibration:** Never measure judge agreement on its own tuning set (overfitting!). Calibrate against a **fresh held-out** human-labeled set until **`Cohen's κ >= 0.70`**. Isolate judges in a **fresh instance** (no self-review confirmation bias), swap A/B order (position bias), and pin the judge model snapshot.
