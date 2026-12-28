@@ -32,7 +32,7 @@ Invoke read-only subagents in `.claude/agents/`:
 - `blueprint-auditor` for `v1.1` coverage, weights, counts, and link integrity
 
 ## 5. Sync & Validate
-1. Update `README.md`, `Coverage-Matrix.md`, `SESSION-HANDOFF.md`, and `WORKLOG.md` if counts or structure changed.
+1. Update `README.md`, `docs/WIKI-HOME.md` (keep it free of local CLI commands, raw GitHub links, and repo maps), `Coverage-Matrix.md`, `SESSION-HANDOFF.md`, and `WORKLOG.md` if counts or structure changed, then rebuild `docs/wiki-data.js` (`python scripts/build_wiki_data.py`).
 2. Run:
    ```powershell
    python -m unittest discover -s tests -t . -v

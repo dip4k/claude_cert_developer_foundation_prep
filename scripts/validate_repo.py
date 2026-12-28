@@ -65,7 +65,8 @@ def check_markdown_links() -> tuple[list[str], list[str]]:
             for target in LINK_RE.findall(line):
                 if target.startswith(("http://", "https://", "mailto:", "#")):
                     continue
-                resolved = (md.parent / target).resolve()
+                base_dir = ROOT if rel_md == "docs/WIKI-HOME.md" else md.parent
+                resolved = (base_dir / target).resolve()
                 if not resolved.exists():
                     # Links that escape the repo root are legacy parent-roadmap references
                     try:

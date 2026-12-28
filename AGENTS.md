@@ -30,7 +30,8 @@ This repository is the standalone **Claude Certified Developer – Foundations (
   - Wrap labels to `<= 25` chars per line (`<= 38` in `sequenceDiagram`) using `\n` in `flowchart`/`stateDiagram-v2` and `<br/>` in `sequenceDiagram`.
   - Quote labels containing spaces, parentheses, brackets, or punctuation. Avoid arbitrary HTML tags and hardcoded `theme` values.
 - **Portable links only:** Use repo-relative links for internal files and `https://` URLs for external docs. Never embed machine-specific absolute paths (`C:\...`, `/Users/...`).
-- **Keep counts and maps in sync:** Whenever adding/removing questions, mocks, scenarios, or diagnostics, update `README.md`, `Coverage-Matrix.md`, `WORKLOG.md`, and `SESSION-HANDOFF.md` in the same change.
+- **Keep counts and maps in sync:** Whenever adding/removing questions, mocks, scenarios, or diagnostics, update `README.md`, `docs/WIKI-HOME.md` (if counts/links change), `Coverage-Matrix.md`, `WORKLOG.md`, and `SESSION-HANDOFF.md` in the same change.
+- **Study Wiki Homepage Isolation (`docs/WIKI-HOME.md`):** `scripts/build_wiki_data.py` uses `docs/WIKI-HOME.md` as the Study Wiki homepage (`README.md` key) so GitHub `README.md` edits never overwrite the Wiki homepage. Keep `docs/WIKI-HOME.md` free of local CLI commands (`unittest`, `validate_repo.py`, `http.server`), raw GitHub links, and repo directory maps.
 
 ## Standard Verification Commands
 ```powershell
