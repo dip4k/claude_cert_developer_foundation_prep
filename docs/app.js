@@ -9,7 +9,6 @@
   const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
   const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
   const STORAGE_WIKI_NOTES_KEY = "ccdvf_wiki_notes_v1";
-  const STORAGE_MAP_HIDDEN_KEY = "ccdvf_map_hidden_v1";
   const MASTER_NOTES_PATH = "Refreshers/CCDV-F-One-Doc-Master-Notes.md";
 
   const state = {
@@ -473,8 +472,10 @@
           const itemText = lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, "");
           const subBullets = [];
           i += 1;
-          while (i < lines.length && /^\s{2,}[-*]\s+/.test(lines[i])) {
-            subBullets.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+          while (i < lines.length && (/^\s{2,}[-*]\s+/.test(lines[i]) || (!lines[i].trim() && i + 1 < lines.length && /^\s{2,}[-*]\s+/.test(lines[i + 1])))) {
+            if (lines[i].trim()) {
+              subBullets.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+            }
             i += 1;
           }
           rawItems.push({ text: itemText, subBullets });
@@ -493,7 +494,7 @@
           const listHtml = rawItems
             .map((it) => {
               const nested = it.subBullets.length
-                ? `<ul>${it.subBullets.map((sb) => `<li>${renderInline(sb, basePath)}</li>`).join("")}</ul>`
+                ? `<div class="sub-items">${it.subBullets.map((sb) => `<div class="sub-item">${renderInline(sb, basePath)}</div>`).join("")}</div>`
                 : "";
               return `<li>${renderInline(it.text, basePath)}${nested}</li>`;
             })
