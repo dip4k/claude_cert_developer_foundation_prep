@@ -215,12 +215,18 @@ Many `CCDV-F` Domain 4 questions test whether you know **what evaluation workflo
 
 ### 4.2 Failure-Mode Diagnosis: Isolating Integration Defects from Model Errors
 
-```text
-[1. Request] ──▶ [2. Raw Reply (stop_reason)] ──▶ [3. Handling]
-                     ├─ max_tokens ────────────────▶ Integration: raise limit / split
-                     ├─ refusal / reasoning_extract▶ Prompt: drop full reasoning field
-                     ├─ end_turn + empty RAG / '{}'▶ Integration: fix ACL / is_error=true
-                     └─ end_turn + valid data ─────▶ Fix parser or 1 prompt lever
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    C1["1. Request\n(Tools, System, Schema)"] --> C2["2. Raw Reply\n(Check stop_reason)"]
+    C2 -->|"max_tokens / Empty RAG"| INT["Fix Integration\n(Limit, ACL, is_error=true)"]
+    C2 -->|"reasoning_extraction"| PRM["Fix Prompt\n(Drop Full Reasoning)"]
+    C2 -->|"end_turn + Valid Data"| HND["3. Handling\n(Parser or 1 Lever)"]
 ```
 
 When an evaluation fails, inspect the full request/response trace across **3 Checkpoints (1. Request → 2. Raw Reply [replay multiple times, strip to smallest failing repro] → 3. Handling)**—logging **`_request_id`**, `prompt_version`, `stop_details`, tool duration, and **Claude Agent SDK OpenTelemetry spans (beta)**—and **isolate the layer before touching the prompt**. The `CCDV-F v1.1` blueprint explicitly names and tests six failure modes (`hallucination`, `refusal`, `under_acting`, `context_loss`, `format_drift`, and `inconsistent_output`):

@@ -47,11 +47,16 @@ flowchart TD
 ## 3. Detailed Pattern Walkthroughs (`1`–`10`)
 
 ### Pattern 1: Prompt Chaining (Sequential + Deterministic Gate)
-```text
-┌─────────┐    ┌───────────────┐    ┌─────────┐
-│ Step 1  │───▶│  Python Gate  │───▶│ Step 2  │
-│ Extract │    │ (Check Math)  │    │ Format  │
-└─────────┘    └───────────────┘    └─────────┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    S1["1. Extract"] --> G["Python Gate\n(Check Math)"]
+    G --> S2["2. Format"]
 ```
 - **Domains:** `D1.1`, `D2.1` · **Function:** `run_prompt_chaining(raw_text)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** The task decomposes into fixed, predictable stages (such as Extract -> Validate -> Format) where Python code owns the control flow and checks invariants between LLM calls.
@@ -67,12 +72,16 @@ result = run_prompt_chaining("INV-104 | subtotal=100.00 | tax=10.00 | total=110.
 ---
 
 ### Pattern 2: Routing (Triage -> Tiered Specialist)
-```text
-                 ┌──(<=100K, simple)──▶ claude-haiku-5-5
-┌─────────────┐  │
-│ Triage Input│──┤
-└─────────────┘  │
-                 └──(>100K or hard)───▶ claude-sonnet-5-5 / opus
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    TR["Triage Input"] -->|"(<= 100K, Simple)"| HK["Haiku 5.5"]
+    TR -->|"(> 100K or Hard)"| SN["Sonnet / Opus 5.5"]
 ```
 - **Domains:** `D1.1`, `D5.2` · **Function:** `route_request(prompt_tokens, complexity)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** Incoming traffic has distinct difficulty tiers—route straightforward, short-context requests to `claude-haiku-5-5`, and escalate complex reasoning or multi-step planning to `claude-sonnet-5-5` or `claude-opus-5-5`.
@@ -90,12 +99,18 @@ large_ctx = route_request(prompt_tokens=120_000, complexity="low")
 ---
 
 ### Pattern 3: Parallelization (Sectioning & Voting)
-```text
-         ┌──▶ Worker A ──┐
-┌─────┐  │               │  ┌─────────────┐
-│Input│──┼──▶ Worker B ──┼─▶│ Merge / Vote│
-└─────┘  │               │  └─────────────┘
-         └──▶ Worker C ──┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    IN["Input"] --> WA["Worker A"]
+    IN --> WB["Worker B"]
+    WA --> AGG["Merge / Vote"]
+    WB --> AGG
 ```
 - **Domains:** `D1.1`, `D4.1` · **Functions:** `run_parallel_sectioning(sections)` and `run_parallel_voting(votes)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:**
@@ -113,11 +128,16 @@ verdict = run_parallel_voting(["approve", "approve", "reject"])  # -> "approve"
 ---
 
 ### Pattern 4: Orchestrator-Workers (Flat Hub-and-Spoke)
-```text
-┌──────────────┐   WorkerTask (memory=[])   ┌──────────┐
-│ Orchestrator │ ─────────────────────────▶ │ Worker 1 │
-│ (Plan+Merge) │ ◀───────────────────────── │ Worker 2 │
-└──────────────┘   Concise WorkerResult     └──────────┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    OR["Orchestrator\n(Plan + Merge)"] -->|"WorkerTask\nmemory=[]"| WK["Worker 1..N"]
+    WK -->|"WorkerResult"| OR
 ```
 - **Domains:** `D1.1`, `D1.3` · **Function:** `run_orchestrator_workers(tasks)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** The number and type of subtasks cannot be known upfront (e.g., investigating a multi-module bug or synthesizing a dynamic research report).
@@ -134,11 +154,16 @@ report = run_orchestrator_workers(tasks)
 ---
 
 ### Pattern 5: Evaluator-Optimizer (Fresh-Context Critic)
-```text
-┌───────────┐   Draft    ┌──────────────────┐
-│ Generator │───────────▶│ Fresh-Ctx Critic │
-└───────────┘◀───────────│ (Rubric + Cap)   │
-               Feedback  └──────────────────┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    GEN["Generator"] -->|"Draft"| CR["Fresh-Ctx Critic\n(Rubric + Cap)"]
+    CR -->|"Feedback"| GEN
 ```
 - **Domains:** `D1.1`, `D4.1`, `D6.2` · **Function:** `run_evaluator_optimizer(initial_draft, max_iterations=3)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** Quality improves measurably through rubric-driven critique and revision (e.g., code refactoring, SQL optimization, or compliance redlining).
@@ -154,11 +179,16 @@ outcome = run_evaluator_optimizer("Initial draft...", max_iterations=3)
 ---
 
 ### Pattern 6: Bounded ReAct Tool-Use Loop
-```text
-┌──────────┐  tool_use   ┌──────────────┐
-│  Claude  │────────────▶│ Run Tool(s)  │ (max_turns +
-│ (Assist) │◀────────────│ + Breaker    │  keep ThinkingBlock)
-└──────────┘  tool_result└──────────────┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    CL["Claude\n(Keep Thinking)"] -->|"tool_use"| TL["Run Tool\n+ Breaker"]
+    TL -->|"tool_result"| CL
 ```
 - **Domains:** `D1.2`, `D1.3`, `D2.1` · **Function:** `run_bounded_react_loop(...)` in [`autonomous_and_guarded_agents.py`](./autonomous_and_guarded_agents.py)
 - **When to Use:** Open-ended investigation where the next tool call depends dynamically on what previous tool calls returned.
@@ -195,11 +225,16 @@ decision = evaluate_pre_tool_use(
 ---
 
 ### Pattern 8: Human-in-the-Loop (`HITL`) Approval Gate
-```text
-┌────────────┐   "ask"   ┌──────────────┐   Signed Token   ┌─────────┐
-│ PreToolUse │──────────▶│ Human Approv │─────────────────▶│ Execute │
-└────────────┘           │ (Out-of-Band)│  (Tool + Args)   └─────────┘
-                         └──────────────┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    PR["PreToolUse\n(ask)"] -->|"Out-of-Band"| HM["Human Token\n(Tool + Args)"]
+    HM --> EX["Execute"]
 ```
 - **Domains:** `D1.1`, `D7.2`, `D8.1` · **Class:** `HitlApprovalGate` in [`autonomous_and_guarded_agents.py`](./autonomous_and_guarded_agents.py)
 - **When to Use:** High-impact or irreversible mutations (wire transfers, production deploys, customer refunds above threshold) where an LLM should draft the action, but a human must authorize it.

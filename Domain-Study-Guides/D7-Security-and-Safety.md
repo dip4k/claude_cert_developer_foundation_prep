@@ -58,12 +58,16 @@ With this end-to-end defense-in-depth pipeline in mind, we can now examine each 
 
 #### Jailbreaks, Direct/Indirect Injection, & the `Entry -> Reach -> Exit` Exposure Model
 
-```text
-┌───────────────┐   tool_result    ┌──────────────┐   PreToolUse     ┌───────────────┐
-│ ENTRY         │─────────────────▶│ REACH        │─────────────────▶│ EXIT          │
-│ DB, Email,PDF │ (tools=[] reader │ Agent +      │ (on_failure=block│ Reply/Webhook │
-│ Web, MCP      │  + escaped XML)  │ No Secrets)  │  + Backend RBAC) │ PII+CSP Scrub │
-└───────────────┘                  └──────────────┘                  └───────────────┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    EN["ENTRY\n(tool_result +\ntools=[] Reader)"] --> RC["REACH\n(No Secrets +\nPreToolUse + RBAC)"]
+    RC --> EX["EXIT\n(PII Scrub +\nCSP img-src)"]
 ```
 Because a language model reads system instructions, user messages, and retrieved data in a single shared token stream, attackers exploit that shared context in three distinct ways. Before designing defenses, trace **`Entry -> Reach -> Exit`** to see where untrusted text enters, what sensitive data/tools it can reach, and how it can exit:
 - **`Entry`:** Any untrusted input entering context—including **stored database records** written by customers, inbound emails, tickets, `PDF`s, web pages, or `MCP` outputs.

@@ -6,11 +6,18 @@
 
 ## ⚡ 1. Ten-Second Decision Rules
 
-```text
-Symptom ──▶ ┌─ Loop / Bypass ──▶ D1/D7: stop_reason + PreToolUse (on_failure=block)
-            ├─ 400 / 429 / SSE ─▶ D2: Check stop_reason + message_stop (no retry 400)
-            ├─ Cost / Format ───▶ D5/D6: Cache order + output_config + Cite-then-Extract
-            └─ Eval / Tool ─────▶ D4/D8: Fix harness first + tool schema + isError=False
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    S["Exam Symptom"] -->|"Loop / Bypass"| D1["D1/D7: stop_reason\n+ PreToolUse"]
+    S -->|"400 / 429 / SSE"| D2["D2: message_stop\nNo Retry 400"]
+    S -->|"Cost / Format"| D5["D5/D6: Cache Order\n+ output_config"]
+    S -->|"Eval / Tool"| D4["D4/D8: Fix Harness\n+ isError=False"]
 ```
 
 1. **🤖 Workflow vs. Agent (`D1`):** Are all steps known at design time? Pick a **Workflow**. Need open-ended exploration? Pick a **Bounded Agent** (`max_turns`).

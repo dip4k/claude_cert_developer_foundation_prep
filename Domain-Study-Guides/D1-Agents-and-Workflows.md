@@ -142,14 +142,32 @@ async with ClaudeSDKClient(options=options) as client:
     await client.query("Audit auth.py for missing input validation.")
 ```
 
-```text
-Tool Call ──▶ [1. PreToolUse] ──▶ [2. deny/ask] ──▶ [3. permission_mode] ──▶ [4. allow] ──▶ [5. can_use_tool]
-                 (on_failure=block)                   (bypassPermissions skips 4 & 5)
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    S1["1. PreToolUse Hook\n(on_failure=block)"] --> S2["2. deny / ask Rules"]
+    S2 --> S3["3. permission_mode\n(bypass skips 4 & 5)"]
+    S3 --> S4["4. allow / allowed_tools"]
+    S4 --> S5["5. can_use_tool Callback"]
 ```
 
-```text
-Execute Tool ─┬─ Success ─▶ PostToolUse ─────────┐
-              └─ Error ───▶ PostToolUseFailure ──┴─▶ Stop (check stop_hook_active)
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    EX["Execute Tool"] -->|"Success"| PT["PostToolUse"]
+    EX -->|"Error"| PTF["PostToolUseFailure"]
+    PT --> ST["Stop Hook\n(stop_hook_active)"]
+    PTF --> ST
 ```
 
 Before any tool executes, the SDK evaluates permissions in a fixed **5-step permission evaluation order**:

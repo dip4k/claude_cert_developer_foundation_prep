@@ -70,12 +70,18 @@ Without active management, those symptoms trace back to two distinct root causes
 
 #### Pruning, Clearing, Compaction, and Isolation Selection Rules
 
-```text
-Context Bloat / Drift ─┬─ Huge single tool dump ────▶ Handler Pruning (MAX_ROWS + result_id)
-                       ├─ Old used tool outputs ────▶ clear_tool_uses_20250919
-                       ├─ Long correct history ─────▶ compact-2026-09-04 (pin Case Facts)
-                       ├─ Noisy side subtasks ──────▶ Subagent Isolation (short summary)
-                       └─ New goal / 2 bad retries ─▶ /clear + Short Handoff
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart TD
+    B["Bloat or Drift"] -->|"Huge Tool Dump"| P["Handler Pruning\n(MAX_ROWS + result_id)"]
+    B -->|"Old Tool Outputs"| C["clear_tool_uses_20250919"]
+    B -->|"Long Correct History"| M["compact-2026-09-04\n(Pin Case Facts)"]
+    B -->|"Noisy Subtasks / 2 Fails"| S["Subagent or /clear\n(+ Short Handoff)"]
 ```
 
 Distinguish **handler-side tool-output pruning** (done in your tool code *before* tokens enter context) from **server-side tool-result clearing** (`clear_tool_uses_20250919`, which replaces old tool results with placeholders while keeping the newest `3` by default):
@@ -143,11 +149,17 @@ When a regression evaluation fails, adding an all-caps `"CRITICAL: DO NOT HALLUC
 
 #### Five-Step Revision Mechanism & Symptom-to-Lever Diagnostic Table
 
-```text
-┌──────────┐   1 Lever    ┌───────────────┐   Pass + No Regress   ┌───────────────────┐
-│ Baseline │─────────────▶│ Re-Run Entire │──────────────────────▶│ Ship & Lock Case  │
-│  Scores  │◀─────────────│ Golden Suite  │         Fail          │ Into Golden Suite │
-└──────────┘              └───────────────┘                       └───────────────────┘
+```mermaid
+---
+config:
+  fontFamily: "Arial, sans-serif"
+  flowchart:
+    padding: 16
+---
+flowchart LR
+    B["Baseline"] -->|"1 Lever"| R["Re-Run Full Suite"]
+    R -->|"Pass + No Regress"| L["Ship & Lock Case"]
+    R -->|"Fail"| B
 ```
 1. **Diagnose Instruction Clarity:** Replace vague rules (*"Handle refunds appropriately"*) with explicit limits, **each rule's reason (`why`)** so Claude generalizes to unseen edge cases, and **what to do when a fact is missing** (*"Escalate refunds above `$500`; a wrong approval causes audit failures; return `review_required` if policy is missing"*). If a model upgrade causes over-triggering on `"CRITICAL: ALWAYS search"` rules, **replace absolute wording with calm, conditional guidance**.
 2. **Fix `system`-versus-`user` Placement:** Put durable rules (including single-category rules, stated once with their scope) and output contracts in `system` (cacheable). Put per-request inputs and retrieved docs in `user` inside `XML` tags (`<ticket>`, `<document id="...">`).
