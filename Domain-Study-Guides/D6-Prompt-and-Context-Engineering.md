@@ -83,6 +83,7 @@ flowchart TD
     B -->|"Long Correct History"| M["compact-2026-09-04\n(Pin Case Facts)"]
     B -->|"Noisy Subtasks / 2 Fails"| S["Subagent or /clear\n(+ Short Handoff)"]
 ```
+*Match the context fix to the root cause: prune oversized tool outputs first, compact or isolate long correct histories, and `/clear` when poisoned.*
 
 Distinguish **handler-side tool-output pruning** (done in your tool code *before* tokens enter context) from **server-side tool-result clearing** (`clear_tool_uses_20250919`, which replaces old tool results with placeholders while keeping the newest `3` by default):
 
@@ -161,6 +162,7 @@ flowchart LR
     R -->|"Pass + No Regress"| L["Ship & Lock Case"]
     R -->|"Fail"| B
 ```
+*Change one prompt lever at a time, re-run the entire golden suite against the baseline, and lock failing cases permanently.*
 1. **Diagnose Instruction Clarity:** Replace vague rules (*"Handle refunds appropriately"*) with explicit limits, **each rule's reason (`why`)** so Claude generalizes to unseen edge cases, and **what to do when a fact is missing** (*"Escalate refunds above `$500`; a wrong approval causes audit failures; return `review_required` if policy is missing"*). If a model upgrade causes over-triggering on `"CRITICAL: ALWAYS search"` rules, **replace absolute wording with calm, conditional guidance**.
 2. **Fix `system`-versus-`user` Placement:** Put durable rules (including single-category rules, stated once with their scope) and output contracts in `system` (cacheable). Put per-request inputs and retrieved docs in `user` inside `XML` tags (`<ticket>`, `<document id="...">`).
 3. **Calibrate Examples (Zero-/One-/Multi-Shot):** Watch out for **few-shot overfitting**, where a single narrow example teaches Claude to mimic accidental details. Use **`3–5` relevant, diverse examples inside `<example>` tags** (and **never copy failing eval cases into the prompt as examples**, which causes test leakage).

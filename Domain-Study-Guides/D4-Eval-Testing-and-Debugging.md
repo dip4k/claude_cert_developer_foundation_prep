@@ -228,6 +228,7 @@ flowchart TD
     C2 -->|"reasoning_extraction"| PRM["Fix Prompt\n(Drop Full Reasoning)"]
     C2 -->|"end_turn + Valid Data"| HND["3. Handling\n(Parser or 1 Lever)"]
 ```
+*Check the request and `stop_reason` before editing prompts so integration limits or `reasoning_extraction` refusals are fixed at the right layer.*
 
 When an evaluation fails, inspect the full request/response trace across **3 Checkpoints (1. Request → 2. Raw Reply [replay multiple times, strip to smallest failing repro] → 3. Handling)**—logging **`_request_id`**, `prompt_version`, `stop_details`, tool duration, and **Claude Agent SDK OpenTelemetry spans (beta)**—and **isolate the layer before touching the prompt**. The `CCDV-F v1.1` blueprint explicitly names and tests six failure modes (`hallucination`, `refusal`, `under_acting`, `context_loss`, `format_drift`, and `inconsistent_output`):
 

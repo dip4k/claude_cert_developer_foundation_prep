@@ -69,6 +69,7 @@ flowchart LR
     EN["ENTRY\n(tool_result +\ntools=[] Reader)"] --> RC["REACH\n(No Secrets +\nPreToolUse + RBAC)"]
     RC --> EX["EXIT\n(PII Scrub +\nCSP img-src)"]
 ```
+*Isolate untrusted inputs at entry, enforce fail-closed `PreToolUse` and backend `RBAC` on reach, and scrub `PII` and image links on exit.*
 Because a language model reads system instructions, user messages, and retrieved data in a single shared token stream, attackers exploit that shared context in three distinct ways. Before designing defenses, trace **`Entry -> Reach -> Exit`** to see where untrusted text enters, what sensitive data/tools it can reach, and how it can exit:
 - **`Entry`:** Any untrusted input entering context—including **stored database records** written by customers, inbound emails, tickets, `PDF`s, web pages, or `MCP` outputs.
 - **`Reach`:** Everything the model can see or invoke in that session—including the **`system` prompt** (never put private prices or secrets in `system` "for context" because reply text can quote them directly) and any tools. Note that **a single tool can be both `Entry` and `Reach`** (for example, a search tool returning private customer records alongside outsider-written text).

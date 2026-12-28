@@ -19,6 +19,7 @@ flowchart TD
     S -->|"Cost / Format"| D5["D5/D6: Cache Order\n+ output_config"]
     S -->|"Eval / Tool"| D4["D4/D8: Fix Harness\n+ isError=False"]
 ```
+*Match the failing symptom to its architectural layer first, then pick the smallest deterministic fix.*
 
 1. **🤖 Workflow vs. Agent (`D1`):** Are all steps known at design time? Pick a **Workflow**. Need open-ended exploration? Pick a **Bounded Agent** (`max_turns`).
 2. **🛡️ Enforcing Rules (`D1`/`D7`):** Never trust a prompt alone for security or compliance—always use a **Deterministic Hook** (`PreToolUse`, `on_failure="block"`, Claude Code exit code `2`).

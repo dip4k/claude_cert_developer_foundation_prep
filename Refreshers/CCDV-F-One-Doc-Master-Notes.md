@@ -164,6 +164,7 @@ flowchart TD
     ISO --> EV["3. Golden + Slices\n+ Judge (k >= 0.70)"]
     EV --> GT["4. Gate on pass^k\nLock Failure"]
 ```
+*Run cheap deterministic checks and isolate integration bugs first, then gate releases on per-slice `pass^k` and calibrated judges.*
 
 - **Eval Design & Grading:** Start with Tier 1 deterministic checks (schema, keys, math, citations) before any LLM-as-judge. Use **`Outcome` grading** (final DB/file state) when multiple valid tool sequences exist, and **`Transcript` grading** only when exact step ordering is mandatory. Always compare **old vs. new on the exact same golden set across repeated trials**, and permanently add past production incidents as regression cases.
 - **Metrics:** **`pass@k`** (`1 - (1 - p)^k`, at least 1 succeeds—human picks winner) vs. **`pass^k`** (`p^k`, **all `k`** succeed—required for unattended production automation). Optimize **Precision** when false positives hurt, **Recall** when false negatives hurt (urgent/fraud), and **F1** to balance both.
