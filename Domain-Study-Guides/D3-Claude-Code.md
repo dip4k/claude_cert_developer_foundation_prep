@@ -111,19 +111,14 @@ Now that you know where configuration files live and how precedence resolves con
 
 ### 4.1 Claude Code Operation: Memory Hygiene, Plan Mode, and Permission Modes
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    LOC["Local CLI / IDE\n(Full Repo + Hooks)"] -->|"--cloud"| WEB["Web Cloud Session\n(Pushed GitHub Branch)"]
-    WEB -->|"claude --teleport"| LOC
-    LOC -->|"claude remote-control"| REM["Web / Mobile Companion\n(Files Stay Local)"]
-    LOC -->|"-w / --worktree"| WT["Isolated Git Worktree\n(Parallel Branch Edits)"]
-    LOC -->|"-p --bare --permission-mode dontAsk"| CI["Headless CI Runner\nCheck permission_denials"]
+```text
+┌───────────────┐  --cloud (pushed)   ┌──────────────────┐
+│ Local CLI/IDE │────────────────────▶│ Web Cloud Session│
+│ (Full Repo)   │◀────────────────────│ (No ~/.claude/)  │
+└───────┬───────┘  claude --teleport  └──────────────────┘
+        ├─▶ claude remote-control  (Web/Mobile UI; files stay local)
+        ├─▶ -w / --worktree        (Isolated parallel Git branch)
+        └─▶ -p --bare --permission-mode dontAsk  (Headless CI; check permission_denials)
 ```
 
 #### Memory Hygiene & Session Commands

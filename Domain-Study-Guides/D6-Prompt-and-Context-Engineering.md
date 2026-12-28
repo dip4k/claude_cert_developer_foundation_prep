@@ -70,19 +70,12 @@ Without active management, those symptoms trace back to two distinct root causes
 
 #### Pruning, Clearing, Compaction, and Isolation Selection Rules
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    BLOAT["Long-Session Bloat\nor Context Drift"] -->|"Large Single Tool Dump"| PR["1. Handler Pruning\nMAX_ROWS + result_id"]
-    BLOAT -->|"Old Tool Outputs\nStill Correct"| CL["2. Server Clearing\nclear_tool_uses_20250919"]
-    BLOAT -->|"Long Correct History"| CM["3. On-Demand Compaction\ncompact-2026-09-04"]
-    BLOAT -->|"Noisy Side Subtasks"| SB["4. Subagent Isolation\nConcise Summary Back"]
-    BLOAT -->|"New Goal or\n2 Failed Corrections"| FR["5. Fresh Session (/clear)\nShort Handoff Only"]
+```text
+Context Bloat / Drift ─┬─ Huge single tool dump ────▶ Handler Pruning (MAX_ROWS + result_id)
+                       ├─ Old used tool outputs ────▶ clear_tool_uses_20250919
+                       ├─ Long correct history ─────▶ compact-2026-09-04 (pin Case Facts)
+                       ├─ Noisy side subtasks ──────▶ Subagent Isolation (short summary)
+                       └─ New goal / 2 bad retries ─▶ /clear + Short Handoff
 ```
 
 Distinguish **handler-side tool-output pruning** (done in your tool code *before* tokens enter context) from **server-side tool-result clearing** (`clear_tool_uses_20250919`, which replaces old tool results with placeholders while keeping the newest `3` by default):
@@ -150,19 +143,11 @@ When a regression evaluation fails, adding an all-caps `"CRITICAL: DO NOT HALLUC
 
 #### Five-Step Revision Mechanism & Symptom-to-Lever Diagnostic Table
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    BASE["Baseline Golden Score"] --> REV["Change 1 Prompt Lever\n(Clarity / Placement /\nExamples / Format / Clean)"]
-    REV --> RUN["Re-Run Full Golden Suite"]
-    RUN --> CMP{"Target Passes &\nNo Regressions?"}
-    CMP -->|"No"| REV
-    CMP -->|"Yes"| LOCK["Ship & Lock Failed Case\nInto Permanent Suite"]
+```text
+┌──────────┐   1 Lever    ┌───────────────┐   Pass + No Regress   ┌───────────────────┐
+│ Baseline │─────────────▶│ Re-Run Entire │──────────────────────▶│ Ship & Lock Case  │
+│  Scores  │◀─────────────│ Golden Suite  │         Fail          │ Into Golden Suite │
+└──────────┘              └───────────────┘                       └───────────────────┘
 ```
 1. **Diagnose Instruction Clarity:** Replace vague rules (*"Handle refunds appropriately"*) with explicit limits, **each rule's reason (`why`)** so Claude generalizes to unseen edge cases, and **what to do when a fact is missing** (*"Escalate refunds above `$500`; a wrong approval causes audit failures; return `review_required` if policy is missing"*). If a model upgrade causes over-triggering on `"CRITICAL: ALWAYS search"` rules, **replace absolute wording with calm, conditional guidance**.
 2. **Fix `system`-versus-`user` Placement:** Put durable rules (including single-category rules, stated once with their scope) and output contracts in `system` (cacheable). Put per-request inputs and retrieved docs in `user` inside `XML` tags (`<ticket>`, `<document id="...">`).

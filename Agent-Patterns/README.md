@@ -46,23 +46,13 @@ flowchart TD
 
 ## 3. Detailed Pattern Walkthroughs (`1`–`10`)
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    WF["Workflow Topologies\n(Code Controls Flow)"] --> PC["Prompt Chaining\nStep A -> Gate -> Step B"]
-    WF --> PAR["Parallelization\nFan-Out -> Vote or Merge"]
-    WF --> OW["Orchestrator-Workers\nEmpty Memory [] -> Summary"]
-    WF --> EO["Evaluator-Optimizer\nDraft <-> Critique Cap"]
-    AG["Guarded Autonomous Loops\n(Model Chooses Tools)"] --> BR["Bounded ReAct\nstop_reason + max_turns\n+ Circuit Breaker"]
-    AG --> QD["Quarantined Dual-LLM\ntool_result -> tools=[]\n-> PreToolUse + HITL"]
-```
-
 ### Pattern 1: Prompt Chaining (Sequential + Deterministic Gate)
+```text
+┌─────────┐    ┌───────────────┐    ┌─────────┐
+│ Step 1  │───▶│  Python Gate  │───▶│ Step 2  │
+│ Extract │    │ (Check Math)  │    │ Format  │
+└─────────┘    └───────────────┘    └─────────┘
+```
 - **Domains:** `D1.1`, `D2.1` · **Function:** `run_prompt_chaining(raw_text)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** The task decomposes into fixed, predictable stages (such as Extract -> Validate -> Format) where Python code owns the control flow and checks invariants between LLM calls.
 - **When to Avoid:** Do not use an autonomous `max_turns` agent loop when the step sequence is known at design time; extra agent turns add latency, cost, and step-skipping risk.
@@ -77,6 +67,13 @@ result = run_prompt_chaining("INV-104 | subtotal=100.00 | tax=10.00 | total=110.
 ---
 
 ### Pattern 2: Routing (Triage -> Tiered Specialist)
+```text
+                 ┌──(<=100K, simple)──▶ claude-haiku-5-5
+┌─────────────┐  │
+│ Triage Input│──┤
+└─────────────┘  │
+                 └──(>100K or hard)───▶ claude-sonnet-5-5 / opus
+```
 - **Domains:** `D1.1`, `D5.2` · **Function:** `route_request(prompt_tokens, complexity)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** Incoming traffic has distinct difficulty tiers—route straightforward, short-context requests to `claude-haiku-5-5`, and escalate complex reasoning or multi-step planning to `claude-sonnet-5-5` or `claude-opus-5-5`.
 - **Exam Trap:** `claude-haiku-5-5` has a **>100K input token price cliff**—once `prompt_tokens > 100_000`, route to `claude-sonnet-5-5` instead of `Haiku`.
@@ -93,6 +90,13 @@ large_ctx = route_request(prompt_tokens=120_000, complexity="low")
 ---
 
 ### Pattern 3: Parallelization (Sectioning & Voting)
+```text
+         ┌──▶ Worker A ──┐
+┌─────┐  │               │  ┌─────────────┐
+│Input│──┼──▶ Worker B ──┼─▶│ Merge / Vote│
+└─────┘  │               │  └─────────────┘
+         └──▶ Worker C ──┘
+```
 - **Domains:** `D1.1`, `D4.1` · **Functions:** `run_parallel_sectioning(sections)` and `run_parallel_voting(votes)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:**
   - **Sectioning:** Split independent chunks (e.g., 10 contract chapters or separate files) across parallel workers to cut wall-clock latency and keep each context clean.
@@ -109,6 +113,12 @@ verdict = run_parallel_voting(["approve", "approve", "reject"])  # -> "approve"
 ---
 
 ### Pattern 4: Orchestrator-Workers (Flat Hub-and-Spoke)
+```text
+┌──────────────┐   WorkerTask (memory=[])   ┌──────────┐
+│ Orchestrator │ ─────────────────────────▶ │ Worker 1 │
+│ (Plan+Merge) │ ◀───────────────────────── │ Worker 2 │
+└──────────────┘   Concise WorkerResult     └──────────┘
+```
 - **Domains:** `D1.1`, `D1.3` · **Function:** `run_orchestrator_workers(tasks)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** The number and type of subtasks cannot be known upfront (e.g., investigating a multi-module bug or synthesizing a dynamic research report).
 - **Key Guard:** Use a **flat hub-and-spoke** topology where every worker starts with **empty memory (`[]`)** and receives only its typed `WorkerTask` spec—never forward the orchestrator's full transcript or let workers talk peer-to-peer in an unguarded mesh.
@@ -124,6 +134,12 @@ report = run_orchestrator_workers(tasks)
 ---
 
 ### Pattern 5: Evaluator-Optimizer (Fresh-Context Critic)
+```text
+┌───────────┐   Draft    ┌──────────────────┐
+│ Generator │───────────▶│ Fresh-Ctx Critic │
+└───────────┘◀───────────│ (Rubric + Cap)   │
+               Feedback  └──────────────────┘
+```
 - **Domains:** `D1.1`, `D4.1`, `D6.2` · **Function:** `run_evaluator_optimizer(initial_draft, max_iterations=3)` in [`workflow_patterns.py`](./workflow_patterns.py)
 - **When to Use:** Quality improves measurably through rubric-driven critique and revision (e.g., code refactoring, SQL optimization, or compliance redlining).
 - **Key Guard:** Always run the critic in a **fresh context** (to prevent self-preference/anchor bias) and enforce `max_iterations` so minor stylistic disagreements cannot trigger infinite loops.
@@ -138,6 +154,12 @@ outcome = run_evaluator_optimizer("Initial draft...", max_iterations=3)
 ---
 
 ### Pattern 6: Bounded ReAct Tool-Use Loop
+```text
+┌──────────┐  tool_use   ┌──────────────┐
+│  Claude  │────────────▶│ Run Tool(s)  │ (max_turns +
+│ (Assist) │◀────────────│ + Breaker    │  keep ThinkingBlock)
+└──────────┘  tool_result└──────────────┘
+```
 - **Domains:** `D1.2`, `D1.3`, `D2.1` · **Function:** `run_bounded_react_loop(...)` in [`autonomous_and_guarded_agents.py`](./autonomous_and_guarded_agents.py)
 - **When to Use:** Open-ended investigation where the next tool call depends dynamically on what previous tool calls returned.
 - **Exam Rules Tested:**
@@ -173,6 +195,12 @@ decision = evaluate_pre_tool_use(
 ---
 
 ### Pattern 8: Human-in-the-Loop (`HITL`) Approval Gate
+```text
+┌────────────┐   "ask"   ┌──────────────┐   Signed Token   ┌─────────┐
+│ PreToolUse │──────────▶│ Human Approv │─────────────────▶│ Execute │
+└────────────┘           │ (Out-of-Band)│  (Tool + Args)   └─────────┘
+                         └──────────────┘
+```
 - **Domains:** `D1.1`, `D7.2`, `D8.1` · **Class:** `HitlApprovalGate` in [`autonomous_and_guarded_agents.py`](./autonomous_and_guarded_agents.py)
 - **When to Use:** High-impact or irreversible mutations (wire transfers, production deploys, customer refunds above threshold) where an LLM should draft the action, but a human must authorize it.
 - **Key Guard:** Require a **single-use, out-of-band confirmation token** cryptographically bound to the exact tool name and arguments—if an attacker or model mutates `amount` after approval, the token check rejects it.

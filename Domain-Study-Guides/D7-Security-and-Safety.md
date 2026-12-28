@@ -58,19 +58,12 @@ With this end-to-end defense-in-depth pipeline in mind, we can now examine each 
 
 #### Jailbreaks, Direct/Indirect Injection, & the `Entry -> Reach -> Exit` Exposure Model
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    ENT["Entry: Untrusted Data\n(DB, Email, PDF, MCP)"] --> ISO["Isolate in tool_result\n+ Escaped XML Tags"]
-    ISO --> QUAR["Read in tools=[]\nQuarantine Subagent"]
-    QUAR --> REACH["Reach: Privileged Agent\n(No Secrets in system)"]
-    REACH --> GATE["PreToolUse on_failure=block\n+ Backend RBAC Check"]
-    GATE --> EXIT["Exit: Reply / Webhook\nPII Scrub + CSP img-src"]
+```text
+┌───────────────┐   tool_result    ┌──────────────┐   PreToolUse     ┌───────────────┐
+│ ENTRY         │─────────────────▶│ REACH        │─────────────────▶│ EXIT          │
+│ DB, Email,PDF │ (tools=[] reader │ Agent +      │ (on_failure=block│ Reply/Webhook │
+│ Web, MCP      │  + escaped XML)  │ No Secrets)  │  + Backend RBAC) │ PII+CSP Scrub │
+└───────────────┘                  └──────────────┘                  └───────────────┘
 ```
 Because a language model reads system instructions, user messages, and retrieved data in a single shared token stream, attackers exploit that shared context in three distinct ways. Before designing defenses, trace **`Entry -> Reach -> Exit`** to see where untrusted text enters, what sensitive data/tools it can reach, and how it can exit:
 - **`Entry`:** Any untrusted input entering context—including **stored database records** written by customers, inbound emails, tickets, `PDF`s, web pages, or `MCP` outputs.

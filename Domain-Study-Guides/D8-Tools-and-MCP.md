@@ -161,17 +161,10 @@ Every MCP server exposes capabilities through three distinct primitives, each ow
 
 #### Transports, Local Testing, Messages API MCP Connector, and Remote Security
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    MCP_NEED{"Where Does the\nMCP Server Run?"} -->|"Local Subprocess\n(CLI / IDE)"| STD["stdio Transport\nLogs to stderr Only"]
-    MCP_NEED -->|"Public https:// URL\nTools Only, No Client Loop"| CON["Messages API MCP Connector\nmcp_servers + mcp_toolset"]
-    MCP_NEED -->|"Private VPC / Need\nResources or Prompts"| SH["Self-Hosted MCP Client\nstreamable_http_client + OAuth 2.1"]
+```text
+Where MCP Runs ─┬─ Local Subprocess (CLI / IDE) ───────▶ stdio (logs to stderr only)
+                ├─ Public https:// (Tools Only, No Loop)▶ Messages API MCP Connector (mcp_servers)
+                └─ Private VPC / Resources / Prompts ──▶ Self-Hosted Client (streamable_http_client)
 ```
 
 Choose your MCP transport based on who needs to reach the server. For local Command-Line Interface (`CLI`) tools, Integrated Development Environment (`IDE`) extensions, and single-machine Claude Code workflows, use **`stdio`**, where the host spawns the server as an isolated local subprocess. Before wiring a new local server into Claude Code, inspect its `tools/list` output, schemas, and `isError` payloads interactively with the **MCP Inspector** (`npx @modelcontextprotocol/inspector`).

@@ -6,19 +6,11 @@
 
 ## ⚡ 1. Ten-Second Decision Rules
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    SYM["Exam Scenario Symptom"] --> L{"Which Layer\nFailed?"}
-    L -->|"Loop / Runaway / Bypass"| L1["D1/D7: stop_reason Loop\nPreToolUse on_failure=block"]
-    L -->|"400 / 429 / SSE Cut"| L2["D2: Check stop_reason\nWait message_stop, No Retry 400"]
-    L -->|"Cost Spike / Bad Output"| L3["D5/D6: Cache Prefix Order\noutput_config + Citations Split"]
-    L -->|"Eval Drop / Bad Tool"| L4["D4/D8: Fix Integration First\nTool Schema + isError=False"]
+```text
+Symptom ──▶ ┌─ Loop / Bypass ──▶ D1/D7: stop_reason + PreToolUse (on_failure=block)
+            ├─ 400 / 429 / SSE ─▶ D2: Check stop_reason + message_stop (no retry 400)
+            ├─ Cost / Format ───▶ D5/D6: Cache order + output_config + Cite-then-Extract
+            └─ Eval / Tool ─────▶ D4/D8: Fix harness first + tool schema + isError=False
 ```
 
 1. **🤖 Workflow vs. Agent (`D1`):** Are all steps known at design time? Pick a **Workflow**. Need open-ended exploration? Pick a **Bounded Agent** (`max_turns`).

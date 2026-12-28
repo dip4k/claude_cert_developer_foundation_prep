@@ -152,19 +152,11 @@ claude -p "Review PR" --output-format stream-json --verbose --permission-mode do
 
 > **Memory Line:** *Measure with a golden set. Trust the judge only after calibration.*
 
-```mermaid
----
-config:
-  fontFamily: "Arial, sans-serif"
-  flowchart:
-    padding: 16
----
-flowchart TD
-    TR["Eval Failure or Trace"] --> T1["1. Tier 1 Deterministic\nSchema, Keys, Citations"]
-    T1 --> ISO{"Integration or\nModel Layer?"}
-    ISO -->|"Empty RAG / Timeout /\nMax Tokens / Bad Parser"| INT["Fix Harness or Parser\n(Never Patch Prompt First)"]
-    ISO -->|"Model Drift or\nBad Reasoning"| MOD["Tier 2 Golden + Slices\n+ Tier 3 Judge (k >= 0.70)"]
-    MOD --> GATE["Gate on pass^k\nLock Failure in Suite"]
+```text
+┌───────────┐   ┌──────────────┐   ┌───────────────────────┐   ┌─────────────┐
+│ 1. Tier 1 │──▶│ 2. Isolate   │──▶│ 3. Tier 2/3 Eval      │──▶│ 4. Gate     │
+│ Schema/ID │   │ App vs Model │   │ Slices + Judge κ>=0.7 │   │ pass^k+Lock │
+└───────────┘   └──────────────┘   └───────────────────────┘   └─────────────┘
 ```
 
 - **Eval Design & Grading:** Start with Tier 1 deterministic checks (schema, keys, math, citations) before any LLM-as-judge. Use **`Outcome` grading** (final DB/file state) when multiple valid tool sequences exist, and **`Transcript` grading** only when exact step ordering is mandatory. Always compare **old vs. new on the exact same golden set across repeated trials**, and permanently add past production incidents as regression cases.
