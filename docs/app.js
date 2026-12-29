@@ -511,13 +511,50 @@
           });
           html.push(`<div class="param-list">${rows.join("")}</div>`);
         } else {
+          const classifySubItem = (raw) => {
+            const m = String(raw || "").match(/^\*\*([^*]+?):\*\*/);
+            if (!m) return null;
+            const label = m[1].trim().toLowerCase();
+            if (label === "likely cause" || label === "cause" || label === "root cause") {
+              return { cls: "sub-cause", icon: "🔎" };
+            }
+            if (label === "evidence to inspect" || label === "evidence") {
+              return { cls: "sub-evidence", icon: "📋" };
+            }
+            if (label === "correct diagnosis" || label === "diagnosis") {
+              return { cls: "sub-diagnosis", icon: "🩺" };
+            }
+            if (label === "recommended fix" || label === "fix" || label === "exact fix" || label === "diagnosis and fix") {
+              return { cls: "sub-fix", icon: "✅" };
+            }
+            if (label === "exam trap" || label === "warning" || label === "pitfall") {
+              return { cls: "sub-trap", icon: "⚠️" };
+            }
+            if (/^[a-e]\s+is\s+(wrong|incorrect)\b/.test(label)) {
+              return { cls: "sub-wrong", icon: "❌" };
+            }
+            return null;
+          };
           const startAttr = ordered && startNum !== 1 ? ` start="${startNum}"` : "";
           const listHtml = rawItems
             .map((it) => {
+              const metaList = it.subBullets.map((sb) => classifySubItem(sb));
+              const isFailureCard = metaList.some((m) => m && m.cls !== "sub-wrong");
               const nested = it.subBullets.length
-                ? `<div class="sub-items">${it.subBullets.map((sb) => `<div class="sub-item">${renderInline(sb, basePath)}</div>`).join("")}</div>`
+                ? `<div class="sub-items${isFailureCard ? " fm-sub-items" : ""}">${it.subBullets
+                    .map((sb, idx) => {
+                      const meta = metaList[idx];
+                      if (meta) {
+                        return `<div class="sub-item sub-tagged ${meta.cls}"><span class="sub-icon" aria-hidden="true">${meta.icon}</span><div class="sub-content">${renderInline(sb, basePath)}</div></div>`;
+                      }
+                      return `<div class="sub-item">${renderInline(sb, basePath)}</div>`;
+                    })
+                    .join("")}</div>`
                 : "";
-              return `<li>${renderInline(it.text, basePath)}${nested}</li>`;
+              const leadIcon = isFailureCard && !/^\s*[\u{1F300}-\u{1FAFF}⚠️❌✅]/u.test(it.text)
+                ? '<span class="fm-lead-icon" aria-hidden="true">🚨</span>'
+                : "";
+              return `<li${isFailureCard ? ' class="fm-card"' : ""}>${leadIcon}${renderInline(it.text, basePath)}${nested}</li>`;
             })
             .join("");
           html.push(`<${tag}${startAttr}>${listHtml}</${tag}>`);

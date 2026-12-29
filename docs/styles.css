@@ -2046,3 +2046,76 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
 .wiki-body .sub-item {
   line-height: 1.65;
 }
+
+/* Visually distinct Failure Mode / Diagnostic & Distractor Cards (all guides & deep dives) */
+.wiki-body li.fm-card {
+  list-style: none;
+  margin: 0.9rem 0 1.05rem -1.4rem;
+  padding: 0.85rem 1rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--container-border);
+  border-left: 4px solid var(--danger);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.wiki-body .fm-lead-icon {
+  margin-right: 0.4rem;
+  font-size: 0.95rem;
+}
+.wiki-body .sub-items.fm-sub-items {
+  margin: 0.65rem 0 0;
+  padding-left: 0;
+  border-left: none;
+  gap: 0.42rem;
+}
+.wiki-body .sub-item.sub-tagged {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: start;
+  padding: 0.45rem 0.7rem;
+  border-radius: 7px;
+  border-left: 3px solid var(--border);
+  background: var(--surface-2);
+  line-height: 1.6;
+}
+.wiki-body .sub-item.sub-tagged .sub-icon {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.wiki-body .sub-item.sub-cause {
+  border-left-color: var(--warn);
+  background: var(--callout-warn-bg);
+}
+.wiki-body .sub-item.sub-cause strong:first-child { color: var(--callout-warn-text); }
+
+.wiki-body .sub-item.sub-evidence {
+  border-left-color: var(--primary);
+  background: var(--callout-info-bg);
+}
+.wiki-body .sub-item.sub-evidence strong:first-child { color: var(--callout-info-text); }
+
+.wiki-body .sub-item.sub-diagnosis {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wiki-body .sub-item.sub-diagnosis strong:first-child { color: var(--accent); }
+
+.wiki-body .sub-item.sub-fix {
+  border-left-color: var(--success);
+  background: var(--callout-tip-bg);
+}
+.wiki-body .sub-item.sub-fix strong:first-child { color: var(--callout-tip-text); }
+
+.wiki-body .sub-item.sub-trap {
+  border-left-color: var(--danger);
+  background: var(--callout-danger-bg);
+}
+.wiki-body .sub-item.sub-trap strong:first-child { color: var(--callout-danger-text); }
+
+.wiki-body .sub-item.sub-wrong {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+.wiki-body .sub-item.sub-wrong strong:first-child { color: var(--danger); }
