@@ -21,7 +21,7 @@ Everything you need to pass **Claude Certified Developer – Foundations (`CCDV-
 
 ## 1. Domain 1 — Agents & Workflows (`17%`)
 
-> **Memory Line:** *Workflow if the path is known. Agent if it depends on what it finds. Hook what must always happen.*
+> **🧭 Domain Motto:** ***"Chain what you know, bound what explores, and hook what can never fail."*** — Let Python own fixed steps, cap dynamic loops with `max_turns` and subagents, and enforce hard rules in `PreToolUse` hooks.
 
 ### Choose the Right Architecture
 
@@ -74,7 +74,7 @@ for _ in range(MAX_TURNS):
 
 ## 2. Domain 2 — Applications & Integration (`20%`)
 
-> **Memory Line:** *Read `stop_reason`. Retry only what is transient. Pin what must not change.*
+> **🧭 Domain Motto:** ***"Trust the wire, not the text."*** — Drive every loop from `stop_reason` (never prose guesses), retry only transient `429`/`5xx` faults (never `400`, `404`, or spend caps), and pin dated model snapshots for production parity.
 
 ### Messages API, Streaming & `stop_reason`
 
@@ -118,7 +118,7 @@ with client.messages.stream(model=MODEL, max_tokens=4096, tools=TOOLS, messages=
 
 ## 3. Domain 3 — Claude Code (`8%`)
 
-> **Memory Line:** *Guidance in `CLAUDE.md`. Procedures in Skills. Guarantees in Hooks. Distribution in Plugins.*
+> **🧭 Domain Motto:** ***"Advise in prose, automate in skills, enforce in code, ship as plugins."*** — Keep conventions in `CLAUDE.md` and `paths:` rules, lazy-load playbooks in `SKILL.md`, block deterministically with `deny` rules and exit-code-`2` hooks, and bundle shared toolkits in Plugins.
 
 ```mermaid
 ---
@@ -150,7 +150,7 @@ claude -p "Review PR" --output-format stream-json --verbose --permission-mode do
 
 ## 4. Domain 4 — Eval, Testing & Debugging (`10%`)
 
-> **Memory Line:** *Measure with a golden set. Trust the judge only after calibration.*
+> **🧭 Domain Motto:** ***"Never change the prompt before checking the trace."*** — Isolate integration defects first, gate releases with held-out golden sets and `pass^k`, and trust an LLM judge only after calibrating it against human labels (`κ >= 0.70`).
 
 ```mermaid
 ---
@@ -178,7 +178,7 @@ Run cheap deterministic checks and isolate integration bugs first, then gate rel
 
 ## 5. Domain 5 — Model Selection & Optimization (`12%`)
 
-> **Memory Line:** *Cheapest tier that passes the eval. Fix the dominant cost driver, not the symptom.*
+> **🧭 Domain Motto:** ***"Downshift the tier, cache the prefix, and batch what can wait."*** — Pick the lowest-cost model that clears your golden eval, protect prefix order (`Tools → System → Messages`), watch Haiku's `>100K` price cliff, and measure the dominant spend driver before tuning.
 
 ```mermaid
 ---
@@ -214,7 +214,7 @@ resp = client.messages.create(model="claude-sonnet-5-5", max_tokens=4096,
 
 ## 6. Domain 6 — Prompt & Context Engineering (`15%`)
 
-> **Memory Line:** *Fresh context beats bloated context. Ground in documents and allow `"not found"` / `null`.*
+> **🧭 Domain Motto:** ***"Clean context thinks clearer than big context."*** — Prune stale tool noise, `/clear` on task switches, separate untrusted data in XML tags, constrain structure with `output_config.format`, and explicitly allow `"not found"` or `null` to stop fabrication.
 
 ```mermaid
 ---
@@ -253,7 +253,7 @@ output_config={"format": {"type": "json_schema", "schema": anthropic.transform_s
 
 ## 7. Domain 7 — Security & Safety (`8%`)
 
-> **Memory Line:** *Untrusted input, deterministic guards, least privilege, keys on the server.*
+> **🧭 Domain Motto:** ***"Assume inputs lie, assume prompts bend, and lock the exit in code."*** — Quarantine untrusted reads without tools, validate paths and URLs outside the model, apply least-privilege permissions, and keep API keys strictly behind a server-side proxy.
 
 ```mermaid
 ---
@@ -278,7 +278,7 @@ flowchart TD
 
 ## 8. Domain 8 — Tools & MCP (`10%`)
 
-> **Memory Line:** *The description is the interface. Return only what the model needs. Pick the mechanism by where it lives.*
+> **🧭 Domain Motto:** ***"Make the right call obvious, cheap, and reversible."*** — Write sharp schemas and descriptions with examples, shape compact responses (marking `0` search hits `isError: false`), split or filter tools by role, and pick Skill, custom tool, or `MCPServer` by ownership.
 
 ```mermaid
 ---
