@@ -1,143 +1,140 @@
 :root {
   color-scheme: light;
-  /* Chinese Palette (flatuicolors.com/palette/cn) — Pure White Docs Layout (Light) */
-  /* Light Mode: whisper-light grey gutter + matching crisp white containers */
-  --bg: #f3f5f8;
+  /* Fresh Crisp Docs Palette (Light — sunlit ice-white canvas, lively blue-indigo accents) */
+  --bg: #f6f8fd;
   --topbar-bg: #ffffff;
   --sidebar-bg: #ffffff;
-  --sidebar-hover: #f3f5f8;
-  --gutter-bg: #f3f5f8;
+  --sidebar-hover: #f2f6ff;
+  --gutter-bg: #f6f8fd;
   --surface: #ffffff;
-  --surface-2: #f6f8fa;
-  --surface-hover: #eef1f4;
-  --text: #2f3542;
-  --text-strong: #1e222b;
-  --muted: #57606f;
-  --border: #dfe4ea;
-  --border-subtle: #ebeff4;
-  --container-border: #d0d7de;
-  --accent: #5352ed;
-  --accent-soft: rgba(83, 82, 237, 0.1);
-  --primary: #3742fa;
-  --primary-hover: #2f36d6;
-  --primary-soft: rgba(55, 66, 250, 0.09);
-  --btn-primary-bg: #3742fa;
-  --btn-primary-hover: #2f36d6;
-  --teal: #15803d;
-  --teal-soft: rgba(46, 213, 115, 0.16);
-  --violet: #5352ed;
-  --violet-soft: rgba(83, 82, 237, 0.1);
-  --code-inline-bg: #f1f2f6;
-  --code-inline-border: #dfe4ea;
-  --code-inline-text: #2f3542;
-  /* AA-safe darkened text paired with vivid Chinese Palette soft tints/borders */
-  --success: #15803d;
-  --success-soft: #edfcf3;
-  --danger: #c0263a;
-  --danger-soft: #fff1f3;
-  --warn: #a15200;
-  --warn-soft: #fff7e6;
+  --surface-2: #f4f7fd;
+  --surface-hover: #eaf0fc;
+  --text: #1e293b;
+  --text-strong: #0f172a;
+  --muted: #475569;
+  --border: #dfe7f5;
+  --border-subtle: #edf1f9;
+  --container-border: #d5e0f2;
+  --accent: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eef4ff;
+  --btn-primary-bg: #2563eb;
+  --btn-primary-hover: #1d4ed8;
+  --teal: #047857;
+  --teal-soft: #ecfdf5;
+  --violet: #4f46e5;
+  --violet-soft: rgba(79, 70, 229, 0.1);
+  --code-inline-bg: #f1f5fc;
+  --code-inline-border: #dce5f4;
+  --code-inline-text: #1e293b;
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
   /* Clean light code blocks in light mode */
-  --code-bg: #f7f8fa;
-  --code-header-bg: #f1f2f6;
-  --code-border: #dfe4ea;
-  --code-text: #2f3542;
-  --nb-out-bg: #edfcf3;
-  --nb-out-err-bg: #fff1f3;
-  --tok-kw: #5352ed;
+  --code-bg: #f8faff;
+  --code-header-bg: #eff4fc;
+  --code-border: #dce5f4;
+  --code-text: #1e293b;
+  --nb-out-bg: #f0fdf4;
+  --nb-out-err-bg: #fff1f2;
+  --tok-kw: #6d28d9;
   --tok-type: #0369a1;
-  --tok-const: #a15200;
-  --tok-dec: #3742fa;
-  --tok-str: #15803d;
-  --tok-com: #57606f;
+  --tok-const: #b45309;
+  --tok-dec: #4f46e5;
+  --tok-str: #047857;
+  --tok-com: #526077;
   --tok-num: #c2410c;
   --tok-fn: #1d4ed8;
-  --tok-key: #2f3542;
-  --tok-op: #57606f;
+  --tok-key: #3730a3;
+  --tok-op: #475569;
   /* Semantic callout tokens */
   --callout-info-text: #0369a1;
-  --callout-info-bg: #f0f6ff;
-  --callout-info-border: #70a1ff;
-  --callout-tip-text: #15803d;
-  --callout-tip-bg: #edfcf3;
-  --callout-tip-border: #2ed573;
+  --callout-info-bg: #f0f7ff;
+  --callout-info-border: #93c5fd;
+  --callout-tip-text: #047857;
+  --callout-tip-bg: #ecfdf5;
+  --callout-tip-border: #6ee7b7;
   --callout-warn-text: #92400e;
-  --callout-warn-bg: #fff7e6;
-  --callout-warn-border: #ffa502;
-  --callout-danger-text: #c0263a;
-  --callout-danger-bg: #fff1f3;
-  --callout-danger-border: #ff4757;
-  --radius: 8px;
-  --shadow: 0 1px 2px rgba(47, 53, 66, 0.05);
+  --callout-warn-bg: #fffbeb;
+  --callout-warn-border: #fcd34d;
+  --callout-danger-text: #be123c;
+  --callout-danger-bg: #fff1f2;
+  --callout-danger-border: #fda4af;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(37, 99, 235, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Chinese Palette (flatuicolors.com/palette/cn) — Prestige Blue Docs Layout (Dark) */
-  /* Dark Mode: deepest gutter + matching elevated dark containers */
-  --bg: #090d13;
-  --topbar-bg: #11161f;
-  --sidebar-bg: #11161f;
-  --sidebar-hover: rgba(164, 176, 190, 0.12);
-  --gutter-bg: #090d13;
-  --surface: #11161f;
-  --surface-2: #19202c;
-  --surface-hover: #232c3b;
-  --text: #f1f2f6;
-  --text-strong: #ffffff;
-  --muted: #a4b0be;
-  --border: #2a3342;
-  --border-subtle: #1e2531;
-  --container-border: #333e52;
-  --accent: #70a1ff;
-  --accent-soft: rgba(112, 161, 255, 0.16);
-  --primary: #70a1ff;
-  --primary-hover: #9bc0ff;
-  --primary-soft: rgba(112, 161, 255, 0.16);
-  --btn-primary-bg: #3742fa;
-  --btn-primary-hover: #5352ed;
-  --teal: #2ed573;
-  --teal-soft: rgba(46, 213, 115, 0.15);
-  --violet: #70a1ff;
-  --violet-soft: rgba(112, 161, 255, 0.16);
-  --code-inline-bg: #2f3542;
-  --code-inline-border: #434b5c;
-  --code-inline-text: #f1f2f6;
-  --success: #2ed573;
-  --success-soft: rgba(46, 213, 115, 0.14);
-  --danger: #ff6b81;
-  --danger-soft: rgba(255, 71, 87, 0.16);
-  --warn: #ffa502;
-  --warn-soft: rgba(255, 165, 2, 0.15);
-  --code-bg: #151921;
-  --code-header-bg: #262c38;
-  --code-border: #3f4756;
-  --code-text: #f1f2f6;
-  --nb-out-bg: #182a22;
-  --nb-out-err-bg: #2f1b20;
-  --tok-kw: #a29bfe;
-  --tok-type: #70a1ff;
-  --tok-const: #eccc68;
-  --tok-dec: #ff7f50;
-  --tok-str: #7bed9f;
-  --tok-com: #a4b0be;
-  --tok-num: #ffa502;
-  --tok-fn: #70a1ff;
-  --tok-key: #dfe4ea;
-  --tok-op: #dfe4ea;
-  --callout-info-text: #70a1ff;
-  --callout-info-bg: rgba(112, 161, 255, 0.14);
-  --callout-info-border: #1e90ff;
-  --callout-tip-text: #7bed9f;
-  --callout-tip-bg: rgba(46, 213, 115, 0.14);
-  --callout-tip-border: #2ed573;
-  --callout-warn-text: #eccc68;
-  --callout-warn-bg: rgba(255, 165, 2, 0.14);
-  --callout-warn-border: #ffa502;
-  --callout-danger-text: #ff6b81;
-  --callout-danger-bg: rgba(255, 71, 87, 0.16);
-  --callout-danger-border: #ff4757;
-  --shadow: none;
+  /* Rich Midnight Docs Palette (Dark — crisp blue-tinted containers, lively accents) */
+  --bg: #0b1020;
+  --topbar-bg: #12192b;
+  --sidebar-bg: #12192b;
+  --sidebar-hover: rgba(96, 165, 250, 0.1);
+  --gutter-bg: #0b1020;
+  --surface: #12192b;
+  --surface-2: #1a2338;
+  --surface-hover: #24304b;
+  --text: #e2e8f0;
+  --text-strong: #f8fafc;
+  --muted: #94a3b8;
+  --border: #26334d;
+  --border-subtle: #1d273d;
+  --container-border: #2f3f5e;
+  --accent: #a5b4fc;
+  --accent-soft: rgba(129, 140, 248, 0.18);
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --primary-soft: rgba(96, 165, 250, 0.16);
+  --btn-primary-bg: #2563eb;
+  --btn-primary-hover: #3b82f6;
+  --teal: #34d399;
+  --teal-soft: rgba(52, 211, 153, 0.15);
+  --violet: #a5b4fc;
+  --violet-soft: rgba(129, 140, 248, 0.18);
+  --code-inline-bg: #1a2338;
+  --code-inline-border: #2f3f5e;
+  --code-inline-text: #f8fafc;
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.14);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.16);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.15);
+  --code-bg: #0c1222;
+  --code-header-bg: #161f33;
+  --code-border: #2a3954;
+  --code-text: #f1f5f9;
+  --nb-out-bg: #10241d;
+  --nb-out-err-bg: #2c1620;
+  --tok-kw: #c4b5fd;
+  --tok-type: #7dd3fc;
+  --tok-const: #fcd34d;
+  --tok-dec: #f0abfc;
+  --tok-str: #86efac;
+  --tok-com: #94a3b8;
+  --tok-num: #fdba74;
+  --tok-fn: #93c5fd;
+  --tok-key: #bae6fd;
+  --tok-op: #cbd5e1;
+  --callout-info-text: #7dd3fc;
+  --callout-info-bg: rgba(56, 189, 248, 0.14);
+  --callout-info-border: #0284c7;
+  --callout-tip-text: #6ee7b7;
+  --callout-tip-bg: rgba(52, 211, 153, 0.14);
+  --callout-tip-border: #059669;
+  --callout-warn-text: #fcd34d;
+  --callout-warn-bg: rgba(251, 191, 36, 0.14);
+  --callout-warn-border: #d97706;
+  --callout-danger-text: #fda4af;
+  --callout-danger-bg: rgba(251, 113, 133, 0.16);
+  --callout-danger-border: #e11d48;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
 * {
@@ -169,10 +166,10 @@ strong, b {
 .mobile-only { display: none !important; }
 
 .topbar {
-  background: var(--topbar-bg);
-  border-top: 3px solid var(--primary);
+  background: linear-gradient(90deg, #2563eb, #4f46e5, #0ea5e9) top / 100% 3px no-repeat, var(--topbar-bg);
+  padding-top: 3px;
   border-bottom: 1px solid var(--container-border);
-  box-shadow: 0 1px 2px rgba(47, 53, 66, 0.05);
+  box-shadow: var(--shadow);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -212,6 +209,7 @@ strong, b {
 .brand-badge {
   background: var(--accent-soft);
   color: var(--accent);
+  border: 1px solid rgba(79, 70, 229, 0.22);
   font-weight: 600;
   font-size: 0.8rem;
   padding: 0.2rem 0.58rem;
@@ -578,7 +576,7 @@ strong, b {
   margin-top: 0.25rem;
   margin-left: 0.55rem;
   padding-left: 0.55rem;
-  border-left: 1px solid var(--border);
+  border-left: 1.5px solid var(--primary-soft);
 }
 
 .wiki-nav-link {
@@ -679,9 +677,9 @@ strong, b {
 }
 
 .wiki-body h1 { font-size: 1.8rem; margin-top: 0; font-weight: 600; line-height: 1.28; padding-bottom: 0.55rem; border-bottom: 2px solid var(--border); }
-.wiki-body h2 { font-size: 1.38rem; margin-top: 2.15rem; padding-top: 1.1rem; font-weight: 600; padding-bottom: 0.4rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border-subtle); }
-.wiki-body h3 { font-size: 1.16rem; margin-top: 1.55rem; padding: 0.4rem 0 0.2rem 0.65rem; font-weight: 600; border-left: 3px solid var(--muted); border-top: 1px dashed var(--border-subtle); }
-.wiki-body h4 { font-size: 1.04rem; margin-top: 1.15rem; padding-left: 0.55rem; font-weight: 550; border-left: 2px solid var(--border); }
+.wiki-body h2 { font-size: 1.38rem; margin-top: 2.15rem; padding-top: 1.1rem; font-weight: 600; padding-bottom: 0.4rem; border-top: 1px solid var(--border-subtle); border-bottom: 1.5px solid var(--border); }
+.wiki-body h3 { font-size: 1.16rem; margin-top: 1.55rem; padding: 0.25rem 0 0.2rem 0.7rem; font-weight: 600; border-left: 3px solid var(--primary); }
+.wiki-body h4 { font-size: 1.04rem; margin-top: 1.15rem; padding-left: 0.6rem; font-weight: 550; border-left: 2.5px solid var(--accent); }
 .wiki-body hr + h2,
 .wiki-body hr + h3 { border-top: none; margin-top: 0.85rem; padding-top: 0.25rem; }
 
@@ -1000,7 +998,7 @@ strong, b {
 }
 
 .md-details summary:hover {
-  background: rgba(59, 99, 212, 0.06);
+  background: var(--primary-soft);
 }
 
 .md-details-body {
@@ -1873,7 +1871,7 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
   border-radius: 3px;
   margin-right: 0.25rem;
 }
-.dot-answered { background: rgba(45, 91, 227, 0.3); border: 1px solid var(--primary); }
+.dot-answered { background: var(--primary-soft); border: 1px solid var(--primary); }
 .dot-flagged { background: var(--warn-soft); border: 1px solid var(--warn); }
 .dot-current { border: 2px solid var(--accent); }
 
@@ -2002,9 +2000,9 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
 
 /* Distinct, accessible link color inside Study Wiki */
 .wiki-body a {
-  color: #0369a1;
+  color: var(--primary);
   text-decoration: underline;
-  text-decoration-color: rgba(3, 105, 161, 0.38);
+  text-decoration-color: rgba(37, 99, 235, 0.32);
   text-underline-offset: 2px;
 }
 .wiki-body a strong {
@@ -2014,15 +2012,15 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
   color: var(--text);
 }
 .wiki-body a:hover {
-  color: #0284c7;
+  color: var(--primary-hover);
   text-decoration-color: currentColor;
 }
 [data-theme="dark"] .wiki-body a {
-  color: #38bdf8;
-  text-decoration-color: rgba(56, 189, 248, 0.42);
+  color: var(--primary);
+  text-decoration-color: rgba(96, 165, 250, 0.38);
 }
 [data-theme="dark"] .wiki-body a:hover {
-  color: #7dd3fc;
+  color: var(--primary-hover);
 }
 
 /* Clean non-slanted emphasis for readability */
