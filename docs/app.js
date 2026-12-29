@@ -1445,13 +1445,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         g.querySelectorAll("text, tspan, span, p, div").forEach((txt) => {
           txt.style.color = pal.text;
           txt.style.fill = pal.text;
-          txt.style.fontWeight = "550";
         });
       });
       container.querySelectorAll(".edgeLabel, .edgeLabel span, .edgeLabel p, .edgeLabel div").forEach((el) => {
         el.style.color = edgeText;
         el.style.fill = edgeText;
-        el.style.fontWeight = "550";
         if (el.classList.contains("edgeLabel")) {
           el.style.backgroundColor = edgeBg;
         }
@@ -1477,6 +1475,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       window.mermaid.initialize({
         startOnLoad: false,
         theme: "base",
+        flowchart: {
+          padding: 20,
+          nodeSpacing: 50,
+          rankSpacing: 55,
+        },
         themeVariables: isDark
           ? {
               darkMode: true,
@@ -1490,7 +1493,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               lineColor: "#94a3b8",
               edgeLabelBackground: "#12192b",
               fontFamily: "Inter, -apple-system, sans-serif",
-              fontSize: "14px",
+              fontSize: "13px",
             }
           : {
               darkMode: false,
@@ -1504,7 +1507,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               lineColor: "#334155",
               edgeLabelBackground: "#ffffff",
               fontFamily: "Inter, -apple-system, sans-serif",
-              fontSize: "14px",
+              fontSize: "13px",
             },
       });
       const nodes = Array.from(els.wikiBody.querySelectorAll(".mermaid"));
