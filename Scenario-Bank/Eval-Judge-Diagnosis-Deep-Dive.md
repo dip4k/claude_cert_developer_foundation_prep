@@ -47,10 +47,10 @@ flowchart TD
     Rel -->|"Exploratory best-of-k"| PassAt["Measure pass@k"]
 ```
 
-1. **Isolate the layer first (`D4.2`):** Inspect Hypertext Transfer Protocol (`HTTP`) status codes, Server-Sent Events (`SSE`) termination, `tool_result` pairing, and schema nullability. Fix integration defects in Python before touching prompts or upgrading models.
-2. **Run deterministic assertions before any judge (`D4.1`):** Verify JavaScript Object Notation (`JSON`) syntax, arithmetic, and database citation IDs in Python; reserve `LLM`-as-judge for semantic nuance with an `"UNKNOWN"` escape hatch.
-3. **Calibrate and debias the judge (`D4.1`):** Measure agreement against human-labeled golden examples and swap A/B candidate order in pairwise comparisons to cancel position bias.
-4. **Gate releases with `pass^k` and stratified audits (`D4.1`, `D5.2`):** Require all `k` trials to pass (`pass^k`) for production workflows, and break out results by cohort (`5–10%` stratified human audits) so high-volume categories cannot mask regressions.
+1. **Isolate the layer first (`D4.2`).** Start every production investigation by checking your integration layer, including Hypertext Transfer Protocol (`HTTP`) status codes, Server-Sent Events (`SSE`) stream termination, `tool_result` block pairing, and JavaScript Object Notation (`JSON`) schema nullability. This works because integration defects fail deterministically with clear signals that point directly to your Python code or schema definition rather than to model reasoning. If you skip this step and jump straight to editing prompts or upgrading to a larger model tier, you will waste budget and time while the same `HTTP 400` rejection, blank stream, or forced fabrication keeps happening in production.
+2. **Run deterministic assertions before any judge (`D4.1`).** Execute fast, exact Python checks first to validate `JSON` syntax, arithmetic totals, required fields, and database citation identifiers, and save `LLM`-as-a-judge evaluations strictly for open-ended semantic quality with an explicit `"UNKNOWN"` escape hatch. This works because deterministic assertions are cheap, repeatable, and exact, while allowing an `"UNKNOWN"` option stops the judge from guessing when a test case is ambiguous. The classic exam trap is paying an `LLM` judge to check facts that Python can verify reliably, or forcing a binary pass-or-fail verdict that injects noisy false positives and false negatives into your scores.
+3. **Calibrate and debias the judge (`D4.1`).** Before trusting an `LLM` judge to score releases, measure how closely its verdicts agree with a human-labeled golden set, and run pairwise A/B comparisons in both presentation orders so each candidate appears first once and second once. This works because human calibration anchors your automated rubric to real domain expectations, while order swapping cancels out the tendency of many `LLM` judges to favor whichever candidate appears first. If you skip calibration or evaluate only a single `(A, B)` ordering, your release gate can silently promote a weaker prompt or model simply because the judge drifted from human standards or suffered from position bias.
+4. **Gate releases with `pass^k` and stratified audits (`D4.1`, `D5.2`).** For production workflows governed by a Service-Level Agreement (`SLA`), require all `k` repeated trials to succeed using `pass^k`, and break out evaluation metrics by meaningful cohorts such as language, ticket category, or customer segment alongside `5–10%` stratified human audits. This works because `pass^k` measures whether a workflow succeeds reliably every single time, and cohort-level reporting exposes localized failures that get drowned out by a high global average. Relying on `pass@k` (which only requires at least one trial to pass) or tracking a single overall average invites two serious exam traps: shipping flaky workflows that only work intermittently, and missing Simpson's Paradox when a rare cohort collapses behind a rising overall score.
 
 ---
 
@@ -83,6 +83,14 @@ def score_item_trials(trial_passed: list[bool]) -> dict[str, bool]:
     return {"pass_at_k": any(trial_passed), "pass_hat_k": all(trial_passed)}
 ```
 
+**Step-by-step code walkthrough:**
+
+- **`first_pass = judge_fn(prompt, candidate_a, candidate_b)` and `second_pass = judge_fn(prompt, candidate_b, candidate_a)`:** These two lines run the exact same pairwise evaluation twice with the candidate positions swapped. Swapping the order exposes position bias whenever a judge simply favors whichever response it reads first.
+- **`if first_pass == "FIRST" and second_pass == "SECOND": return "A_WINS"`:** This check awards the win to candidate A only when the judge picks A as the first candidate in pass one and again as the second candidate in pass two. Requiring agreement across both passes prevents an inconsistent, order-driven win from skewing a model-upgrade decision.
+- **`if first_pass == "SECOND" and second_pass == "FIRST": return "B_WINS"`:** This symmetric check awards the win to candidate B only when it beats candidate A in both presentation orders. Without both checks working together, the evaluator could silently bias results toward whichever model was passed into the second argument.
+- **`return "TIE_OR_POSITION_BIASED"`:** Whenever the two passes disagree or report a tie, the function refuses to declare a winner instead of guessing. Treating conflicting verdicts as inconclusive stops noisy judge bias from triggering a false regression or an unjustified rollout.
+- **`score_item_trials(trial_passed)` returning `any(trial_passed)` and `all(trial_passed)`:** Returning both metrics side by side separates exploratory capability (`pass_at_k`, where at least one trial succeeds) from production reliability (`pass_hat_k`, where every single trial succeeds). Keeping both values visible prevents teams from accidentally gating a strict production `SLA` on a forgiving best-of-`k` metric.
+
 When triaging integration bugs (`D4.2`) such as blank `thinking` streams (`break` on `content_block_stop`), `HTTP 400` prefill rejections on `4.6+`/`5.x`, or fabricated values for non-nullable schema fields, see [D2 Study Guide](../Domain-Study-Guides/D2-Applications-and-Integration.md) and [D4 Study Guide](../Domain-Study-Guides/D4-Eval-Testing-and-Debugging.md).
 
 ---
@@ -103,12 +111,12 @@ When migrating from a pinned baseline to a newer Claude release (`D5.2`), overal
 <summary>Show Answer & Explanation</summary>
 
 - **Domain & Main Topic:** `D4.1` & `D5.2` (Stratified Audits & Model Release Planning)
-- **Why Correct (`B`):** Stratified reporting exposes cohort-level regressions that global averages mask (Simpson's Paradox) during model upgrades.
+- **Why Correct (`B`):** Stratifying evaluation results by language and category exposes localized drops that a single global average conceals. In this scenario, overall accuracy rose from `91%` to `94%`, yet Spanish-language billing tickets collapsed from `88%` to `40%`, which is a textbook example of Simpson's Paradox. Combining cohort-level reporting with ongoing `5–10%` stratified human audits ensures you catch silent regressions in smaller but business-critical segments before launch.
 - **Why Other Options Are Incorrect:**
-  - **A is wrong:** A single global average hides severe drops in smaller cohorts.
-  - **C is wrong:** `pass@3` loosens the consistency bar and does not surface per-cohort regressions.
-  - **D is wrong:** Deleting failing cohorts hides production risk instead of fixing it.
-- **When to Pick Which (Exam Hint):** Always pair golden-set release gates with **stratified per-cohort reporting** so high-volume cohorts do not mask regressions in smaller ones.
+  - **A is wrong:** A global average can look tempting because it gives executives one simple number to track during a release review. However, high-volume English tickets can easily push the overall score up from `91%` to `94%` while completely masking a catastrophic failure in a smaller language cohort.
+  - **C is wrong:** Switching from `pass^3` to `pass@3` sounds like it might make the evaluation more tolerant of variation, but it moves in the wrong direction for both reliability and observability. `pass@3` only requires one out of three trials to succeed, which weakens your production consistency bar and still hides which specific cohort is failing.
+  - **D is wrong:** Removing failing Spanish tickets from the golden set might look like a quick way to make the metrics appear stable before a deadline. In reality, it blinds your release gate to a live production defect and guarantees that Spanish-speaking customers experience broken billing support after rollout.
+- **When to Pick Which (Exam Hint):** Pick **stratified cohort reporting and stratified human audits** whenever a question describes a rising overall average paired with a severe drop in a smaller language, region, or category. Avoid options that aggregate everything into one headline score, relax the pass threshold with `pass@k`, or trim failing examples out of the golden set.
 
 </details>
 
@@ -127,12 +135,12 @@ During a `D5.2` upgrade test from `claude-haiku-5-5` to `claude-sonnet-5-5`, a r
 <summary>Show Answer & Explanation</summary>
 
 - **Domain & Main Topic:** `D4.1`, `D4.2`, & `D5.2` (Schema Nullability Diagnosis & Pairwise Judge Debiasing)
-- **Why Correct (`A`, `C`):** Fabricating values for absent fields when a schema forbids `null` is a schema-design defect fixed by allowing `null` (`A`). Swapping `(A, B)` and `(B, A)` presentation order eliminates position bias in pairwise judges (`C`).
+- **Why Correct (`A`, `C`):** Allowing `null` on `tax_id` in `output_config.format` fixes a schema-design bug that otherwise forces Claude to invent a string whenever a receipt omits a tax identifier (`A`). Running every pairwise judge evaluation in both `(A, B)` and `(B, A)` order cancels out position bias by rejecting wins that flip when the two candidates swap slots (`C`). Together, these two changes fix the integration-layer fabrication defect and ensure the upgrade comparison between `claude-haiku-5-5` and `claude-sonnet-5-5` is trustworthy.
 - **Why Other Options Are Incorrect:**
-  - **B is wrong:** Strict `JSON` schema enforcement constrains every model tier equally; upgrading models does not fix a non-nullable schema.
-  - **D is wrong:** Assistant prefill returns `HTTP 400` on `4.6+`/`5.x` models.
-  - **E is wrong:** `temperature=0.0` returns `HTTP 400` on `4.7+`/`5.x` and does not remove position bias.
-- **When to Pick Which (Exam Hint):** Fix **schema nullability** before blaming the model for fabricated fields, and **swap A/B order** whenever using pairwise `LLM` judges.
+  - **B is wrong:** Upgrading to `claude-opus-5-5` can look tempting when you see hallucinations and assume the extractor needs a stronger model. However, strict `JSON` schema enforcement constrains every model tier identically, so even the largest model is forced to populate a non-nullable required field with a made-up value when the source receipt has none.
+  - **D is wrong:** Teams migrating from older workflows sometimes reach for an assistant prefill like `"{"` to force valid `JSON` formatting. That fails outright here because assistant prefills return `HTTP 400` errors on `4.6+` and `5.x` models, and replacing `output_config.format` would also throw away structured schema enforcement.
+  - **E is wrong:** Setting `temperature=0.0` seems like a natural way to make a judge deterministic and eliminate quirky bias. In practice, `temperature=0.0` returns an `HTTP 400` error on `4.7+` and `5.x` models, and deterministic decoding does not remove a model's structural preference for whichever candidate appears first in the prompt.
+- **When to Pick Which (Exam Hint):** When a model fabricates values for missing fields under structured outputs, check **schema nullability** before blaming or upgrading the model tier. When an automated `LLM` judge consistently favors one slot, **swap the A/B presentation order** rather than adjusting temperature or switching to deprecated prefill hacks.
 
 </details>
 
@@ -140,5 +148,9 @@ During a `D5.2` upgrade test from `claude-haiku-5-5` to `claude-sonnet-5-5`, a r
 
 ## 6. Self-Check & Exam-Day Memory Hook
 
-- **Reliability & Calibration (`D4.1`):** Run deterministic Python checks before `LLM` judges, calibrate judges against human labels, swap A/B order for pairwise evals, and require `pass^k` (all `k` pass) for production SLAs.
-- **Triage & Release Gates (`D4.2`, `D5.2`):** Isolate integration defects (`400`s, `SSE` breaks, non-nullable schemas) before changing models, and use `5–10%` stratified cohort audits to catch Simpson's Paradox during model upgrades.
+- **Run deterministic Python checks before `LLM` judges (`D4.1`).** Always validate `JSON` syntax, math, required keys, and database citations in Python before calling a judge model. This prevents wasting tokens and introducing unnecessary variance on facts that code can check with exact certainty.
+- **Calibrate `LLM` judges against human labels (`D4.1`).** Measure how well your automated judge agrees with a human-labeled golden set before using it to gate releases. Skipping calibration lets subtle rubric drift approve bad prompts or reject good ones without anyone noticing.
+- **Swap candidate order in pairwise evaluations (`D4.1`).** Compare both `(A, B)` and `(B, A)` and discard inconsistent wins so position bias cannot pick the winner. Relying on a single presentation order can cause a judge to reward whichever model happens to appear first.
+- **Require `pass^k` for production `SLA` workflows (`D4.1`).** Use `pass^k`, which requires every single trial to succeed, when grading customer-facing or automated production tasks. Using `pass@k` for a production gate risks shipping unreliable systems that only pass occasionally.
+- **Fix integration defects before blaming the model (`D4.2`).** Always inspect `HTTP` status codes, `SSE` stream handling, `tool_result` pairing, and schema nullability before rewriting prompts or upgrading models. Blaming the model tier for a `400` error or a non-nullable schema field wastes budget without solving the root cause.
+- **Use stratified cohort audits during model upgrades (`D5.2`).** Pair release gates with per-cohort metrics and `5–10%` stratified human audits across languages, categories, and rare edge cases. This prevents Simpson's Paradox, where a strong global average hides a severe regression in a smaller cohort.

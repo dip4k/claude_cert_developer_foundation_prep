@@ -16,15 +16,15 @@ Enterprise Managed Policy (`settings.json`) is the company's legal compliance lo
   - **Domain 3 (`8%`):** `D3.1` (Precedence, permission modes, `--allowedTools` vs. `--tools`, `/compact` vs. `/clear`, headless `-p`), `D3.2` (Skill, Plugin, Rules, Hook, Subagent, Slash Command)
 
 ### Top 3 `CCDV-F v1.1` Mistakes to Watch Out For
-1. **Putting security blocks in `CLAUDE.md` instead of `settings.json` or Hooks:** `CLAUDE.md` is probabilistic prompt guidance; **Enterprise Managed `settings.json`** (`deny > ask > allow`) and **`PreToolUse` hooks (exit code `2`)** are deterministic enforcement.
-2. **Confusing `--allowedTools` with `--tools` in headless `CI`:** `--allowedTools` pre-approves tools without prompting, while `--tools` restricts the **entire set of built-in tools** exposed to the session.
-3. **Loading huge playbooks into root `CLAUDE.md`:** Move path-specific standards to `.claude/rules/*.md` (`paths:`) and on-demand workflows to `SKILL.md` (`context: fork` when isolation is needed).
+1. **Putting security blocks in `CLAUDE.md` instead of `settings.json` or Hooks:** `CLAUDE.md` provides probabilistic prompt guidance that the model can occasionally overlook. In contrast, **Enterprise Managed `settings.json`** (where `deny` overrides `ask`, which overrides `allow`) and **`PreToolUse` hooks returning exit code `2`** provide deterministic enforcement that blocks forbidden actions every time.
+2. **Confusing `--allowedTools` with `--tools` in headless `CI`:** The `--allowedTools` flag only pre-approves matching tools so they run without prompting. The `--tools` flag restricts the **entire set of built-in tools** exposed to the session.
+3. **Loading huge playbooks into root `CLAUDE.md`:** Keeping every workflow and directory rule in the root `CLAUDE.md` wastes context on unrelated tasks. Move path-specific standards into `.claude/rules/*.md` files with `paths:` frontmatter, and move on-demand workflows into `SKILL.md` files (using `context: fork` when isolation is needed).
 
 ---
 
 ## 2. Core Terminology & Study-Guide Anchor
 
-- **Authoritative References:** See the [D3 Claude Code Study Guide](../Domain-Study-Guides/D3-Claude-Code.md) for the complete `settings.json` precedence hierarchy, hook exit codes, and session commands (`-c`, `-r`, `--fork-session`, `-w`); the [D2 Applications & Integration Guide](../Domain-Study-Guides/D2-Applications-and-Integration.md) for `SDLC` model pinning (`D2.3`); and [Quick-Reference.md](../Cheat-Sheets/Quick-Reference.md) for exam-day command flags.
+- **Authoritative References:** Read the [D3 Claude Code Study Guide](../Domain-Study-Guides/D3-Claude-Code.md) for the complete `settings.json` precedence hierarchy, hook exit codes, and session commands (`-c`, `-r`, `--fork-session`, and `-w`). Read the [D2 Applications & Integration Guide](../Domain-Study-Guides/D2-Applications-and-Integration.md) for `SDLC` model pinning (`D2.3`). Review [Quick-Reference.md](../Cheat-Sheets/Quick-Reference.md) for exam-day command flags.
 - **Additional Drills:** Practice single-domain scenarios in [`Scenarios.md`](./Scenarios.md) alongside the cross-domain synthesis below.
 
 ---
@@ -51,9 +51,9 @@ flowchart TD
     Share -->|"No"| LocalSkill["Keep in .claude/skills/\n(Single Repo)"]
 ```
 
-1. **Hard security or compliance gate:** Enforce via **Enterprise Managed `settings.json`** (`deny`) or a **`PreToolUse` hook** returning exit code `2`.
-2. **Directory- or file-type-specific rules:** Place in **`.claude/rules/*.md`** with `paths:` frontmatter so they load only when matching files are touched.
-3. **On-demand workflow or team-wide bundle:** Use **`SKILL.md`** (`context: fork` for noisy reviews), and bundle Skills, Hooks, and Commands into a **Plugin** (`.claude-plugin/plugin.json`) for multi-squad versioned distribution.
+1. **Hard security or compliance gate:** Enforce non-negotiable blocks using **Enterprise Managed `settings.json`** (`deny` rules) or a **`PreToolUse` hook** that returns exit code `2`. This works because Claude Code evaluates managed policy rules and hook exit codes deterministically outside the model's reasoning loop, so the action cannot slip through regardless of how the prompt is phrased. If you instead write "never edit `.env`" inside `CLAUDE.md`, the model treats it as probabilistic guidance and may still violate the rule during a complex debugging session.
+2. **Directory- or file-type-specific rules:** Place conventions that apply only to part of a repository inside **`.claude/rules/*.md`** with `paths:` frontmatter. This keeps your root `CLAUDE.md` small because Claude Code loads each rule file only when the session touches files matching its declared glob pattern. If you dump every folder's conventions into root `CLAUDE.md`, you burn context budget on unrelated tasks and dilute the instructions that actually matter for the current file.
+3. **On-demand workflow or team-wide bundle:** Store repeatable, task-specific playbooks in a **`SKILL.md`** file, and set `context: fork` when a noisy multi-step workflow (such as a pull-request review) should run in an isolated context. When the same Skills, Hooks, and slash commands need to be shared across many repositories or engineering squads with versioned upgrades, package them into a **Plugin** (`.claude-plugin/plugin.json`). Trying to distribute a multi-team workflow by copy-pasting Markdown into every repository's `CLAUDE.md` or into a gitignored `.claude/settings.local.json` file breaks versioned updates and drops executable hooks.
 
 ---
 
@@ -83,13 +83,20 @@ if __name__ == "__main__":
     main()
 ```
 
+**Step-by-step code walkthrough:**
+- **`payload = json.load(sys.stdin)`:** Reads the structured hook event passed by Claude Code over standard input. Parsing the JSON payload rather than guessing from text ensures your policy inspects the exact tool call Claude is about to run.
+- **`file_path = str(payload.get("tool_input", {}).get("file_path", ""))`:** Safely extracts the target path from the tool input dictionary and defaults to an empty string when absent. This prevents the hook from crashing with a `KeyError` when called for tool inputs that do not carry a `file_path` field.
+- **`if file_path.endswith(".env") or "/.env." in file_path:`:** Matches both bare `.env` files and environment-specific variants such as `/.env.production`. Without the second check, a policy guard would silently miss variant secret files.
+- **`print(..., file=sys.stderr)` followed by `sys.exit(2)`:** Writes a clear explanation to standard error and exits with code `2`, which tells Claude Code to block the tool call deterministically and feed the error message back to Claude. Returning exit code `0` or putting the same rule in `CLAUDE.md` would fail to enforce a hard security gate.
+- **`sys.exit(0)`:** Explicitly approves non-matching tool calls so normal editing continues without interruption.
+
 See the [D3 Claude Code Study Guide](../Domain-Study-Guides/D3-Claude-Code.md) for full `.claude/rules/*.md` and `SKILL.md` frontmatter templates.
 
 ---
 
 ## 5. Usage Flow 2: Headless `CI` Audits & Model Pinning (`D2.3`, `D3.1`)
 
-**Scenario Delta:** An automated pull-request security audit pins an explicit model snapshot, restricts the available toolset to read-only tools, disables interactive prompts, and enforces a JavaScript Object Notation (`JSON`) schema. Always verify `"is_error": false`, `"subtype": "success"`, **and** an empty `"permission_denials"` array in the `JSON` result before passing the `CI` job—because `claude -p` exits **`0`** even when tools are denied. On untrusted pull-request checkouts, also pass **`--bare`** or **`--setting-sources user`** so repository `hooks` and `.mcp.json` files do not execute automatically.
+**Scenario Delta:** An automated pull-request security audit pins an explicit model snapshot, restricts the available toolset to read-only tools, disables interactive prompts, and enforces a JavaScript Object Notation (`JSON`) schema. Your `CI` script must always verify that `"is_error"` is `false`, `"subtype"` is `"success"`, **and** `"permission_denials"` is an empty array in the `JSON` output before passing the job, because `claude -p` exits with code **`0`** even when tools are denied. On untrusted pull-request checkouts, also pass **`--bare`** or **`--setting-sources user`** so repository `hooks` and `.mcp.json` files do not execute automatically.
 
 ```bash
 claude -p "Review the git diff for authentication regressions" \
@@ -101,6 +108,15 @@ claude -p "Review the git diff for authentication regressions" \
   --output-format json \
   --json-schema '{"type":"object","properties":{"issues":{"type":"array"}},"required":["issues"]}'
 ```
+
+**Step-by-step code walkthrough:**
+- **`claude -p "..."`:** Runs Claude Code in non-interactive print mode for automated pipelines. Remember that `-p` alone does not fail the process with a non-zero exit code when a tool is denied, so downstream `CI` logic must still inspect the JSON output.
+- **`--bare`:** Prevents repository-level hooks and `.mcp.json` files from executing automatically on untrusted pull-request checkouts. Leaving this out allows an attacker-modified repository to run arbitrary hook commands inside your `CI` runner.
+- **`--model claude-sonnet-5-5`:** Pins an explicit model identifier instead of a floating alias. This prevents silent upstream model updates from changing audit behavior or output structure overnight.
+- **`--tools "Read,Grep,Glob"`:** Removes every built-in tool outside the read-only list from the session entirely. Relying on `--allowedTools` alone is a common exam trap because it leaves dangerous tools like `Bash` or `Write` available to the model.
+- **`--allowedTools "Read,Grep,Glob"`:** Pre-approves the allowed read-only tools so they execute immediately without requesting interactive confirmation.
+- **`--permission-mode dontAsk`:** Ensures the headless `CI` run never hangs waiting for a human to approve an unexpected tool request.
+- **`--output-format json` and `--json-schema '...'`:** Forces machine-readable JSON output that conforms to the required `issues` array contract, making it safe for `CI` scripts to parse and validate.
 
 See the [D3 Claude Code Study Guide](../Domain-Study-Guides/D3-Claude-Code.md) for interactive session lifecycle flags (`-c`, `-r`, `--fork-session`, `-w`).
 
@@ -120,12 +136,12 @@ Ten engineering squads want to adopt a standardized pull-request review workflow
 <summary>Show Answer & Explanation</summary>
 
 - **Domain & Main Topic:** `D3.2` (Claude Code Customization and Extension)
-- **Why Correct (`B`):** Plugins bundle Skills, slash commands, hooks, subagents, and Model Context Protocol (`MCP`) configurations into a single installable, versioned unit across teams.
+- **Why Correct (`B`):** Plugins bundle Skills, slash commands, hooks, subagents, and Model Context Protocol (`MCP`) configurations into a single installable package declared by `.claude-plugin/plugin.json`. This gives all ten engineering squads one versioned distribution unit so upgrades roll out consistently and the deterministic `PreToolUse` hook travels with the checklist.
 - **Why Other Options Are Incorrect:**
-  - **A is wrong:** Copy-pasting bloats `CLAUDE.md`, provides no versioned upgrade path, and cannot enforce deterministic `PreToolUse` hooks.
-  - **C is wrong:** `settings.local.json` is gitignored and reserved for personal overrides, not team distribution.
-  - **D is wrong:** `MCP` servers are for live external input/output (`I/O`), not packaging Claude Code extensions.
-- **When to Pick Which (Exam Hint):** Package a reusable bundle of Skills, Hooks, and Commands across multiple teams as a **Plugin**.
+  - **A is wrong:** Copying instructions into every repository's root `CLAUDE.md` looks simple at first, but it bloats context on unrelated tasks and leaves no versioned upgrade path when the workflow changes. Worse, plain Markdown inside `CLAUDE.md` cannot execute or enforce a deterministic `PreToolUse` hook to block `.env` edits.
+  - **C is wrong:** Putting the checklist in `.claude/settings.local.json` fails for team rollout because that file is gitignored and reserved strictly for an individual developer's personal overrides. Even if it were shared manually, it does not package slash commands, Skills, and hooks into a versioned bundle.
+  - **D is wrong:** Building a custom `MCP` server is tempting when teams want centralized updates, but `MCP` servers are designed for live external input and output (`I/O`) integrations rather than serving static Markdown text. An `MCP` server also does not install local Claude Code hooks or slash commands.
+- **When to Pick Which (Exam Hint):** Whenever a scenario asks how to share and version a reusable bundle of Skills, Hooks, and slash commands across multiple teams or repositories, choose a **Claude Code Plugin** (`.claude-plugin/plugin.json`). If the requirement is only a single-repository workflow, keep it in `.claude/skills/` instead.
 
 </details>
 
@@ -143,12 +159,12 @@ A `CI` pipeline runs `claude -p "..." --allowedTools "Read,Grep"` using a floati
 <summary>Show Answer & Explanation</summary>
 
 - **Domain & Main Topic:** `D3.1` & `D2.3` (Headless `CI`, Tool Restriction & Model Pinning)
-- **Why Correct (`A`):** `--tools` restricts which built-in tools exist in the session, `--permission-mode dontAsk` prevents unattended `CI` from hanging on interactive prompts, and pinning an explicit model ID prevents silent upstream drift.
+- **Why Correct (`A`):** Each flag solves a distinct failure mode in the scenario. Passing `--tools "Read,Grep"` removes `Bash`, `Write`, and all other built-in tools from the session entirely, passing `--permission-mode dontAsk` stops unattended `CI` from hanging on interactive approval prompts, and passing `--model` with a pinned explicit model identifier prevents silent upstream updates from changing output formatting.
 - **Why Other Options Are Incorrect:**
-  - **B is wrong:** `CLAUDE.local.md` is gitignored and probabilistic prompt guidance, not a toolset restriction.
-  - **C is wrong:** `--fork-session` branches conversation history, not tool permissions or model versions.
-  - **D is wrong:** `temperature=0.0` is invalid on `4.7+`/`5.x` models and does not remove tools.
-- **When to Pick Which (Exam Hint):** Pair **`--tools`**, **`--permission-mode dontAsk`**, and a **pinned `--model` ID** for safe, reproducible headless `CI`.
+  - **B is wrong:** Moving the restriction into `CLAUDE.local.md` fails for two reasons: the file is gitignored (so `CI` runners typically do not even have it) and it provides only probabilistic prompt guidance rather than a hard toolset restriction. Removing `--allowedTools` without setting `--tools` also leaves `Bash` available to the session.
+  - **C is wrong:** Passing `--fork-session` sounds like isolation, but it only branches conversation history into a new session. It does not restrict available tools, prevent approval hangs, or pin the model version.
+  - **D is wrong:** Setting `temperature=0.0` is tempting if you want deterministic output, but it is invalid on `4.7+` and `5.x` models. Even where supported on older models, temperature never removes built-in tools like `Bash` or stops `CI` from prompting for approval.
+- **When to Pick Which (Exam Hint):** For safe, reproducible headless `CI` runs, look for the option that combines **`--tools`** (to shrink the available toolset), **`--permission-mode dontAsk`** (to prevent interactive hangs), and a **pinned `--model` ID** (to prevent drift). Reject answers that try to enforce tool restrictions through Markdown files or temperature settings.
 
 </details>
 
@@ -156,4 +172,10 @@ A `CI` pipeline runs `claude -p "..." --allowedTools "Read,Grep"` using a floati
 
 ## 7. Self-Check & Exam-Day Memory Hook
 
-**Exam-Day Memory Hook:** *"Enterprise Managed Policy overrides Local, which overrides User, and `deny` always overrides `allow`; use `.claude/rules/*.md` (`paths:`) for scoped standards, `SKILL.md` (`context: fork`) for reusable recipes, `PreToolUse` hooks (`exit 2`) for deterministic gates, `--tools` + `dontAsk` + pinned `--model` in `CI`, and Plugins to share bundles across teams."*
+- **Configuration Precedence:** Enterprise Managed Policy overrides Local settings, which in turn override User settings, and `deny` always overrides `allow`. This prevents a developer's repository configuration from weakening an organization-wide security policy.
+- **Deterministic Enforcement:** Put hard security and compliance blocks in Enterprise Managed `settings.json` (`deny`) or in a `PreToolUse` hook that exits with code `2`. Never rely on `CLAUDE.md` alone for security gates, because prompt guidance is probabilistic.
+- **Scoped Rules:** Store directory- or file-type-specific conventions in `.claude/rules/*.md` with `paths:` frontmatter. This keeps your root `CLAUDE.md` concise and avoids loading irrelevant guidance into every session.
+- **Reusable Workflows:** Package task-specific playbooks in `SKILL.md` and use `context: fork` when a noisy review needs an isolated context. This avoids cluttering the main conversation history with intermediate steps.
+- **Team Distribution:** Bundle Skills, Hooks, slash commands, subagents, and `MCP` configurations into a versioned Plugin (`.claude-plugin/plugin.json`) when sharing across multiple squads. Avoid copy-pasting Markdown across repositories or storing team config in gitignored `settings.local.json`.
+- **Safe Headless `CI`:** Pair `--tools` with `--permission-mode dontAsk`, a pinned explicit `--model` identifier, and `--bare` (or `--setting-sources user`) on untrusted pull-request checkouts. This prevents `Bash` access, interactive hangs, model drift, and automatic execution of untrusted repository hooks or `.mcp.json` files.
+- **Verify `CI` Results Explicitly:** Always inspect the JSON response for `"is_error": false`, `"subtype": "success"`, and an empty `"permission_denials"` array before passing a job. Never trust the exit code alone, because `claude -p` exits with code `0` even when tools are denied.
