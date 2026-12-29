@@ -2123,3 +2123,53 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
   background: var(--danger-soft);
 }
 .wiki-body .sub-item.sub-wrong strong:first-child { color: var(--danger); }
+
+/* Visually distinct Active Recall, Flashcards, Prompts & Answer Key Cards */
+.wiki-body li.recall-card {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: start;
+  margin: 0.58rem 0 0.58rem -1.4rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 9px;
+  border: 1px solid var(--container-border);
+  border-left: 3.5px solid var(--primary);
+  background: var(--surface-2);
+  line-height: 1.62;
+}
+.wiki-body li.recall-card .recall-icon {
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.wiki-body li.recall-flashcard {
+  border-left-color: var(--primary);
+  background: var(--callout-info-bg);
+}
+.wiki-body li.recall-flashcard strong:first-child { color: var(--callout-info-text); }
+
+.wiki-body li.recall-scenario {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wiki-body li.recall-scenario strong:first-child { color: var(--accent); }
+
+.wiki-body li.recall-teach {
+  border-left-color: var(--violet);
+  background: var(--violet-soft);
+}
+.wiki-body li.recall-teach strong:first-child { color: var(--violet); }
+
+.wiki-body li.recall-debug {
+  border-left-color: var(--warn);
+  background: var(--callout-warn-bg);
+}
+.wiki-body li.recall-debug strong:first-child { color: var(--callout-warn-text); }
+
+.wiki-body li.recall-answer {
+  border-left-color: var(--success);
+  background: var(--callout-tip-bg);
+}
+.wiki-body li.recall-answer strong:first-child { color: var(--callout-tip-text); }

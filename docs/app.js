@@ -535,11 +535,25 @@
             }
             return null;
           };
+          const classifyRecallItem = (raw) => {
+            const m = String(raw || "").match(/^\*\*([^*]+?):\*\*/);
+            if (!m) return null;
+            const label = m[1].trim().toLowerCase();
+            if (/^flashcard\b/.test(label)) return { cls: "recall-flashcard", icon: "🃏" };
+            if (/^scenario prompt\b/.test(label)) return { cls: "recall-scenario", icon: "🎯" };
+            if (/^teach-back prompt\b/.test(label)) return { cls: "recall-teach", icon: "🗣️" };
+            if (/^debug prompt\b/.test(label)) return { cls: "recall-debug", icon: "🐞" };
+            if (/^active recall\b/.test(label)) return { cls: "recall-flashcard", icon: "🧠" };
+            if (/\bdrill\b/.test(label)) return { cls: "recall-scenario", icon: "🛠️" };
+            if (/^answer\s+\d+\b/.test(label)) return { cls: "recall-answer", icon: "✅" };
+            return null;
+          };
           const startAttr = ordered && startNum !== 1 ? ` start="${startNum}"` : "";
           const listHtml = rawItems
             .map((it) => {
               const metaList = it.subBullets.map((sb) => classifySubItem(sb));
               const isFailureCard = metaList.some((m) => m && m.cls !== "sub-wrong");
+              const recallMeta = !isFailureCard ? classifyRecallItem(it.text) : null;
               const nested = it.subBullets.length
                 ? `<div class="sub-items${isFailureCard ? " fm-sub-items" : ""}">${it.subBullets
                     .map((sb, idx) => {
@@ -551,6 +565,9 @@
                     })
                     .join("")}</div>`
                 : "";
+              if (recallMeta) {
+                return `<li class="recall-card ${recallMeta.cls}"><span class="recall-icon" aria-hidden="true">${recallMeta.icon}</span><div class="recall-content">${renderInline(it.text, basePath)}${nested}</div></li>`;
+              }
               const leadIcon = isFailureCard && !/^\s*[\u{1F300}-\u{1FAFF}⚠️❌✅]/u.test(it.text)
                 ? '<span class="fm-lead-icon" aria-hidden="true">🚨</span>'
                 : "";
