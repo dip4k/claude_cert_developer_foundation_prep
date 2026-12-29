@@ -523,14 +523,10 @@ For the full comparison of all six extension mechanisms (**Hook**, **Rules File*
 
 ### Constraint-Flip Scenarios: How CI, Team Sharing, or Security Flips the Config
 
-1. **Flip 1 — Unattended `CI` With Strict Allowlist:**
-   Suppose a `CI` job runs without a human at the keyboard on a shared runner, rather than an isolated disposable container. If only allowlisted commands may execute, **flip from `bypassPermissions` to `dontAsk`**. Pair it with an explicit `allow` list in `.claude/settings.json`.
-2. **Flip 2 — Same-Repo Parallel Tasks:**
-   Suppose you need Claude Code to implement a feature on `branch-a` while reviewing a bugfix on `branch-b` in the same repository. **Launch with `--worktree` (`-w`)** so each session operates in an isolated Git working tree.
-3. **Flip 3 — Task Switch vs. Long Single Task:**
-   *If* you finish debugging authentication and start an unrelated database migration in the same terminal, **run `/clear`** (not `/compact`) so old authentication context does not bias migration decisions.
-4. **Flip 4 — Single-Repo Rules to Multi-Repo Toolkit:**
-   Suppose three Skills, two Hooks, and an `.mcp.json` must stay synchronized across 15 microservice repositories. **Package them as a versioned Plugin** (`.claude-plugin/plugin.json`) instead of copy-pasting files into each repo.
+- **Unattended `CI` With Strict Allowlist:** Switch from `bypassPermissions` to **`dontAsk`** paired with an explicit `allow` list in `.claude/settings.json` (never trust permissive defaults on shared runners).
+- **Same-Repo Parallel Tasks:** Launch separate sessions with **`--worktree` (`-w`)** so parallel feature and bugfix work runs in isolated Git working trees.
+- **Unrelated Task Switch:** Run **`/clear`** (not `/compact`) when switching from one task to an unrelated task so stale context does not bias the new work.
+- **Single-Repo → Multi-Repo Toolkit:** Package shared Skills, Hooks, and `.mcp.json` into a **versioned Plugin** (`.claude-plugin/plugin.json`) instead of copy-pasting across repositories.
 
 ### Exam-Day Scenario-to-Action Triage
 

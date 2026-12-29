@@ -638,14 +638,10 @@ When evaluating an integration question, identify the **binding constraint** fir
 
 ### Constraint-Flip Scenarios: How Latency, Volume, or ZDR Flips the Integration
 
-1. **Flip 1 — Urgent Interactive to Nightly Bulk:**
-   *If* a document-classification pipeline shifts from a 3-second user-facing `UI` to an overnight 80,000-document backfill without `ZDR`, change modes. **Flip from the Realtime API to the Message Batches API** to cut token costs by **50%**.
-2. **Flip 2 — Overnight Batch to Strict `ZDR` Healthcare:**
-   *If* that same 80,000-document nightly job requires a strict Zero Data Retention (`ZDR`) compliance contract, **flip back to the Realtime Messages API**. Use rate-paced concurrency instead. Message Batches retain results for 29 days and are excluded from `ZDR`.
-3. **Flip 3 — Single-Turn Text to `tool_use` Loop:**
-   *If* `message_delta` reports `stop_reason == "tool_use"` instead of `"end_turn"`, **do not return the partial text as final**—execute every requested `tool_use` block and send a new `user` turn with matching `tool_result` blocks.
-4. **Flip 4 — First-Party API to Vertex AI (`50 MB` PDF):**
-   *If* a workflow sending `50 MB` inline PDFs moves from the first-party Anthropic API to Google Vertex AI, **split or pre-extract the PDF**. Vertex enforces a **`32 MB` / `100` visual page** ceiling and does not support the `500 MB` Files API.
+- **Interactive → Nightly Bulk:** Move an `80,000`-document overnight job (no `ZDR`) from the **Realtime API** to the **Message Batches API** for a **50% token discount**.
+- **Nightly Bulk → Strict `ZDR`:** Move that job back to the **Realtime API** with rate-paced concurrency, because Message Batches retain results for 29 days and are excluded from `ZDR`.
+- **Single-Turn Text → `tool_use` Loop:** When `message_delta` returns `stop_reason == "tool_use"`, execute every requested `tool_use` block and reply with matching `tool_result` blocks instead of ending the turn.
+- **First-Party (`1P`) → Vertex AI (`50 MB` PDF):** Split or pre-extract the PDF before sending—Vertex enforces a `32 MB` / `100` visual page ceiling and does not support the `500 MB` `1P` Files API.
 
 ### Exam-Day Scenario-to-Action Triage
 

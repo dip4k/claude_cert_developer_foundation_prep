@@ -621,16 +621,11 @@ On an exam scenario, spot the **binding constraint** first, because one requirem
 
 ### Constraint-Flip Scenarios: How Changing One Requirement Shifts the Agent Design
 
-1. **Flip 1 — Known Steps to Unknown Exploration:**
-   *If* a code-review task shifts from `"check these 3 fixed files"` to `"find every caller of a deprecated authentication function across an unfamiliar 500-file monorepo,"` change your pattern. **Flip from Prompt Chaining to an Orchestrator-Workers or bounded agent loop** with subagent isolation to keep the main context clean.
-2. **Flip 2 — Read-Only Analysis to Irreversible Side Effect:**
-   *If* a customer-support agent shifts from drafting refund emails to issuing `$5,000` wire transfers, add a hard safeguard. **Insert a deterministic `PreToolUse` Human-in-the-Loop (`HITL`) approval gate** (`permissionDecision="ask"` or `"deny"` without a signed approval token) before the payout tool executes.
-3. **Flip 3 — First-Party Anthropic API to Regulated Cloud Parity:**
-   If a Claude Managed Agents prototype moves from the `1P` API or Bedrock AgentCore Preview to **Google Vertex AI**, **Microsoft Foundry**, or an **air-gapped `VPC`**, **switch to self-hosted `claude-agent-sdk`** per the [Section 4.1](#41-architecture-and-runtime-selection) parity rule.
-4. **Flip 4 — First-Prompt Rule Drops After `compact_boundary`:**
-   Suppose a two-hour refactoring session respects a `/legacy` exclusion in turn 1, then edits `/legacy` right after a `compact_boundary` message. **Move standing rules into project-root `CLAUDE.md`**, which reloads after compaction. Enforce hard blocks with a deny rule or `PreToolUse` hook.
-5. **Flip 5 — Single-Turn One-Shot to Multi-Turn Guarded Session:**
-   *If* a one-shot script built with `query()` suddenly requires interactive user clarifications and `PreToolUse` compliance hooks, **flip from `query()` to `ClaudeSDKClient`**.
+- **Known Steps → Open-Ended Exploration:** Move from **Prompt Chaining** to an **Orchestrator-Workers** or bounded agent loop with subagent isolation so unfamiliar monorepo searches stay out of the main context.
+- **Read-Only → Irreversible Side Effect:** Add a deterministic **`PreToolUse` Human-in-the-Loop (`HITL`) gate** (`permissionDecision="ask"` or `"deny"` without a signed token) before high-impact tools such as `$5,000` payouts execute.
+- **First-Party (`1P`) → Regulated Cloud:** Move a Managed Agents prototype to a **self-hosted `claude-agent-sdk` harness** when deploying on Vertex AI, Microsoft Foundry, or an air-gapped `VPC` (see [Section 4.1](#41-architecture-and-runtime-selection)).
+- **Turn-1 Rule Drops After `compact_boundary`:** Move standing rules into project-root **`CLAUDE.md`** (reloaded after compaction), and enforce hard blocks with a deny rule or `PreToolUse` hook.
+- **One-Shot → Multi-Turn Guarded Session:** Switch from stateless **`query()`** to **`ClaudeSDKClient`** as soon as you need follow-up clarifications or `PreToolUse` compliance hooks.
 
 ### Exam-Day Scenario-to-Action Triage
 

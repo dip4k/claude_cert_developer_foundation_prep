@@ -467,14 +467,10 @@ With the concrete Python patterns and trace-inspection steps in place, use the d
 
 ### Constraint-Flip Scenarios: How Stakes, Tolerance, or Workload Flips the Eval Metric
 
-1. **Flip 1 — Coding Exploration to Production Support:**
-   Suppose an internal developer tool uses `pass@5`, where an engineer picks from 5 generated patches. If you turn it into an automated self-healing bot with no human selector, **flip the release metric from `pass@k` to `pass^k`**. That gates every automated run for consistency.
-2. **Flip 2 — Format Drift Under `stop_reason == "max_tokens"`:**
-   *If* a trace shows `Format Drift` with `stop_reason == "max_tokens"` instead of `"end_turn"`, **do not rewrite the JSON prompt**. Instead, increase `max_tokens` and enforce structured output (see [Domain 2](./D2-Applications-and-Integration.md) and [Domain 6](./D6-Prompt-and-Context-Engineering.md)).
-3. **Flip 3 — Pairwise Judge Position Bias:**
-   Suppose human calibration shows your pairwise LLM judge picks Option A `78%` of the time regardless of quality. Do not trust single-order scoring. **Swap A/B order across two passes** and require agreement, or score independently against a rubric.
-4. **Flip 4 — Hallucination With `retrieved_chunks == []`:**
-   *If* a `RAG` trace shows fabricated answers while `retrieved_chunks == []`, **do not tweak the prompt**. Fix the broken retriever or `ACL` filter in the integration layer. Then add a deterministic empty-context guard.
+- **Exploration → Production Automation:** Switch the release gate from **`pass@k`** to **`pass^k`** once there is no human choosing among candidates and every run must succeed consistently.
+- **Truncated Output (`stop_reason == "max_tokens"`):** Do not rewrite the JSON prompt—**raise `max_tokens`** and enforce structured output (see [Domain 2](./D2-Applications-and-Integration.md) and [Domain 6](./D6-Prompt-and-Context-Engineering.md)).
+- **Pairwise Judge Position Bias:** **Swap A/B order across two passes** and require agreement, or score independently against a calibrated rubric instead of trusting single-order comparisons.
+- **Hallucination With `retrieved_chunks == []`:** Fix the **retriever or `ACL` filter** in the integration layer first, then add a deterministic empty-context guard—prompt edits cannot supply missing chunks.
 
 ### Exam-Day Scenario-to-Action Triage
 
