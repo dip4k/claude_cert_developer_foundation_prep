@@ -1369,22 +1369,25 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   function colorizeMermaidSvgs(nodes, isDark) {
     const palettes = isDark
       ? {
-          sec:  { fill: "#3b1820", stroke: "#f87171", text: "#ffe4e6" },
-          eval: { fill: "#133128", stroke: "#34d399", text: "#d1fae5" },
-          tool: { fill: "#2a1f42", stroke: "#a78bfa", text: "#ede9fe" },
-          ops:  { fill: "#143038", stroke: "#22d3ee", text: "#cffafe" },
-          warn: { fill: "#382810", stroke: "#fbbf24", text: "#fef3c7" },
-          core: { fill: "#1a2e4c", stroke: "#60a5fa", text: "#dbeafe" },
+          sec:  { fill: "#3b1522", stroke: "#fb7185", text: "#fff1f2" },
+          eval: { fill: "#0f2e26", stroke: "#34d399", text: "#ecfdf5" },
+          tool: { fill: "#261b45", stroke: "#a78bfa", text: "#f5f3ff" },
+          ops:  { fill: "#0f293d", stroke: "#38bdf8", text: "#f0f9ff" },
+          warn: { fill: "#38250b", stroke: "#fbbf24", text: "#fffbeb" },
+          core: { fill: "#17254a", stroke: "#60a5fa", text: "#eff6ff" },
         }
       : {
-          sec:  { fill: "#fee2e2", stroke: "#dc2626", text: "#7f1d1d" },
-          eval: { fill: "#d1fae5", stroke: "#059669", text: "#064e3b" },
-          tool: { fill: "#ede9fe", stroke: "#7c3aed", text: "#4c1d95" },
-          ops:  { fill: "#cffafe", stroke: "#0891b2", text: "#164e63" },
-          warn: { fill: "#fef3c7", stroke: "#d97706", text: "#78350f" },
-          core: { fill: "#dbeafe", stroke: "#2563eb", text: "#1e3a8a" },
+          sec:  { fill: "#fef2f2", stroke: "#b91c1c", text: "#450a0a" },
+          eval: { fill: "#ecfdf5", stroke: "#047857", text: "#022c22" },
+          tool: { fill: "#f5f3ff", stroke: "#6d28d9", text: "#2e1065" },
+          ops:  { fill: "#f0f9ff", stroke: "#0369a1", text: "#082f49" },
+          warn: { fill: "#fffbeb", stroke: "#b45309", text: "#451a03" },
+          core: { fill: "#eff6ff", stroke: "#1d4ed8", text: "#172554" },
         };
 
+    const edgeText = isDark ? "#f1f5f9" : "#0f172a";
+    const edgeBg = isDark ? "#12192b" : "#ffffff";
+    const arrowColor = isDark ? "#94a3b8" : "#334155";
     const fallbackOrder = ["core", "eval", "tool", "ops", "warn"];
     nodes.forEach((container) => {
       const nodeEls = container.querySelectorAll("g.node");
@@ -1400,12 +1403,29 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         g.querySelectorAll("rect, polygon, circle, ellipse, path").forEach((shape) => {
           shape.style.fill = pal.fill;
           shape.style.stroke = pal.stroke;
-          shape.style.strokeWidth = "1.75px";
+          shape.style.strokeWidth = "2px";
         });
         g.querySelectorAll("text, tspan, span, p, div").forEach((txt) => {
           txt.style.color = pal.text;
           txt.style.fill = pal.text;
+          txt.style.fontWeight = "550";
         });
+      });
+      container.querySelectorAll(".edgeLabel, .edgeLabel span, .edgeLabel p, .edgeLabel div").forEach((el) => {
+        el.style.color = edgeText;
+        el.style.fill = edgeText;
+        el.style.fontWeight = "550";
+        if (el.classList.contains("edgeLabel")) {
+          el.style.backgroundColor = edgeBg;
+        }
+      });
+      container.querySelectorAll(".edgePath path.path, path.flowchart-link").forEach((p) => {
+        p.style.stroke = arrowColor;
+        p.style.strokeWidth = "1.75px";
+      });
+      container.querySelectorAll("marker path").forEach((m) => {
+        m.style.fill = arrowColor;
+        m.style.stroke = arrowColor;
       });
     });
   }
@@ -1423,28 +1443,28 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         themeVariables: isDark
           ? {
               darkMode: true,
-              background: "#1e2024",
-              primaryColor: "#1a2e4c",
-              primaryTextColor: "#dbeafe",
+              background: "#12192b",
+              primaryColor: "#17254a",
+              primaryTextColor: "#eff6ff",
               primaryBorderColor: "#60a5fa",
-              clusterBkg: "#161b22",
-              clusterBorder: "#3b4252",
-              titleColor: "#e2e8f0",
+              clusterBkg: "#1a2338",
+              clusterBorder: "#2f3f5e",
+              titleColor: "#f8fafc",
               lineColor: "#94a3b8",
-              edgeLabelBackground: "#1e2024",
+              edgeLabelBackground: "#12192b",
               fontFamily: "Inter, -apple-system, sans-serif",
               fontSize: "14px",
             }
           : {
               darkMode: false,
               background: "#ffffff",
-              primaryColor: "#dbeafe",
-              primaryTextColor: "#1e3a8a",
-              primaryBorderColor: "#2563eb",
-              clusterBkg: "#f8fafc",
+              primaryColor: "#eff6ff",
+              primaryTextColor: "#172554",
+              primaryBorderColor: "#1d4ed8",
+              clusterBkg: "#f8faff",
               clusterBorder: "#cbd5e1",
               titleColor: "#0f172a",
-              lineColor: "#475569",
+              lineColor: "#334155",
               edgeLabelBackground: "#ffffff",
               fontFamily: "Inter, -apple-system, sans-serif",
               fontSize: "14px",
