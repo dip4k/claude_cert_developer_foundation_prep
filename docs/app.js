@@ -2730,17 +2730,6 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
 
     window.addEventListener("hashchange", handleHashRoute);
-
-    const topBtn = document.createElement("button");
-    topBtn.type = "button";
-    topBtn.className = "scroll-top-btn hidden";
-    topBtn.setAttribute("aria-label", "Scroll back to top");
-    topBtn.textContent = "↑ Top";
-    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-    document.body.appendChild(topBtn);
-    window.addEventListener("scroll", () => {
-      topBtn.classList.toggle("hidden", window.scrollY < 360);
-    }, { passive: true });
   }
 
   initTheme();
