@@ -58,16 +58,16 @@ When two exam options both look plausible, eliminate the one that breaks these f
 4. **Treat external data as untrusted:** Treat web pages, retrieved documents, and tool outputs as untrusted data, never executable instructions.
 5. **Choose the simplest mechanism that fits:** Use the lowest-cost model tier and simplest architecture that satisfies every stated constraint.
 
-| Domain | Weight | Domain Motto & Memory Hook |
+| Domain | Weight | Core Takeaway |
 |---|---:|---|
-| **D1 Agents & Workflows** | `17%` | **Chain what you know, bound what explores, and hook what can never fail.** Python owns fixed steps; cap dynamic loops with `max_turns`; enforce hard rules in `PreToolUse` hooks. |
-| **D2 Apps & Integration** | `20%` | **Trust the wire, not the text.** Drive loops from `stop_reason`, retry only transient `429`/`5xx` faults (never `400`, `404`, or spend caps), and pin dated models. |
-| **D3 Claude Code** | `8%` | **Advise in prose, automate in skills, enforce in code, ship as plugins.** Guidance in `CLAUDE.md`, procedures in `SKILL.md`, guarantees in `deny`/exit-`2` hooks, bundles in Plugins. |
-| **D4 Eval & Debugging** | `10%` | **Never change the prompt before checking the trace.** Isolate integration bugs first, gate with held-out golden sets and `pass^k`, and calibrate judges (`κ >= 0.70`). |
-| **D5 Model Selection & Cost** | `12%` | **Downshift the tier, cache the prefix, and batch what can wait.** Pick the cheapest eval-passing model, protect `Tools → System → Messages` order, and fix the dominant cost driver. |
-| **D6 Prompt & Context** | `15%` | **Clean context thinks clearer than big context.** Prune tool noise, `/clear` on task switches, wrap untrusted data in XML, and allow `"not found"` / `null`. |
-| **D7 Security & Safety** | `8%` | **Assume inputs lie, assume prompts bend, and lock the exit in code.** Quarantine untrusted reads, validate paths/URLs outside the model, and keep API keys server-side. |
-| **D8 Tools & MCP** | `10%` | **Make the right call obvious, cheap, and reversible.** Write sharp descriptions with examples, shape compact responses (`0` hits → `isError: false`), and pick by ownership. |
+| **D1 Agents & Workflows** | `17%` | Use a simple Python workflow when steps are known in advance. Switch to a bounded agent only when steps depend on findings, and enforce must-never-fail rules in a deterministic hook. |
+| **D2 Apps & Integration** | `20%` | Drive your app from API fields like `stop_reason`, never prose guesses. Retry only temporary `429`/`5xx` faults (never `400`, `404`, or spend caps), and pin dated model snapshots. |
+| **D3 Claude Code** | `8%` | Keep guidance in `CLAUDE.md`, repeatable procedures in Skills, and hard rules in `deny` settings or exit-`2` hooks. Bundle them as a Plugin when sharing across repos. |
+| **D4 Eval & Debugging** | `10%` | Inspect traces and integration layers before rewriting prompts. Gate changes with held-out golden sets and `pass^k`, and calibrate LLM judges against human labels (`κ >= 0.70`). |
+| **D5 Model Selection & Cost** | `12%` | Choose the cheapest model tier that passes your eval. Measure the dominant cost driver first, keep cache order `Tools → System → Messages`, watch Haiku's `>100K` cliff, and batch async work. |
+| **D6 Prompt & Context** | `15%` | A clean, focused context beats a bloated thread. Prune stale tool output, `/clear` on task switches, wrap untrusted data in XML, and allow `"not found"` or `null`. |
+| **D7 Security & Safety** | `8%` | Never trust prompts alone to stop bad input or misuse. Quarantine untrusted reads without tools, validate paths and URLs in code, enforce least privilege, and keep API keys server-side. |
+| **D8 Tools & MCP** | `10%` | A model uses a tool only as well as its description explains it. Return compact fields (`0` hits → `isError: false`), restrict tools by role, and pick Skill, custom tool, or `MCPServer` by ownership. |
 
 ---
 
