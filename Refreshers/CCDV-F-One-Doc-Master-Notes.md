@@ -21,7 +21,7 @@ Everything you need to pass **Claude Certified Developer – Foundations (`CCDV-
 
 ## 1. Domain 1 — Agents & Workflows (`17%`)
 
-> **🧭 Domain Takeaway:** Use a simple Python workflow whenever you already know the steps in advance. Only switch to a bounded agent when the next step depends on what Claude discovers, and enforce every rule that must never fail inside a deterministic hook.
+> **🧠 Domain Memory Anchor:** Start any unfamiliar architecture problem by asking whether the sequence of steps is already known before the first model call. When it is known, keep control in your own application code as a predictable workflow rather than handing the loop to an autonomous agent. Introduce a bounded agent only when the next action genuinely depends on what Claude discovers, and place every rule that must never be broken inside a deterministic hook rather than a prompt warning.
 
 ### Choose the Right Architecture
 
@@ -74,7 +74,7 @@ for _ in range(MAX_TURNS):
 
 ## 2. Domain 2 — Applications & Integration (`20%`)
 
-> **🧭 Domain Takeaway:** Always control your application from API fields like `stop_reason`, never by guessing from Claude's prose. Retry only temporary errors such as rate limits or server outages—never invalid requests or spend caps—and pin dated model snapshots in production.
+> **🧠 Domain Memory Anchor:** Treat every Messages API call as a stateless, contract-driven exchange whose control flow comes from structured response fields rather than generated text. When debugging an unfamiliar integration issue, trace `stop_reason`, stream completion events, and exact error bodies before modifying your retry or parsing logic. Retry only temporary capacity or server failures—never invalid requests, missing models, or spend-cap errors—and pin exact model snapshots so production behavior never shifts silently.
 
 ### Messages API, Streaming & `stop_reason`
 
@@ -118,7 +118,7 @@ with client.messages.stream(model=MODEL, max_tokens=4096, tools=TOOLS, messages=
 
 ## 3. Domain 3 — Claude Code (`8%`)
 
-> **🧭 Domain Takeaway:** Keep team guidance inside `CLAUDE.md`, move repeatable workflows into Skills, and enforce hard rules through `deny` settings or hooks that exit with code `2`. When those pieces need to be shared across multiple repositories, bundle them together as a versioned Plugin.
+> **🧠 Domain Memory Anchor:** Solve Claude Code configuration problems by separating advisory guidance from enforced policy and by choosing the narrowest scope that matches the task. Keep conventions in `CLAUDE.md` and path-scoped rules, place repeatable multi-step procedures in Skills, and reserve `deny` rules or exit-code-`2` hooks for invariants that must hold every time. Remember that prompts and permission pre-approvals (`--allowedTools`) do not remove tool visibility or guarantee compliance, and bundle shared capabilities into a Plugin when they span multiple repositories.
 
 ```mermaid
 ---
@@ -150,7 +150,7 @@ claude -p "Review PR" --output-format stream-json --verbose --permission-mode do
 
 ## 4. Domain 4 — Eval, Testing & Debugging (`10%`)
 
-> **🧭 Domain Takeaway:** When an answer looks wrong, inspect the trace and integration layer before rewriting the prompt. Gate every change with a held-out golden set and `pass^k` for reliability, and trust an LLM judge only after checking it against human labels (`κ >= 0.70`).
+> **🧠 Domain Memory Anchor:** When an application produces bad answers, resist the urge to rewrite the prompt until you have traced where the failure actually occurred. Verify whether the model received the right retrieved context, valid tool outputs, and complete token budgets first, because prompt edits cannot repair a broken integration layer. Evaluate changes against a held-out golden set using `pass^k` when every run must succeed, and rely on an LLM judge only after verifying that it agrees closely with human reviewers.
 
 ```mermaid
 ---
@@ -178,7 +178,7 @@ Run cheap deterministic checks and isolate integration bugs first, then gate rel
 
 ## 5. Domain 5 — Model Selection & Optimization (`12%`)
 
-> **🧭 Domain Takeaway:** Always pick the cheapest model tier that passes your evaluation, not the biggest model available. Before optimizing, measure what actually drives your bill—keep cached prefixes in `Tools → System → Messages` order, watch Haiku's `>100K` price jump, and batch work that does not need an immediate reply.
+> **🧠 Domain Memory Anchor:** Approach model selection and cost problems by measuring the actual workload before upgrading models or rewriting prompts. Select the smallest model tier that reliably meets your evaluation threshold, rather than defaulting to the most capable model or blindly choosing the cheapest one across every request size. When bills spike, find the single dominant driver—such as broken cache prefix ordering, excessive reasoning effort, or synchronous execution of work that could be batched—and fix that root cause directly.
 
 ```mermaid
 ---
@@ -214,7 +214,7 @@ resp = client.messages.create(model="claude-sonnet-5-5", max_tokens=4096,
 
 ## 6. Domain 6 — Prompt & Context Engineering (`15%`)
 
-> **🧭 Domain Takeaway:** A small, clean context window produces much better answers than a long thread full of old tool outputs. Prune stale results, run `/clear` when switching tasks, wrap untrusted data in XML tags, and tell Claude it may answer `"not found"` or `null` instead of guessing.
+> **🧠 Domain Memory Anchor:** Treat the context window as limited working memory where irrelevant history actively weakens reasoning on the current task. When an agent drifts, repeats work, or ignores instructions, reduce noise by pruning stale tool outputs, compacting long sessions, or clearing history when switching topics instead of simply expanding the prompt. For reliable outputs, separate untrusted data from instructions with clear boundaries, enforce structure with output schemas, and explicitly permit `"not found"` or `null` so Claude never has to fabricate missing facts.
 
 ```mermaid
 ---
@@ -253,7 +253,7 @@ output_config={"format": {"type": "json_schema", "schema": anthropic.transform_s
 
 ## 7. Domain 7 — Security & Safety (`8%`)
 
-> **🧭 Domain Takeaway:** Never assume prompts alone can stop malicious input or accidental misuse. Read untrusted content in a tool-less quarantine subagent, validate file paths and URLs in code outside the model, grant only the permissions each agent needs, and keep API keys strictly on your server.
+> **🧠 Domain Memory Anchor:** Assume that anything entering the model from outside your trusted code can be misleading, and that prompt instructions alone can always bend under pressure. When evaluating a security scenario, move every hard boundary outside the model: isolate untrusted reads in tool-less subagents, validate paths and network targets in deterministic code, and grant each agent only the minimum tools it requires. Protect credentials with the same discipline by keeping API keys strictly on a trusted backend server rather than exposing them to clients or model context.
 
 ```mermaid
 ---
@@ -278,7 +278,7 @@ flowchart TD
 
 ## 8. Domain 8 — Tools & MCP (`10%`)
 
-> **🧭 Domain Takeaway:** A model only uses a tool as well as its name, schema, and description explain it. Return only the compact fields Claude needs (marking zero search hits as `isError: false`), split or restrict tools when roles differ, and choose a Skill, custom tool, or shared `MCPServer` based on where the logic lives.
+> **🧠 Domain Memory Anchor:** Remember that Claude sees a tool through its name, schema, and description rather than its backend implementation, so unclear interfaces create wrong calls and wasted tokens. Before adding duplicate tools or lengthy prompt rules, make descriptions explicit with expected formats, return only compact fields the model needs next, and report valid empty searches without flagging them as errors. Finally, share backend code freely while choosing each exposed interface—focused tool, Skill, or `MCPServer`—based on who owns it, which agents need access, and whether separate permissions are required.
 
 ```mermaid
 ---
