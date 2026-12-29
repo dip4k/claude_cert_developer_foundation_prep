@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   /* Fresh Crisp Docs Palette (Light — sunlit ice-white canvas, lively blue-indigo accents) */
-  --bg: #f6f8fd;
+  --bg: #ffffff;
   --topbar-bg: #ffffff;
   --sidebar-bg: #ffffff;
   --sidebar-hover: #f2f6ff;
@@ -1009,7 +1009,7 @@ strong, b {
 
 .mermaid-wrap {
   margin: 1.05rem 0;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
