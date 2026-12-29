@@ -942,6 +942,41 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
 
   const openSidebarSections = new Set();
 
+  const SECTION_ICONS = {
+    overview: "🧭",
+    domains: "📘",
+    scenarios: "🧪",
+    diagnostics: "⚡",
+    notebooks: "📓",
+    labs: "🛠️",
+  };
+
+  const DOMAIN_ICONS = {
+    D1: "🤖",
+    D2: "🌐",
+    D3: "💻",
+    D4: "🧪",
+    D5: "💰",
+    D6: "✍️",
+    D7: "🔒",
+    D8: "🛠️",
+  };
+
+  function getNavItemIcon(item) {
+    const match = /\b(D[1-8])\b/.exec(item.title || "");
+    if (match && DOMAIN_ICONS[match[1]]) return DOMAIN_ICONS[match[1]];
+    if (item.path === "README.md") return "🏠";
+    if (item.path === "LEARNING-ACTION-PLAN.md") return "🗺️";
+    if (item.path === "Refreshers/CCDV-F-One-Doc-Master-Notes.md") return "📘";
+    if (item.path === "Exam-Blueprint.md") return "📋";
+    if (item.path === "V1.0-to-V1.1-Delta.md") return "🔄";
+    if (item.path === "Coverage-Matrix.md") return "📊";
+    if (item.path === "Error-Notebook.md") return "⚠️";
+    if (item.kind === "notebook") return "📓";
+    if (item.kind === "python") return "🐍";
+    return "";
+  }
+
   function renderWikiSidebar() {
     if (!WIKI) return;
     const completed = getCompletedMap();
@@ -954,9 +989,10 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       details.className = "wiki-nav-group";
       details.open = openSidebarSections.has(sec.id);
 
+      const secIcon = SECTION_ICONS[sec.id] || "📄";
       const summary = document.createElement("summary");
       summary.title = sec.title;
-      summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span>${escapeHtml(sec.title)}</span>`;
+      summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span class="nav-sec-icon" aria-hidden="true">${secIcon}</span><span>${escapeHtml(sec.title)}</span>`;
       details.addEventListener("toggle", () => {
         if (details.open) openSidebarSections.add(sec.id);
         else openSidebarSections.delete(sec.id);
@@ -971,13 +1007,15 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         btn.className = `wiki-nav-link${item.path === state.currentWikiPath ? " active" : ""}`;
         btn.title = item.title;
         const doneMark = completed[item.path] ? '<span class="nav-done-mark" title="Completed">✓</span>' : "";
+        const itemIcon = getNavItemIcon(item);
+        const iconHtml = itemIcon ? `<span class="nav-item-icon" aria-hidden="true">${itemIcon}</span>` : "";
         const pill =
           item.kind === "notebook"
-            ? '<span class="nb-pill">.ipynb</span>'
+            ? '<span class="nb-pill">📓 .ipynb</span>'
             : item.kind === "python"
-            ? '<span class="nb-pill py-pill">.py</span>'
+            ? '<span class="nb-pill py-pill">🐍 .py</span>'
             : "";
-        btn.innerHTML = `<span class="tree-label">${doneMark}${escapeHtml(item.title)}</span>${pill}`;
+        btn.innerHTML = `<span class="tree-label">${doneMark}${iconHtml}${escapeHtml(item.title)}</span>${pill}`;
         btn.addEventListener("click", () => {
           openWikiPage(item.path);
           setMobileSidebarOpen(false);
@@ -1961,7 +1999,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.resultsSubtitle.textContent =
       result.mode === "exam" ? "Timed Exam Simulation" : "Study / Practice Mode";
     els.scaledScoreVal.textContent = String(result.scaled);
-    els.passBadge.textContent = result.passed ? "PASS" : "NEEDS REVIEW";
+    els.passBadge.textContent = result.passed ? "✅ PASS" : "⚠️ NEEDS REVIEW";
     els.passBadge.className = `badge ${result.passed ? "badge-pass" : "badge-fail"}`;
     els.rawScoreVal.textContent = `${result.correct} / ${result.total}`;
     els.percentVal.textContent = `${result.percent}%`;
@@ -2046,16 +2084,16 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       const isParity = /^mock-(11|12|13|14)$/.test(exam.id);
       const hasSharedContext = exam.questions.some((q) => Boolean(q.sharedContext && q.sharedContext.trim()));
       const styleBadge = isParity
-        ? '<span class="badge badge-accent">Dec 2026 Parity</span>'
+        ? '<span class="badge badge-accent">🔥 Dec 2026 Parity</span>'
         : hasSharedContext
-        ? '<span class="badge">Case Study</span>'
+        ? '<span class="badge">📂 Case Study</span>'
         : "";
       card.innerHTML = `
         <div>
           <h4>${escapeHtml(exam.title)}</h4>
           <div class="exam-card-meta">
-            <span class="badge">${exam.questionCount} items</span>
-            <span class="badge">${exam.timeLimitMinutes} min</span>
+            <span class="badge">📝 ${exam.questionCount} items</span>
+            <span class="badge">⏱️ ${exam.timeLimitMinutes} min</span>
             ${styleBadge}
           </div>
         </div>
