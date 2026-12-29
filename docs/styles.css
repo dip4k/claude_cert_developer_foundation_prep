@@ -14,6 +14,7 @@
   --muted: #57606f;
   --border: #dfe4ea;
   --border-subtle: #ebeff4;
+  --container-border: #d0d7de;
   --accent: #5352ed;
   --accent-soft: rgba(83, 82, 237, 0.1);
   --primary: #3742fa;
@@ -85,6 +86,7 @@
   --muted: #a4b0be;
   --border: #3f4756;
   --border-subtle: #2f3542;
+  --container-border: #485468;
   --accent: #70a1ff;
   --accent-soft: rgba(112, 161, 255, 0.16);
   --primary: #70a1ff;
@@ -167,7 +169,8 @@ strong, b {
 .topbar {
   background: var(--topbar-bg);
   border-top: 3px solid var(--primary);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--container-border);
+  box-shadow: 0 1px 2px rgba(47, 53, 66, 0.05);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -335,9 +338,9 @@ strong, b {
 
 .wiki-progress-box {
   margin-bottom: 0.85rem;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 7px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--container-border);
+  border-radius: 8px;
   background: var(--surface-2);
 }
 .wiki-progress-meta {
@@ -487,8 +490,8 @@ strong, b {
   width: 100%;
   padding: 0.48rem 0.7rem;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid var(--container-border);
+  background: var(--surface);
   color: var(--text);
   font-size: 0.85rem;
 }
@@ -645,9 +648,11 @@ strong, b {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  padding-bottom: 0.75rem;
-  margin-bottom: 1.15rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--container-border);
+  border-radius: 10px;
 }
 
 .wiki-breadcrumb { font-size: 0.87rem; }
@@ -1205,7 +1210,7 @@ strong, b {
 .wiki-toc-card {
   min-width: 0;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--container-border);
   border-radius: 10px;
   padding: 0.85rem 1rem;
   box-shadow: none;
