@@ -15,6 +15,8 @@
   --border: #dfe7f5;
   --border-subtle: #edf1f9;
   --container-border: #d5e0f2;
+  --tree-line: #b8c7e0;
+  --nav-section-divider: #cbd5e1;
   --accent: #4f46e5;
   --accent-soft: rgba(79, 70, 229, 0.1);
   --primary: #2563eb;
@@ -86,6 +88,8 @@
   --border: #26334d;
   --border-subtle: #1d273d;
   --container-border: #2f3f5e;
+  --tree-line: #3b4f75;
+  --nav-section-divider: #334566;
   --accent: #a5b4fc;
   --accent-soft: rgba(129, 140, 248, 0.18);
   --primary: #60a5fa;
@@ -524,13 +528,15 @@ strong, b {
 .search-hit small { display: block; color: var(--muted); font-size: 0.79rem; }
 
 .wiki-nav-group {
-  margin-bottom: 0.45rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1.5px solid var(--nav-section-divider);
 }
 
 .wiki-nav-group:last-child {
   border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 .wiki-nav-group summary {
@@ -576,7 +582,7 @@ strong, b {
   margin-top: 0.25rem;
   margin-left: 0.55rem;
   padding-left: 0.55rem;
-  border-left: 1.5px solid var(--primary-soft);
+  border-left: 2px solid var(--tree-line);
 }
 
 .wiki-nav-link {

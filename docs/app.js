@@ -242,6 +242,8 @@
     return s;
   }
 
+  const tocHeadingIdSets = new WeakMap();
+
   function renderMarkdown(mdText, basePath, tocOut) {
     const lines = String(mdText || "").replace(/\r\n/g, "\n").split("\n");
     const html = [];
@@ -249,6 +251,9 @@
     let h2Count = 0;
     let h3Count = 0;
     let h4Count = 0;
+    const seenIds = tocOut
+      ? tocHeadingIdSets.get(tocOut) || tocHeadingIdSets.set(tocOut, new Set()).get(tocOut)
+      : new Set();
 
     while (i < lines.length) {
       const line = lines[i];
@@ -398,7 +403,14 @@
       if (hMatch) {
         const level = Math.min(hMatch[1].length, 6);
         const rawHeading = hMatch[2].trim();
-        const id = slugify(rawHeading);
+        const baseId = slugify(rawHeading) || "section";
+        let id = baseId;
+        let dupIdx = 1;
+        while (seenIds.has(id)) {
+          id = `${baseId}-${dupIdx}`;
+          dupIdx += 1;
+        }
+        seenIds.add(id);
         let displayHeading = rawHeading;
         if (tocOut) {
           const numMatch = rawHeading.match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.)?\s+/);
