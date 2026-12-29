@@ -36,6 +36,7 @@
     navNotesBtn: document.getElementById("navNotesBtn"),
     navWikiBtn: document.getElementById("navWikiBtn"),
     navSimBtn: document.getElementById("navSimBtn"),
+    navNotesToggleBtn: document.getElementById("navNotesToggleBtn"),
     sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
     tocToggleBtn: document.getElementById("tocToggleBtn"),
     wikiContentWrap: document.getElementById("wikiContentWrap"),
@@ -823,6 +824,9 @@
     if (!els.wikiNotesPanel || !els.wikiNotesToggleBtn) return;
     els.wikiNotesPanel.classList.toggle("hidden", !open);
     els.wikiNotesToggleBtn.setAttribute("aria-expanded", String(open));
+    if (els.navNotesToggleBtn) {
+      els.navNotesToggleBtn.setAttribute("aria-expanded", String(open));
+    }
     if (open && els.wikiNotesPanel.classList.contains("is-floating")) {
       applyFloatingNotesPos();
     }
@@ -848,6 +852,10 @@
     if (els.wikiNotesToggleBtn) {
       els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
       els.wikiNotesToggleBtn.classList.toggle("has-notes", hasNotes);
+    }
+    if (els.navNotesToggleBtn) {
+      els.navNotesToggleBtn.textContent = hasNotes ? "🗒 Notes •" : "🗒 Notes";
+      els.navNotesToggleBtn.classList.toggle("has-notes", hasNotes);
     }
     if (els.wikiNotesStatus) {
       els.wikiNotesStatus.textContent = hasNotes ? "Saved locally in browser" : "No notes yet for this page";
@@ -2407,6 +2415,13 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       setWikiNotesOpen(savedOpen, false);
 
       els.wikiNotesToggleBtn.addEventListener("click", () => {
+        const willOpen = els.wikiNotesPanel.classList.contains("hidden");
+        setWikiNotesOpen(willOpen, true);
+        if (willOpen && els.wikiNotesInput) els.wikiNotesInput.focus();
+      });
+    }
+    if (els.navNotesToggleBtn && els.wikiNotesPanel) {
+      els.navNotesToggleBtn.addEventListener("click", () => {
         const willOpen = els.wikiNotesPanel.classList.contains("hidden");
         setWikiNotesOpen(willOpen, true);
         if (willOpen && els.wikiNotesInput) els.wikiNotesInput.focus();
